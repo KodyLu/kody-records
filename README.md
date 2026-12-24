@@ -2,7 +2,7 @@
 
 A personal site filed like a record collection: four photo albums, A-Sides (longer posts) and B-Sides (one line and an optional photo).
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/KodyLu/kody-records)
+To deploy: in Cloudflare, make a Worker from this repository, keep the name `kody-records-site` and deploy. Then open the Worker's Settings, Variables and Secrets, and add a secret named `ADMIN_PASSWORD` with at least 10 characters. Every push to `main` updates the site.
 
 After deploying, open `/admin` on the site and sign in with the `ADMIN_PASSWORD` you chose. That opens the studio, where you add photos, write, and edit the bio, albums and credits. B-Sides marked "Only me" are never sent to visitors, and neither are the photos in them.
 
