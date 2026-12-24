@@ -185,6 +185,7 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
 .src{margin-top:16px;font-size:14px}.src a{color:inherit}
 .desk{list-style:none;margin:18px 0 0;padding:0;border-bottom:2px solid}.desk li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:2px solid}.desk strong{display:block}.desk span{font-size:16px;overflow-wrap:anywhere}.desk .btn{flex:none}
 .page h2+.shelf{margin-top:22px}.shelf+h2{margin-top:clamp(44px,6vw,72px)}
+.btn[hidden],label[hidden]{display:none}.pack{list-style:none;margin:0;padding:0}.pack li{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;padding:9px 0;border-top:2px solid}.pack img,.pack i{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#f9b4c0;display:block}.pack strong{display:block;overflow-wrap:anywhere;line-height:1.35}.pack span{font-size:16px}
 /* dialogs */
 dialog{border:0;padding:0;max-width:min(620px,calc(100vw - 24px));width:100%;background:#fff;color:var(--ink);max-height:calc(100dvh - 24px);overflow:auto}
 dialog::backdrop{background:#17130fcc}
@@ -253,6 +254,11 @@ footer strong{font:400 22px var(--d);margin-right:auto}footer a{min-height:44px;
 
 <dialog id="pc" aria-labelledby="p-h"><form id="p-form"><h2 id="p-h">Edit photo</h2><label>Caption (optional)<input id="p-cap" maxlength="200"></label><div class="two"><label>Date taken<input id="p-date" type="date"></label></div><p class="err" id="p-err" role="alert"></p>
 <div class="acts" style="margin:0"><button class="btn" id="p-save">Save</button><button type="button" class="btn line" data-close>Cancel</button></div></form></dialog>
+
+<dialog id="im" aria-labelledby="i-h"><form id="i-form"><h2 id="i-h">Import</h2>
+<label id="i-pick">File<span class="file"><span class="btn">Choose a file</span><span id="i-n">None chosen yet</span><input id="i-file" type="file"></span></label>
+<p class="meta" id="i-say">Nothing is added until you’ve seen the list. What’s already on the site stays as it is.</p><ul class="pack" id="i-l"></ul><p class="err" id="i-err" role="alert"></p>
+<div class="acts" style="margin:0"><button class="btn" id="i-save" hidden></button><button type="button" class="btn line" id="i-x" data-close>Cancel</button></div></form></dialog>
 
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
@@ -440,7 +446,7 @@ studio(){
   if(!edit)return top+(state=='wait'?'<p>Dropping the needle…</p>':none('This room is for Kody. NASA has asked for a key too.')+'<a class="btn" href="#home">Back to the records</a>')+end;
   const row=(n,t,b)=>`<li><div><strong>${n}</strong><span>${t}</span></div>${b}</li>`,n=(l,w)=>l?l+' '+w+(l>1?'s':''):'Nothing yet';
   return`${top}<h2>Make something new</h2><ul class="shelf">${addSleeve('blog','New A-Side')}${addFlexi}${albums.map(a=>`<li><button data-write="record" data-al="${a.id}">${lp(a)}<strong>${a.name}</strong><span class="meta">New record</span></button></li>`).join('')}</ul>
-<h2>Change what’s here</h2><ul class="desk">${row('Bio','The words next to the car','<button class="btn line" data-bio>Edit</button>')}${albums.map(a=>row(a.name,'Heading, description and tracks',`<button class="btn line" data-tl="edit" data-al="${a.id}" aria-label="Edit ${a.name}">Edit</button>`)).join('')}${row('Credits','Who did what','<button class="btn line" data-credits>Edit</button>')}${row('A-Sides',n(got.posts.length,'A-Side'),'<a class="btn line" href="#a-sides">Open</a>')}${row('B-Sides',n(diary().length,'B-Side'),'<a class="btn line" href="#b-sides">Open</a>')}</ul>
+<h2>Change what’s here</h2><ul class="desk">${row('Bio','The words next to the car','<button class="btn line" data-bio>Edit</button>')}${albums.map(a=>row(a.name,'Heading, description and tracks',`<button class="btn line" data-tl="edit" data-al="${a.id}" aria-label="Edit ${a.name}">Edit</button>`)).join('')}${row('Credits','Who did what','<button class="btn line" data-credits>Edit</button>')}${row('Import','Add a packed file or a backup','<button class="btn line" data-import>Import</button>')}${row('A-Sides',n(got.posts.length,'A-Side'),'<a class="btn line" href="#a-sides">Open</a>')}${row('B-Sides',n(diary().length,'B-Side'),'<a class="btn line" href="#b-sides">Open</a>')}</ul>
 <p style="margin-top:18px">To edit or delete a record, a photo, an A-Side or a B-Side, open it. The buttons are on its page.</p>${desk?'<div class="acts"><button class="btn line" data-desk="backup">Download a backup</button><button class="btn line" data-desk="signout">Sign out</button></div>':''}${end}`},
 credits(){const c=credits();return`<section class="open" style="--c:#f28b9d;--t:#26140c;flex:1"><div class="wrap"><svg class="inner" viewBox="0 0 400 400" aria-hidden="true"><path fill="#26140c" opacity=".18" d="M8 10h392v390H8z"/><path fill="#fff" d="M0 0h392v390H0z"/><path fill="none" stroke="#f9b4c0" stroke-width="3" d="M14 14h364v362H14z"/><circle cx="196" cy="195" r="104" fill="#e9dfd8"/><svg x="96" y="95" width="200" height="200" viewBox="0 0 400 400">${vinyl(200,200,200,'#a8d5ec','Credits')}</svg></svg>
 <div><h1>Credits</h1><dl class="notes">${c.rows.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${c.end?`<p style="margin-top:18px">${esc(c.end)}</p>`:''}<div class="acts"><button class="btn line" data-intro>Play the intro</button>${edit?'<button class="btn line" data-credits>Edit credits</button>':''}</div></div></div></section>`},
@@ -557,6 +563,54 @@ $('c-new').onclick=()=>{cr.push(['','']);creditRows();$('c-a'+(cr.length-1)).foc
 $('c-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('c-save').disabled=true;
   try{await db.doc('tracklists/credits').set({rows:cr.map(([a,b])=>({role:a.trim(),name:b.trim()})).filter(x=>x.role||x.name),end:$('c-end').value.trim()});$('cr').close()}catch(x){$('c-err').textContent=why(x)}
   busy=false;$('c-save').disabled=false};
+/* import: a .zip with data.json (the same lists as a backup, plus files: photo id -> path) and the photos. It only ever adds. */
+let pack=null,packSeen=[];
+const say0=$('i-say').textContent,plural=(l,w)=>l+' '+w+(l==1?'':'s'),andList=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0]||'';
+function packClear(){pack=null;packSeen.splice(0).forEach(u=>URL.revokeObjectURL(u));$('i-file').value='';$('i-l').innerHTML='';$('i-err').textContent='';$('i-say').textContent=say0;$('i-save').hidden=true;$('i-pick').hidden=false;$('i-x').textContent='Cancel'}
+async function unzip(file){
+  const view=async(a,b)=>new DataView(await file.slice(a,b).arrayBuffer()),from=Math.max(0,file.size-65557),end=await view(from,file.size);
+  let e=end.byteLength-22;while(e>=0&&end.getUint32(e,true)!=0x06054b50)e--;if(e<0)throw 0;
+  const at=end.getUint32(e+16,true),dir=await view(at,at+end.getUint32(e+12,true)),list=new Map(),text=new TextDecoder();
+  for(let o=0;o+46<=dir.byteLength&&dir.getUint32(o,true)==0x02014b50;){const n=dir.getUint16(o+28,true);
+    list.set(text.decode(new Uint8Array(dir.buffer,o+46,n)),{how:dir.getUint16(o+10,true),size:dir.getUint32(o+20,true),at:dir.getUint32(o+42,true)});o+=46+n+dir.getUint16(o+30,true)+dir.getUint16(o+32,true)}
+  return async path=>{const x=list.get(path);if(!x)return null;const h=await view(x.at,x.at+30),a=x.at+30+h.getUint16(26,true)+h.getUint16(28,true),b=file.slice(a,a+x.size);
+    if(x.how==0)return b;if(x.how!=8)throw 0;return new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}}
+$('i-file').onchange=async()=>{const f=$('i-file').files[0];if(!f||busy)return;packClear();$('i-n').textContent=f.name;$('i-say').textContent='Looking inside…';
+  try{
+    const open=await unzip(f),j=JSON.parse(await(await open('data.json')).text()),files=j.files&&typeof j.files=='object'?j.files:{};
+    const have={records:got.records,posts:got.posts,photos:got.photos,diary:got.pub,private:got.priv,tracklists:got.lists},fresh={};let old=0;
+    for(const k in have){fresh[k]=(Array.isArray(j[k])?j[k]:[]).filter(x=>x&&/^[A-Za-z0-9-]{1,64}$/.test(x.id)&&x.data&&typeof x.data=='object'&&(!['records','photos'].includes(k)||albums.some(a=>a.id==x.data.album))).filter(x=>!have[k].some(y=>y.id==x.id)||(old++,false))}
+    if(fresh.private.length&&!uid)throw 0;
+    pack={open,files,fresh};
+    const own=new Map(fresh.records.map(x=>[x.id,fresh.photos.filter(p=>p.data.rec==x.id)])),rest=new Map();
+    for(const p of fresh.photos)if(!own.has(p.data.rec)){const k=p.data.rec||p.data.album;rest.set(k,[...(rest.get(k)||[]),p])}
+    const thumb=async id=>{try{const b=id&&files[id]&&await open(files[id]);if(b){const u=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));packSeen.push(u);return`<img alt="" src="${u}">`}}catch{}return'<i></i>'};
+    const line=async(id,name,...bits)=>`<li>${await thumb(id)}<div><strong>${esc(name)}</strong><span>${esc(bits.filter(Boolean).join(', '))}</span></div></li>`,ph=l=>l?plural(l,'photo'):'',alb=id=>albums.find(a=>a.id==id)?.name||'',rows=[];
+    for(const x of fresh.records)rows.push(await line(x.data.cover||own.get(x.id)[0]?.data.asset,x.data.title||'Untitled',alb(x.data.album),day(x.data.date),ph(own.get(x.id).length)));
+    for(const[k,l]of rest){const t=got.records.find(q=>q.id==k);rows.push(await line(l[0].data.asset,(t?t.title:alb(l[0].data.album))+'',t?'More photos for this record':'Loose photos',ph(l.length)))}
+    for(const[k,w]of[['posts','A-Side'],['diary','B-Side'],['private','B-Side, only me']])for(const x of fresh[k]){const p={...x.data,body:String(x.data.body??'')},q=pics(p);rows.push(await line(q[0]?.asset,p.title||bare(p).slice(0,90)||'B-Side',w,day(p.date),ph(q.length)))}
+    for(const x of fresh.tracklists)rows.push(await line('',x.id=='bio'?'Bio':x.id=='credits'?'Credits':alb(x.id)||x.id,'Your saved text'));
+    $('i-l').innerHTML=rows.join('');const was=old?` ${old==1?'One thing is':old+' things are'} already on the site, so ${old==1?'it stays':'they stay'} as ${old==1?'it is':'they are'}.`:'';
+    $('i-say').textContent=rows.length?'This is what will be added.'+was:'There’s nothing new in this file.'+was;
+    $('i-save').hidden=!rows.length;$('i-save').textContent='Add to the site'
+  }catch{pack=null;$('i-say').textContent=say0;$('i-err').textContent='That file can’t be read. Choose the .zip as it was sent, without unpacking it.'}};
+$('i-form').onsubmit=async e=>{e.preventDefault();if(busy||!pack)return;busy=true;$('i-save').disabled=true;$('i-err').textContent='';$('i-pick').hidden=true;
+  const{open,files,fresh}=pack,all=fresh.photos.length+['posts','diary','private'].reduce((n,k)=>n+fresh[k].reduce((m,x)=>m+pics(x.data).length,0),0),lost=[],covers=new Map();let n=0,done=0;
+  const photo=async id=>{$('i-save').textContent=`Adding photo ${++n} of ${all}`;const b=files[id]&&await open(files[id]);if(!b){lost.push(id);return null}
+    const head=new Uint8Array(await b.slice(0,65536).arrayBuffer()),q=await shrink(b),plain=head[0]==255&&head[1]==216&&b.size<9e6&&Math.max(q.w0,q.h0)<=2200&&!new TextDecoder('latin1').decode(head).includes('Exif\0');
+    return{...await send(plain?{...q,blob:new Blob([b],{type:'image/jpeg'})}:q),w:q.w,h:q.h}};
+  try{
+    for(const x of fresh.records){const{cover,...d}=x.data;await db.doc('records/'+x.id).set(d);done++}
+    for(const x of fresh.photos){const u=await photo(x.data.asset);if(!u)continue;const{sm,...d}=x.data;try{await db.doc('photos/'+x.id).set({...d,...u})}catch(z){await drop(u);throw z}done++;covers.set(x.data.asset,u.asset)}
+    for(const x of fresh.records)if(covers.has(x.data.cover))await db.doc('records/'+x.id).set({...x.data,cover:covers.get(x.data.cover)});
+    for(const k of['posts','diary','private'])for(const x of fresh[k]){const mine=[],d={...x.data},l=pics(d);
+      try{for(const p of l){const u=await photo(p.asset);if(u)mine.push({cap:p.cap,n:p.n,...u})}
+        delete d.photos;if(mine.length)d.photos=mine;await(k=='private'?db.collection('data/users/'+uid).doc(x.id):db.doc(k+'/'+x.id)).set(d);done++}catch(z){for(const u of mine)await drop(u);throw z}}
+    for(const x of fresh.tracklists){await db.doc('tracklists/'+x.id).set(x.data);done++}
+    const f=fresh,sum=[[f.records.length,'record'],[f.posts.length,'A-Side'],[f.diary.length+f.private.length,'B-Side'],[all-lost.length,'photo'],[f.tracklists.length,'text']].filter(x=>x[0]).map(x=>plural(...x));
+    $('i-say').textContent=`Done. Added ${andList(sum)}.`+(lost.length?` ${plural(lost.length,'photo')} couldn’t be found in the file.`:'');$('i-save').hidden=true;$('i-x').textContent='Close';pack=null
+  }catch(z){$('i-err').textContent=(z?.code=='quota_exceeded'?'Storage is full. ':z?.code=='signed_out'?'You’ve been signed out. Sign in again, then import the same file. ':'It stopped part of the way. Choose the same file again to add the rest. ')+(done?'What was added so far is on the site.':'Nothing was added.');$('i-save').hidden=true;$('i-pick').hidden=false;$('i-file').value='';$('i-n').textContent='None chosen yet';pack=null}
+  busy=false;$('i-save').disabled=false};
 $('b-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('b-save').disabled=true;
   try{const txt=$('b-txt').value.trim();await db.doc('tracklists/bio').set({txt:txt==bio0?'':txt});$('bio').close()}catch(x){$('b-err').textContent=why(x)}
   busy=false;$('b-save').disabled=false};
@@ -621,6 +675,7 @@ document.addEventListener('click',e=>{
   else if(d.track){track=d.track=='all'||track===d.track?null:d.track;const y=scrollY;render();scrollTo(0,y)}
   else if('bio' in d){$('b-txt').value=bio();$('b-err').textContent='';$('bio').showModal()}
   else if(d.desk)window.claude.desk[d.desk](b);
+  else if('import' in d){packClear();$('i-n').textContent='None chosen yet';$('im').showModal()}
   else if('tl' in d)openTracks(d.al||album().id,d.tl=='new');
   else if('add' in d){$('a-form').reset();$('a-n').textContent='None chosen yet';$('a-err').textContent='';$('a-save').textContent='Upload';$('add').showModal()}
   else if(d.view)openPhoto(+d.view);
@@ -664,7 +719,7 @@ $('p-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('p-
 $('v-del').onclick=()=>{const p=strip[at];ask('Delete this photo?',async()=>{await db.doc('photos/'+p.id).delete();$('view').close();await drop(p)})};
 $('view').addEventListener('close',()=>{const y=scrollY;render();scrollTo(0,y)}); // show changes made while a photo was open
 $('view').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();turn(n)}});
-for(const i of['write','add','ask','tl','cr','bio','pc'])$(i).addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+for(const i of['write','add','ask','tl','cr','bio','pc','im'])$(i).addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 $('k-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{await asking();$('ask').close()}catch(x){$('k-err').textContent='That didn’t delete. Try again.'}busy=false};
 $('w-form').onsubmit=async e=>{
   e.preventDefault();if(busy)return;const{kind,id,was}=editing;
@@ -679,11 +734,11 @@ $('w-form').onsubmit=async e=>{
   catch(x){$('w-err').textContent=why(x)}
   busy=false;$('w-save').disabled=false};
 async function shrink(f){ // re-encoding also drops EXIF location
-  const im=await createImageBitmap(f),k=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  const im=await createImageBitmap(f),k=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas'),w0=im.width,h0=im.height;
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);im.close();
   const jpg=(cv,q)=>new Promise(r=>cv.toBlob(r,'image/jpeg',q)),blob=await jpg(c,.86);if(!blob)throw 0;
   const z=Math.min(1,900/Math.max(c.width,c.height)),t=document.createElement('canvas');t.width=Math.round(c.width*z);t.height=Math.round(c.height*z);const y=t.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,0,0,t.width,t.height);
-  return{blob,mini:z<1?await jpg(t,.8):null,w:c.width,h:c.height}}
+  return{blob,mini:z<1?await jpg(t,.8):null,w:c.width,h:c.height,w0,h0}}
 async function send(s){const u={asset:(await assets.upload(s.blob)).id};if(s.mini)try{u.sm=(await assets.upload(s.mini)).id}catch{}return u}
 $('a-form').onsubmit=async e=>{
   e.preventDefault();if(busy)return;const x=here(),fs=[...$('a-files').files],date=$('a-date').value,cap=$('a-cap').value.trim();

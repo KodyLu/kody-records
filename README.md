@@ -9,7 +9,7 @@ The button asks for `ADMIN_PASSWORD`: choose at least 10 characters. If it doesn
 After deploying, open `/admin` on the site and sign in with the `ADMIN_PASSWORD` you chose. That opens the studio, where you add photos, write, and edit the bio, albums and credits. B-Sides marked "Only me" are never sent to visitors, and neither are the photos in them.
 
 - Texts and photos are kept in a SQLite Durable Object that belongs to the Worker. Deleting the Worker deletes them, so make a backup first.
-- When you're signed in, "Download a backup" in the studio saves a .zip of every photo and text, private B-Sides included. Keep it somewhere safe.
+- When you're signed in, "Download a backup" in the studio saves a .zip of every photo and text, private B-Sides included. Keep it somewhere safe. "Import" in the studio puts it back: it shows what's in the file first, and only adds what isn't on the site yet.
 - To change the password, edit the `ADMIN_PASSWORD` secret in the Worker's settings. Everyone signed in is signed out.
 
 Run it locally: copy `.dev.vars.example` to `.dev.vars`, set a password, then `npm install` and `npm run dev`.

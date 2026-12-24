@@ -55,6 +55,7 @@
         parts.push(pack([[4, 0x04034b50], ...same]), name, new Blob([u]));
         index.push(pack([[4, 0x02014b50], [2, 20], ...same, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]]), name);
         at += 30 + name.length + u.length;
+        return p;
       },
       done() {
         const size = index.reduce((n, x) => n + x.byteLength, 0), n = index.length / 2;
@@ -81,12 +82,13 @@
       if (bio && bio.txt) z.add('Bio.txt', bio.txt + '\n');
       const c = rows('tracklists').find(x => x.id === 'credits');
       if (c) z.add('Credits.txt', (c.rows || []).map(x => `${x.role}: ${x.name}`).join('\n') + `\n\n${c.end || ''}\n`);
-      z.add('data.json', JSON.stringify(j, null, 1));
+      j.files = {}; // photo id -> its place in the .zip, so Import can put it all back
       const lost = []; let n = 0;
       for (const [path, id] of jobs) {
         b.textContent = `Packing photo ${++n} of ${jobs.length}`;
-        try { const r = await fetch('/_blob/' + id); if (!r.ok) throw 0; z.add(path, await r.arrayBuffer()); } catch { lost.push(path); }
+        try { const r = await fetch('/_blob/' + id); if (!r.ok) throw 0; j.files[id] = z.add(path, await r.arrayBuffer()); } catch { lost.push(path); }
       }
+      z.add('data.json', JSON.stringify(j, null, 1));
       if (lost.length) z.add('MISSING PHOTOS.txt', 'These photos could not be downloaded this time:\n' + lost.join('\n') + '\n');
       const a = document.createElement('a'), d = new Date();
       a.href = URL.createObjectURL(z.done()); a.download = `kody-records ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.zip`;
