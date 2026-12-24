@@ -1,0 +1,103 @@
+// Gives the page its storage: the same small interface it was written against, backed by this site's own /api.
+{
+  let all = null, subs = [];
+  const call = async (path, method = 'GET', body) => {
+    const r = await fetch('/api/' + path, { method, body });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw { code: j.error || 'unavailable' };
+    return j;
+  };
+  const load = call('all').then(j => (all = j));
+  load.catch(() => {});
+  const key = p => p.startsWith('data/users/') ? 'private' : p;
+  const snap = k => ({ docs: all[k].map(x => ({ id: x.id, data: () => x.data })), metadata: { fromCache: false } });
+  const tell = k => subs.filter(s => s.k === k).forEach(s => s.next(snap(k)));
+  const doc = (k, id) => ({
+    async set(data) { await call(`doc/${k}/${id}`, 'PUT', JSON.stringify(data)); all[k] = [...all[k].filter(x => x.id !== id), { id, data }]; tell(k); },
+    async delete() { await call(`doc/${k}/${id}`, 'DELETE'); all[k] = all[k].filter(x => x.id !== id); tell(k); },
+  });
+  const collection = p => {
+    const k = key(p);
+    return {
+      doc: id => doc(k, id),
+      add: data => doc(k, crypto.randomUUID()).set(data),
+      onSnapshot(next, fail) { load.then(() => { subs.push({ k, next }); next(snap(k)); }, fail); },
+    };
+  };
+  const owner = () => load.then(j => j.owner, () => false);
+  const kit = {
+    db: { collection, doc: p => { const i = p.lastIndexOf('/'); return doc(key(p.slice(0, i)), p.slice(i + 1)); } },
+    user: { canEdit: owner, id: async () => (await owner()) ? 'owner' : null },
+    assets: { upload: blob => call('photo', 'POST', blob), delete: id => call('photo/' + id, 'DELETE') },
+  };
+  window.claude = { use: async name => kit[name] || null };
+
+  // The studio page's own buttons, and the way in from the footer.
+  window.claude.desk = {
+    backup: b => { if (!b.busy) backup(b); },
+    signout: async () => { await call('logout', 'POST').catch(() => {}); location.href = '/'; },
+  };
+  addEventListener('DOMContentLoaded', async () => {
+    const a = document.createElement('a'), mine = await owner();
+    a.href = mine ? '#studio' : '/login'; a.textContent = mine ? 'Studio' : 'Owner sign in';
+    document.querySelector('footer .wrap').append(a);
+  });
+
+  // ---------- backup: every photo at full size, every text as a .txt file, and data.json with the lot ----------
+  const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc = u => { let c = ~0; for (let i = 0; i < u.length; i++) c = table[(c ^ u[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
+  function zip() {
+    const parts = [], index = [], text = new TextEncoder(), used = new Set(); let at = 0;
+    const now = new Date(), stamp = [now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1, now.getFullYear() - 1980 << 9 | now.getMonth() + 1 << 5 | now.getDate()];
+    const pack = list => { const v = new DataView(new ArrayBuffer(list.reduce((n, [s]) => n + s, 0))); let o = 0; for (const [s, x] of list) { s === 2 ? v.setUint16(o, x, true) : v.setUint32(o, x, true); o += s; } return v.buffer; };
+    return {
+      add(path, data) {
+        const dot = path.lastIndexOf('.'); let p = path;
+        for (let i = 2; used.has(p.toLowerCase()); i++) p = path.slice(0, dot) + ' ' + i + path.slice(dot);
+        used.add(p.toLowerCase());
+        const u = typeof data === 'string' ? text.encode(data) : new Uint8Array(data), name = text.encode(p);
+        const same = [[2, 20], [2, 0x800], [2, 0], [2, stamp[0]], [2, stamp[1]], [4, crc(u)], [4, u.length], [4, u.length], [2, name.length], [2, 0]];
+        parts.push(pack([[4, 0x04034b50], ...same]), name, new Blob([u]));
+        index.push(pack([[4, 0x02014b50], [2, 20], ...same, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]]), name);
+        at += 30 + name.length + u.length;
+      },
+      done() {
+        const size = index.reduce((n, x) => n + x.byteLength, 0), n = index.length / 2;
+        return new Blob([...parts, ...index, pack([[4, 0x06054b50], [2, 0], [2, 0], [2, n], [2, n], [4, size], [4, at], [2, 0]])], { type: 'application/zip' });
+      },
+    };
+  }
+  const safe = t => String(t || '').replace(/[\u0000-\u001f\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '') || 'Untitled';
+  async function backup(b) {
+    b.busy = true;
+    try {
+      const j = await call('all'), z = zip(), jobs = [], rows = k => j[k].map(x => ({ ...x.data, id: x.id }));
+      const page = (p, more = []) => [p.title, p.date, p.place && p.place.name, ...more, '', p.body].filter(x => x !== undefined && x !== null && x !== false).join('\n') + '\n';
+      const recs = new Map(rows('records').map(x => [x.id, x]));
+      const folder = x => `Albums/${safe(x.album)}/${safe([x.date, x.title].filter(Boolean).join(' '))} (${x.id.slice(-4)})`;
+      for (const x of recs.values()) z.add(folder(x) + '/about.txt', page(x));
+      for (const p of rows('photos')) jobs.push([(recs.has(p.rec) ? folder(recs.get(p.rec)) : `Albums/${safe(p.album)}/Loose photos`) + `/${safe([p.date, p.cap].filter(Boolean).join(' ') || 'photo')}.jpg`, p.asset]);
+      for (const [k, dir] of [['posts', 'A-Sides'], ['diary', 'B-Sides'], ['private', 'B-Sides, only me']]) for (const p of rows(k)) {
+        const name = `${dir}/${safe([p.date, p.title || p.body].filter(Boolean).join(' '))}`;
+        z.add(name + '.txt', page(p));
+        for (const q of p.photos || []) jobs.push([`${name}, photo ${q.n}.jpg`, q.asset]);
+      }
+      const bio = rows('tracklists').find(x => x.id === 'bio');
+      if (bio && bio.txt) z.add('Bio.txt', bio.txt + '\n');
+      const c = rows('tracklists').find(x => x.id === 'credits');
+      if (c) z.add('Credits.txt', (c.rows || []).map(x => `${x.role}: ${x.name}`).join('\n') + `\n\n${c.end || ''}\n`);
+      z.add('data.json', JSON.stringify(j, null, 1));
+      const lost = []; let n = 0;
+      for (const [path, id] of jobs) {
+        b.textContent = `Packing photo ${++n} of ${jobs.length}`;
+        try { const r = await fetch('/_blob/' + id); if (!r.ok) throw 0; z.add(path, await r.arrayBuffer()); } catch { lost.push(path); }
+      }
+      if (lost.length) z.add('MISSING PHOTOS.txt', 'These photos could not be downloaded this time:\n' + lost.join('\n') + '\n');
+      const a = document.createElement('a'), d = new Date();
+      a.href = URL.createObjectURL(z.done()); a.download = `kody-records ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.zip`;
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      b.textContent = lost.length ? `Backed up, but ${lost.length} photo${lost.length > 1 ? 's' : ''} missing. Try again` : 'Backed up. Download another';
+    } catch { b.textContent = 'Backup didn’t finish. Try again'; }
+    b.busy = false;
+  }
+}
