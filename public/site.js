@@ -1,5 +1,8 @@
 // Gives the page its storage: the same small interface it was written against, backed by this site's own /api.
 {
+  // Editing happens at /admin only. Everywhere else the page is the visitor's, even for a signed-in owner.
+  const editing = location.pathname === '/admin';
+  if (editing && !location.hash) history.replaceState(null, '', '#studio');
   let all = null, subs = [];
   const call = async (path, method = 'GET', body) => {
     const r = await fetch('/api/' + path, { method, body });
@@ -7,7 +10,7 @@
     if (!r.ok) throw { code: j.error || 'unavailable' };
     return j;
   };
-  const load = call('all').then(j => (all = j));
+  const load = call(editing ? 'all?edit' : 'all').then(j => (all = j));
   load.catch(() => {});
   const key = p => p.startsWith('data/users/') ? 'private' : p;
   const snap = k => ({ docs: all[k].map(x => ({ id: x.id, data: () => x.data })), metadata: { fromCache: false } });
@@ -32,8 +35,9 @@
   };
   window.claude = { use: async name => kit[name] || null };
 
-  // The studio page's own buttons. Nothing on the site links to the studio: the owner types /admin.
+  // The studio page's own buttons, and the way out of editing. Nothing on the visitors' site links to the studio: the owner types /admin.
   window.claude.desk = {
+    done: () => { location.href = '/' + (location.hash === '#studio' ? '' : location.hash); },
     backup: b => { if (!b.busy) backup(b); },
     signout: async () => { await call('logout', 'POST').catch(() => {}); location.href = '/'; },
   };
@@ -67,7 +71,7 @@
   async function backup(b) {
     b.busy = true;
     try {
-      const j = await call('all'), z = zip(), jobs = [], rows = k => j[k].map(x => ({ ...x.data, id: x.id }));
+      const j = await call('all?edit'), z = zip(), jobs = [], rows = k => j[k].map(x => ({ ...x.data, id: x.id }));
       const page = (p, more = []) => [p.title, p.date, p.place && p.place.name, ...more, '', p.body].filter(x => x !== undefined && x !== null && x !== false).join('\n') + '\n';
       const recs = new Map(rows('records').map(x => [x.id, x]));
       const folder = x => `Albums/${safe(x.album)}/${safe([x.date, x.title].filter(Boolean).join(' '))} (${x.id.slice(-4)})`;

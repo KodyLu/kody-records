@@ -78,8 +78,10 @@ async function api(req, env, url) {
 
   const owner = await isOwner(req, env);
   if (path === 'all' && !write) {
-    const found = await rows(env, `SELECT list, id, data FROM docs${owner ? '' : " WHERE list <> 'private'"}`);
-    const out = { owner, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [] };
+    // Only the editing page asks for the owner's view. The site itself gets what every visitor gets, whoever is signed in.
+    const mine = owner && url.searchParams.has('edit');
+    const found = await rows(env, `SELECT list, id, data FROM docs${mine ? '' : " WHERE list <> 'private'"}`);
+    const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [] };
     for (const r of found) out[r.list]?.push({ id: r.id, data: JSON.parse(r.data) });
     return json(out);
   }
@@ -132,8 +134,14 @@ export default {
       if (url.pathname === '/') return home(req, env, url);
       const m = url.pathname.match(/^\/_blob\/([0-9a-f-]{36})$/);
       if (m && req.method === 'GET') return await photo(req, env, m[1]);
-      // The address to remember: straight to the studio, or to the sign-in page first.
-      if (/^\/(admin|studio)\/?$/i.test(url.pathname) && req.method === 'GET') return new Response(null, { status: 302, headers: { location: await isOwner(req, env) ? '/#studio' : '/login', 'cache-control': 'no-store' } });
+      // The one address where the site can be edited: the same page, for the signed-in owner only.
+      if (/^\/(admin|studio)\/?$/i.test(url.pathname) && req.method === 'GET') {
+        const to = !await isOwner(req, env) ? '/login' : url.pathname === '/admin' ? '' : '/admin';
+        if (to) return new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store' } });
+        const found = await env.ASSETS.fetch(new Request(url.origin + '/')), page = new Response(found.body, found);
+        page.headers.set('cache-control', 'no-store'); page.headers.delete('etag'); page.headers.set('x-robots-tag', 'noindex');
+        return page;
+      }
       // A mistyped page address goes home.
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(url.origin + '/', 302);
       return new Response('Not found', { status: 404 });

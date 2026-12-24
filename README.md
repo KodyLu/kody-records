@@ -6,7 +6,7 @@ A personal site filed like a record collection: four photo albums, A-Sides (long
 
 The button asks for `ADMIN_PASSWORD`: choose at least 10 characters. If it doesn't ask, add it after the first deploy, in the Worker's Settings, Variables and Secrets, as a secret.
 
-After deploying, open `/admin` on the site and sign in with the `ADMIN_PASSWORD` you chose. That opens the studio, where you add photos, write, and edit the bio, albums and credits. B-Sides marked "Only me" are never sent to visitors, and neither are the photos in them.
+After deploying, open `/admin` on the site and sign in with the `ADMIN_PASSWORD` you chose. That opens the studio, where you add photos, write, and edit the bio, albums and credits. Editing only happens at `/admin`: the site itself always looks the way visitors see it, even while you're signed in. "Done" in the bar at the top takes you back to it. B-Sides marked "Only me" are never sent to visitors, and neither are the photos in them.
 
 - Texts and photos are kept in a SQLite Durable Object that belongs to the Worker. Deleting the Worker deletes them, so make a backup first.
 - When you're signed in, "Download a backup" in the studio saves a .zip of every photo and text, private B-Sides included. Keep it somewhere safe. "Import" in the studio puts it back: it shows what's in the file first, and only adds what isn't on the site yet.

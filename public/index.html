@@ -32,6 +32,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .wrap{max-width:1240px;margin:0 auto;width:100%}
 header :focus-visible,footer :focus-visible{outline-color:currentColor}
+.ed{position:sticky;top:0;z-index:20;background:#a8d5ec;color:#26140c;padding:6px var(--g);padding-top:max(6px,env(safe-area-inset-top))}.ed .wrap{display:flex;align-items:center;gap:20px}.ed strong{margin-right:auto}.ed a{display:flex;align-items:center;min-height:44px;font-weight:700;color:inherit}
 header{color:var(--hdt);background:var(--hd);padding:10px var(--g)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}
 header a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700}
@@ -771,7 +772,7 @@ render();intro();
   const slow=setTimeout(()=>{if(state=='wait'){state='slow';render()}},10000);
   const[d,u]=await Promise.all([use('db'),use('user')]);
   if(!d){clearTimeout(slow);state='off';render();return}
-  db=d;edit=!!(await u?.canEdit?.());uid=await u?.id?.()??null;if(edit){assets=await use('assets');/* the deployed site has /admin instead */if(!window.claude.desk)$('menu-l').insertAdjacentHTML('beforeend','<li><a href="#studio" style="--h:#a8d5ec">Studio<span>Only you</span></a></li>')}
+  db=d;edit=!!(await u?.canEdit?.());uid=await u?.id?.()??null;if(edit){assets=await use('assets');/* the deployed site has /admin instead */if(window.claude.desk)document.body.insertAdjacentHTML('afterbegin','<div class="ed" role="region" aria-label="Editing"><div class="wrap"><strong>Editing</strong><a href="#studio">Studio</a><button class="btn" data-desk="done">Done</button></div></div>');else $('menu-l').insertAdjacentHTML('beforeend','<li><a href="#studio" style="--h:#a8d5ec">Studio<span>Only you</span></a></li>')}
   const need=new Set(['lists','records','posts','photos','pub',...(edit&&uid?['priv']:[])]);
   const sub=(k,q)=>q.onSnapshot(s=>{got[k]=s.docs.map(x=>({...x.data(),id:x.id,...(k=='priv'?{priv:true}:{})})).map(p=>({...p,body:String(p.body??''),date:String(p.date??'')})).sort(byDate);
     if(k=='lists')for(const a of albums){const x=got.lists.find(l=>l.id==a.id);Object.assign(a,a.first,x&&Array.isArray(x.tracks)?{tracks:x.tracks.map(t=>({id:String(t.id),name:String(t.name)})),about:x.about||'',txt:x.txt||'',en:x.en||''}:{})}
