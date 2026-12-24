@@ -57,7 +57,7 @@ function network(ip) {
 }
 
 async function login(req, env, url) {
-  if (!ready(env)) return json({ error: 'not_set_up' }, 503);
+  if (!ready(env)) return json({ error: env.ADMIN_PASSWORD ? 'too_short' : 'not_set_up' }, 503);
   const ip = network(req.headers.get('cf-connecting-ip') || 'local'), now = Math.floor(Date.now() / 1000);
   // Count the attempt first, so parallel guesses can't slip past the limits: 10 per network and 200 in all, every 15 minutes.
   const count = async who => (await rows(env, `INSERT INTO tries (ip, n, since) VALUES (?1, 1, ?2) ON CONFLICT (ip) DO UPDATE SET
