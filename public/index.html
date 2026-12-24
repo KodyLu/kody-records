@@ -437,7 +437,7 @@ const bio=()=>String(got.lists.find(l=>l.id=='bio')?.txt||'').trim()||bio0;
 const pages={
 studio(){
   const top='<section class="top" style="background:#f28b9d"><div class="wrap"><h1>The studio</h1></div></section><section class="page"><div class="wrap">',end='</div></section>',desk=window.claude?.desk;
-  if(!edit)return top+(state=='wait'?'<p>Dropping the needle…</p>':none('This room is for Kody. NASA has asked for a key too.')+(desk?'<a class="btn" href="/login">Owner sign in</a>':'<a class="btn" href="#home">Back to the records</a>'))+end;
+  if(!edit)return top+(state=='wait'?'<p>Dropping the needle…</p>':none('This room is for Kody. NASA has asked for a key too.')+'<a class="btn" href="#home">Back to the records</a>')+end;
   const row=(n,t,b)=>`<li><div><strong>${n}</strong><span>${t}</span></div>${b}</li>`,n=(l,w)=>l?l+' '+w+(l>1?'s':''):'Nothing yet';
   return`${top}<h2>Make something new</h2><ul class="shelf">${addSleeve('blog','New A-Side')}${addFlexi}${albums.map(a=>`<li><button data-write="record" data-al="${a.id}">${lp(a)}<strong>${a.name}</strong><span class="meta">New record</span></button></li>`).join('')}</ul>
 <h2>Change what’s here</h2><ul class="desk">${row('Bio','The words next to the car','<button class="btn line" data-bio>Edit</button>')}${albums.map(a=>row(a.name,'Heading, description and tracks',`<button class="btn line" data-tl="edit" data-al="${a.id}" aria-label="Edit ${a.name}">Edit</button>`)).join('')}${row('Credits','Who did what','<button class="btn line" data-credits>Edit</button>')}${row('A-Sides',n(got.posts.length,'A-Side'),'<a class="btn line" href="#a-sides">Open</a>')}${row('B-Sides',n(diary().length,'B-Side'),'<a class="btn line" href="#b-sides">Open</a>')}</ul>
@@ -716,7 +716,7 @@ render();intro();
   const slow=setTimeout(()=>{if(state=='wait'){state='slow';render()}},10000);
   const[d,u]=await Promise.all([use('db'),use('user')]);
   if(!d){clearTimeout(slow);state='off';render();return}
-  db=d;edit=!!(await u?.canEdit?.());uid=await u?.id?.()??null;if(edit){assets=await use('assets');$('menu-l').insertAdjacentHTML('beforeend','<li><a href="#studio" style="--h:#a8d5ec">Studio<span>Only you</span></a></li>')}
+  db=d;edit=!!(await u?.canEdit?.());uid=await u?.id?.()??null;if(edit){assets=await use('assets');/* the deployed site has /admin instead */if(!window.claude.desk)$('menu-l').insertAdjacentHTML('beforeend','<li><a href="#studio" style="--h:#a8d5ec">Studio<span>Only you</span></a></li>')}
   const need=new Set(['lists','records','posts','photos','pub',...(edit&&uid?['priv']:[])]);
   const sub=(k,q)=>q.onSnapshot(s=>{got[k]=s.docs.map(x=>({...x.data(),id:x.id,...(k=='priv'?{priv:true}:{})})).map(p=>({...p,body:String(p.body??''),date:String(p.date??'')})).sort(byDate);
     if(k=='lists')for(const a of albums){const x=got.lists.find(l=>l.id==a.id);Object.assign(a,a.first,x&&Array.isArray(x.tracks)?{tracks:x.tracks.map(t=>({id:String(t.id),name:String(t.name)})),about:x.about||'',txt:x.txt||'',en:x.en||''}:{})}

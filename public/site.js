@@ -32,16 +32,11 @@
   };
   window.claude = { use: async name => kit[name] || null };
 
-  // The studio page's own buttons, and the way in from the footer.
+  // The studio page's own buttons. Nothing on the site links to the studio: the owner types /admin.
   window.claude.desk = {
     backup: b => { if (!b.busy) backup(b); },
     signout: async () => { await call('logout', 'POST').catch(() => {}); location.href = '/'; },
   };
-  addEventListener('DOMContentLoaded', async () => {
-    const a = document.createElement('a'), mine = await owner();
-    a.href = mine ? '#studio' : '/login'; a.textContent = mine ? 'Studio' : 'Owner sign in';
-    document.querySelector('footer .wrap').append(a);
-  });
 
   // ---------- backup: every photo at full size, every text as a .txt file, and data.json with the lot ----------
   const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
