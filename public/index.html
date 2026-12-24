@@ -73,7 +73,7 @@ main{flex:1;display:flex;flex-direction:column}
 .belt h2{white-space:nowrap;font-size:clamp(22px,2.6vw,32px);margin:2px 0 6px}
 .me{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--me)}
 .disc{position:relative;width:clamp(190px,20vw,250px);aspect-ratio:1;margin-bottom:22px}
-.disc i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 8%,#fff3 12%,#fff0 17% 50%,#fff3 60%,#fff0 66%),repeating-radial-gradient(#1b1716 0 2px,#322a27 3px 4px);animation:spin 6s linear infinite paused}.moving+div .disc i{animation-play-state:running}
+.disc i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 8%,#fff3 12%,#fff0 17% 50%,#fff3 60%,#fff0 66%),repeating-radial-gradient(#1b1716 0 2px,#322a27 3px 4px)}.me .disc{animation:spin 6s linear infinite paused}.moving+div .disc{animation-play-state:running}
 .disc img{position:absolute;inset:13%;width:74%;height:74%;border-radius:50%}
 .road{margin:0;position:relative;background:#8cc6e4}.road svg{width:100%;height:100%}
 .road button{position:absolute;right:14px;bottom:14px;min-height:44px;padding:0 18px;border:2px solid #fff;border-radius:99px;background:#26140c;color:#fff;font-weight:700;cursor:pointer}.road :focus-visible{outline-color:#fff}
@@ -146,7 +146,7 @@ main{flex:1;display:flex;flex-direction:column}
 .turn a{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700}.turn svg{width:20px;flex:none}
 .contact{background:var(--mail);padding:clamp(36px,6vw,84px) var(--g)}
 .contact .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px}
-.contact .lp0 svg{display:block;width:100%;transition:transform .6s}.contact .lp0:hover svg{transform:rotate(30deg)}.contact .lp0{border-radius:50%;width:210px;flex:none;margin:-24px 0}.contact .addr{font:400 clamp(30px,6.4vw,80px)/1.1 var(--d);text-decoration-thickness:4px;text-underline-offset:10px}
+.contact .lp0 svg{display:block;width:100%;transition:transform .6s}.contact .lp0:hover svg{transform:rotate(30deg)}.contact .lp0{border-radius:50%;width:210px;flex:none;margin:-24px 0}@media(max-width:760px){.contact .lp0{margin:0}}.contact .addr{font:400 clamp(30px,6.4vw,80px)/1.1 var(--d);text-decoration-thickness:4px;text-underline-offset:10px}
 .contact p{margin-top:12px}
 .file{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:400}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%}.file:focus-within .btn{outline:3px solid var(--ink);outline-offset:3px}
@@ -205,7 +205,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}
 footer strong{font:400 22px var(--d);margin-right:auto}footer a{min-height:44px;display:flex;align-items:center;font-weight:700}
 @media(max-width:760px){.open .wrap,.flip .wrap,.me{grid-template-columns:minmax(0,1fr)}.rec{max-width:300px;margin:auto}.open .lp{max-width:400px}}
 @media(max-width:480px){#view{width:100vw;max-width:none;height:100dvh;max-height:none}#view .cap p{flex-basis:100%}.belt{--w:min(58vw,50vh);padding-inline:calc(50% - var(--w)*.55)}.belt a{width:calc(var(--w)*1.1);padding-inline:calc(var(--w)*.05)}.crate .arrows{display:none}}
-@media(prefers-reduced-motion:reduce){.road *,.disc i{animation:none!important}.road button{display:none}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.road *,.me .disc{animation:none!important}.road button{display:none}*{transition:none!important}}
 </style></head><body>
 <header><div class="wrap"><a class="logo" href="#home"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 15a15 15 0 1 0 30 0a15 15 0 1 0-30 0zM9 15a6 6 0 1 1 12 0a6 6 0 1 1-12 0z"/><circle cx="15" cy="15" r="1.8" fill="currentColor"/></svg>Kody Records</a>
 <button id="menu-b" aria-haspopup="dialog">Menu<svg viewBox="0 0 26 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3.4" d="M0 3h26M0 10h26M0 17h26"/></svg></button></div></header>
@@ -612,7 +612,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if('close' in d){if(!busy)b.closest('dialog').close()}
   else if(d.go)slide(cur+ +d.go);
-  else if('copy' in d)navigator.clipboard.writeText('me@kody.lu').then(()=>b.textContent='Copied. Say hi!',()=>b.textContent='Select the address to copy it');
+  else if('copy' in d){const say=t=>{b.style.width=b.offsetWidth+'px';b.textContent=t;clearTimeout(b.t);b.t=setTimeout(()=>{b.textContent='Copy email';b.style.width=''},2200)};navigator.clipboard.writeText('me@kody.lu').then(()=>say('Copied'),()=>{getSelection().selectAllChildren(main.querySelector('.addr'));say('Selected')})}
   else if('intro' in d)intro(true);
   else if('credits' in d)openCredits();
   else if('flip' in d){side=side=='a'?'b':'a';$('flip').dataset.side=side;const was=b.closest('.side');$('flip').querySelectorAll('.side').forEach(x=>x.inert=x.dataset.s!=side);if(was)$('flip').querySelector(`[data-s=${side}] [data-flip]`).focus({preventScroll:true})}
