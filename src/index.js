@@ -1,5 +1,5 @@
 // Kody Records on Cloudflare Workers.
-// Pages come from /public. Posts, diary entries and photo details live in one small SQLite store (a Durable Object); photo files live in KV.
+// Pages come from /public. Everything the owner adds, photo files included, lives in one SQLite store (a Durable Object), so a deploy has nothing else to set up.
 // One owner, one password (the ADMIN_PASSWORD secret). Private diary entries only ever leave the server for the owner.
 
 import { DurableObject } from 'cloudflare:workers';
@@ -37,10 +37,16 @@ export class Store extends DurableObject {
     super(ctx, env);
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS docs (list TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (list, id))');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS tries (ip TEXT PRIMARY KEY, n INTEGER NOT NULL, since INTEGER NOT NULL)');
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS files (id TEXT NOT NULL, part INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (id, part))');
   }
   rows(sql, ...values) { return this.ctx.storage.sql.exec(sql, ...values).toArray(); }
+  // A row holds at most 2 MB, so a photo is kept in 1 MB parts. One call is one transaction: a photo is saved whole or not at all.
+  save(id, file) {
+    for (let at = 0, part = 0; at < file.byteLength; at += 1e6, part++) this.ctx.storage.sql.exec('INSERT INTO files (id, part, data) VALUES (?, ?, ?)', id, part, file.slice(at, at + 1e6));
+  }
 }
-const rows = (env, sql, ...values) => env.STORE.get(env.STORE.idFromName('kody-records')).rows(sql, ...values);
+const store = env => env.STORE.get(env.STORE.idFromName('kody-records'));
+const rows = (env, sql, ...values) => store(env).rows(sql, ...values);
 
 // One home or phone line owns a whole IPv6 /64, so its addresses count as one.
 function network(ip) {
@@ -84,11 +90,11 @@ async function api(req, env, url) {
     const file = await req.arrayBuffer(), top = new Uint8Array(file.slice(0, 3));
     if (file.byteLength > 10e6 || top[0] !== 0xff || top[1] !== 0xd8 || top[2] !== 0xff) return json({ error: 'not_a_jpeg' }, 400);
     const id = crypto.randomUUID();
-    await env.PHOTOS.put(id, file);
+    await store(env).save(id, file);
     return json({ id });
   }
   let m = path.match(/^photo\/([0-9a-f-]{36})$/);
-  if (m && req.method === 'DELETE') { await env.PHOTOS.delete(m[1]); return json({ ok: true }); }
+  if (m && req.method === 'DELETE') { await rows(env, 'DELETE FROM files WHERE id = ?', m[1]); return json({ ok: true }); }
 
   m = path.match(/^doc\/([a-z]+)\/([A-Za-z0-9-]{1,64})$/);
   if (m && LISTS.includes(m[1])) {
@@ -107,9 +113,9 @@ async function api(req, env, url) {
 // A photo is public once something public uses it. Any other photo, such as one in a private diary entry, is only for the owner.
 async function photo(req, env, id) {
   const open = (await rows(env, "SELECT 1 FROM docs WHERE list <> 'private' AND instr(data, ?) LIMIT 1", id)).length > 0;
-  const file = (open || await isOwner(req, env)) && await env.PHOTOS.get(id, 'stream');
-  if (!file) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
-  return new Response(file, { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=86400' : 'private, no-store' } });
+  const parts = open || await isOwner(req, env) ? await rows(env, 'SELECT data FROM files WHERE id = ? ORDER BY part', id) : [];
+  if (!parts.length) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+  return new Response(new Blob(parts.map(x => x.data)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=86400' : 'private, no-store' } });
 }
 
 // Link previews need the picture's full address, and only a request knows the site's own domain.

@@ -6,8 +6,7 @@
   "devDependencies": { "wrangler": "^4.177.0" },
   "cloudflare": {
     "bindings": {
-      "ADMIN_PASSWORD": { "description": "The password you sign in with to add photos and write. Choose your own, at least 10 characters." },
-      "PHOTOS": { "description": "Holds the photo files." }
+      "ADMIN_PASSWORD": { "description": "The password you sign in with to add photos and write. Choose your own, at least 10 characters." }
     }
   }
 }

@@ -6,7 +6,5 @@
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/"] },
   "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
-  // No id on purpose: the first deploy creates this and later deploys keep using it.
-  "kv_namespaces": [{ "binding": "PHOTOS" }],
   "observability": { "enabled": true }
 }
