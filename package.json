@@ -7,7 +7,6 @@
   "cloudflare": {
     "bindings": {
       "ADMIN_PASSWORD": { "description": "The password you sign in with to add photos and write. Choose your own, at least 10 characters." },
-      "DB": { "description": "Holds A-Sides, B-Sides and photo details." },
       "PHOTOS": { "description": "Holds the photo files." }
     }
   }

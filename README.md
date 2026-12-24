@@ -6,7 +6,7 @@ To deploy: in Cloudflare, make a Worker from this repository, keep the name `kod
 
 After deploying, open `/admin` on the site and sign in with the `ADMIN_PASSWORD` you chose. That opens the studio, where you add photos, write, and edit the bio, albums and credits. B-Sides marked "Only me" are never sent to visitors, and neither are the photos in them.
 
-- A-Sides, B-Sides and photo details are kept in Cloudflare D1.
+- A-Sides, B-Sides and photo details are kept in a SQLite Durable Object.
 - Photo files are kept in Workers KV.
 - When you're signed in, "Download a backup" in the studio saves a .zip of every photo and text, private B-Sides included. Keep it somewhere safe.
 - To change the password, edit the `ADMIN_PASSWORD` secret in the Worker's settings. Everyone signed in is signed out.
