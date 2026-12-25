@@ -305,7 +305,7 @@ const sleeve = (id, alt) => ({ img: `/cards/${id}.jpg${ART}`, w: 1200, h: 630, a
 // The small copy (900 pixels at most) keeps the picture under the size WhatsApp accepts.
 function cover(x, title) {
   const w = +x.w || 1, h = +x.h || 1, k = x.sm ? Math.min(1, 900 / Math.max(w, h)) : 1;
-  return { img: '/_blob/' + (x.sm || x.asset), w: Math.round(w * k), h: Math.round(h * k), alt: x.cap || title };
+  return { img: '/_blob/' + (x.sm || x.asset), w: Math.round(w * k), h: Math.round(h * k), alt: x.alt || x.cap || title };
 }
 
 // What one address shows when it is shared. null: no such page. missing: the page exists, but the record is gone.

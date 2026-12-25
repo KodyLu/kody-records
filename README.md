@@ -12,6 +12,10 @@ After deploying, open `/admin` on the site and sign in with the `ADMIN_PASSWORD`
 
 The Crate (`/crate`) holds everything in one box, newest at the front, with the album covers at the back. Drag a sleeve down, scroll, or use the arrow keys to flick through, and tap the front one to open it. "NASA picks" opens something at random and sticks her reason to the sleeve; the reasons are in `reasons` in `public/index.html`.
 
+Any photo can have a description of what is in it, up to 300 characters. It never shows on the page: screen readers read it out, search engines use it, and it goes with the picture when a link is shared. Without one, the caption is used. Fill it in under "Edit" on an album photo, or next to the photo when you write an A-Side, a B-Side or a tour stop. Backups and Import keep it.
+
+While there are no A-Sides or no B-Sides, a small drawing takes their place, on the front page and on their own page. It goes when the first one is published. Both are in `idles` in `public/index.html`.
+
 The sleeve of a record or an A-Side turns over. The back shows the date, and whatever you fill in under "Back of the sleeve" when you edit it: where, who with, and one line. Without a line, a record shows its album's tagline and an A-Side its title. Each record, A-Side and B-Side has a Share button, and links to the ones before and after it.
 
 Everything has a catalogue number, given in the order it was added: `KD–004–01` for the first record in the fourth album, `KD–A01` for A-Sides, `KD–B01` for B-Sides. New things never change old numbers, but deleting one moves the later ones up. Private B-Sides have no number, so visitors can't notice a gap. An A-Side also shows how long it takes to read, written like the length of a song.
