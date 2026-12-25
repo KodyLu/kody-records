@@ -3,12 +3,14 @@
 // One owner, one password (the ADMIN_PASSWORD secret). Private diary entries only ever leave the server for the owner.
 // Visitors can do three things: post a letter, which waits in 'inbox' until the owner moves it to 'letters'; send a drawn record label, which waits in 'demos' until
 // the owner moves it to 'bootlegs'; and give NASA a treat, which adds one to a number.
+// Apart from that, the site writes down each visit for the owner: see "the visitors' log".
 
 import { DurableObject } from 'cloudflare:workers';
 
 const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox', 'bootlegs', 'demos'];
 const HIDDEN = "('private', 'inbox', 'demos')"; // lists that only the owner may read
 const DAY = 86400, STAY = 30 * DAY;
+const KEPT = 90; // days a visit stays in the visitors' log
 const QUIET = 10 * 60e3, AGAIN = 60 * 60e3; // milliseconds: between two emails about letters, and before trying again when one couldn't be sent
 const enc = new TextEncoder();
 
@@ -53,6 +55,8 @@ export class Store extends DurableObject {
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS docs (list TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (list, id))');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS tries (ip TEXT PRIMARY KEY, n INTEGER NOT NULL, since INTEGER NOT NULL)');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS files (id TEXT NOT NULL, part INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (id, part))');
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS visits (id TEXT PRIMARY KEY, at INTEGER NOT NULL, data TEXT NOT NULL, pages TEXT NOT NULL)');
+    ctx.storage.sql.exec('CREATE INDEX IF NOT EXISTS visits_at ON visits (at)');
   }
   rows(sql, ...values) { return this.ctx.storage.sql.exec(sql, ...values).toArray(); }
   // How often one network may do something in a day. Turned-away requests write nothing, and old rows, addresses included, go after a day.
@@ -90,6 +94,29 @@ export class Store extends DurableObject {
       console.error('No email about new letters:', e.code || '', e);
       await this.ctx.storage.setAlarm(Date.now() + AGAIN);
     }
+  }
+  // Adds a page to a visit, or starts a new one. Addresses are only counted in memory, to stop a flood, and never stored.
+  visit(net, id, data, page) {
+    const now = Date.now();
+    if (!this.hour || now - this.hour.from > 3600e3) this.hour = { from: now, n: new Map() };
+    const once = (who, most) => { const n = (this.hour.n.get(who) || 0) + 1; this.hour.n.set(who, n); return n <= most; };
+    if (!once(net, 300)) return;
+    const was = this.rows('SELECT pages FROM visits WHERE id = ?', id)[0];
+    if (was) {
+      const l = JSON.parse(was.pages);
+      if (l.length < 100 && l.at(-1) !== page) this.rows('UPDATE visits SET pages = ? WHERE id = ?', JSON.stringify([...l, page]), id);
+      return;
+    }
+    if (!once('new:' + net, 40) || this.rows('SELECT count(*) AS n FROM visits WHERE at > ?', now - DAY * 1e3)[0].n >= 2000) return;
+    this.rows('DELETE FROM visits WHERE at < ?', now - KEPT * DAY * 1e3);
+    this.rows('INSERT INTO visits (id, at, data, pages) VALUES (?, ?, ?, ?)', id, now, JSON.stringify(data), JSON.stringify([page]));
+    const { kv } = this.ctx.storage, all = kv.get('visits') || { n: 0, since: now };
+    kv.put('visits', { ...all, n: all.n + 1 });
+  }
+  log() {
+    this.rows('DELETE FROM visits WHERE at < ?', Date.now() - KEPT * DAY * 1e3);
+    const l = this.rows('SELECT at, data, pages FROM visits ORDER BY at DESC LIMIT 3000');
+    return { ...(this.ctx.storage.kv.get('visits') || { n: 0, since: 0 }), days: KEPT, visits: l.map(v => ({ at: v.at, ...JSON.parse(v.data), pages: JSON.parse(v.pages) })) };
   }
   label(net, data) {
     if (this.rows("SELECT count(*) AS n FROM docs WHERE list = 'demos'")[0].n >= 100) return 'full';
@@ -203,6 +230,29 @@ async function treat(req, env) {
   return n ? json({ n }) : json({ error: 'full' }, 429);
 }
 
+// ---------- the visitors' log ----------
+// For the owner only: when someone came, from which country and region, on what, from which site, and the pages they opened. No address, no name, nothing that
+// tells two visits by the same person apart from two people. The page sends its own address once it has been looked at for a moment, which most robots never do.
+const ROBOT = /(?<!cu)bot\b|bot[\/_-]|crawl|spider|slurp|preview|headless|lighthouse|pagespeed|facebookexternalhit|embedly|python|curl|wget|axios|node|scan|monitor|uptime/i;
+const APPS = [[/MicroMessenger/i, 'WeChat'], [/Instagram/i, 'Instagram'], [/xhsdiscover|xiaohongshu/i, 'Xiaohongshu'], [/Weibo/i, 'Weibo'], [/FBAN|FBAV/, 'Facebook'], [/BytedanceWebview|musical_ly/i, 'TikTok']];
+async function visit(req, env, url) {
+  if (+req.headers.get('content-length') > 2000) return json({ error: 'bad_data' }, 400);
+  const x = await req.json().catch(() => null), ua = req.headers.get('user-agent') || '';
+  if (!x || typeof x !== 'object' || !/^[0-9a-f-]{36}$/.test(x.id) || typeof x.at !== 'string' || !x.at.startsWith('/')) return json({ error: 'bad_data' }, 400);
+  if (!ua || ROBOT.test(ua) || await mayRead(req, env)) return json({ ok: true });
+  // Only a page the site really has is written down, under the site's own name for it, so nobody can leave words here.
+  const c = await preview(env, x.at.slice(0, 200));
+  if (!c) return json({ error: 'bad_data' }, 400);
+  const own = c.path.slice(1), page = c.missing ? 'A page that’s gone' : c.title !== HOME.title ? c.title : own ? own[0].toUpperCase() + own.slice(1) : 'Front page';
+  let host = ''; try { host = new URL(x.from).hostname.replace(/^(www|m)\./, ''); } catch {}
+  const from = APPS.find(([k]) => k.test(ua))?.[1] || (host !== url.hostname && /^[a-z0-9.-]{3,60}$/.test(host) ? host : ''), cf = req.cf || {};
+  await store(env).visit(netOf(req), x.id, {
+    country: /^[A-Z]{2}$/.test(cf.country) ? cf.country : '', region: clip(tidy(cf.region), 60),
+    on: ['phone', 'tablet'].includes(x.on) ? x.on : 'computer', from,
+  }, clip(page, 90));
+  return json({ ok: true });
+}
+
 async function api(req, env, url) {
   const path = url.pathname.slice(5), write = req.method !== 'GET';
   if (write && req.headers.get('origin') !== url.origin) return json({ error: 'origin' }, 403);
@@ -212,6 +262,7 @@ async function api(req, env, url) {
   if (path === 'letter' && req.method === 'POST') return letter(req, env);
   if (path === 'label' && req.method === 'POST') return label(req, env);
   if (path === 'treat' && req.method === 'POST') return treat(req, env);
+  if (path === 'visit' && req.method === 'POST') return visit(req, env, url);
 
   if (path === 'page' && !write) {
     const c = await preview(env, url.searchParams.get('at') || '/');
@@ -234,6 +285,7 @@ async function api(req, env, url) {
     return json(out);
   }
   if (path === 'backup-key' && !write) return owner ? json({ key: await backupKey(env) }) : json({ error: 'signed_out' }, 401);
+  if (path === 'visits' && !write) return owner || await mayRead(req, env) ? json(await store(env).log()) : json({ error: 'signed_out' }, 401);
   if (path === 'songs' && !write) return owner ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
   if (!write) return json({ error: 'not_found' }, 404);
   if (!owner) return json({ error: 'signed_out' }, 401);

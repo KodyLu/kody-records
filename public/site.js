@@ -28,6 +28,26 @@
     };
   };
   const owner = () => load.then(j => j.owner, () => false);
+
+  // The visitors' log (README.md). A page counts once it has been on screen for a moment, so flicking past isn't a visit to each one.
+  // A visit lasts until half an hour passes without a new page. Its number is random, stays in this tab, and says nothing about who it is.
+  // A browser that has opened the studio is Kody's and is never counted again, signed in or not.
+  const mine = { get on() { try { return !!localStorage.getItem('kody-records-mine'); } catch { return false; } }, set() { try { localStorage.setItem('kody-records-mine', '1'); } catch {} } };
+  if (editing) load.then(j => { if (j.owner) mine.set(); }, () => {});
+  let told = '', soon = 0, visit = {};
+  try { visit = JSON.parse(sessionStorage.getItem('kody-records-visit')) || {}; } catch {}
+  const shown = () => {
+    const at = location.pathname, now = Date.now(), ua = navigator.userAgent;
+    if (document.hidden || at === told) return; // hidden: a page the browser opened in advance, or a tab in the background
+    told = at;
+    if (!visit.id || now - visit.at > 30 * 60e3) visit = { id: crypto.randomUUID() };
+    visit.at = now;
+    try { sessionStorage.setItem('kody-records-visit', JSON.stringify(visit)); } catch {}
+    const on = /iPhone|iPod|Android.*Mobile/.test(ua) ? 'phone' : /iPad|Android/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'tablet' : 'computer';
+    call('visit', 'POST', JSON.stringify({ id: visit.id, at, on, from: document.referrer.slice(0, 300) })).catch(() => {});
+  };
+  const seen = () => { clearTimeout(soon); if (!editing && !location.hash && !navigator.webdriver && !mine.on) soon = setTimeout(shown, 1500); };
+  document.addEventListener('visibilitychange', seen);
   const kit = {
     db: { collection, doc: p => { const i = p.lastIndexOf('/'); return doc(key(p.slice(0, i)), p.slice(i + 1)); } },
     user: { canEdit: owner, id: async () => (await owner()) ? 'owner' : null },
@@ -37,11 +57,12 @@
     assets: { upload: blob => call('photo', 'POST', blob), delete: id => call('photo/' + id, 'DELETE') },
   };
   // paths: visitors get real addresses (/planet-nasa/…); the studio keeps everything on /admin, after a #.
-  window.claude = { use: async name => kit[name] || null, paths: !editing };
+  window.claude = { use: async name => kit[name] || null, paths: !editing, seen };
 
   // The studio page's own buttons, and the way out of editing. Nothing on the visitors' site links to the studio: the owner types /admin.
   window.claude.desk = {
     done: () => { location.href = '/' + (location.hash === '#studio' ? '' : location.hash); },
+    visits: () => call('visits'),
     backup: b => { if (!b.busy) backup(b); },
     // The key is asked for inside the copy itself: Safari only lets a page copy while it still counts as a tap.
     key: async b => {
