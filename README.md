@@ -22,7 +22,7 @@ Every opened record wears a small sticker that peels off, by a tap or a pull, wi
 
 A B-Side also says the weekday and the time it was posted, such as "Friday 25 December 2026, 23:40". That is the time on the clock where it was written, kept with it as `local`, so visitors everywhere read the same. If its date is changed to another day, the time is left out.
 
-Every month with a B-Side visitors can see gets a compilation by itself, such as `/b-sides/december-2026`, with a sleeve drawn from that month's records and a number like `KD–C2612`. They sit under "By the month" on the B-Sides page. Nothing is stored for them: change a B-Side's date and it moves to the other month.
+Every month with a B-Side visitors can see gets a compilation by itself, such as `/b-sides/december-2026`, with a sleeve drawn from that month's records and a number like `KD–C2612`. The B-Sides page shows these months, and each month lists its B-Sides. In the studio that page also has "New B-Side" and, under "Only me", the private ones. Nothing is stored for them: change a B-Side's date and it moves to the other month.
 
 A-Sides can have genres, such as "Slow songs". Pick them, or type a new one, when you write an A-Side; rename, reorder or remove them under "Genres" in the studio. Visitors can filter by the ones in use, once there are two A-Sides.
 
