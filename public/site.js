@@ -79,7 +79,7 @@
       const folder = x => `Albums/${safe(x.album)}/${safe([x.date, x.title].filter(Boolean).join(' '))} (${x.id.slice(-4)})`;
       for (const x of recs.values()) z.add(folder(x) + '/about.txt', page(x));
       for (const p of rows('photos')) jobs.push([(recs.has(p.rec) ? folder(recs.get(p.rec)) : `Albums/${safe(p.album)}/Loose photos`) + `/${safe([p.date, p.cap].filter(Boolean).join(' ') || 'photo')}.jpg`, p.asset]);
-      for (const [k, dir] of [['posts', 'A-Sides'], ['diary', 'B-Sides'], ['private', 'B-Sides, only me']]) for (const p of rows(k)) {
+      for (const [k, dir] of [['posts', 'A-Sides'], ['diary', 'B-Sides'], ['private', 'B-Sides, only me'], ['tour', 'NASA on Tour']]) for (const p of rows(k)) {
         const name = `${dir}/${safe([p.date, p.title || p.body].filter(Boolean).join(' '))}`;
         z.add(name + '.txt', page(p));
         for (const q of p.photos || []) jobs.push([`${name}, photo ${q.n}.jpg`, q.asset]);

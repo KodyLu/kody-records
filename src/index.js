@@ -4,7 +4,7 @@
 
 import { DurableObject } from 'cloudflare:workers';
 
-const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private'];
+const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour'];
 const DAY = 86400, STAY = 30 * DAY;
 const enc = new TextEncoder();
 
@@ -86,7 +86,7 @@ async function api(req, env, url) {
     // Only the editing page asks for the owner's view. The site itself gets what every visitor gets, whoever is signed in.
     const mine = owner && url.searchParams.has('edit');
     const found = await rows(env, `SELECT list, id, data FROM docs${mine ? '' : " WHERE list <> 'private'"}`);
-    const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [] };
+    const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [] };
     for (const r of found) out[r.list]?.push({ id: r.id, data: JSON.parse(r.data) });
     return json(out);
   }
@@ -181,6 +181,7 @@ async function preview(env, path) {
     }
     if (a === 'a-sides') return { title: 'A-Sides', text: 'The longer ones. Best played loud.', path: '/a-sides', ...sleeve(a, 'A pink record labelled A-Sides') };
     if (a === 'b-sides') return { title: 'B-Sides', text: 'One line each, sometimes with a photo.', path: '/b-sides', ...sleeve(a, 'A pink record labelled B-Sides') };
+    if (a === 'nasa-on-tour') return { title: 'NASA on Tour', text: 'Where she’s been, and what she did there.', path: '/nasa-on-tour', ...sleeve(a, 'A tour poster: NASA the border collie leaning out of a pink car') };
     if (a === 'credits') return { ...HOME, title: 'Credits', text: 'Who did what on this record.', path: '/credits' };
     return ['', 'home', 'about', 'albums', 'radio', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
