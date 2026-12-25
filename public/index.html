@@ -2,12 +2,15 @@
 <html lang="en-GB"><head><meta charset="utf-8">
 <title>Kody Records</title>
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Kody Records">
 <meta property="og:title" content="Kody Records">
 <meta property="og:description" content="Photo albums, A-Sides and B-Sides, filed like a record collection.">
 <meta property="og:image" content="/thumb.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Kody and NASA the border collie driving a pink car">
+<meta property="og:url" content="/">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/">
 <meta name="description" content="Kody Lu’s photo albums, A-Sides and B-Sides, filed like a record collection.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -222,7 +225,7 @@ footer strong{font:400 22px var(--d);margin-right:auto}footer a{min-height:44px;
 <label id="w-tl">Title<input id="w-title" maxlength="120"></label>
 <div class="two"><label>Date<input id="w-date" type="date" required></label>
 <label id="w-kl">Track<select id="w-track"></select></label><label id="w-pl">Who can read it<select id="w-priv"><option value="">Anyone who can open the site</option><option value="1">Only me</option></select></label></div>
-<div id="w-pw"><label>Place on the map (optional)<input id="w-place" maxlength="80" autocomplete="off" placeholder="Start typing a city"></label><div id="w-hits"></div><div class="map" id="w-map"><img src="world.svg" width="1000" height="470" alt="World map"><span class="pin" id="w-pin"><i></i></span></div><p class="meta" style="margin-top:8px">Not in the list? Type its name, then tap the map. City list from GeoNames.</p></div>
+<div id="w-pw"><label>Place on the map (optional)<input id="w-place" maxlength="80" autocomplete="off" placeholder="Start typing a city"></label><div id="w-hits"></div><div class="map" id="w-map"><img src="/world.svg" width="1000" height="470" alt="World map"><span class="pin" id="w-pin"><i></i></span></div><p class="meta" style="margin-top:8px">Not in the list? Type its name, then tap the map. City list from GeoNames.</p></div>
 <label><span id="w-bl">Text</span><textarea id="w-body"></textarea></label>
 <div id="w-ps"><p id="w-pt" style="font-weight:700;margin-bottom:6px">Photos</p><div id="w-rows"></div><label class="file"><span class="btn line" id="w-add">Add photos</span><input id="w-files" type="file" accept="image/*" multiple aria-label="Add photos"></label><p class="meta" id="w-pm" style="margin-top:8px">The first photo becomes the cover. Photos you don’t place in the text appear below it. Location data is removed.</p></div>
 <p class="err" id="w-err" role="alert"></p>
@@ -349,11 +352,37 @@ const day=s=>{const[y,m,d]=String(s||'').split('-');return d?`${+d} ${months[m-1
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const note=()=>state=='wait'?'Dropping the needle…':state=='slow'?'The needle’s skipping. Some things may be missing until the connection comes back.':state=='off'?'Can’t connect just now. Try again in a moment.':'';
 
+/* ---------- addresses ---------- */
+// On kody.lu every page has its own address, so a shared link brings its own title and picture: /planet-nasa/studio-session-789e85.
+// The last six characters find the record, so a new title never breaks an old link. In the studio and in the Claude preview the same pages are #rec-….
+const web=!!window.claude?.paths,tail=id=>String(id).slice(-6),is=(x,id)=>x.id==id||(web&&id.length==6&&tail(x.id)==id);
+const slug=t=>String(t||'').normalize('NFKD').replace(/[\u0300-\u036f'’]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,50).replace(/^-|-$/g,''); // the same in worker/src/index.js
+// Which page a link or the address bar points to: home, planet-nasa, rec-…, post-…, day-…
+function where(u=location){
+  if(!web||u.hash.length>1){const h=u.hash.slice(1)||'home';return web?h.replace(/^(rec|post|day)-(?!loose-).*(.{6})$/,'$1-$2'):h}
+  const[a,b]=u.pathname.slice(1).split('/');
+  return!b?a||'home':b=='loose-photos'?'rec-loose-'+a:({'a-sides':'post-','b-sides':'day-'}[a]||'rec-')+tail(b)}
+function url(h){
+  if(!web)return'#'+h;
+  const[,k,id]=h.match(/^(rec|post|day)-(.+)$/)||[];if(!k)return h=='home'?'/':'/'+h;
+  const x=k=='rec'?findRecord(id):(k=='post'?got.posts:got.pub).find(p=>is(p,id));if(!x)return null;
+  return`/${k=='rec'?x.album:k=='post'?'a-sides':'b-sides'}/${x.loose?'loose-photos':[slug(x.title||(k=='day'?bare(x):'')),tail(x.id)].filter(Boolean).join('-')}`}
+const links=s=>web?s.replace(/href="#([^"]+)"/g,(m,h)=>`href="${url(h)||'/'}"`):s;
+function go(h){if(web){history.pushState(null,'',url(h)||'/');render()}else location.hash=h}
+// Browsers share what the page's head says, not only the address bar, so the head follows along.
+const canon=document.querySelector('link[rel=canonical]');let told=canon?new URL(canon.href).pathname:'';
+function settle(h){
+  const u=url(h);if(!web||!u)return;
+  if(location.pathname+location.hash!=u)history.replaceState(history.state,'',u+location.search);
+  if(u==told)return;told=u;
+  fetch('/api/page?at='+encodeURIComponent(u)).then(r=>r.ok?r.json():null).then(p=>{if(!p||told!=u)return;document.title=p.title;canon.href=p.url;
+    for(const k in p.tags)document.querySelector(`meta[property="${k}"],meta[name="${k}"]`)?.setAttribute('content',p.tags[k])}).catch(()=>{})}
+
 /* ---------- pages ---------- */
 const none=t=>`<p>${note()||t}</p>`;
 const photosOf=rec=>got.photos.filter(p=>p.rec==rec.id||(rec.loose&&p.album==rec.album&&!got.records.some(x=>x.id==p.rec))).sort((a,b)=>(a.at||0)-(b.at||0));
 const recordsOf=id=>{const l=got.records.filter(x=>x.album==id),z={id:'loose-'+id,loose:true,album:id,title:'Loose photos',date:'',body:''};return photosOf(z).length?[...l,z]:l};
-const findRecord=id=>got.records.find(x=>x.id==id)||albums.map(a=>recordsOf(a.id).find(x=>x.id==id)).find(Boolean);
+const findRecord=id=>got.records.find(x=>is(x,id))||albums.map(a=>recordsOf(a.id).find(x=>x.id==id)).find(Boolean);
 // Each photo is kept twice: full size, and a small copy (sm) for grids and covers.
 const small=x=>x?.sm||x?.asset;
 const coverSm=rec=>{const l=photosOf(rec);return small(l.find(p=>p.asset==rec.cover)||l[0])};
@@ -434,7 +463,7 @@ function world(all){
   const l=all.map(x=>({x,p:placeOf(x)})).filter(q=>q.p),w=Math.min(1240,innerWidth*.9),pins=[];
   if(!l.length&&!edit)return'';
   for(const q of l){const[x,y]=onMap(q.p.lat,q.p.lng),near=pins.find(k=>Math.hypot(k.x-x,(k.y-y)*.47)*w/100<28);near?near.l.push(q):pins.push({x,y,l:[q]})}
-  return`<section class="world"><div class="wrap"><h2>On the map</h2>${l.length?'':'<p style="margin-bottom:14px">Choose a place when you make or edit a record, and it gets a pin here.</p>'}<div class="map"><img src="world.svg" width="1000" height="470" alt="World map">${pins.map(k=>{const at=`style="left:${k.x}%;top:${k.y}%"`,q=k.l[0];return k.l.length>1?`<button class="pin many" ${at} data-spot="${esc(k.l.map(z=>z.x.id).join(' '))}" aria-pressed="false" aria-label="${k.l.length} records around ${esc(q.p.name)}"><i>${k.l.length}</i></button>`:`<a class="pin" ${at} href="#rec-${esc(q.x.id)}" title="${esc(q.p.name)}" aria-label="${esc(q.p.name)}: ${esc(q.x.title)}"><i></i></a>`}).join('')}</div>
+  return`<section class="world"><div class="wrap"><h2>On the map</h2>${l.length?'':'<p style="margin-bottom:14px">Choose a place when you make or edit a record, and it gets a pin here.</p>'}<div class="map"><img src="/world.svg" width="1000" height="470" alt="World map">${pins.map(k=>{const at=`style="left:${k.x}%;top:${k.y}%"`,q=k.l[0];return k.l.length>1?`<button class="pin many" ${at} data-spot="${esc(k.l.map(z=>z.x.id).join(' '))}" aria-pressed="false" aria-label="${k.l.length} records around ${esc(q.p.name)}"><i>${k.l.length}</i></button>`:`<a class="pin" ${at} href="#rec-${esc(q.x.id)}" title="${esc(q.p.name)}" aria-label="${esc(q.p.name)}: ${esc(q.x.title)}"><i></i></a>`}).join('')}</div>
 ${l.length?`<ul class="spots">${l.map(q=>`<li data-id="${esc(q.x.id)}"><a href="#rec-${esc(q.x.id)}">${esc(q.p.name)}: ${esc(q.x.title)}</a></li>`).join('')}</ul>`:''}<p class="src">Map: Natural Earth. Place names: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p></div></section>`}
 // The inner sleeve. Kody can edit it in the page; it is kept in tracklists/credits.
 const credits0={rows:[['Executive producer','NASA'],['Vocals','Kody Lu, uninvited'],['Words and photographs','Kody Lu'],['Head of disagreements','NASA']],end:'All rights reserved. All treats reserved for NASA.'};
@@ -472,10 +501,10 @@ ${caps.length?`<ol class="tracks">${caps.slice(0,12).map(([p,i])=>`<li><button d
 <section class="shots"><div class="wrap"><div class="bar"><h2>Photos</h2>${edit&&!x.loose?'<button class="btn" data-add>Add photos</button>':''}</div>
 ${shown.length?`<div class="grid">${shown.map(thumb).join('')}</div>`:none(edit?'A very quiet record. Give it some photos.':'A very quiet record. No photos yet.')}</div></section>`},
 blog(){return`<section class="top" style="background:#a8d5ec"><div class="wrap"><h1>A-Sides</h1></div></section><section class="page"><div class="wrap">${got.posts.length?'':none('The first A-Side isn’t out yet. It’s still warming up.')}<ul class="shelf">${edit?addSleeve('blog','New A-Side'):''}${got.posts.map(p=>`<li><a href="#post-${esc(p.id)}">${sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))}<h3 class="zh">${esc(p.title)}</h3><span class="meta">${day(p.date)}</span></a></li>`).join('')}</ul></div></section>`},
-post(id){const p=got.posts.find(x=>x.id==id);if(!p)return`<section class="page"><div class="wrap">${none('That A-Side isn’t here. Very limited edition.')}<a class="btn" href="#a-sides">Back to A-Sides</a></div></section>`;
+post(id){const p=got.posts.find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That A-Side isn’t here. Very limited edition.')}<a class="btn" href="#a-sides">Back to A-Sides</a></div></section>`;
 return`<section class="open" style="--c:#a8d5ec;--t:#26140c"><div class="wrap on">${sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))}<div><p class="cat">A-Side</p><h1 class="zh">${esc(p.title)}</h1><p class="meta">${day(p.date)}</p><div class="acts"><a class="btn" href="#a-sides">Back to A-Sides</a>${edit?`<button class="btn line" data-write="blog" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="blog" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section><section class="page"><article>${written(p)}</article></section>`},
 diary(){const d=diary();return`<section class="top" style="background:#eab07a"><div class="wrap"><h1>B-Sides</h1></div></section><section class="page"><div class="wrap">${d.length?'':none(edit?'One line, and a photo if you have one. Each becomes its own record.':'Nothing on the flip side yet, just crackle.')}<ul class="shelf">${edit?addFlexi:''}${d.map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<h3 class="zh">${esc(p.title||bare(p).slice(0,90)+(bare(p).length>90?'…':'')||day(p.date))}</h3><span class="meta">${day(p.date)}${p.priv?', only me':''}</span></a></li>`).join('')}</ul></div></section>`},
-day(id){const p=diary().find(x=>x.id==id);if(!p)return`<section class="page"><div class="wrap">${none('That B-Side isn’t here. Probably down the back of the crate.')}<a class="btn" href="#b-sides">Back to B-Sides</a></div></section>`;
+day(id){const p=diary().find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That B-Side isn’t here. Probably down the back of the crate.')}<a class="btn" href="#b-sides">Back to B-Sides</a></div></section>`;
 const long=p.title||bare(p).length>280,line=p.title||(long?'':bare(p)),more=long?written(p):written({...p,body:pics(p).map(x=>`[photo ${x.n}]`).join('')});
 return`<section class="open" style="--c:#eab07a;--t:#26140c"><div class="wrap on">${flexi(p)}<div><p class="cat">B-Side${p.priv?', only me':''}</p><h1 class="zh${line.length>40?' long':''}">${esc(line||day(p.date))}</h1>${line?`<p class="meta">${day(p.date)}</p>`:''}<div class="acts"><a class="btn" href="#b-sides">Back to B-Sides</a>${edit?`<button class="btn line" data-write="diary" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="diary" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section>${long||shown.length?`<section class="page"><article>${more}</article></section>`:''}`}};
 
@@ -486,7 +515,7 @@ const ease='cubic-bezier(.3,.7,.1,1)',still=()=>matchMedia('(prefers-reduced-mot
 const out=l=>{const d=l.querySelector('.disc');return d?new DOMMatrix(getComputedStyle(d).transform).e/(l.offsetWidth*.94)*100:0};
 const fade=(l,ms=360,delay=0,y=0)=>[...l].forEach(x=>x.animate([{opacity:0,...(y?{transform:`translateY(${y}px)`}:{})},{opacity:1,...(y?{transform:'none'}:{})}],{duration:ms,delay,easing:'ease-out',fill:'backwards'}));
 const slip=(l,a,b,ms)=>l.querySelector('.disc')?.animate([{transform:`translateX(${a}%)`},{transform:`translateX(${b}%)`}],{duration:ms,easing:ease});
-main.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),l=a?.querySelector('.lp,.flexi');from=l&&(!a.dataset.i||(!dragged&&+a.dataset.i==cur))?{h:a.hash.slice(1),r:l.getBoundingClientRect(),out:l.matches('.lp')?out(l):0,belt:!!a.dataset.i}:null});
+main.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"],a[href^="/"]'),l=a?.querySelector('.lp,.flexi');from=l&&(!a.dataset.i||(!dragged&&+a.dataset.i==cur))?{h:where(a),r:l.getBoundingClientRect(),out:l.matches('.lp')?out(l):0,belt:!!a.dataset.i}:null});
 function grow(f,crate,x,top){const l=main.querySelector('.open .lp,.open .flexi'),sec=main.querySelector('.open');if(!l)return;const n=l.getBoundingClientRect(),ms=f.belt?520:460;
   l.classList.add('fly');if(crate){crate.removeAttribute('id');const b=crate.querySelector('.belt');b.removeAttribute('id');crate.classList.add('ghost');crate.style.top=top+'px';crate.style.width='100%';sec.prepend(crate);b.scrollLeft=x;crate.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'}).finished.then(()=>crate.remove(),()=>{})}
   else sec.animate([{backgroundColor:'#fff'},{}],{duration:260});
@@ -502,19 +531,25 @@ function shrinkHome(l,r,o){const t=$('belt')?.children[cur]?.firstElementChild;i
 let last='',drawn='';
 const eye=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('away',!x.isIntersecting))); // the drive rests while it is off screen
 function render(){
-  const g=(location.hash||'#home').slice(1),h={blog:'a-sides',diary:'b-sides'}[g]||g, a=albums.find(x=>x.id==h), moved=h!=last;
+  const g=where(),h={blog:'a-sides',diary:'b-sides'}[g]||g, a=albums.find(x=>x.id==h), moved=h!=last;
   if(moved)track=null;
   const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,home=go&&(h=='home'||h=='albums')&&was>=0;from=null;swiped=false;
   const crate=f?.belt?main.querySelector('.crate'):null,sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
   const old=home?main.querySelector('.open .lp'):null,or=old?.getBoundingClientRect(),oo=old?out(old):0;if(was>=0&&!a)cur=was;
-  const html=a?pages.album(a):h.startsWith('rec-')?pages.record(h.slice(4)):h.startsWith('day-')?pages.day(h.slice(4)):h=='a-sides'?pages.blog():h.startsWith('post-')?pages.post(h.slice(5)):h=='b-sides'?pages.diary():h=='credits'?pages.credits():h=='studio'?pages.studio():pages.home();
+  const html=links(a?pages.album(a):h.startsWith('rec-')?pages.record(h.slice(4)):h.startsWith('day-')?pages.day(h.slice(4)):h=='a-sides'?pages.blog():h.startsWith('post-')?pages.post(h.slice(5)):h=='b-sides'?pages.diary():h=='credits'?pages.credits():h=='studio'?pages.studio():pages.home());
   const same=html===drawn;if(!same){main.innerHTML=drawn=html;if($('road'))eye.observe($('road'))}
-  document.querySelectorAll('#menu-l a').forEach(n=>n.hash=='#'+h||(n.hash=='#a-sides'&&h.startsWith('post-'))||(n.hash=='#b-sides'&&h.startsWith('day-'))||(h.startsWith('rec-')&&n.hash=='#'+findRecord(h.slice(4))?.album)?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
+  document.querySelectorAll('#menu-l a').forEach(n=>[h,h.startsWith('post-')?'a-sides':h.startsWith('day-')?'b-sides':h.startsWith('rec-')?findRecord(h.slice(4))?.album:h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
   if(!same)place();
   if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old&&or.bottom>40){scrollTo(0,0);shrinkHome(old,or,oo)}
   if(moved){if(h=='contact'||h=='about')$(h+'-s').scrollIntoView();else if(last)scrollTo(0,0);last=h}
+  settle(h);
 }
 addEventListener('hashchange',render);
+if(web){
+  history.scrollRestoration='manual';addEventListener('popstate',render);
+  document.querySelectorAll('header a[href^="#"],footer a[href^="#"]').forEach(a=>a.href=url(where(a)));
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(where(a)!=where()){history.pushState(null,'',a.href);render()}});
+}
 
 /* ---------- swiping between records ---------- */
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -534,15 +569,15 @@ addEventListener('pointerup',e=>{if(!grab)return;const g=grab,d=e.clientX-g.x;gr
 main.addEventListener('click',e=>{const a=e.target.closest('.belt a');if(!a)return;if(dragged||+a.dataset.i!=cur){e.preventDefault();if(!dragged)slide(+a.dataset.i)}});
 let sx=null,sy=0; // on an album page, swipe its sleeve to change album
 main.addEventListener('touchstart',e=>{sx=e.target.closest('.open')?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
-main.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],d=t.clientX-sx,a=album();if(a&&Math.abs(d)>60&&Math.abs(d)>2*Math.abs(t.clientY-sy))location.hash=near(a,d<0?1:-1).id;sx=null},{passive:true});
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(!n)return;const a=album();if(a)location.hash=near(a,n).id;else if($('belt')){e.preventDefault();slide(cur+n)}});
+main.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],d=t.clientX-sx,a=album();if(a&&Math.abs(d)>60&&Math.abs(d)>2*Math.abs(t.clientY-sy))go(near(a,d<0?1:-1).id);sx=null},{passive:true});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(!n)return;const a=album();if(a)go(near(a,n).id);else if($('belt')){e.preventDefault();slide(cur+n)}});
 addEventListener('resize',()=>{place();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
-$('menu-l').innerHTML=[['home','Home','#f28b9d',''],['about','About','#fff0c4',''],...albums.map(a=>[a.id,a.name,a.id=='planet-nasa'?a.l:a.c,a.kd]),['a-sides','A-Sides','#a8d5ec',''],['b-sides','B-Sides','#f6cf9c',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join('');
+$('menu-l').innerHTML=links([['home','Home','#f28b9d',''],['about','About','#fff0c4',''],...albums.map(a=>[a.id,a.name,a.id=='planet-nasa'?a.l:a.c,a.kd]),['a-sides','A-Sides','#a8d5ec',''],['b-sides','B-Sides','#f6cf9c',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join(''));
 $('menu-b').onclick=()=>$('menu').showModal();
-$('menu').addEventListener('click',e=>{const a=e.target.closest('#menu-l a');if(!a)return;$('menu').close();if(a.hash==location.hash)last='-',render()});
+$('menu').addEventListener('click',e=>{const a=e.target.closest('#menu-l a');if(!a)return;$('menu').close();if(where(a)==where())last='-',render()});
 
 /* ---------- actions ---------- */
-const album=()=>albums.find(a=>'#'+a.id==location.hash);
+const album=()=>albums.find(a=>a.id==where());
 let tl=null;
 const cross='<svg viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M3 3l14 14M17 3L3 17"/></svg>',chev=d=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="${d<0?'M3 14l7-8 7 8':'M3 6l7 8 7-8'}"/></svg>`;
 function trackRows(){$('t-rows').innerHTML=tl.rows.map((t,i)=>`<div class="t-row"><input id="t-${i}" data-i="${i}" maxlength="80" aria-label="Track ${i+1}" value="${esc(t.name)}"><button type="button" data-mv="-1" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}>${chev(-1)}</button><button type="button" data-mv="1" data-i="${i}" aria-label="Move down" ${i<tl.rows.length-1?'':'disabled'}>${chev(1)}</button><button type="button" data-mv="0" data-i="${i}" aria-label="Remove track">${cross}</button></div>`).join('')}
@@ -615,12 +650,12 @@ $('i-form').onsubmit=async e=>{e.preventDefault();if(busy||!pack)return;busy=tru
 $('b-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('b-save').disabled=true;
   try{const txt=$('b-txt').value.trim();await db.doc('tracklists/bio').set({txt:txt==bio0?'':txt});$('bio').close()}catch(x){$('b-err').textContent=why(x)}
   busy=false;$('b-save').disabled=false};
-const here=()=>location.hash.startsWith('#rec-')?findRecord(location.hash.slice(5)):null;
+const here=()=>where().startsWith('rec-')?findRecord(where().slice(4)):null;
 const listOf=kind=>kind=='blog'?got.posts:kind=='record'?got.records:diary();
 const words={blog:['A-Side','Title','Text'],record:['record','Name','Notes (optional)'],diary:['B-Side','Title','One line']};
 let cities=null;const flat=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLowerCase();
 const land=c=>{try{return new Intl.DisplayNames('en',{type:'region'}).of(c)}catch{return c}};
-const loadCities=()=>cities??=fetch('cities.json').then(r=>r.ok?r.json():Promise.reject()).then(l=>l.map(c=>[...c,flat(c[0])])).catch(()=>{cities=null;return[]});
+const loadCities=()=>cities??=fetch('/cities.json').then(r=>r.ok?r.json():Promise.reject()).then(l=>l.map(c=>[...c,flat(c[0])])).catch(()=>{cities=null;return[]});
 function pinDown(){const p=editing.place;$('w-pin').style.display=p?'':'none';if(p){const[x,y]=onMap(p.lat,p.lng);$('w-pin').style.left=x+'%';$('w-pin').style.top=y+'%'}}
 let asked=0;
 async function hits(){const q=flat($('w-place').value.trim()),me=++asked;if(q.length<2){$('w-hits').innerHTML='';return}const l=await loadCities();if(me!=asked)return;
@@ -682,7 +717,7 @@ document.addEventListener('click',e=>{
   else if(d.view)openPhoto(+d.view);
   else if(d.write)openWrite(d.write,d.id,null,d.al);
   else if(d.del){const k=d.del,p=listOf(k).find(x=>x.id==d.id);if(!p)return;const l=k=='record'?photosOf(p):pics(p);
-    ask(`Delete this ${words[k][0]}?`,async()=>{if(k=='record')for(const q of l){await db.doc('photos/'+q.id).delete();await drop(q)}await ref(k,p).delete();if(k!='record')for(const q of l)await drop(q);location.hash=k=='record'?p.album:k=='blog'?'a-sides':'b-sides'},l.length?`${l.length} photo${l.length>1?'s':''} in it will be deleted too. This can’t be undone.`:undefined)}
+    ask(`Delete this ${words[k][0]}?`,async()=>{if(k=='record')for(const q of l){await db.doc('photos/'+q.id).delete();await drop(q)}await ref(k,p).delete();if(k!='record')for(const q of l)await drop(q);go(k=='record'?p.album:k=='blog'?'a-sides':'b-sides')},l.length?`${l.length} photo${l.length>1?'s':''} in it will be deleted too. This can’t be undone.`:undefined)}
 });
 // NASA tilts her head, barks and gives her opinion.
 let mic=null,hush=0,says=0;
@@ -731,7 +766,7 @@ $('w-form').onsubmit=async e=>{
   else if(editing.pics.length)p.photos=editing.pics.map(x=>({...x,cap:x.cap.trim()}));
   if((!p.body&&!p.photos&&kind!='record')||(kind!='diary'&&!p.title)||!p.date){const it=words[kind][0];$('w-err').textContent=!p.date?'Pick a date first.':kind!='diary'&&!p.title?`Every ${it} needs a ${kind=='record'?'name':'title'}.`:'It’s silent. Write something or add a photo.';return}
   busy=true;$('w-save').disabled=true;
-  try{const key={id:id||'k'+Date.now().toString(36),priv};await ref(kind,key).set(p);if(was&&kind=='diary'&&!!was.priv!=priv)await ref(kind,was).delete();const kept=new Set(editing.pics.map(x=>x.asset)),gone=kind=='record'?[]:pics(was).filter(x=>!kept.has(x.asset));editing.fresh=[];$('write').close();gone.forEach(drop);$('w-form').reset();location.hash={blog:'post-',record:'rec-',diary:'day-'}[kind]+key.id}
+  try{const key={id:id||'k'+Date.now().toString(36),priv};await ref(kind,key).set(p);if(was&&kind=='diary'&&!!was.priv!=priv)await ref(kind,was).delete();const kept=new Set(editing.pics.map(x=>x.asset)),gone=kind=='record'?[]:pics(was).filter(x=>!kept.has(x.asset));editing.fresh=[];$('write').close();gone.forEach(drop);$('w-form').reset();go({blog:'post-',record:'rec-',diary:'day-'}[kind]+key.id)}
   catch(x){$('w-err').textContent=why(x)}
   busy=false;$('w-save').disabled=false};
 async function shrink(f){ // re-encoding also drops EXIF location
@@ -760,7 +795,7 @@ hot?.ready?hot.ready(back):back(hot?.data);
 
 function intro(again){
   const el=$('intro'),key='kody-records-intro';let seen=false;try{seen=!!localStorage.getItem(key);localStorage.setItem(key,'1')}catch{}
-  if(calm()||(!again&&(seen||!['','#home'].includes(location.hash)||window.claude?.hot?.data)))return;
+  if(calm()||(!again&&(seen||where()!='home'||window.claude?.hot?.data)))return;
   el.classList.remove('on','off');el.hidden=false;let t=0,over=false;
   const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',end,true);el.classList.add('off');setTimeout(()=>{el.hidden=true;el.classList.remove('on','off')},520)};
   el.onclick=end;addEventListener('keydown',end,true);

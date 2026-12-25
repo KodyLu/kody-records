@@ -76,6 +76,11 @@ async function api(req, env, url) {
   if (path === 'login' && req.method === 'POST') return login(req, env, url);
   if (path === 'logout' && req.method === 'POST') return json({ ok: true }, 200, { 'set-cookie': cookie(url, '', 0) });
 
+  if (path === 'page' && !write) {
+    const c = await preview(env, url.searchParams.get('at') || '/');
+    return c ? json(head(c, url)) : json({ error: 'not_found' }, 404);
+  }
+
   const owner = await isOwner(req, env);
   if (path === 'all' && !write) {
     // Only the editing page asks for the owner's view. The site itself gets what every visitor gets, whoever is signed in.
@@ -120,20 +125,95 @@ async function photo(req, env, id) {
   return new Response(new Blob(parts.map(x => x.data)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=86400' : 'private, no-store' } });
 }
 
-// Link previews need the picture's full address, and only a request knows the site's own domain.
-async function home(req, env, url) {
-  const page = await env.ASSETS.fetch(req);
-  return new HTMLRewriter().on('meta[property="og:image"]', { element(e) { e.setAttribute('content', url.origin + '/thumb.jpg'); } }).transform(page);
+// ---------- link previews ----------
+// Apps that show a preview read only the page's head and run no scripts, so each address gets its own title, text and picture here.
+const ALBUMS = {
+  'somewhere-else': ['Somewhere Else', 'Places I’ve been, and places I’m still thinking about.'],
+  'in-good-company': ['In Good Company', 'The people who make anywhere feel like home.'],
+  'little-things': ['Little Things', 'Nothing extraordinary. Just things I want to remember.'],
+  'planet-nasa': ['Planet NASA', 'Her world. I just pay the bills.'],
+};
+const HOME = { title: 'Kody Records', text: 'Photo albums, A-Sides and B-Sides, filed like a record collection.', path: '/', img: '/thumb.jpg', w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a pink car' };
+const MONTHS = 'January February March April May June July August September October November December'.split(' ');
+const day = s => { const [y, m, d] = String(s || '').split('-'); return d ? `${+d} ${MONTHS[m - 1]} ${y}` : ''; };
+const clip = (t, n) => { const l = [...String(t || '').replace(/\s+/g, ' ').trim()]; return l.length > n ? l.slice(0, n).join('').replace(/\s\S{0,15}$/, '') + '…' : l.join(''); };
+const words = p => String(p.body || '').replace(/\s*\[photo \d+\]\s*/g, ' ').trim();
+const slug = t => String(t || '').normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50).replace(/^-|-$/g, ''); // the same in the page
+const sleeve = (id, alt) => ({ img: `/cards/${id}.jpg`, w: 1200, h: 630, alt });
+// The small copy (900 pixels at most) keeps the picture under the size WhatsApp accepts.
+function cover(x, title) {
+  const w = +x.w || 1, h = +x.h || 1, k = x.sm ? Math.min(1, 900 / Math.max(w, h)) : 1;
+  return { img: '/_blob/' + (x.sm || x.asset), w: Math.round(w * k), h: Math.round(h * k), alt: x.cap || title };
+}
+
+// What one address shows when it is shared. null: no such page. missing: the page exists, but the record is gone.
+// Private B-Sides are never looked up, so their addresses say nothing.
+async function preview(env, path) {
+  const [a, b, more] = path.slice(1).split('/'), album = Object.hasOwn(ALBUMS, a) && ALBUMS[a];
+  if (more !== undefined) return null;
+  if (!b) {
+    if (album) {
+      const mine = (await rows(env, "SELECT data FROM docs WHERE list = 'tracklists' AND id = ?", a))[0];
+      return { title: album[0], text: (mine && JSON.parse(mine.data).en) || album[1], path: '/' + a, ...sleeve(a, album[0] + ' album cover') };
+    }
+    if (a === 'a-sides') return { title: 'A-Sides', text: 'The longer ones. Best played loud.', path: '/a-sides', ...sleeve(a, 'A pink record labelled A-Sides') };
+    if (a === 'b-sides') return { title: 'B-Sides', text: 'One line each, sometimes with a photo.', path: '/b-sides', ...sleeve(a, 'A pink record labelled B-Sides') };
+    if (a === 'credits') return { ...HOME, title: 'Credits', text: 'Who did what on this record.', path: '/credits' };
+    return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
+  }
+  const gone = { ...HOME, missing: true };
+  if (album && b === 'loose-photos') {
+    const l = await rows(env, `SELECT data FROM docs p WHERE list = 'photos' AND json_extract(data, '$.album') = ?
+      AND NOT EXISTS (SELECT 1 FROM docs r WHERE r.list = 'records' AND r.id = json_extract(p.data, '$.rec')) ORDER BY json_extract(data, '$.at') LIMIT 1`, a);
+    return l.length ? { title: 'Loose photos', text: album[0], path, ...cover(JSON.parse(l[0].data), album[0]) } : gone;
+  }
+  const list = album ? 'records' : { 'a-sides': 'posts', 'b-sides': 'diary' }[a];
+  if (!list) return null;
+  const found = (await rows(env, 'SELECT id, data FROM docs WHERE list = ? AND substr(id, -6) = ?', list, b.slice(-6)))[0];
+  if (!found) return gone;
+  const p = JSON.parse(found.data), at = (dir, name) => `/${dir}/${[slug(name), found.id.slice(-6)].filter(Boolean).join('-')}`;
+  if (list === 'records') {
+    const home = Object.hasOwn(ALBUMS, p.album) ? p.album : a, name = ALBUMS[home][0];
+    const l = (await rows(env, "SELECT data FROM docs WHERE list = 'photos' AND json_extract(data, '$.rec') = ? ORDER BY json_extract(data, '$.at')", found.id)).map(x => JSON.parse(x.data));
+    const pic = l.find(x => x.asset === p.cover) || l[0];
+    return { title: p.title || name, text: clip(p.body, 160) || [name, p.place?.name, day(p.date)].filter(Boolean).join(', '), path: at(home, p.title), ...(pic ? cover(pic, p.title) : sleeve(home, name + ' album cover')) };
+  }
+  const pic = Array.isArray(p.photos) && p.photos.find(x => x?.asset), line = words(p);
+  if (list === 'posts') return { title: p.title || 'A-Side', text: clip(line, 160) || `A-Side, ${day(p.date)}`, path: at(a, p.title), ...(pic ? cover(pic, p.title) : sleeve(a, 'A pink record labelled A-Sides')) };
+  return { title: p.title || clip(line, 90) || 'B-Side', text: ['B-Side', day(p.date)].filter(Boolean).join(', '), path: at(a, p.title || line), ...(pic ? cover(pic, p.title || clip(line, 90)) : sleeve(a, 'A pink record labelled B-Sides')) };
+}
+// Only a request knows the site's own domain, and previews need full addresses.
+const head = (c, url) => ({
+  title: c.title === HOME.title ? c.title : c.title + ' | ' + HOME.title,
+  url: url.origin + c.path,
+  tags: {
+    description: c.text, 'og:type': c.path === '/' ? 'website' : 'article', 'og:title': c.title, 'og:description': c.text, 'og:url': url.origin + c.path,
+    'og:image': url.origin + c.img, 'og:image:width': String(c.w), 'og:image:height': String(c.h), 'og:image:alt': String(c.alt || c.title),
+  },
+});
+
+async function page(req, env, url) {
+  // If the store can't answer, the page still opens, with the site's own preview.
+  const c = await preview(env, url.pathname).catch(e => { console.error(e); return HOME; });
+  if (!c) return null;
+  const h = head(c, url), front = url.pathname === '/';
+  const found = await env.ASSETS.fetch(front ? req : new Request(url.origin + '/', { method: req.method }));
+  const out = new HTMLRewriter()
+    .on('head > title', { element(e) { e.setInnerContent(h.title); } })
+    .on('head > link[rel="canonical"]', { element(e) { e.setAttribute('href', h.url); } })
+    .on('head > meta', { element(e) { const v = h.tags[e.getAttribute('property') || e.getAttribute('name')]; if (v !== undefined) e.setAttribute('content', v); } })
+    .transform(new Response(found.body, { status: c.missing ? 404 : found.status, headers: found.headers }));
+  if (!front) out.headers.delete('etag'); // the file is the same for every address, what is written into it isn't
+  return out;
 }
 
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url);
+    const url = new URL(req.url), read = req.method === 'GET' || req.method === 'HEAD';
     try {
       if (url.pathname.startsWith('/api/')) return await api(req, env, url);
-      if (url.pathname === '/') return home(req, env, url);
       const m = url.pathname.match(/^\/_blob\/([0-9a-f-]{36})$/);
-      if (m && req.method === 'GET') return await photo(req, env, m[1]);
+      if (m && read) return await photo(req, env, m[1]);
       // The one address where the site can be edited: the same page, for the signed-in owner only.
       if (/^\/(admin|studio)\/?$/i.test(url.pathname) && req.method === 'GET') {
         const to = !await isOwner(req, env) ? '/login' : url.pathname === '/admin' ? '' : '/admin';
@@ -142,6 +222,8 @@ export default {
         page.headers.set('cache-control', 'no-store'); page.headers.delete('etag'); page.headers.set('x-robots-tag', 'noindex');
         return page;
       }
+      const found = read && await page(req, env, url);
+      if (found) return found;
       // A mistyped page address goes home.
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(url.origin + '/', 302);
       return new Response('Not found', { status: 404 });

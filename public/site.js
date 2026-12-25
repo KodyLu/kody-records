@@ -33,7 +33,8 @@
     user: { canEdit: owner, id: async () => (await owner()) ? 'owner' : null },
     assets: { upload: blob => call('photo', 'POST', blob), delete: id => call('photo/' + id, 'DELETE') },
   };
-  window.claude = { use: async name => kit[name] || null };
+  // paths: visitors get real addresses (/planet-nasa/…); the studio keeps everything on /admin, after a #.
+  window.claude = { use: async name => kit[name] || null, paths: !editing };
 
   // The studio page's own buttons, and the way out of editing. Nothing on the visitors' site links to the studio: the owner types /admin.
   window.claude.desk = {
