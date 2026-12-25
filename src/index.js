@@ -237,6 +237,12 @@ async function preview(env, path) {
     return ['', 'home', 'about', 'albums', 'radio', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
   const gone = { ...HOME, missing: true };
+  // A month of B-Sides, /b-sides/december-2026: made from their dates, as in the page.
+  const [, name, year] = (a === 'b-sides' && b.match(/^([a-z]+)-(\d{4})$/)) || [], m = MONTHS.findIndex(x => x.toLowerCase() === name);
+  if (m >= 0) {
+    const l = (await rows(env, "SELECT data FROM docs WHERE list = 'diary' AND substr(json_extract(data, '$.date'), 1, 7) = ?", `${year}-${String(m + 1).padStart(2, '0')}`)).map(x => JSON.parse(x.data));
+    return l.length ? { title: `${MONTHS[m]} ${year}`, text: `A month of B-Sides, ${l.length} track${l.length > 1 ? 's' : ''}.`, path, ...sleeve('b-sides', 'A pink record labelled B-Sides') } : gone;
+  }
   if (album && b === 'loose-photos') {
     const l = await rows(env, `SELECT data FROM docs p WHERE list = 'photos' AND json_extract(data, '$.album') = ?
       AND NOT EXISTS (SELECT 1 FROM docs r WHERE r.list = 'records' AND r.id = json_extract(p.data, '$.rec')) ORDER BY json_extract(data, '$.at') LIMIT 1`, a);

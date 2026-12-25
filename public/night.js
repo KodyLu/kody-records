@@ -1,0 +1,2 @@
+// Made by build-worker.py from the head of index.html.
+(()=>{/* before anything is drawn: is it night here? A choice made with the Night pressing button wins over the clock */let c='';try{c=localStorage.getItem('kody-records-night')||''}catch{}const h=new Date().getHours();if(c?c=='1':h<5||h>=20){document.documentElement.classList.add('night');addEventListener('DOMContentLoaded',()=>{const m=document.querySelector('meta[data-night]');if(m){m.dataset.day??=m.content;m.content=m.dataset.night}})}})()

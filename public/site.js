@@ -76,7 +76,9 @@
     b.busy = true;
     try {
       const j = await call('all?edit'), z = zip(), jobs = [], rows = k => j[k].map(x => ({ ...x.data, id: x.id }));
-      const page = (p, more = []) => [p.title, p.date, (p.place && p.place.name) || p.loc, p.with && `With: ${p.with}`, ...more, p.song && p.song.t && `Song: ${[p.song.t, p.song.a, p.song.w].filter(Boolean).join(', ')}`, p.line && `On the back: ${p.line}`, '', p.body].filter(x => x !== undefined && x !== null && x !== false).join('\n') + '\n';
+      const kinds = (rows('tracklists').find(x => x.id === 'genres') || {}).list || [{ id: 'slow', name: 'Slow songs' }, { id: 'dog', name: 'Dog problems' }]; // the starters, as in the page
+      const genre = p => (p.genres || []).map(g => (kinds.find(x => x.id === g) || {}).name).filter(Boolean).join(', ');
+      const page = (p, more = []) => [p.title, p.date, (p.place && p.place.name) || p.loc, p.with && `With: ${p.with}`, genre(p) && `Genre: ${genre(p)}`, ...more, p.song && p.song.t && `Song: ${[p.song.t, p.song.a, p.song.w].filter(Boolean).join(', ')}`, p.line && `On the back: ${p.line}`, '', p.body].filter(x => x !== undefined && x !== null && x !== false).join('\n') + '\n';
       const recs = new Map(rows('records').map(x => [x.id, x]));
       const folder = x => `Albums/${safe(x.album)}/${safe([x.date, x.title].filter(Boolean).join(' '))} (${x.id.slice(-4)})`;
       for (const x of recs.values()) z.add(folder(x) + '/about.txt', page(x));

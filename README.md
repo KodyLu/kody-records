@@ -22,6 +22,12 @@ Every opened record wears a small sticker that peels off, by a tap or a pull, wi
 
 A B-Side also says the weekday and the time it was posted, such as "Friday 25 December 2026, 23:40". That is the time on the clock where it was written, kept with it as `local`, so visitors everywhere read the same. If its date is changed to another day, the time is left out.
 
+Every month with a B-Side visitors can see gets a compilation by itself, such as `/b-sides/december-2026`, with a sleeve drawn from that month's records and a number like `KD–C2612`. They sit under "By the month" on the B-Sides page. Nothing is stored for them: change a B-Side's date and it moves to the other month.
+
+A-Sides can have genres, such as "Slow songs". Pick them, or type a new one, when you write an A-Side; rename, reorder or remove them under "Genres" in the studio. Visitors can filter by the ones in use, once there are two A-Sides.
+
+Night pressing turns the whole site dark from 8 at night to 5 in the morning, by the visitor's own clock, together with the sky on the front page. The button at the foot of every page and in the menu turns it on or off, and the browser remembers that until it's pressed back. Photos and covers keep their colours. The dark colours are the `.night` block in `public/index.html`; `/new` and the sign-in page have their own, and `public/night.js` sets it for them.
+
 The line at the foot of every page counts what visitors can see. Private B-Sides and letters aren't in it. The dog and the apologies never change.
 
 Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
