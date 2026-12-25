@@ -18,6 +18,8 @@ The line at the foot of every page counts what visitors can see. Private B-Sides
 
 Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
 
+Every page but the front one has a Back button at the top left. It returns to the page it was opened from, at the spot where that page was left, and so does the phone's own back. Someone who came straight from a shared link goes up to the album or list instead. Turning to the next or previous record doesn't add steps, so one Back always leads out.
+
 Records and A-Sides can carry a song, and the car on the front page has a radio, which opens as a card. Its stations are edited in the studio under "Car radio". Songs play in Apple Music's own player (`embed.music.apple.com`), which is only loaded when someone opens the radio or a song. The studio finds songs through Apple's public search, or from a pasted Apple Music link. Until you save your own stations, the radio plays the starter songs in `public/index.html`.
 
 NASA on Tour (`/nasa-on-tour`, linked from Planet NASA) is a tour poster with a calendar. Every Planet NASA record with a date is a stop by itself. In the studio you can add other stops, reword any of them, or take them off. A stop without a photo is a rest day.

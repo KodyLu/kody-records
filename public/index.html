@@ -42,6 +42,8 @@ header a{display:flex;align-items:center;min-height:44px;text-decoration:none;fo
 header a:hover,header a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
 header .logo{font-family:var(--d);font-weight:400;font-size:19px;margin-right:auto;gap:10px;text-decoration:none!important}
 .logo svg{width:30px}
+#back-b{display:flex;align-items:center;gap:9px;min-height:44px;border:0;background:none;font-weight:800;font-size:17px;cursor:pointer;padding:0 6px 0 0}#back-b[hidden]{display:none}#back-b svg{width:12px}
+@media(max-width:560px){header.sub .wrap{display:grid;grid-template-columns:1fr auto 1fr}header.sub .logo{margin:0;padding:0 7px}header.sub .logo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}header.sub button{justify-self:start}header.sub #menu-b{justify-self:end}}
 #menu-b{display:flex;align-items:center;gap:10px;min-height:44px;border:0;background:none;font-weight:800;font-size:17px;cursor:pointer;padding:0}
 #menu-b svg{width:26px}
 #menu{max-width:none;max-height:none;width:100%;height:100%;margin:0;background:var(--ink);color:#fff}
@@ -313,7 +315,7 @@ footer strong{font:400 22px var(--d);margin-right:auto}footer a{min-height:44px;
 @media(max-width:480px){#view{width:100vw;max-width:none;height:100dvh;max-height:none}#view .cap p{flex-basis:100%}.belt{--w:min(58vw,50vh);padding-inline:calc(50% - var(--w)*.55)}.belt a{width:calc(var(--w)*1.1);padding-inline:calc(var(--w)*.05)}.crate .arrows{display:none}}
 @media(prefers-reduced-motion:reduce){.road *,.me .disc,.stop.lit{animation:none!important}.road button[data-road]{display:none}*{transition:none!important}}
 </style></head><body>
-<header><div class="wrap"><a class="logo" href="#home"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 15a15 15 0 1 0 30 0a15 15 0 1 0-30 0zM9 15a6 6 0 1 1 12 0a6 6 0 1 1-12 0z"/><circle cx="15" cy="15" r="1.8" fill="currentColor"/></svg>Kody Records</a>
+<header><div class="wrap"><button id="back-b" hidden><svg viewBox="0 0 12 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.4" d="M10.500 1.500L2.500 10l8 8.500"/></svg>Back</button><a class="logo" href="#home"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 15a15 15 0 1 0 30 0a15 15 0 1 0-30 0zM9 15a6 6 0 1 1 12 0a6 6 0 1 1-12 0z"/><circle cx="15" cy="15" r="1.8" fill="currentColor"/></svg><span>Kody Records</span></a>
 <button id="menu-b" aria-haspopup="dialog">Menu<svg viewBox="0 0 26 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3.4" d="M0 3h26M0 10h26M0 17h26"/></svg></button></div></header>
 <div id="intro" hidden aria-hidden="true"><svg viewBox="0 0 440 400"><g class="plate"><circle cx="200" cy="200" r="196" fill="#26140c"/><g fill="none" stroke="#4a3025" stroke-width="1.6"><circle cx="200" cy="200" r="178"/><circle cx="200" cy="200" r="160"/><circle cx="200" cy="200" r="142"/><circle cx="200" cy="200" r="124"/><circle cx="200" cy="200" r="106"/><circle cx="200" cy="200" r="88"/></g><g fill="#fff" opacity=".14"><path d="M200 200L59 65A196 196 0 0 1 118 24z"/><path d="M200 200L341 335A196 196 0 0 1 282 376z"/></g><circle cx="200" cy="200" r="68" fill="#a8d5ec"/><path fill="#26140c" opacity=".16" d="M132 200a68 68 0 0 0 136 0z"/><circle cx="200" cy="200" r="7" fill="#fff"/></g>
 <g class="needle"><path fill="none" stroke="#26140c" stroke-opacity=".25" stroke-width="12" d="M400 48v150q0 30-24 46l-58 40"/><path fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" d="M392 40v150q0 30-24 46l-54 38"/><path fill="#fff" d="M324 256l12 18-40 28-13-19z"/><circle cx="392" cy="40" r="26" fill="#fff"/><circle cx="392" cy="40" r="11" fill="#26140c"/></g></svg><strong><span>Kody Records</span></strong><small>Tap to skip</small></div>
@@ -498,7 +500,25 @@ function address(h){ // the public one, also from the studio
   const x=k=='rec'?findRecord(id):(k=='post'?got.posts:got.pub).find(p=>is(p,id));if(!x)return null;
   return`/${k=='rec'?x.album:k=='post'?'a-sides':'b-sides'}/${x.loose?'loose-photos':[slug(x.title||(k=='day'?bare(x):'')),tail(x.id)].filter(Boolean).join('-')}`}
 const links=s=>web?s.replace(/href="#([^"]+)"/g,(m,h)=>`href="${url(h)||'/'}"`):s;
-function go(h){if(web){history.pushState(null,'',url(h)||'/');render()}else location.hash=h}
+function go(h,swap){if(own)visit(url(h)||'/',swap||where(null,h)==where());else location.hash=h}
+
+/* ---------- the way back ---------- */
+// Every page that is opened gets a place in the browser's history: {id, up}. up is the place it was opened from, and is missing when someone came straight from a shared link.
+// Leaving a page writes down how far it was scrolled, so our Back and the phone's own both return to that very spot.
+// The next or previous record takes the place of the one before it, so Back always leads out, however many were flicked through.
+const own=web||!!window.claude?.desk,newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let spots={},entry='',hold=null,leaving=0;try{spots=JSON.parse(sessionStorage.getItem('kody-records-spots'))||{}}catch{}
+function visit(u,swap){history[swap?'replaceState':'pushState'](swap?history.state:{id:newId(),up:entry},'',u);render()}
+function keep(){if(!own||!entry||!last)return;delete spots[entry];spots[entry]={h:last,y:Math.round(scrollY),track,cur,side,dig:Math.round(dig.pos)||0,fan,tour:{...tour}};
+  for(const k of Object.keys(spots).slice(0,-60))delete spots[k];try{sessionStorage.setItem('kody-records-spots',JSON.stringify(spots))}catch{}}
+addEventListener('pagehide',keep);
+for(const t of['wheel','touchmove'])addEventListener(t,()=>{hold=null},{passive:true});
+// The page above this one, for when there is nothing to go back to. The front page has none.
+const parentOf=h=>h.startsWith('rec-')?findRecord(h.slice(4))?.album||'home':h.startsWith('post-')?'a-sides':h.startsWith('day-')?'b-sides':h=='nasa-on-tour'?'planet-nasa':albums.some(a=>a.id==h)||['a-sides','b-sides','credits','fan-mail','crate'].includes(h)?(own&&!web?'studio':'home'):'';
+const before=()=>own?history.state?.up:'';
+function leave(){if(Date.now()-leaving<500)return;leaving=Date.now();history.go(history.state.photo?-2:-1)} // an open photo has a place of its own
+function up(h){if(before()&&spots[before()]?.h==h)leave();else go(h,true)}
+$('back-b').onclick=()=>{if(before())leave();else go(parentOf(where())||'home',true)};
 // Browsers share what the page's head says, not only the address bar, so the head follows along.
 const canon=document.querySelector('link[rel=canonical]');let told=canon?new URL(canon.href).pathname:'';
 function settle(h){
@@ -667,7 +687,7 @@ async function share(b){const h=where(),x=playlist()[spotIn(playlist(),h)],link=
 const reasons=['Smelled right.','It was the closest one.','She sat on it first.','She won’t say why.','It fell over when she ran past.','She thought it was food.','You looked at another one, so no.','She buried this one once.'];
 let picked=null,reason=Math.floor(Math.random()*reasons.length);
 function nasaPicks(){const l=playlist().filter(q=>!q.h.includes('-loose-')),i=spotIn(l,where()),pool=l.filter((q,k)=>k!=i),q=pool[Math.floor(Math.random()*pool.length)]||l[0];if(!q)return;
-  reason=(reason+1+Math.floor(Math.random()*(reasons.length-1)))%reasons.length;const h=where(null,q.h);picked={h,why:reasons[reason]};if(h==where())render();else go(q.h)}
+  reason=(reason+1+Math.floor(Math.random()*(reasons.length-1)))%reasons.length;const h=where(null,q.h);picked={h,why:reasons[reason]};if(h==where())render();else go(q.h,i>=0)}
 const nasaHead=`<svg viewBox="-34 -66 104 104" aria-hidden="true">${nasa}</svg>`;
 const sticker=()=>picked?.h==where()?`<button class="sticker" data-pick>${nasaHead}<span><span>NASA picks</span><strong>${esc(picked.why)}</strong><u>Pick again</u></span></button>`:'';
 const disk=p=>`<div class="fx${picked?.h==where()?' pickd':''}">${flexi(p)}${sticker()}</div>`;
@@ -726,11 +746,11 @@ return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">
 ${a.id=='somewhere-else'?world(all):a.id=='planet-nasa'?tourBand():''}<section class="shots"><div class="wrap"><div class="bar"><h2>${track===null?'Records':esc(trackName(a,track))}</h2>${track===null?'':'<button class="btn line" data-track="all">Show all</button>'}</div>
 ${l.length?'':none(edit?'Nothing pressed yet. Make a record for a trip, a night or a good week, then fill it with photos.':'Nothing pressed yet. NASA says it’s coming along.')}
 <ul class="shelf">${edit?addSleeve('record','New record'):''}${l.map(x=>{const n=photosOf(x).length;return`<li><a href="#rec-${esc(x.id)}">${sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}<h3 class="zh">${esc(x.title)}</h3><span class="meta">${n} photo${n==1?'':'s'}${x.date?', '+day(x.date):''}</span></a></li>`}).join('')}</ul></div></section>${a.id=='planet-nasa'&&mail?`<section class="fans">${counter('<button class="btn line" data-mail="nasa">Write to NASA</button>')}</section>`:''}`},
-record(id){const x=findRecord(id),a=x&&albums.find(b=>b.id==x.album);if(!a){shown=[];return`<section class="page"><div class="wrap">${none('That record isn’t here. Someone must have borrowed it.')}<a class="btn" href="#home">Back to the albums</a></div></section>`}
+record(id){const x=findRecord(id),a=x&&albums.find(b=>b.id==x.album);if(!a){shown=[];return`<section class="page"><div class="wrap">${none('That record isn’t here. Someone must have borrowed it.')}<a class="btn" data-up href="#home">Back to the albums</a></div></section>`}
 shown=photosOf(x);const caps=shown.map((p,i)=>[p,i]).filter(([p])=>p.cap);
 return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${x.loose?sleeved(x.id,coverSm(x),a.l,''):jacket(x,coverSm(x),a.l,esc((x.date||'').slice(0,4)),a.kd,shown.length,a.en)}<div><p class="cat">${a.kd}, ${a.name}${nth()}</p><h1 class="zh">${esc(x.title)}</h1><p class="meta">${[esc(placeOf(x)?.name||''),esc(trackName(a,x.track)||''),day(x.date)].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}${songButton(x)}
 ${caps.length?`<ol class="tracks">${caps.slice(0,12).map(([p,i])=>`<li><button data-view="${i}"><i>${i+1}</i>${esc(p.cap)}</button></li>`).join('')}</ol>`:''}
-<div class="acts"><a class="btn" href="#${a.id}">Back to the album</a>${shareB(x)}${edit&&!x.loose?`<button class="btn line" data-write="record" data-id="${esc(x.id)}">Edit</button><button class="btn line" data-del="record" data-id="${esc(x.id)}">Delete</button>`:''}</div></div></div></section>
+<div class="acts"><a class="btn" data-up href="#${a.id}">Back to the album</a>${shareB(x)}${edit&&!x.loose?`<button class="btn line" data-write="record" data-id="${esc(x.id)}">Edit</button><button class="btn line" data-del="record" data-id="${esc(x.id)}">Delete</button>`:''}</div></div></div></section>
 <section class="shots"><div class="wrap"><div class="bar"><h2>Photos</h2>${edit&&!x.loose?'<button class="btn" data-add>Add photos</button>':''}</div>
 ${shown.length?`<div class="grid">${shown.map(thumb).join('')}</div>`:none(edit?'A very quiet record. Give it some photos.':'A very quiet record. No photos yet.')}</div></section>${along()}`},
 tour(){const l=stops(),years=[...new Set(l.map(t=>t.date.slice(0,4)))],off=edit?got.tour.filter(t=>t.off&&homeRecs().some(x=>x.id==t.rec)):[];
@@ -740,18 +760,18 @@ return`<section class="tour">${poster('h1',l.length?`<p class="last">${tourYears
 <section class="dates"><div class="wrap" id="dates" data-v="${tour.view}">${edit?'<div class="acts"><button class="btn" data-stop="">Add a stop</button></div>':''}${l.length?`<div class="tabs" role="group" aria-label="Show the tour as"><button data-tv="list" aria-pressed="${tour.view=='list'}">Dates</button><button data-tv="cal" aria-pressed="${tour.view=='cal'}">Calendar</button></div>
 <div class="legs">${years.map(y=>{const q=l.filter(t=>t.date.slice(0,4)==y);return`<div class="leg"><div class="l-h"><h2>${y}</h2><p>${sum(q)}</p></div><ol>${q.map(stopRow).join('')}</ol></div>`}).join('')}</div><div class="cal" id="cal">${calendar(l)}</div>`:`<div class="legs">${none(edit?'No stops yet. Add the first one, or make a Planet NASA record and it joins the tour by itself.':'No dates yet. NASA is still negotiating the treats.')}</div>`}
 ${off.length?`<div class="off"><h2>Off the tour</h2><ul class="desk">${off.map(t=>`<li><strong>${esc(homeRecs().find(x=>x.id==t.rec).title)}</strong><button class="btn line" data-back="${esc(t.id)}">Put back</button></li>`).join('')}</ul></div>`:''}
-<div class="turn"><a href="#planet-nasa">${arrow(-1)}Planet NASA</a></div></div></section>`},
+<div class="turn"><a data-up href="#planet-nasa">${arrow(-1)}Planet NASA</a></div></div></section>`},
 mail(){const l=got.letters,to=k=>l.filter(x=>x.to==k),both=to('nasa').length&&to('kody').length,show=both&&fan!='all'?to(fan):l,wait=edit?waiting():[];
 return`<section class="hail"><div class="wrap"><div><h1>Fan<br>Mail</h1><p>Write to Kody, or go straight to NASA. She handles the important ones.</p>${mail||state=='wait'?'<div class="acts"><button class="btn" data-mail>Write a letter</button></div>':''}</div>${courier}</div></section>
 <section class="wall"><div class="wrap">${edit?`<h2>Waiting for you</h2>${wait.length?`<ul class="letters">${wait.map(x=>postcard(x,'li',`<button class="btn" data-ok="${esc(x.id)}">Put it up</button><button class="btn line" data-bin="${esc(x.id)}">Delete</button>`)).join('')}</ul>${wait.length>4?'<div class="acts"><button class="btn line" data-bin="all">Delete all that are waiting</button></div>':''}`:'<ul class="letters"></ul><p>The mailbag is empty. New letters land here first, and only you can see them.</p>'}<h2 style="margin-top:52px">On the wall</h2>`:''}
 ${both?`<div class="tabs" role="group" aria-label="Show letters to">${[['all','All'],['kody','To Kody'],['nasa','To NASA']].map(([k,t])=>`<button data-fan="${k}" aria-pressed="${fan==k}">${t}</button>`).join('')}</div>`:''}${show.length?`<ul class="letters">${show.map(x=>postcard(x,'li',edit?`<button class="btn line" data-down="${esc(x.id)}">Take it down</button><button class="btn line" data-bin="${esc(x.id)}">Delete</button>`:'')).join('')}</ul>`:none(edit?'Nothing up yet. Letters you say yes to go here.':'No letters up yet. Yours could be the first.')+(mail&&!edit?`<div class="first">${blank}</div>`:'')}</div></section>`},
 blog(){return`<section class="top" style="background:#a8d5ec"><div class="wrap"><h1>A-Sides</h1></div></section><section class="page"><div class="wrap">${got.posts.length?'':none('The first A-Side isn’t out yet. It’s still warming up.')}<ul class="shelf">${edit?addSleeve('blog','New A-Side'):''}${got.posts.map(p=>`<li><a href="#post-${esc(p.id)}">${sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))}<h3 class="zh">${esc(p.title)}</h3><span class="meta">${day(p.date)}</span></a></li>`).join('')}</ul></div></section>`},
-post(id){const p=got.posts.find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That A-Side isn’t here. Very limited edition.')}<a class="btn" href="#a-sides">Back to A-Sides</a></div></section>`;
-return`<section class="open" style="--c:#a8d5ec;--t:#26140c"><div class="wrap on">${jacket(p,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)),'A-Side',pics(p).length)}<div><p class="cat">A-Side${nth()}</p><h1 class="zh">${esc(p.title)}</h1><p class="meta">${day(p.date)}</p>${songButton(p)}<div class="acts"><a class="btn" href="#a-sides">Back to A-Sides</a>${shareB(p)}${edit?`<button class="btn line" data-write="blog" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="blog" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section><section class="page"><article>${written(p)}</article></section>${along()}`},
+post(id){const p=got.posts.find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That A-Side isn’t here. Very limited edition.')}<a class="btn" data-up href="#a-sides">Back to A-Sides</a></div></section>`;
+return`<section class="open" style="--c:#a8d5ec;--t:#26140c"><div class="wrap on">${jacket(p,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)),'A-Side',pics(p).length)}<div><p class="cat">A-Side${nth()}</p><h1 class="zh">${esc(p.title)}</h1><p class="meta">${day(p.date)}</p>${songButton(p)}<div class="acts"><a class="btn" data-up href="#a-sides">Back to A-Sides</a>${shareB(p)}${edit?`<button class="btn line" data-write="blog" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="blog" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section><section class="page"><article>${written(p)}</article></section>${along()}`},
 diary(){const d=diary();return`<section class="top" style="background:#eab07a"><div class="wrap"><h1>B-Sides</h1></div></section><section class="page"><div class="wrap">${d.length?'':none(edit?'One line, and a photo if you have one. Each becomes its own record.':'Nothing on the flip side yet, just crackle.')}<ul class="shelf">${edit?addFlexi:''}${d.map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<h3 class="zh">${esc(p.title||bare(p).slice(0,90)+(bare(p).length>90?'…':'')||day(p.date))}</h3><span class="meta">${day(p.date)}${p.priv?', only me':''}</span></a></li>`).join('')}</ul></div></section>`},
-day(id){const p=diary().find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That B-Side isn’t here. Probably down the back of the crate.')}<a class="btn" href="#b-sides">Back to B-Sides</a></div></section>`;
+day(id){const p=diary().find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That B-Side isn’t here. Probably down the back of the crate.')}<a class="btn" data-up href="#b-sides">Back to B-Sides</a></div></section>`;
 const long=p.title||bare(p).length>280,line=p.title||(long?'':bare(p)),more=long?written(p):written({...p,body:pics(p).map(x=>`[photo ${x.n}]`).join('')});
-return`<section class="open" style="--c:#eab07a;--t:#26140c"><div class="wrap on">${disk(p)}<div><p class="cat">B-Side${p.priv?', only me':''}${nth()}</p><h1 class="zh${line.length>40?' long':''}">${esc(line||day(p.date))}</h1>${line?`<p class="meta">${day(p.date)}</p>`:''}<div class="acts"><a class="btn" href="#b-sides">Back to B-Sides</a>${shareB(p)}${edit?`<button class="btn line" data-write="diary" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="diary" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section>${long||shown.length?`<section class="page"><article>${more}</article></section>`:''}${along(!(long||shown.length))}`}};
+return`<section class="open" style="--c:#eab07a;--t:#26140c"><div class="wrap on">${disk(p)}<div><p class="cat">B-Side${p.priv?', only me':''}${nth()}</p><h1 class="zh${line.length>40?' long':''}">${esc(line||day(p.date))}</h1>${line?`<p class="meta">${day(p.date)}</p>`:''}<div class="acts"><a class="btn" data-up href="#b-sides">Back to B-Sides</a>${shareB(p)}${edit?`<button class="btn line" data-write="diary" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="diary" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section>${long||shown.length?`<section class="page"><article>${more}</article></section>`:''}${along(!(long||shown.length))}`}};
 
 /* ---------- Fan mail ---------- */
 // A letter is {to: kody or nasa, name, body, at}. New ones wait in inbox, which only Kody can read; a yes moves the letter to letters, which everyone can.
@@ -833,7 +853,7 @@ function grow(f,crate,x,top){const l=main.querySelector('.open .lp,.open .flexi'
   const k=f.r.width/n.width;l.style.transformOrigin='0 0';l.animate([{transform:`translate(${f.r.left-n.left}px,${f.r.top-n.top}px) scale(${k})`},{transform:'none'}],{duration:ms,easing:ease}).finished.then(()=>{l.classList.remove('fly');l.style.transformOrigin=''},()=>{});
   if(l.matches('.lp'))slip(l,f.out,17,ms);
   fade([...sec.querySelectorAll('.wrap>div:not(.lp,.fx)'),...sec.querySelectorAll('.turn')],380,110,14);fade([...main.children].filter(q=>q!=sec),380,160)}
-function shrinkHome(l,r,o){const t=$('belt')?.children[cur]?.firstElementChild;if(!t)return;const n=t.getBoundingClientRect(),end=out(t);
+function shrinkHome(l,r,o){const t=$('belt')?.children[cur]?.firstElementChild;if(!t)return;const n=t.getBoundingClientRect(),end=out(t);if(n.bottom<40||n.top>innerHeight)return;
   l.classList.add('fly','home');Object.assign(l.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});main.append(l);t.style.visibility='hidden';
   slip(l,o,end,480);l.querySelector('.disc').style.transform=`translateX(${end}%)`;
   l.animate([{transform:'none'},{transform:`translate(${n.left-r.left}px,${n.top-r.top}px) scale(${n.width/r.width})`}],{duration:480,easing:ease,fill:'forwards'}).finished.finally(()=>{t.style.visibility='';l.remove()});
@@ -842,7 +862,10 @@ let last='',drawn='',knock=false;
 const eye=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('away',!x.isIntersecting))); // the drive rests while it is off screen
 function render(){
   const g=where(),h={blog:'a-sides',diary:'b-sides'}[g]||g, a=albums.find(x=>x.id==h), moved=h!=last;
-  if(moved)track=null;if(picked&&picked.h!=h)picked=null;
+  let spot=null; // set when this is a page to come back to, not one that was just opened
+  if(own){if(!history.state?.id)history.replaceState({id:newId()},'');const id=history.state.id;if(id!=entry){keep();entry=id;spot=spots[id]?.h==h?spots[id]:null}}
+  if(spot&&!last){({cur,side,fan}=spot);dig.pos=spot.dig;Object.assign(tour,spot.tour)}
+  if(moved)track=spot?spot.track:null;if(picked&&picked.h!=h)picked=null;
   const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,home=go&&(h=='home'||h=='albums')&&was>=0;from=null;swiped=false;
   const crate=f?.belt?main.querySelector('.crate'):null,sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
   const old=home?main.querySelector('.open .lp'):null,or=old?.getBoundingClientRect(),oo=old?out(old):0;if(was>=0&&!a)cur=was;
@@ -851,16 +874,18 @@ function render(){
   document.querySelectorAll('#menu-l a').forEach(n=>[h,h.startsWith('post-')?'a-sides':h.startsWith('day-')?'b-sides':h.startsWith('rec-')?findRecord(h.slice(4))?.album:h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
   if(!same)place();
   {const m=[...document.querySelectorAll('#menu-l a')].find(n=>where(n)=='radio');if(m)m.parentNode.hidden=state=='ok'&&!stations().length&&!edit}
-  if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old&&or.bottom>40){scrollTo(0,0);shrinkHome(old,or,oo)}
-  if(moved){if(h=='radio')knock=true;if(h=='contact'||h=='about'||h=='radio')$(h=='contact'?'contact-s':'about-s').scrollIntoView();else if(last)scrollTo(0,0);last=h}
+  if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old&&or.bottom>40){scrollTo(0,spot?.y||0);shrinkHome(old,or,oo)}
+  if(spot)hold=spot.y;else if(moved){hold=null;if(h=='radio')knock=true;if(h=='contact'||h=='about'||h=='radio')$(h=='contact'?'contact-s':'about-s').scrollIntoView();else if(last)scrollTo(0,0)}
+  last=h;if(hold!==null){scrollTo(0,hold);if(state!='wait')hold=null}
+  $('back-b').hidden=!parentOf(h)&&!(h=='studio'&&before());document.querySelector('header').classList.toggle('sub',!$('back-b').hidden);
   settle(h);books();
   if(knock&&state!='wait'){knock=false;openCard()} // /radio opens the card, once the stations are in
 }
 addEventListener('hashchange',render);
-if(web){
-  history.scrollRestoration='manual';addEventListener('popstate',render);
-  document.querySelectorAll('header a[href^="#"],footer a[href^="#"]').forEach(a=>a.href=url(where(a)));
-  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(where(a)!=where()){history.pushState(null,'',a.href);render()}});
+if(own){
+  history.scrollRestoration='manual';addEventListener('popstate',()=>{leaving=0;if($('view').open&&!history.state?.photo)$('view').close();render()});
+  if(web)document.querySelectorAll('header a[href^="#"],footer a[href^="#"]').forEach(a=>a.href=url(where(a)));
+  document.addEventListener('click',e=>{const a=e.target.closest(web?'a[href^="/"]':'a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if('up' in a.dataset)up(where(a));else if(where(a)!=where())visit(a.href,!!a.closest('.along,.open .turn'))});
 }
 
 /* ---------- swiping between records ---------- */
@@ -881,8 +906,8 @@ addEventListener('pointerup',e=>{if(!grab)return;const g=grab,d=e.clientX-g.x;gr
 main.addEventListener('click',e=>{const a=e.target.closest('.belt a');if(!a)return;if(dragged||+a.dataset.i!=cur){e.preventDefault();if(!dragged)slide(+a.dataset.i)}});
 let sx=null,sy=0; // on an album or a record, swipe its sleeve for the next one
 main.addEventListener('touchstart',e=>{sx=e.target.closest('.open')?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
-main.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],d=t.clientX-sx,a=album();if(Math.abs(d)>60&&Math.abs(d)>2*Math.abs(t.clientY-sy)){const to=a?near(a,d<0?1:-1).id:neighbour(d<0?1:-1)?.h;if(to)go(to)}sx=null},{passive:true});
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||cardUp()||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1,...($('bin')?{ArrowUp:-1,ArrowDown:1}:{})}[e.key];if(!n)return;const a=album();if($('bin')){e.preventDefault();return digTo(Math.round(dig.to)+n)}if(neighbour(n))return go(neighbour(n).h);if(a)go(near(a,n).id);else if($('belt')){e.preventDefault();slide(cur+n)}});
+main.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],d=t.clientX-sx,a=album();if(Math.abs(d)>60&&Math.abs(d)>2*Math.abs(t.clientY-sy)){const to=a?near(a,d<0?1:-1).id:neighbour(d<0?1:-1)?.h;if(to)go(to,true)}sx=null},{passive:true});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||cardUp()||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1,...($('bin')?{ArrowUp:-1,ArrowDown:1}:{})}[e.key];if(!n)return;const a=album();if($('bin')){e.preventDefault();return digTo(Math.round(dig.to)+n)}if(neighbour(n))return go(neighbour(n).h,true);if(a)go(near(a,n).id,true);else if($('belt')){e.preventDefault();slide(cur+n)}});
 addEventListener('resize',()=>{place();deckText();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
 // Digging: a finger or the mouse pulls sleeves forward, a flick goes through several, and it always settles on one.
 let digging=null,dug=false,rest=0;
@@ -1073,7 +1098,7 @@ $('w-files').onchange=async()=>{const fs=[...$('w-files').files],me=editing;if(!
 $('write').addEventListener('close',()=>{editing.fresh.splice(0).forEach(drop)}); // cancelled: don't keep photos nobody will see
 let strip=[];
 function caption(){const p=strip[at];if(!p)return;$('v-cap').textContent=[strip.length>1?`${at+1} of ${strip.length}`:'',p.cap,day(p.date)].filter(Boolean).join(', ');const r=here();$('v-ed').hidden=$('v-del').hidden=!edit||!r;$('v-cov').hidden=!edit||!r||r.loose||coverOf(r)==p.asset;$('v-prev').hidden=$('v-next').hidden=strip.length<2;$('v-prev').setAttribute('aria-disabled',!at);$('v-next').setAttribute('aria-disabled',at==strip.length-1)}
-function openPhoto(i){strip=[...shown];if(!strip[i])return;at=i;$('v-belt').innerHTML=strip.map((p,k)=>`<div${/^[\w-]+$/.test(p.sm||'')?` style="background:url(/_blob/${p.sm}) center/contain no-repeat"`:''}><img ${Math.abs(k-i)>1?'loading="lazy"':''} alt="${esc(p.cap||'')}" src="/_blob/${esc(p.asset)}"></div>`).join('');caption();$('view').showModal();$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:'instant'})}
+function openPhoto(i){strip=[...shown];if(!strip[i])return;at=i;$('v-belt').innerHTML=strip.map((p,k)=>`<div${/^[\w-]+$/.test(p.sm||'')?` style="background:url(/_blob/${p.sm}) center/contain no-repeat"`:''}><img ${Math.abs(k-i)>1?'loading="lazy"':''} alt="${esc(p.cap||'')}" src="/_blob/${esc(p.asset)}"></div>`).join('');caption();if(own)history.pushState({...history.state,photo:1},'');$('view').showModal();$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:'instant'})}
 const turn=n=>{const i=Math.max(0,Math.min(strip.length-1,at+n));$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:calm()?'instant':'smooth'})};
 $('v-belt').addEventListener('scroll',()=>{const b=$('v-belt'),i=Math.round(b.scrollLeft/(b.clientWidth||1));if($('view').open&&i!=at&&strip[i]){at=i;caption()}},{passive:true});
 const ask=(t,run,more='This can’t be undone.')=>{asking=run;$('k-p').textContent=more;$('k-h').textContent=t;$('k-h').className='zh';$('k-err').textContent='';$('ask').showModal()};
@@ -1117,7 +1142,7 @@ document.addEventListener('click',e=>{
   else if(d.view)openPhoto(+d.view);
   else if(d.write)openWrite(d.write,d.id,null,d.al);
   else if(d.del){const k=d.del,p=listOf(k).find(x=>x.id==d.id);if(!p)return;const l=k=='record'?photosOf(p):pics(p);
-    ask(`Delete this ${words[k][0]}?`,async()=>{if(k=='record')for(const q of l){await db.doc('photos/'+q.id).delete();await drop(q)}await ref(k,p).delete();if(k!='record')for(const q of l)await drop(q);go(k=='record'?p.album:k=='blog'?'a-sides':'b-sides')},l.length?`${l.length} photo${l.length>1?'s':''} in it will be deleted too. This can’t be undone.`:undefined)}
+    ask(`Delete this ${words[k][0]}?`,async()=>{if(k=='record')for(const q of l){await db.doc('photos/'+q.id).delete();await drop(q)}await ref(k,p).delete();if(k!='record')for(const q of l)await drop(q);up(k=='record'?p.album:k=='blog'?'a-sides':'b-sides')},l.length?`${l.length} photo${l.length>1?'s':''} in it will be deleted too. This can’t be undone.`:undefined)}
 });
 // Up on the wall, or back to waiting. The new place is saved before the old one goes, so a letter can't get lost in between.
 async function moveLetter(b,id,up){const[a,z]=up?['inbox','letters']:['letters','inbox'],x=got[a].find(q=>q.id==id);if(!x||b.disabled)return;b.disabled=true;
@@ -1188,7 +1213,7 @@ $('p-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('p-
   try{await db.doc('photos/'+id).set(q);strip[i]={...q,id};$('pc').close();caption()}catch(y){$('p-err').textContent=why(y)}
   busy=false;$('p-save').disabled=false};
 $('v-del').onclick=()=>{const p=strip[at];ask('Delete this photo?',async()=>{await db.doc('photos/'+p.id).delete();$('view').close();await drop(p)})};
-$('view').addEventListener('close',()=>{const y=scrollY;render();scrollTo(0,y)}); // show changes made while a photo was open
+$('view').addEventListener('close',()=>{if(history.state?.photo)history.back();const y=scrollY;render();scrollTo(0,y)}); // show changes made while a photo was open
 $('view').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();turn(n)}});
 for(const i of['write','ts','add','ask','tl','rd','cr','bio','pc','im','fm'])$(i).addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 $('k-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{await asking();$('ask').close()}catch(x){$('k-err').textContent='That didn’t delete. Try again.'}busy=false};
