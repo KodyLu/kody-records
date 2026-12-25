@@ -13,7 +13,9 @@
 <link rel="canonical" href="/">
 <meta name="description" content="One human, one dog, zero apologies.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/site.js" as="script">
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -21,7 +23,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kody Records">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Hanken+Grotesk:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/fonts.css">
 <script>(()=>{/* before anything is drawn: does this device use dark colours, and where is the sun? A choice made with the Night pressing button wins over the device. The old key was from when it followed the clock */const q=matchMedia('(prefers-color-scheme: dark)'),r=document.documentElement,h=new Date().getHours(),set=()=>{let c='';try{localStorage.removeItem('kody-records-night');c=localStorage.getItem('kody-records-lights')||''}catch{}const on=c?c=='1':q.matches,m=document.querySelector('meta[data-night]');r.classList.toggle('night',on);if(m){m.dataset.day??=m.content;m.content=on?m.dataset.night:m.dataset.day}};r.dataset.sun=h<5||h>=20?'night':h<8?'dawn':h<17?'day':'dusk';set();addEventListener('DOMContentLoaded',set);addEventListener('pageshow',set);q.addEventListener?.('change',set)})()</script>
 <style>
 :root{color-scheme:light;--hd:#3a2015;--hdt:#ffffff;--ink:#26140c;--on:#fff;--dark:#26140c;--paper:#fff;--card:#fff;--field:#fff;--cream:#fff3d9;--pop:#f9b4c0;--err:#b3200a;--blue:#235a80;
@@ -113,7 +115,7 @@ main{flex:1;display:flex;flex-direction:column}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .road .ear.r{animation-delay:-.13s}.road .ear{transform-origin:-4px -20px;animation:perk .3s ease-in-out infinite alternate paused}
 .road .tongue{transform-origin:45px 20px;animation:pant .3s ease-in-out infinite alternate paused}
-.road .note{transform-box:fill-box;transform-origin:center;animation:note 4.2s linear var(--d,0s) infinite paused}
+.road .tap{cursor:pointer;-webkit-tap-highlight-color:transparent}.road .note{transform-box:fill-box;transform-origin:center;animation:note 4.2s linear var(--d,0s) infinite paused}
 @keyframes far{to{transform:translateX(-640px)}}@keyframes trees{to{transform:translateX(-900px)}}@keyframes dash{to{transform:translateX(-108px)}}
 @keyframes bounce{to{transform:translateY(-4px)}}@keyframes nod{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}@keyframes perk{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}@keyframes pant{to{transform:scaleY(1.16)}}
 @keyframes note{0%{transform:translate(0,60px) scale(.5);opacity:0}22%{opacity:1}70%{opacity:1}100%{transform:translate(-90px,-70px) rotate(-18deg);opacity:0}}
@@ -214,10 +216,10 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
 .btn[hidden],label[hidden]{display:none}.pack{list-style:none;margin:0;padding:0}.pack li{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;padding:9px 0;border-top:2px solid}.pack img,.pack i{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#f9b4c0;display:block}.pack strong{display:block;overflow-wrap:anywhere;line-height:1.35}.pack span{font-size:16px}
 /* the player: a small bar for a record's song, a whole card when it is the car radio */
 #veil{position:fixed;inset:0;z-index:29;background:#17130fcc;touch-action:none}#veil[hidden]{display:none}
-#deck{position:fixed;z-index:30;right:0;bottom:0;width:100%;background:#26140c;color:#fff;border-top:4px solid #f28b9d;padding:4px 10px max(10px,env(safe-area-inset-bottom));outline:0}#deck[hidden]{display:none}#deck :focus-visible{outline-color:#fff}
-.d-h{display:flex;align-items:center;gap:4px}.d-h p{flex:1;font-weight:700;line-height:1.3;padding-left:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.d-h button{min-height:44px;padding:0 10px;border:0;background:none;font-weight:800;cursor:pointer}.d-h button:hover{text-decoration:underline}.d-h button[hidden]{display:none}
-#d-f{height:175px;overflow:hidden;border-radius:12px;background:#3a2015}#d-f iframe{display:block;width:100%;height:175px;border:0}#deck.fold #d-f{height:0;visibility:hidden}#deck.fold{padding-bottom:max(4px,env(safe-area-inset-bottom))}#deck:not(.car) .rad,#deck.fold .rad{display:none}
-#deck.car:not(.fold){left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));margin:auto;width:min(460px,calc(100% - 20px));max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;border:4px solid #f28b9d;border-radius:26px;padding:4px 12px 14px;animation:rise .38s cubic-bezier(.2,.9,.3,1)}#deck.car:not(.fold) .d-h p{font:400 21px/1.2 var(--d)}@keyframes rise{from{transform:translateY(60vh)}}
+#deck{position:fixed;z-index:30;right:0;bottom:0;width:100%;background:#26140c;color:#fff;border-top:4px solid #f28b9d;padding:4px 10px max(10px,env(safe-area-inset-bottom));outline:0}#deck[hidden]{display:none}#deck.warm[hidden]{display:block;opacity:0;pointer-events:none}#deck.fold{cursor:pointer}#deck :focus-visible{outline-color:#fff}
+.d-h{display:flex;align-items:center;gap:4px}.d-h p{flex:1;text-wrap:balance;font-weight:700;line-height:1.3;padding-left:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.d-h button{min-height:44px;padding:0 10px;border:0;background:none;font-weight:800;cursor:pointer}.d-h button:hover{text-decoration:underline}.d-h button[hidden]{display:none}
+.d-n{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;align-items:center;padding:0 4px;line-height:1.35}.d-n p{flex:1 1 150px;font-weight:800;color:#ffe3a6}.d-n a{display:flex;align-items:center;min-height:44px}.d-n #d-w{flex:1 0 100%;font-weight:400;color:#fff;padding-bottom:10px}.d-n [hidden],#deck.fold .d-n{display:none}#d-f{height:175px;overflow:hidden;border-radius:12px;background:#3a2015}#d-f{position:relative}#d-f.wait::before{content:"";position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#3a2015 0 5%,#f28b9d 6% 30%,#0000 31%),conic-gradient(#150a06,#4a3428 12%,#150a06 24% 50%,#4a3428 62%,#150a06 74%);animation:tuning 1.8s linear infinite}@keyframes tuning{to{transform:rotate(1turn)}}#d-f iframe{position:relative;display:block;width:100%;height:175px;border:0}#deck.fold #d-f{height:0;visibility:hidden}#deck.fold{padding-bottom:max(4px,env(safe-area-inset-bottom))}#deck:not(.car) .rad,#deck.fold .rad{display:none}
+#deck.car:not(.fold){left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));margin:auto;width:min(460px,calc(100% - 20px));max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;border:4px solid #f28b9d;border-radius:26px;padding:4px 12px 14px;}#deck.car:not(.fold):not([hidden]){animation:rise .38s cubic-bezier(.2,.9,.3,1)}#deck.car:not(.fold) .d-h p{font:400 21px/1.2 var(--d)}@keyframes rise{from{transform:translateY(60vh)}}
 @media(min-width:761px){#deck{right:20px;bottom:20px;width:440px;border:4px solid #f28b9d;border-radius:20px;padding-bottom:10px}#deck.car:not(.fold){top:0;bottom:0;height:max-content}}
 .dial{background:#6b3a22;color:#ffe3a6;border-radius:14px;padding:10px 16px 12px;margin-bottom:10px;min-height:132px;overflow:hidden}
 .fm{position:relative;height:26px;margin-bottom:8px}.fm svg{width:100%;height:100%;overflow:visible}.fm i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:#f28b9d;transition:left .55s cubic-bezier(.3,1.2,.5,1)}
@@ -386,7 +388,7 @@ footer strong{font:400 22px var(--d);margin-right:auto}footer :is(a,.lights){min
 <footer><div class="wrap"><strong>Kody Records</strong><a href="#about">About</a><a href="#albums">Albums</a><a href="#a-sides">A-Sides</a><a href="#b-sides">B-Sides</a><a href="#fan-mail">Fan Mail</a><a href="#credits">Credits</a><a href="mailto:me@kody.lu">me@kody.lu</a><button class="lights" data-lights aria-pressed="false"><svg viewBox="0 0 60 60" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round" d="M37 8a23 23 0 1 0 16 33A25 25 0 0 1 37 8z"/></svg><span>Night pressing</span></button><p id="so-far"></p></div></footer>
 
 <div id="veil" hidden></div>
-<aside id="deck" tabindex="-1" aria-label="Music player" hidden><div class="d-h"><p id="d-t"></p><button id="d-e" data-radio hidden>Edit</button><button id="d-s" aria-expanded="true" aria-controls="d-f">Hide</button><button id="d-x">Close</button></div><div class="rad" id="d-top"></div><div id="d-f"></div><div class="rad" id="d-low"></div></aside>
+<aside id="deck" tabindex="-1" aria-label="Music player" hidden><div class="d-h"><p id="d-t"></p><button id="d-e" data-radio hidden>Edit</button><button id="d-s" aria-expanded="true" aria-controls="d-f">Hide</button><button id="d-x">Close</button></div><div class="rad" id="d-top"></div><div class="d-n"><p id="d-n" role="status"></p><a id="d-a" target="_blank" rel="noopener">Open in Apple Music</a><p id="d-w" hidden>Or tap ⋯ at the top of WeChat and open this page in your browser.</p></div><div id="d-f"></div><div class="rad" id="d-low"></div></aside>
 
 <dialog id="menu" aria-label="Menu"><div class="in"><div class="hd"><strong>Kody Records</strong><button data-close>Close</button></div><ol id="menu-l"></ol><div class="low"><a class="mail" href="mailto:me@kody.lu">me@kody.lu</a><button class="lights" data-lights aria-pressed="false"><svg viewBox="0 0 60 60" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round" d="M37 8a23 23 0 1 0 16 33A25 25 0 0 1 37 8z"/></svg><span>Night pressing</span></button></div></div></dialog>
 
@@ -785,7 +787,7 @@ const drive=()=>{const now=phase(),k=skies[now],trees=tree.replace('#4a2a1b',k.t
 <g class="trees">${twice(900,trees+`<g transform="translate(640 147) scale(.65)">${trees}</g>`)}</g>
 <path fill="${k.road[0]}" d="M0 420h640v180H0z"/><path fill="${k.road[1]}" d="M0 420h640v12H0z"/><path class="dash" stroke="#ffe3a6" stroke-width="9" stroke-dasharray="64 44" d="M0 556h800"/><ellipse cx="330" cy="511" rx="272" ry="12" fill="#1c0e08"/>
 ${car(k)}
-<g transform="translate(24 -8)" fill="${k.note}"><path class="note" d="M372 150v-42h7c1 11 14 13 12 28-3-8-7-9-12-10v26a11 8 0 1 1-7-2z"/><path class="note" style="--d:-1.4s" d="M452 196v-54l46-12v54a14 11 0 1 1-8-10v-26l-30 8v44a14 11 0 1 1-8-4z"/><path class="note" style="--d:-2.8s" d="M548 150V98h8c2 14 18 16 16 36-4-10-10-12-16-13v32a13 10 0 1 1-8-3z"/></g>
+<g transform="translate(24 -8)" fill="${k.note}"${stations().length?' class="tap" data-tune':''}><path fill="none" pointer-events="all" d="M355 90h260v125H355z"/><path class="note" d="M372 150v-42h7c1 11 14 13 12 28-3-8-7-9-12-10v26a11 8 0 1 1-7-2z"/><path class="note" style="--d:-1.4s" d="M452 196v-54l46-12v54a14 11 0 1 1-8-10v-26l-30 8v44a14 11 0 1 1-8-4z"/><path class="note" style="--d:-2.8s" d="M548 150V98h8c2 14 18 16 16 36-4-10-10-12-16-13v32a13 10 0 1 1-8-3z"/></g>
 ${woof()}</svg><span class="sr" role="status" id="said"></span>${stations().length?'<button class="rb" data-tune><svg viewBox="0 0 24 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M6 6l11-5M2 6h20v12H2zM12.500 10H18M12.500 14H18"/><circle cx="7.500" cy="12" r="2.600" fill="currentColor"/></svg>Radio</button>':''}<button data-road>${moving?'Park':'Drive'}</button></figure>`};
 // The newest public thing, whatever it is. Private B-Sides never count, so Kody sees what visitors see.
 function fresh(){
@@ -833,18 +835,34 @@ function tuned(){const q=onAir();if(!q||!deck.radio)return;$('knob').style.setPr
 function station(i,way){const l=stations().length;if(!l)return;const to=(i+l)%l;if(to==tune.s)return;tune.turn+=(way||Math.sign(to-tune.s))*45;tune.s=to;tuned()}
 function skipSong(n){const q=onAir();if(!q)return;tune.n[q.s]=(q.n+n+q.songs.length)%q.songs.length;tuned()}
 // One player for the whole site. It sits outside the page, so a song keeps playing while people look around.
-const deck={u:'',from:'',song:null,radio:false};
+const deck={u:'',from:'',song:null,radio:false,at:'',on:false,been:false,late:0};
+// What to do next, above Apple's player. deck.at is how far the player has got: load, ready, slow, or none when Apple can't be reached.
+// deck.on means the visitor has pressed something inside it. That is all a page can know: Apple doesn't say whether a song is really playing.
+function hint(){$('d-f').classList.toggle('wait',!deck.on&&['load','slow'].includes(deck.at));$('d-n').textContent=deck.on?'No sound?':{load:'Tuning in…',ready:deck.been?'New song. Press Play again.':'Now press Play below.',slow:'Still tuning in…',none:'Can’t reach Apple Music.'}[deck.at]||'';
+  if(deck.song)$('d-a').href='https://music.apple.com/'+deck.song.u;$('d-w').hidden=deck.on||!/MicroMessenger/i.test(navigator.userAgent)||!['slow','none'].includes(deck.at)}
+function mount(song){const f=document.createElement('iframe'),src='https://embed.music.apple.com/'+song.u+(song.u.includes('?')?'&':'?')+'theme=dark',now=at=>{if($('d-f').firstChild==f){deck.at=at;hint()}};
+  f.title=`${song.t} on Apple Music`;f.allow='autoplay *; encrypted-media *; fullscreen *; clipboard-write';f.setAttribute('sandbox','allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');f.src=src;
+  // A frame reports "loaded" even when it only holds an error page, so ask Apple separately.
+  // Its Play button is drawn a moment after that.
+  f.onload=()=>setTimeout(()=>{if(deck.at!='none')now('ready')},2000);fetch(src,{method:'HEAD',mode:'no-cors'}).catch(()=>now('none'));clearTimeout(deck.late);deck.late=setTimeout(()=>{if(deck.at=='load')now('slow')},8000);
+  Object.assign(deck,{u:song.u,song,at:'load',on:false});$('d-f').replaceChildren(f);hint()}
+// Get Apple's player ready out of sight (see-through, not hidden: browsers put hidden frames to sleep) once someone has looked at the car, or at a record's song, for a second. It takes seconds to load, and then it is there when they tap.
+const onPage=()=>here()||got.posts.find(p=>is(p,where().slice(5)));
+let warming=0;
+function warm(el){clearTimeout(warming);warming=setTimeout(()=>{const net=navigator.connection,radio=el.id=='road',song=radio?onAir()?.song:songOf(onPage()?.song);if(!el.isConnected||!$('deck').hidden||edit||net?.saveData||/2g/.test(net?.effectiveType))return;
+  if(state=='wait'||document.readyState!='complete'||document.hidden)return warm(el);if(!song||deck.u==song.u)return;$('deck').classList.add('warm');$('deck').inert=true;$('deck').classList.toggle('car',radio);if(radio)radioCard(onAir());mount(song)},1000)}
+function touched(){if(!$('deck').hidden&&!deck.on&&$('d-f').firstChild&&document.activeElement==$('d-f').firstChild){deck.on=deck.been=true;hint();deckText()}}
+addEventListener('blur',()=>setTimeout(touched));setInterval(touched,700);
 // While the radio card is open the page behind it waits. A tap outside, or Esc, folds it into a small bar and the music goes on.
-function deckText(){const d=$('deck'),f=d.classList.contains('fold'),up=!d.hidden&&deck.radio&&!f;$('d-t').textContent=f&&deck.song?[deck.song.t,deck.song.a].filter(Boolean).join(', '):deck.from;$('d-s').textContent=f?'Open':'Hide';$('d-s').setAttribute('aria-expanded',!f);$('d-e').hidden=!up||!edit;
+function deckText(){const d=$('deck'),f=d.classList.contains('fold'),up=!d.hidden&&deck.radio&&!f;$('d-t').textContent=!f?deck.from:deck.on?[deck.song.t,deck.song.a].filter(Boolean).join(', '):'No sound? Tap here and press Play';$('d-s').textContent=f?'Open':'Hide';$('d-s').setAttribute('aria-expanded',!f);$('d-e').hidden=!up||!edit;
   $('veil').hidden=!up;for(const x of[main,foot,document.querySelector('header'),document.querySelector('.ed')])if(x)x.inert=up;foot.style.paddingBottom=d.hidden||up?'':d.offsetHeight+(innerWidth>760?52:32)+'px'}
 const foot=document.querySelector('footer'),fold=on=>{$('deck').classList.toggle('fold',on);deckText()},cardUp=()=>!$('veil').hidden;
-function play(song,from,radio=false){const d=$('deck'),again=!d.hidden&&deck.u==song.u;Object.assign(deck,{u:song.u,song,from,radio});d.hidden=false;d.classList.toggle('car',radio);
-  // A new frame each time: changing the address of an old one would fill the Back button with songs.
-  if(!again){const f=document.createElement('iframe');f.title=`${song.t} on Apple Music`;f.allow='autoplay *; encrypted-media *; fullscreen *; clipboard-write';f.setAttribute('sandbox','allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');f.src='https://embed.music.apple.com/'+song.u+(song.u.includes('?')?'&':'?')+'theme=dark';$('d-f').replaceChildren(f)}
-  fold(false)}
-function eject(){$('deck').hidden=true;$('d-f').replaceChildren();Object.assign(deck,{u:'',song:null,radio:false});deckText()}
+function play(song,from,radio=false){const d=$('deck');
+  // A new frame for each song: changing the address of an old one would fill the Back button with songs.
+  if(deck.u!=song.u||deck.at=='none'&&!deck.on)mount(song);Object.assign(deck,{song,from,radio});d.hidden=false;d.classList.remove('warm');d.inert=false;d.classList.toggle('car',radio);fold(false)}
+function eject(){$('deck').hidden=true;$('d-f').replaceChildren();clearTimeout(deck.late);Object.assign(deck,{u:'',song:null,radio:false,at:'',on:false,been:false});deckText()}
 $('veil').onclick=()=>fold(true);addEventListener('keydown',e=>{if(e.key=='Escape'&&cardUp()&&!document.querySelector('dialog[open]'))fold(true)});
-$('d-x').onclick=eject;$('d-s').onclick=()=>fold(!$('deck').classList.contains('fold'));
+$('d-x').onclick=eject;$('d-s').onclick=()=>fold(!$('deck').classList.contains('fold'));$('deck').addEventListener('click',e=>{if($('deck').classList.contains('fold')&&!e.target.closest('button')){fold(false);$('deck').focus({preventScroll:true})}});
 const songButton=x=>{const s=songOf(x.song);return s?`<button class="song" data-song><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#f28b9d','','')}</svg><span><strong>${esc(s.t)}</strong>${s.a?`<span>${esc(s.a)}</span>`:''}${s.w?`<span>${esc(s.w)}</span>`:''}</span><b>Open</b></button>`:''};
 
 /* ---------- one record: its back, sharing it, and what comes next ---------- */
@@ -1117,7 +1135,7 @@ function shrinkHome(l,r,o){const t=$('belt')?.children[cur]?.firstElementChild;i
   l.animate([{transform:'none'},{transform:`translate(${n.left-r.left}px,${n.top-r.top}px) scale(${n.width/r.width})`}],{duration:480,easing:ease,fill:'forwards'}).finished.finally(()=>{t.style.visibility='';l.remove()});
   fade([main.querySelector('.crate .head'),...[...$('belt').children].filter((a,i)=>i!=cur)],340,80);$('belt').children[cur].lastElementChild.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:420})}
 let last='',drawn='',knock=false;
-const eye=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('away',!x.isIntersecting))); // the drive rests while it is off screen
+const eye=new IntersectionObserver(l=>l.forEach(x=>{const t=x.target,on=x.isIntersecting;t.classList.toggle('away',!on);if(t.id=='road'||t.matches('.song')){if(on)warm(t);else clearTimeout(warming)}})); // the drive rests while it is off screen
 function render(){
   const g=where(),h={blog:'a-sides',diary:'b-sides'}[g]||g, a=albums.find(x=>x.id==h), moved=h!=last;
   let spot=null; // set when this is a page to come back to, not one that was just opened
@@ -1128,7 +1146,7 @@ function render(){
   const crate=f?.belt?main.querySelector('.crate'):null,sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
   const old=home?main.querySelector('.open .lp'):null,or=old?.getBoundingClientRect(),oo=old?out(old):0;if(was>=0&&!a)cur=was;
   const html=links(a?pages.album(a):h.startsWith('rec-')?pages.record(h.slice(4)):h.startsWith('day-')?pages.day(h.slice(4)):h=='a-sides'?pages.blog():h.startsWith('post-')?pages.post(h.slice(5)):h.startsWith('mix-')?pages.mix(h.slice(4)):h=='b-sides'?pages.diary():h=='credits'?pages.credits():h=='nasa-on-tour'?pages.tour():h=='fan-mail'?pages.mail():h=='bootlegs'?pages.bootlegs():h=='crate'?pages.crate():h=='studio'?pages.studio():pages.home());
-  const same=html===drawn;if(!same){main.innerHTML=drawn=html;for(const i of['road','bus'])if($(i))eye.observe($(i));if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker()}
+  const same=html===drawn;if(!same){main.innerHTML=drawn=html;for(const i of['road','bus'])if($(i))eye.observe($(i));const sg=main.querySelector('.song');if(sg)eye.observe(sg);if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker()}
   document.querySelectorAll('#menu-l a').forEach(n=>[h,h.startsWith('post-')?'a-sides':h.startsWith('day-')||h.startsWith('mix-')?'b-sides':h.startsWith('rec-')?findRecord(h.slice(4))?.album:h=='bootlegs'?'fan-mail':h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
   if(!same)place();
   {const m=[...document.querySelectorAll('#menu-l a')].find(n=>where(n)=='radio');if(m)m.parentNode.hidden=state=='ok'&&!stations().length&&!edit}
@@ -1452,7 +1470,7 @@ document.addEventListener('click',e=>{
   else if(d.fan){fan=d.fan;const y=scrollY;render();scrollTo(0,y);main.querySelector(`[data-fan=${fan}]`)?.focus({preventScroll:true})}
   else if(d.ok||d.down)moveLetter(b,d.ok||d.down,!!d.ok);
   else if(d.bin){const mine=[...got.bootlegs,...got.demos],art=d.bin=='demos'||mine.some(x=>x.id==d.bin),w=art?'label':'letter',l=d.bin=='all'?waiting():d.bin=='demos'?demos():[...got.letters,...got.inbox,...mine].filter(x=>x.id==d.bin);if(l.length)ask(['all','demos'].includes(d.bin)?`Delete all ${l.length} waiting ${w}s?`:`Delete this ${w}?`,async()=>{for(const x of l)for(const k of art?['bootlegs','demos']:['letters','inbox'])if(got[k].some(y=>y.id==x.id))await db.doc(k+'/'+x.id).delete()})}
-  else if('song' in d){const x=here()||got.posts.find(p=>is(p,where().slice(5))),s=songOf(x?.song);if(s)play(s,x.title)}
+  else if('song' in d){const x=onPage(),s=songOf(x?.song);if(s)play(s,x.title)}
   else if('radio' in d)openRadio();
   else if('road' in d){moving=!moving;$('road').classList.toggle('moving',moving);b.textContent=moving?'Park':'Drive'}
   else if(d.track){track=d.track=='all'||track===d.track?null:d.track;const y=scrollY;render();scrollTo(0,y);if(track!==null)reveal()}

@@ -50,7 +50,7 @@ The first Tab on any page brings up "Skip to content", which goes past the heade
 
 Every page but the front one has a Back button at the top left. It returns to the page it was opened from, at the spot where that page was left, and so does the phone's own back. Someone who came straight from a shared link goes up to the album or list instead. Turning to the next or previous record doesn't add steps, so one Back always leads out.
 
-Records and A-Sides can carry a song, and the car on the front page has a radio, which opens as a card. Its stations are edited in the studio under "Car radio". Songs play in Apple Music's own player (`embed.music.apple.com`), which is only loaded when someone opens the radio or a song. The studio finds songs through Apple's public search, or from a pasted Apple Music link. Until you save your own stations, the radio plays the starter songs in `public/index.html`.
+Records and A-Sides can carry a song, and the car on the front page has a radio, which opens as a card. Its stations are edited in the studio under "Car radio". Songs play in Apple Music's own player (`embed.music.apple.com`), which the page gets ready out of sight once someone has looked at the car, or at a record's song, for a second (never on a data saver or a very slow connection). Only the Play button inside that player starts the music, and Apple doesn't tell the page whether a song is playing, so the folded player names the song only after someone has pressed something in it. The studio finds songs through Apple's public search, or from a pasted Apple Music link. Until you save your own stations, the radio plays the starter songs in `public/index.html`.
 
 NASA on Tour (`/nasa-on-tour`, linked from Planet NASA) is a tour poster with a calendar. Every Planet NASA record with a date is a stop by itself. In the studio you can add other stops, reword any of them, or take them off. A stop without a photo is a rest day.
 
@@ -69,3 +69,5 @@ Letters, labels and treats are the only things a visitor can write. To count the
 Run it locally: copy `.dev.vars.example` to `.dev.vars`, set a password, then `npm install` and `npm run dev`.
 
 The map outline is from Natural Earth (public domain). The city list is from [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), cut down to larger places.
+
+The two typefaces are served from `public/fonts` (SIL Open Font License, included there), so no page waits for Google's servers.
