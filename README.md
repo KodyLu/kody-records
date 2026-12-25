@@ -20,9 +20,13 @@ An A-Side ends with "End of Side A. Flip it over.", which opens the B-Side with 
 
 Every opened record wears a small sticker that peels off, by a tap or a pull, with something underneath, and sticks back on. The four albums and the credits have their own. Records, A-Sides and B-Sides take turns through the nine in `pool`, by number, so new ones get theirs by themselves. Words and drawings are all in `stickers` in `public/index.html`.
 
+A B-Side also says the weekday and the time it was posted, such as "Friday 25 December 2026, 23:40". That is the time on the clock where it was written, kept with it as `local`, so visitors everywhere read the same. If its date is changed to another day, the time is left out.
+
 The line at the foot of every page counts what visitors can see. Private B-Sides and letters aren't in it. The dog and the apologies never change.
 
 Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
+
+The first Tab on any page brings up "Skip to content", which goes past the header. It stays out of sight otherwise.
 
 Every page but the front one has a Back button at the top left. It returns to the page it was opened from, at the spot where that page was left, and so does the phone's own back. Someone who came straight from a shared link goes up to the album or list instead. Turning to the next or previous record doesn't add steps, so one Back always leads out.
 

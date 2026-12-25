@@ -13,7 +13,7 @@ const call = async (path, method = 'GET', body) => {
 // The line is kept on the phone until it is posted, so closing the app loses nothing. The id is kept with it, so posting twice can't make two.
 const newId = () => 'k' + Date.now().toString(36);
 const keep = { get() { try { return JSON.parse(localStorage.getItem('b-side')) || {}; } catch { return {}; } }, set(x) { try { x ? localStorage.setItem('b-side', JSON.stringify(x)) : localStorage.removeItem('b-side'); } catch {} } };
-let now, busy = false, left = 0; // now: { id, pic, list, date, at, old }. list is where it was saved, once it has been.
+let now, busy = false, left = 0; // now: { id, pic, list, date, at, local, old }. list is where it was saved, once it has been.
 function start(draft = {}) {
   if (now?.pic?.url) URL.revokeObjectURL(now.pic.url);
   now = { id: draft.id || newId(), pic: null };
@@ -88,7 +88,8 @@ async function shrink(f) {
 // ---------- posting ----------
 const label = () => now.list ? 'Save' : 'Post';
 function lock(on, say) { busy = on; $('post').disabled = on; $('post').textContent = on ? say : label(); $('t').readOnly = on; }
-const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+// The date and time on this phone's clock, such as 2026-12-25T23:40: the site shows it as it is, wherever the visitor is.
+const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
 $('w').onsubmit = async e => {
   e.preventDefault(); if (busy) return;
   const body = $('t').value.trim(), list = document.querySelector('[name=who]:checked').value, p = now.pic;
@@ -98,12 +99,12 @@ $('w').onsubmit = async e => {
   try {
     if (p && !p.asset) p.asset = (await call('photo', 'POST', p.blob)).id;
     if (p?.mini && !p.sm) try { p.sm = (await call('photo', 'POST', p.mini)).id; } catch {}
-    const doc = { title: '', date: now.date || today(), body, at: now.at || Date.now() };
+    const local = now.local || stamp(), doc = { title: '', date: now.date || local.slice(0, 10), body, at: now.at || Date.now(), local };
     if (p) doc.photos = [{ asset: p.asset, ...(p.sm ? { sm: p.sm } : {}), w: p.w, h: p.h, cap: '', n: 1 }];
     await call(`doc/${list}/${now.id}`, 'PUT', JSON.stringify(doc));
     // Moved between Everyone and Only me: it must not stay in the first place as well.
     if (now.list && now.list !== list) await call(`doc/${now.list}/${now.id}`, 'DELETE');
-    Object.assign(now, { list, date: doc.date, at: doc.at }); keep.set(null);
+    Object.assign(now, { list, date: doc.date, at: doc.at, local }); keep.set(null);
     for (const x of now.old?.splice(0) || []) for (const id of [x.asset, x.sm]) if (id) call('photo/' + id, 'DELETE').catch(() => {});
     record($('d-disc'), ''); $('d-t').textContent = body;
     $('d-h').textContent = list === 'private' ? 'Kept for you.' : 'It’s out.';
