@@ -297,12 +297,12 @@ async function photo(req, env, id) {
 // Apps that show a preview read only the page's head and run no scripts, so each address gets its own title, text and picture here.
 const ALBUMS = {
   'somewhere-else': ['Somewhere Else', 'Places I’ve been, and places I’m still thinking about.'],
-  'in-good-company': ['In Good Company', 'The people who make anywhere feel like home.'],
-  'little-things': ['Little Things', 'Nothing extraordinary. Just things I want to remember.'],
   'planet-nasa': ['Planet NASA', 'Her world. I just pay the bills.'],
+  'little-things': ['Little Things', 'Nothing extraordinary. Just things I want to remember.'],
+  'in-good-company': ['In Good Company', 'The people who make anywhere feel like home.'],
 };
 // Chat apps keep a picture by its address, so a new drawing needs a new number here.
-const ART = '?v=2';
+const ART = '?v=3';
 const HOME = { title: 'Kody Records', text: 'One human, one dog, zero apologies.', path: '/', img: '/thumb.jpg' + ART, w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a pink car' };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const day = s => { const [y, m, d] = String(s || '').split('-'); return d ? `${+d} ${MONTHS[m - 1]} ${y}` : ''; };

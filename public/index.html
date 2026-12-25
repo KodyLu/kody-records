@@ -544,9 +544,9 @@ art['planet-nasa']=art['planet-nasa'].replace('<path fill="none" stroke="#f6cf9c
 
 const albums=[
 {id:'somewhere-else',kd:'KD–001',name:'Somewhere Else',about:'On faraway places',en:'Places I’ve been, and places I’m still thinking about.',c:'var(--sky)',t:'var(--ink)',h:'#a8d5ec',l:'#6fb4d8',tracks:['Travel','Cities','Landscapes','Life in Australia','Streets around the world']},
-{id:'in-good-company',kd:'KD–002',name:'In Good Company',about:'On people and companionship',en:'The people who make anywhere feel like home.',c:'var(--caramel)',t:'var(--ink)',h:'#eab07a',l:'#f6cf9c',tracks:['Me','Friends','Family','Get-togethers','Moments worth remembering']},
+{id:'planet-nasa',kd:'KD–002',name:'Planet NASA',about:'A planet of NASA’s own',en:'Her world. I just pay the bills.',c:'var(--choc)',t:'#ffffff',h:'#f9b4c0',l:'#f9b4c0',tracks:['Puppy days','Growing up','Now']},
 {id:'little-things',kd:'KD–003',name:'Little Things',about:'On the small details of life',en:'Nothing extraordinary. Just things I want to remember.',c:'var(--pink)',t:'var(--ink)',h:'#f9b4c0',l:'#f7a3b2',tracks:['Coffee','Dinners','Light through the window','Favourite objects','Concerts','Everyday snaps']},
-{id:'planet-nasa',kd:'KD–004',name:'Planet NASA',about:'A planet of NASA’s own',en:'Her world. I just pay the bills.',c:'var(--choc)',t:'#ffffff',h:'#f9b4c0',l:'#f9b4c0',tracks:['Puppy days','Growing up','Now']}];
+{id:'in-good-company',kd:'KD–004',name:'In Good Company',about:'On people and companionship',en:'The people who make anywhere feel like home.',c:'var(--caramel)',t:'var(--ink)',h:'#eab07a',l:'#f6cf9c',tracks:['Me','Friends','Family','Get-togethers','Moments worth remembering']}];
 // Track names and album text can be edited in the page; what is above is the starting point.
 for(const a of albums){a.tracks=a.tracks.map((name,i)=>({id:String(i),name}));a.first={tracks:a.tracks,about:a.about,en:a.en}}
 const trackName=(a,id)=>a.tracks.find(t=>t.id===String(id))?.name;
@@ -683,7 +683,7 @@ function written(p){shown=pics(p);if(!shown.length)return`<div class="text">${es
     const k=shown.findIndex(x=>x.n==t),x=shown[k];if(!x||put.has(k))return'';put.add(k);return`<button class="pic" data-view="${k}" aria-label="View photo ${esc(sees(x)||k+1)}"><img loading="lazy" width="${x.w}" height="${x.h}" style="width:auto" alt="${esc(sees(x))}" src="/_blob/${esc(x.asset)}">${x.cap?`<span>${esc(x.cap)}</span>`:''}</button>`}).join('');
   const rest=shown.map((x,i)=>put.has(i)?'':thumb(x,i)).join('');return text+(rest?`<div class="grid">${rest}</div>`:'')}
 const count=id=>recordsOf(id).length;
-// Catalogue numbers, in the order things were added, so a new one never changes an old one: KD–004–01 in an album, KD–A01, KD–B01.
+// Catalogue numbers, in the order things were added, so a new one never changes an old one: KD–002–01 in an album, KD–A01, KD–B01.
 // A private B-Side has none: a gap in the numbers would tell visitors it is there.
 const noOf=x=>{const l=x.album?got.records.filter(y=>y.album==x.album):got.posts.includes(x)?got.posts:got.pub;return[...l].sort((a,b)=>(a.at||0)-(b.at||0)||(a.id<b.id?-1:1)).indexOf(x)+1};
 const catNo=x=>{const n=noOf(x),a=x.album&&albums.find(q=>q.id==x.album);return!n?a?a.kd:'':`${a?a.kd+'–':got.posts.includes(x)?'KD–A':'KD–B'}${String(n).padStart(2,'0')}`};

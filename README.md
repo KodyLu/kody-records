@@ -18,7 +18,7 @@ While there are no A-Sides or no B-Sides, a small drawing takes their place, on 
 
 The sleeve of a record or an A-Side turns over. The back shows the date, and whatever you fill in under "Back of the sleeve" when you edit it: where, who with, and one line. Without a line, a record shows its album's tagline and an A-Side its title. Each record, A-Side and B-Side has a Share button, and links to the ones before and after it.
 
-Everything has a catalogue number, given in the order it was added: `KD–004–01` for the first record in the fourth album, `KD–A01` for A-Sides, `KD–B01` for B-Sides. New things never change old numbers, but deleting one moves the later ones up. Private B-Sides have no number, so visitors can't notice a gap. An A-Side also shows how long it takes to read, written like the length of a song.
+Everything has a catalogue number, given in the order it was added: `KD–002–01` for the first record in the second album, `KD–A01` for A-Sides, `KD–B01` for B-Sides. New things never change old numbers, but deleting one moves the later ones up. Private B-Sides have no number, so visitors can't notice a gap. An A-Side also shows how long it takes to read, written like the length of a song.
 
 An A-Side ends with "End of Side A. Flip it over.", which opens the B-Side with the same number, starting again from the first when there are fewer of those. On every page but the front one, "Now on" at the top says which part of the site it belongs to, and opens the menu.
 
