@@ -39,7 +39,7 @@ body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(
 a{color:inherit}
 h1,h2,h3{font-family:var(--d);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 .zh{font-weight:900;font-synthesis:none}
-p{margin:0}svg{display:block;width:100%;height:auto}
+p{margin:0;text-wrap:pretty}svg{display:block;width:100%;height:auto}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .wrap{max-width:1240px;margin:0 auto;width:100%}
@@ -64,7 +64,7 @@ header .logo{font-family:var(--d);font-weight:400;font-size:19px;margin-right:au
 #menu ol{list-style:none;margin:auto 0;padding:14px 0}
 #menu li a{display:flex;align-items:baseline;gap:18px;font:400 clamp(24px,min(5.4vw,5.2vh),54px)/1.1 var(--d);text-decoration:none;padding:.2em 0;border-top:2px solid #ffffff40}
 #menu li a:hover,#menu li a[aria-current]{color:var(--h)}
-#menu li span{font:700 15px "Hanken Grotesk",sans-serif;margin-left:auto}
+#menu li span{white-space:nowrap;font:700 15px "Hanken Grotesk",sans-serif;margin-left:auto}
 #menu .low{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px}#menu .mail{font-weight:700}
 .lights{display:flex;align-items:center;gap:9px;min-height:44px;padding:0;border:0;background:none;font-weight:700;cursor:pointer}.lights:hover{text-decoration:underline}.lights svg{width:19px;flex:none}.lights[aria-pressed=false] path{fill:none}
 /* at night a black record needs an edge to be seen, and paper is a little less white */
@@ -107,8 +107,8 @@ main{flex:1;display:flex;flex-direction:column}
 .road .dog{transform-origin:-6px 28px;animation:nod .9s ease-in-out infinite alternate-reverse paused}
 .pet{cursor:pointer;outline-offset:2px;-webkit-tap-highlight-color:transparent}.pet .tilt{transform-origin:-4px 34px;transition:transform .28s cubic-bezier(.3,1.7,.5,1)}.pet.hey .tilt{transform:rotate(-19deg)}.pet.look .tilt{transform:none}.pet.look.hey .tilt{transform:rotate(-7deg)}.pet.away .tilt{transform:none}
 /* she has three heads, one shown at a time: in the wind, looking at you, and looking the other way */
-.po{transform-origin:7px 30px;opacity:0;transform:scaleX(.6);transition:transform .13s ease-in,opacity .06s .07s}.pet:not(.look,.away) .side-on,.look .front,.away .snub{opacity:1;transform:none;transition:transform .34s .1s cubic-bezier(.3,1.7,.5,1),opacity .06s .08s}
-.look .eyes{transform-box:fill-box;transform-origin:center;animation:blink 2.7s .5s infinite}.away.hey .snub .ear{animation:flick .16s ease-in-out 4 alternate}@keyframes blink{0%,90%,100%{transform:none}95%{transform:scaleY(.08)}}@keyframes flick{to{transform:rotate(-13deg)}}
+.po{transform-origin:7px 30px;opacity:0;transform:scaleX(.6);transition:transform .13s ease-in,opacity .06s .07s}.pet:not(.look,.away) .side-on,.pet.look .front,.pet.away .snub{opacity:1;transform:none;transition:transform .34s .1s cubic-bezier(.3,1.7,.5,1),opacity .06s .08s}
+.look .eyes{transform-box:fill-box;transform-origin:center;animation:blink 2.7s .5s infinite}.pet.away.hey .snub .ear{animation:flick .16s ease-in-out 4 alternate}@keyframes blink{0%,90%,100%{transform:none}95%{transform:scaleY(.08)}}@keyframes flick{to{transform:rotate(-13deg)}}
 .road .say{opacity:0;transform:scale(.6);transform-origin:196px 262px;transition:opacity .15s,transform .28s cubic-bezier(.3,1.7,.5,1);pointer-events:none}.road .say.on{opacity:1;transform:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .road .ear.r{animation-delay:-.13s}.road .ear{transform-origin:-4px -20px;animation:perk .3s ease-in-out infinite alternate paused}
@@ -141,6 +141,8 @@ main{flex:1;display:flex;flex-direction:column}
 @keyframes leg{from{transform:rotate(38deg)}to{transform:rotate(-42deg)}}@keyframes lope{from{transform:translateY(4px) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}@keyframes wag{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
 .side h2,.top h1{font-size:clamp(32px,4.4vw,52px)}
 .side .more{display:inline-flex;min-height:44px;align-items:center;font-weight:700;margin-top:14px}
+/* on a phone the side that is face down takes no room, so a short side leaves no gap under it */
+@media(max-width:760px){.sides{position:relative;overflow-y:clip}.side[inert]{position:absolute;inset:0 0 auto}}
 .idle{margin:20px 0 0;max-width:340px}.idle figcaption{margin-top:14px;text-wrap:balance}.side>p{margin-top:14px}@media(max-width:760px){.side .idle{max-width:270px}}.page .idle{margin:clamp(4px,3vw,36px) auto 0;max-width:400px;text-align:center;font-size:17px}
 .rows{list-style:none;margin:18px 0 0;padding:0}
 .rows li{border-top:2px solid currentColor}
@@ -149,10 +151,10 @@ main{flex:1;display:flex;flex-direction:column}
 .rows strong{font-size:19px;line-height:1.35}.rows span{font-variant-numeric:tabular-nums;font-size:14px;padding-top:4px}
 .rows .mini{display:block;width:54px;height:54px;object-fit:cover}.rows p{grid-column:1/-1}
 /* album */
-.open{background:var(--c);color:var(--t);padding:clamp(24px,4vw,56px) var(--g)}
+.open{overflow-x:clip;background:var(--c);color:var(--t);padding:clamp(24px,4vw,56px) var(--g)}
 .open .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:center}
 .open h1{font-size:clamp(34px,5.2vw,64px);margin:6px 0 16px}
-.open .big{font-size:19px;font-weight:700}
+.open .big{font-size:19px;font-weight:700;text-wrap:balance}.open .meta+.text{margin-top:14px}
 .tracks{list-style:none;margin:22px 0 0;padding:0}
 .tracks button{width:100%;min-height:46px;display:flex;gap:16px;align-items:center;border:0;border-top:2px solid;background:none;cursor:pointer;text-align:left;font-weight:700;padding:6px 4px;border-color:currentColor}
 .tracks button:hover,.tracks [aria-pressed=true]{background:var(--t);color:var(--c)}
@@ -161,16 +163,18 @@ main{flex:1;display:flex;flex-direction:column}
 .shots{padding:clamp(24px,4vw,52px) var(--g) clamp(40px,6vw,80px)}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
 .bar h2{font-size:26px}
-.grid{display:flex;flex-wrap:wrap;gap:12px}
+.grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px}
 .grid::after{content:"";flex:9999 0 0}
 .grid button{flex:var(--r) 1 calc(var(--r)*230px);max-width:calc(var(--r)*400px);padding:0;border:0;background:#8883;cursor:zoom-in;text-align:left}
 .grid img{display:block;width:100%;aspect-ratio:var(--r);object-fit:cover}
 .grid span{display:block;background:var(--paper);padding:6px 0 4px;font-size:14px}
+/* on a phone every row of photos reaches both edges; only a very tall one stays narrower, so that it fits the screen */
+@media(max-width:560px){.grid::after{display:none}.grid button{flex:calc(var(--r)*10) 1 calc(var(--r)*200px);max-width:calc(var(--r)*162vw)}}
 .turn{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
 .turn a{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700}.turn svg{width:20px;flex:none}
 .contact{background:var(--sky);padding:clamp(36px,6vw,84px) var(--g)}
 /* a slip to cut out, the kind that used to come inside a record */
-.order{position:relative;max-width:760px;margin:0 auto;padding:clamp(20px,3.4vw,44px);background:#fffaf0;color:var(--ink);border:3px dashed var(--ink)}.order>svg{position:absolute;left:clamp(18px,4vw,48px);top:-17px;width:44px;background:none}
+.order{position:relative;max-width:760px;margin:0 auto;padding:clamp(20px,3.4vw,44px);background:#fffaf0;color:var(--ink);border:3px dashed var(--ink)}.order .halo{display:none}.night .order .halo{display:inline}.latest strong{text-wrap:balance}.order>svg{position:absolute;left:clamp(18px,4vw,48px);top:-17px;width:44px;background:none}
 .o-h{display:flex;justify-content:space-between;gap:16px;font-weight:800;border-bottom:3px solid;padding-bottom:10px;margin-bottom:clamp(18px,2.4vw,28px)}
 .order h2{font-size:clamp(20px,2.4vw,28px);line-height:1.25}
 .order .addr{display:inline-block;margin:10px 0 20px;font:400 clamp(38px,6vw,68px)/1.15 var(--d);text-decoration-thickness:4px;text-underline-offset:8px}
@@ -183,20 +187,20 @@ main{flex:1;display:flex;flex-direction:column}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(43%,230px),1fr));gap:34px clamp(14px,2.4vw,30px);margin:0;padding:0;list-style:none}
 .shelf a,.shelf button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
 .shelf h3,.shelf strong{display:block;font:400 clamp(16px,1.7vw,20px)/1.25 var(--d);margin:14px 0 2px;overflow-wrap:anywhere}
-.shelf .meta.tag{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}.shelf .lp~.meta.tag{margin-right:16%}.shelf .zh{font-weight:900}.shelf .meta{display:block}.shelf a:hover h3{text-decoration:underline}
+.shelf .meta.tag{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}.shelf .lp~.meta.tag{width:max-content;min-width:84%;max-width:100%}.shelf .zh{font-weight:900}.shelf .meta{display:block}.shelf a:hover h3{text-decoration:underline}
 .sleeve{aspect-ratio:1;overflow:hidden;background:var(--s)}.sleeve img,.sleeve svg{display:block;width:100%;height:100%;object-fit:cover}
 .new .sleeve{background:var(--paper);border:3px dashed currentColor;box-shadow:none!important;display:grid;place-items:center}.new .sleeve svg{width:34%;height:auto}.new .disc{opacity:.3}
 .new:hover .sleeve{background:var(--pop)}
 .flexi{transition:transform .5s}a:hover .flexi{transform:rotate(24deg)}.flexi.add{opacity:.95}
 .open .flexi{max-width:440px}
-.open .meta{font-weight:700;font-size:16px}.open .acts .btn{border-color:currentColor}.open .acts .btn:not(.line){background:var(--t);color:var(--c)}
+.open .meta{font-weight:700;font-size:16px}.open .acts .btn{border-color:currentColor}.open .acts .btn:not(.line){border-color:var(--t);background:var(--t);color:var(--c)}
 .open h1{overflow-wrap:anywhere}.open h1.long{font-size:clamp(24px,3vw,38px);line-height:1.25}
-.shots>.wrap>p,.page>.wrap>p{margin-bottom:26px;font-size:17px;max-width:40em}
+.shots>.wrap>p,.page>.wrap>p{text-wrap:balance;margin-bottom:26px;font-size:17px;max-width:40em}
 .meta{font-size:14px;font-variant-numeric:tabular-nums}
 article{max-width:42em;margin:0 auto}
 article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywhere}
 .text{font-size:17px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
-.pic{display:block;width:100%;margin:28px 0;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:zoom-in}.pic img{display:block;max-width:100%;max-height:80vh;height:auto}.pic span{display:block;font-size:14px;padding-top:6px}article .grid{margin-top:28px}
+.pic{display:block;width:100%;margin:28px 0;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:zoom-in}.pic img{display:block;max-width:100%;max-height:80vh;height:auto}.pic span{display:block;font-size:14px;padding-top:6px}article .grid{margin-top:28px}article>.pic:first-child,article>.grid:first-child{margin-top:0}
 .w-ph{display:grid;grid-template-columns:72px minmax(0,1fr) 46px;gap:6px 10px;align-items:center;margin-bottom:12px}.w-ph img{width:72px;height:72px;object-fit:cover;grid-row:span 2}.w-ph input{grid-column:2/4}.w-ph button{min-height:44px;border:2px solid var(--ink);background:var(--field);font-weight:700;cursor:pointer;padding:0 12px}.w-ph [data-rm]{padding:0;display:grid;place-items:center}.w-ph svg{width:18px}.w-ph:not(.one) img{grid-row:span 3}.w-ph.one{grid-template-columns:72px minmax(0,1fr)}.w-ph.one input{grid-column:2}.w-ph.one button{padding:0 16px;justify-self:start}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 /* opening: the needle drops once per browser */
@@ -208,7 +212,7 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
 @keyframes i-in{from{transform:translateY(60vh) rotate(-30deg)}}@keyframes i-arm{from{transform:rotate(-34deg)}}@keyframes i-up{from{transform:translateY(105%)}}
 .notes{margin:18px 0 0}.notes div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 18px;padding:11px 0;border-top:2px solid}.notes div:last-child{border-bottom:2px solid}.notes dt{font-size:16px}.notes dd{margin:0;font-weight:700;overflow-wrap:anywhere}.inner{display:block;width:100%;max-width:440px}.inner .rim{transform-origin:200px 200px}
 .t-row.cr{grid-template-columns:minmax(0,1fr) repeat(3,46px);margin-bottom:16px}.t-row.cr input+input{grid-column:1/-1;grid-row:2}
-.src{margin-top:16px;font-size:14px}.src a{color:inherit}
+.src{margin-top:16px;font-size:14px}.src a{color:inherit;white-space:nowrap}
 .desk{list-style:none;margin:18px 0 0;padding:0;border-bottom:2px solid}.desk li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:2px solid}.desk strong{display:block}.desk span{font-size:16px;overflow-wrap:anywhere}.desk .btn{flex:none}
 .page h2+.shelf{margin-top:22px}.shelf+h2{margin-top:clamp(44px,6vw,72px)}
 .btn[hidden],label[hidden]{display:none}.pack{list-style:none;margin:0;padding:0}.pack li{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;padding:9px 0;border-top:2px solid}.pack img,.pack i{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#f9b4c0;display:block}.pack strong{display:block;overflow-wrap:anywhere;line-height:1.35}.pack span{font-size:16px}
@@ -227,7 +231,7 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
 .knob{width:88px;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;margin-right:6px}.knob:active{cursor:grabbing}.knob g{transform-origin:100px 100px;transform:rotate(var(--turn));transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
 .pre{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}.pre button{min-height:48px;padding:6px 8px;border:0;border-radius:10px;background:#4a2a1b;color:#fff;font-weight:700;line-height:1.2;cursor:pointer;overflow-wrap:anywhere}.pre button:hover{background:#6b3a22}.pre button[aria-pressed=true]{background:#ffe3a6;color:#26140c}
 .road button.rb{right:auto;left:14px;display:flex;align-items:center;gap:9px;background:#fff;color:#26140c;border-color:#26140c}.rb svg{width:24px;height:auto}
-.song{display:flex;align-items:center;gap:14px;width:100%;max-width:460px;margin-top:20px;padding:10px 16px 10px 10px;border:2px solid;border-radius:16px;background:none;color:inherit;text-align:left;cursor:pointer;line-height:1.35}.song:hover{background:var(--t);color:var(--c);border-color:var(--t)}.song svg{width:52px;flex:none}.song strong,.song span span{display:block;overflow-wrap:anywhere}.song strong{font-size:18px}.song>b{margin-left:auto;padding-left:6px}
+.song{display:flex;align-items:center;gap:14px;width:100%;max-width:460px;margin-top:20px;padding:10px 16px 10px 10px;border:2px solid;border-radius:16px;background:none;color:inherit;text-align:left;cursor:pointer;line-height:1.35}.song:hover{background:var(--t);color:var(--c);border-color:var(--t)}.song svg{width:52px;flex:none}.song strong,.song span span{display:block;overflow-wrap:anywhere}.song strong{font-size:18px}.song>span{flex:1}.song>b{flex:none;margin-left:auto;padding-left:6px}
 .s-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,46px);gap:6px;margin-bottom:16px}.s-row button{border:2px solid var(--ink);background:var(--field);cursor:pointer;display:grid;place-items:center;padding:0}.s-row button:disabled{opacity:.3;cursor:default}.s-row svg{width:18px}.s-row input+input{grid-column:1/-1}.s-row input:first-child{grid-area:1/1}.s-row button{grid-row:1;min-height:46px}.s-row.one{grid-template-columns:minmax(0,1fr) auto}.s-row.one button{padding:0 16px;font-weight:700}
 .hits{display:grid}.hits button{min-height:44px;border:2px solid var(--ink);border-top:0;background:var(--field);text-align:left;padding:6px 12px;cursor:pointer;line-height:1.35}.hits button:hover{background:var(--pop)}.hits strong{display:block}
 fieldset.sg{border:0;margin:0;padding:0}fieldset.sg legend{font-weight:700;padding:0;margin-bottom:6px}#r-rows fieldset{border-top:3px solid var(--ink);padding-top:16px;margin-bottom:26px}#r-rows .s-row{padding-left:14px;border-left:4px solid #f9b4c0}
@@ -288,7 +292,7 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .board{position:relative;width:min(100%,340px,46dvh);min-width:230px;margin:0 auto;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(#26140c 0 2px,#3a241a 3px 4px);touch-action:none}
 .board canvas{position:absolute;inset:4.500%;width:91%;height:91%;border-radius:50%;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.board span{position:absolute;left:0;right:0;top:27%;text-align:center;font:400 20px/1.2 var(--d);color:#26140c;opacity:.45;pointer-events:none}.board.drawn span{display:none}.board.dark span{color:#fff}
 .pens{display:grid;gap:8px;max-width:400px;width:100%;margin:0 auto}.pens>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;align-items:center}.pens button{min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:12px;font-weight:700;font-size:15px;-webkit-tap-highlight-color:transparent}.pens button:disabled{opacity:.35;cursor:default}
-.pens i{display:block;width:30px;height:30px;border-radius:50%;background:var(--k);border:2px solid var(--ink)}.pens [aria-pressed=true] i{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}.pens .dot i{width:var(--z);height:var(--z);background:var(--ink)}.pens .rub[aria-pressed=true]{background:var(--ink);color:var(--on)}.pens p{font-weight:700;font-size:15px;line-height:1.2}
+.pens i{display:block;width:30px;height:30px;border-radius:50%;background:var(--k);border:2px solid var(--ink)}.pens [aria-pressed=true] i{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}.pens .dot i{width:var(--z);height:var(--z);background:var(--ink)}.pens .rub[aria-pressed=true]{background:var(--ink);color:var(--on)}.pens>div:has(>p){grid-template-columns:58px}.pens p{font-weight:700;font-size:15px;line-height:1.2}
 #d-sent{padding:clamp(18px,4vw,32px);display:grid;gap:18px}#d-sent[hidden],#d-form[hidden]{display:none}#d-sent h2{font-size:26px}#d-disc{width:min(260px,70%);margin:0 auto}
 /* one record: its sleeve turns over, NASA's note sticks to it, and the next one is at the foot of the page */
 .turnover{display:block;position:relative;width:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer;perspective:1300px;-webkit-tap-highlight-color:transparent}
@@ -338,7 +342,7 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .open.mix{flex:1}.open.mix.many .wrap{align-items:start}.mix .rows{margin-top:24px}.mix .rows li:last-child{border-bottom:2px solid}.mix .rows a{padding:10px 0;gap:4px 16px}.mix .rows span{text-align:right;line-height:1.35;padding:0}.mix .rows b{display:block}.shelf.solo{grid-template-columns:min(84%,380px)}
 /* the crate: every sleeve in one box, flicked forward one at a time */
 .dig{--z:clamp(190px,min(66vw,38dvh),400px);background:var(--honey);flex:1;display:flex;flex-direction:column;overflow:hidden;padding:clamp(14px,2vw,26px) 0 clamp(22px,3vw,40px)}
-.dig-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 var(--g);max-width:calc(1240px + 2*var(--g))}.dig-h h1{font-size:clamp(30px,4.6vw,56px)}
+.dig-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 var(--g);max-width:calc(1240px + 2*var(--g))}.dig-h .btn{flex:none}.dig-h h1{font-size:clamp(30px,4.6vw,56px)}
 .stage{flex:1;display:flex;justify-content:center;align-items:flex-end;padding-top:calc(var(--z)*.38);cursor:grab;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}.stage.drag{cursor:grabbing}
 .box{position:relative;flex:none;width:calc(var(--z)*1.3);height:calc(var(--z)*1.13);perspective:calc(var(--z)*2.9);perspective-origin:50% -25%}
 .box>svg{position:absolute;left:0;bottom:0;width:100%;height:auto;overflow:visible;pointer-events:none}.box>svg.near{z-index:2000}
@@ -368,7 +372,7 @@ textarea{min-height:240px;resize:vertical;line-height:1.7}
 #v-belt div{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:center;scroll-snap-stop:always}#v-belt img{display:block;width:100%;height:100%;object-fit:contain}
 #view [aria-disabled=true]{opacity:.35;cursor:default}
 #view .cap{padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#view .cap p{flex:1 1 200px}#view .btn{border-color:#fff;padding:6px 16px}#view :focus-visible{outline-color:#fff}
+#view .cap p{flex:1 1 200px}#v-cap b,#v-cap span{display:block}#v-cap b{font-weight:600;line-height:1.45}#v-cap b+span{font-size:14px;margin-top:2px}#view .btn{border-color:#fff;padding:6px 16px}#view :focus-visible{outline-color:#fff}
 footer{color:var(--hdt);background:var(--hd);padding:32px var(--g)}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:center}footer nav{display:flex;gap:0 26px}
 footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;display:flex;align-items:center;font-weight:700;white-space:nowrap}
@@ -376,6 +380,8 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 @media(max-width:760px){.open .wrap,.flip .wrap,.me{grid-template-columns:minmax(0,1fr)}.rec{max-width:230px;margin:auto}.open .lp{max-width:400px}}
 @media(max-width:480px){#view{width:100vw;max-width:none;height:100dvh;max-height:none}#view .cap p{flex-basis:100%}.belt{--w:min(58vw,50vh);padding-inline:calc(50% - var(--w)*.55)}.belt a{width:calc(var(--w)*1.1);padding-inline:calc(var(--w)*.05)}.crate .arrows{display:none}}
 @media(prefers-reduced-motion:reduce){.road *,.me .disc,.stop.lit{animation:none!important}.road button[data-road]{display:none}*{transition:none!important}}
+@media(max-width:375px){.order .addr{font-size:10.2vw}}
+@media(max-width:345px){.pens>div:has(>p){grid-template-columns:46px}.pens p{font-size:13px}header .wrap{gap:0 10px}header .logo{font-size:17px;gap:8px}#menu li a{font-size:21px;gap:10px}.latest strong{font-size:20px}.along strong{font-size:15px}}
 .hop:focus{z-index:60;position:fixed;left:12px;top:max(12px,env(safe-area-inset-top));width:auto;height:auto;clip-path:none;display:flex;align-items:center;min-height:44px;padding:0 20px;background:#ffe3a6;color:#26140c;font-weight:800;outline:3px solid #26140c;outline-offset:0;box-shadow:0 0 0 6px #fff}
 </style></head><body>
 <a class="sr hop" id="hop" href="#main">Skip to content</a>
@@ -562,7 +568,7 @@ const flexi=p=>{const pic=pics(p)[0],pid='pd-'+esc(p.id);if(pic)return`<svg clas
 // A month's sleeve: its name in big letters and its own records on the front, one large or up to twelve small. Each month has a colour.
 const mixInk=['#a8d5ec','#f9b4c0','#f0a832','#bfe3cf','#8f7fd6','#2f6d96','#f28b9d','#eab07a','#ffe3a6','#d9435f','#5a3220','#3f6b4a'];
 function mixSleeve(m){const i=m.k.slice(5)-1,name=months[i],bg=mixInk[i],ink=[4,5,9,10,11].includes(i)?'#fff':'#26140c',l=m.l.slice(-12),n=l.length;
-  const at=n==1?[[200,254,128]]:n==2?[[124,236,102],[284,262,102]]:n==3?[[100,212,80],[300,212,80],[200,284,80]]:(()=>{const rows=n<9?[Math.ceil(n/2),Math.floor(n/2)]:[Math.ceil(n/3),Math.ceil((n-1)/3),Math.floor(n/3)],w=rows[0],q=Math.min(352/(2*w),rows.length==2?62:42),y0=128+q,y1=350-q;
+  const at=n==1?[[200,254,128]]:n==2?[[124,236,102],[284,262,102]]:n==3?[[100,212,80],[300,212,80],[200,284,80]]:n==4?[[92,200,70],[236,200,70],[164,286,70],[308,286,70]]:(()=>{const rows=n<9?[Math.ceil(n/2),Math.floor(n/2)]:[Math.ceil(n/3),Math.ceil((n-1)/3),Math.floor(n/3)],w=rows[0],q=Math.min(352/(2*w),rows.length==2?62:42),y0=128+q,y1=350-q;
     return rows.flatMap((c,j)=>Array.from({length:c},(_,k)=>{const step=w>1?(352-2*q)/(w-1):0,off=c<w?step*(w-c)/2:0;return[24+q+off+k*step,y0+j*(y1-y0)/(rows.length-1),q]}))})();
   return`<div class="lp"><svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,bg,m.k.slice(0,4),name)}</svg><svg class="cover" viewBox="0 0 400 400" role="img" aria-label="${mixName(m.k)} sleeve"><path fill="${bg}" d="M0 0h400v400H0z"/>${l.map((p,j)=>{const[x,y,q]=at[j];return`<circle cx="${x}" cy="${y+q*.05}" r="${q}" fill="#26140c" opacity=".2"/><g transform="translate(${x-q} ${y-q}) scale(${q/200})">${flexi(p).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`}).join('')}
 <g fill="${ink}"><text x="22" y="66" ${T} font-size="${name.length>8?50:54}">${name}</text><text x="24" y="104" ${T} font-size="30">${m.k.slice(0,4)}</text><g font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="15"><text x="24" y="382">${plural(m.l.length,'track')}</text><text x="376" y="102" text-anchor="end">${mixNo(m.k)}</text></g></g></svg></div>`}
@@ -667,6 +673,10 @@ const pics=p=>Array.isArray(p?.photos)?p.photos.filter(x=>x?.asset).map(x=>({ass
 // A photo can carry a description (alt) for screen readers and search engines. It is never shown on the page; without one, the caption does the job.
 const sees=x=>String(x?.alt||x?.cap||'');
 const bare=p=>pics(p).length?p.body.replace(/\s*\[photo \d+\]\s*/g,' ').trim():p.body;
+// Long lines end after a whole word.
+const dots3=t=>t.replace(/[\s.,:;–-]+$/,'')+'…',cut=(t,n)=>t.length>n?dots3(t.slice(0,n).replace(/\s\S{0,15}$/,'')):t;
+// The same for a title that has more words than its two lines hold. The styles alone would cut in the middle of a word.
+const fit=l=>l.forEach(e=>{e.textContent=e.full??=e.textContent;const w=e.full.split(' '),over=()=>e.scrollHeight>e.clientHeight+8;while(over()&&w.length>1){w.pop();e.textContent=dots3(w.join(' '))}if(w.length<2)e.textContent=e.full}),fitAll=()=>fit(document.querySelectorAll('.along strong,.dig-c h2 span'));
 const thumb=(x,i)=>`<button data-view="${i}" style="--r:${Math.min(3,Math.max(.4,(+x.w/+x.h)||1))}" aria-label="View photo ${esc(sees(x)||day(x.date)||i+1)}"><img loading="lazy" alt="${esc(sees(x))}" src="/_blob/${esc(small(x))}">${x.cap?`<span>${esc(x.cap)}</span>`:''}</button>`;
 function written(p){shown=pics(p);if(!shown.length)return`<div class="text">${esc(p.body)}</div>`;const put=new Set();
   const text=p.body.split(/\[photo (\d+)\]/).map((t,i)=>{if(i%2==0)return t.trim()?`<div class="text">${esc(t.trim())}</div>`:'';
@@ -804,7 +814,7 @@ ${woof()}</svg><span class="sr" role="status" id="said"></span>${stations().leng
 // The newest public thing, whatever it is. Private B-Sides never count, so Kody sees what visitors see.
 function fresh(){
   const l=[...got.posts.map(p=>({at:p.at,href:'post-'+p.id,kind:'A-Side',name:p.title,date:p.date,pic:()=>sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))})),
-    ...got.pub.map(p=>({at:p.at,href:'day-'+p.id,kind:'B-Side',name:p.title||bare(p).slice(0,110)+(bare(p).length>110?'…':'')||day(p.date),date:p.date,pic:()=>flexi(p)})),
+    ...got.pub.map(p=>({at:p.at,href:'day-'+p.id,kind:'B-Side',name:p.title||cut(bare(p),110)||day(p.date),date:p.date,pic:()=>flexi(p)})),
     ...albums.flatMap(a=>recordsOf(a.id).map(x=>{const q=photosOf(x);return{at:Math.max(0,...q.map(y=>+y.at||0)),n:q.length,href:'rec-'+x.id,kind:a.name,name:x.title,date:x.date,pic:()=>sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}}).filter(x=>x.n))].sort((a,b)=>(b.at||0)-(a.at||0)),x=l[0];
   return x?`<section class="latest" aria-label="Latest pressing"><div class="wrap on"><a href="#${esc(x.href)}">${x.pic()}<div><h2>Latest pressing</h2><strong>${esc(x.name)}</strong><span>${[x.kind,x.n?x.n+' photo'+(x.n>1?'s':''):'',x.at?'':day(x.date)].filter(Boolean).join(', ')}</span>${x.at?`<span data-pressed="${+x.at}">${pressed(+x.at)}</span>`:''}</div></a><div class="acts"><a class="btn" href="#crate">Dig in the crate</a><button class="btn" data-pick>NASA picks</button></div></div></section>`:edit&&state=='ok'?'<section class="latest"><div class="wrap"><h2>Latest pressing</h2><p>The next thing you add shows up here. Visitors won’t see this band until then.</p></div></section>':''}
 // Places on the map: a record can carry {name,lat,lng}, chosen by Kody. The map runs from 84° north to 57° south.
@@ -815,7 +825,7 @@ function world(all){
   if(!l.length&&!edit)return'';
   for(const q of l){const[x,y]=onMap(q.p.lat,q.p.lng),near=pins.find(k=>Math.hypot(k.x-x,(k.y-y)*.47)*w/100<28);near?near.l.push(q):pins.push({x,y,l:[q]})}
   return`<section class="world"><div class="wrap"><h2>On the map</h2>${l.length?'':'<p style="margin-bottom:14px">Choose a place when you make or edit a record, and it gets a pin here.</p>'}<div class="map"><img src="/world.svg" width="1000" height="470" alt="World map">${pins.map(k=>{const at=`style="left:${k.x}%;top:${k.y}%"`,q=k.l[0];return k.l.length>1?`<button class="pin many" ${at} data-spot="${esc(k.l.map(z=>z.x.id).join(' '))}" aria-pressed="false" aria-label="${k.l.length} records around ${esc(q.p.name)}"><i>${k.l.length}</i></button>`:`<a class="pin" ${at} href="#rec-${esc(q.x.id)}" title="${esc(q.p.name)}" aria-label="${esc(q.p.name)}: ${esc(q.x.title)}"><i></i></a>`}).join('')}</div>
-${l.length?`<ul class="spots">${l.map(q=>`<li data-id="${esc(q.x.id)}"><a href="#rec-${esc(q.x.id)}">${esc(q.p.name)}: ${esc(q.x.title)}</a></li>`).join('')}</ul>`:''}<p class="src">Map: Natural Earth. Place names: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p></div></section>`}
+${l.length?`<ul class="spots">${l.map(q=>`<li data-id="${esc(q.x.id)}"><a href="#rec-${esc(q.x.id)}">${esc(q.x.title.trim().toLowerCase()==q.p.name.toLowerCase()?q.p.name:q.p.name+': '+q.x.title)}</a></li>`).join('')}</ul>`:''}<p class="src">Map: Natural Earth. Place names: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p></div></section>`}
 // The inner sleeve. Kody can edit it in the page; it is kept in tracklists/credits.
 const credits0={rows:[['Executive producer','NASA'],['Vocals','Kody Lu, uninvited'],['Words and photographs','Kody Lu'],['Head of disagreements','NASA']],end:'All rights reserved. All treats reserved for NASA.'};
 const credits=()=>{const x=got.lists.find(l=>l.id=='credits');return Array.isArray(x?.rows)?{rows:x.rows.map(q=>[String(q?.role??''),String(q?.name??'')]),end:String(x.end||'')}:credits0};
@@ -884,7 +894,7 @@ const backRows=x=>[['Recorded',day(x.date)],['Where',placeOf(x)?.name||x.loc],['
 const turning='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M4 11a8 8 0 0 1 14-4.500L20 9M20 3.500V9h-5.500M20 13a8 8 0 0 1-14 4.500L4 15M4 20.500V15h5.500"/></svg>';
 const jacket=(x,img,label,k,cat,n,line,stuck)=>{const t=String(x.line||line||x.title);return`<div class="lp${picked?.h==where()?' pickd':''}"><svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,label,k)}</svg><button class="turnover" data-turn aria-label="Turn the sleeve over"><span><span class="sleeve" style="display:block">${img?`<img alt="" src="/_blob/${esc(img)}">`:art0(x.id)}</span><span class="back"><span><em${t.length>44?' class="long"':''}>${esc(t)}</em>${backRows(x).map(([a,b])=>`<i><span>${a}</span><span>${esc(b)}</span></i>`).join('')}<small><span>Kody Records<br>${esc(cat)}${n?', '+plural(n,'photo'):''}</span>${bars(x.id)}</small></span></span></span><span class="cue">${turning}</span></button><p class="sr" role="status"></p>${stuck}${sticker()}</div>`};
 // Everything in playing order: the four albums, then A-Sides, then B-Sides, so the last one of a kind leads on to the next kind.
-const lineOf=p=>p.title||bare(p).slice(0,90)+(bare(p).length>90?'…':'')||day(p.date);
+const lineOf=p=>p.title||cut(bare(p),90)||day(p.date);
 const playlist=()=>[...albums.flatMap(a=>recordsOf(a.id).sort(byDate).map(x=>({h:'rec-'+x.id,g:a.name,t:x.title}))),...got.posts.map(p=>({h:'post-'+p.id,g:'A-Sides',t:p.title})),...diary().map(p=>({h:'day-'+p.id,g:'B-Sides',t:lineOf(p)}))];
 const spotIn=(l,h)=>{const[,k,id]=h.match(/^(rec|post|day)-(.+)$/)||[];return k?l.findIndex(q=>q.h.startsWith(k+'-')&&is({id:q.h.slice(k.length+1)},id)):-1};
 function neighbour(n){const h=where();if(h.startsWith('mix-')){const m=mixes().reverse(),i=m.findIndex(q=>q.k==h.slice(4)),q=i<0?null:m[i+n];return q?{h:'mix-'+q.k}:null}
@@ -970,7 +980,7 @@ function stand(){const b=$('bin');if(!b)return;const el=b.querySelectorAll('.box
   el.forEach((a,i)=>{const d=i-dig.pos,on=d>-1&&d<7.6;a.style.visibility=on?'':'hidden';if(!on)return;a.style.zIndex=1000-i;
     a.style.transform=d<0?`translateY(${-d*z*.03}px) rotateX(${d*92}deg)`:`translateY(${-d*z*.034}px) translateZ(${-d*z*.15}px)`;a.style.setProperty('--sh',d<0?-d*.3:Math.min(.5,d*.075));a.style.opacity=d>6.6?7.6-d:1});
   const n=Math.max(0,Math.min(digMost(),Math.round(dig.pos)));if(n!=dig.n){dig.n=n;digText()}}
-function digText(){const q=dig.l[dig.n],c=$('dig-t');if(!q||!c)return;c.innerHTML=links(`<p class="meta">${esc(q.c)}</p><h2 class="zh"><span>${esc(q.t)}</span></h2><a class="btn" href="#${esc(q.h)}" data-pull>${q.all?'Open it':'Pull it out'}</a>`);$('dig-a').disabled=!dig.n;$('dig-z').disabled=dig.n==digMost();
+function digText(){const q=dig.l[dig.n],c=$('dig-t');if(!q||!c)return;c.innerHTML=links(`<p class="meta">${esc(q.c)}</p><h2 class="zh"><span>${esc(q.t)}</span></h2><a class="btn" href="#${esc(q.h)}" data-pull>${q.all?'Open it':'Pull it out'}</a>`);fit(c.querySelectorAll('h2 span'));$('dig-a').disabled=!dig.n;$('dig-z').disabled=dig.n==digMost();
   $('bin').querySelectorAll('.box>a').forEach((a,i)=>a.classList.toggle('front',i==dig.n))}
 function digTo(n){dig.to=Math.max(0,Math.min(digMost(),n));cancelAnimationFrame(dig.raf);if(calm()){dig.pos=dig.to;return stand()}let was=performance.now();
   const step=t=>{const k=1-Math.exp(-Math.min(50,t-was)/95);was=t;dig.pos+=(dig.to-dig.pos)*k;if(Math.abs(dig.to-dig.pos)<.002)dig.pos=dig.to;stand();if(dig.pos!=dig.to&&$('bin'))dig.raf=requestAnimationFrame(step)};dig.raf=requestAnimationFrame(step)}
@@ -995,9 +1005,9 @@ home(){const a=albums[cur],d=diary();return`<section class="crate on" id="albums
 ${fresh()}<section class="me" id="about-s">${drive()}<div><div class="signed"><div class="disc"><i></i><img src="${face}" width="480" height="480" alt="Cartoon portrait of Kody: messy dark brown hair, black glasses and a grey T-shirt"></div><span>${autograph()}</span></div><h2>Kody Lu</h2>${bio().split(/\n\s*\n/).map(x=>`<p>${esc(x.trim()).replace(/\n/g,'<br>')}</p>`).join('')}<div class="now"><a class="btn" href="mailto:me@kody.lu">Say hello</a><a class="btn line" href="#planet-nasa">Meet NASA</a></div></div></section>
 <section class="flip" id="flip" data-side="${side}"><div class="wrap"><button class="rec" data-flip aria-label="Flip the record"><span><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#fff','Kody Records','A-Sides','#f28b9d','#d96a80')}</svg></i><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#a8d5ec','Kody Records','B-Sides','#f28b9d','#d96a80')}</svg></i></span></button>
 <div class="sides"><div class="side" data-s="a" ${side=='a'?'':'inert'}><h2>A-Sides</h2>${got.posts.length?`<ul class="rows">${got.posts.slice(0,4).map(p=>`<li><a href="#post-${esc(p.id)}">${sleeveMini(p)}<strong>${esc(p.title)}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:idle('a','The first A-Side isn’t out yet. It’s still warming up.')}${got.posts.length?'<a class="more" href="#a-sides">All A-Sides</a>':''}<div class="acts"><button class="btn line" data-flip>Flip to B-Sides</button></div></div>
-<div class="side" data-s="b" ${side=='b'?'':'inert'}><h2>B-Sides</h2>${d.length?`<ul class="rows">${d.slice(0,4).map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<strong>${esc(p.title||bare(p).slice(0,60)||day(p.date))}${!p.title&&bare(p).length>60?'…':''}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:idle('b','Nothing on the flip side yet, just crackle.')}${d.length?'<a class="more" href="#b-sides">All B-Sides</a>':''}<div class="acts"><button class="btn line" data-flip>Flip to A-Sides</button></div></div></div></div></section>
+<div class="side" data-s="b" ${side=='b'?'':'inert'}><h2>B-Sides</h2>${d.length?`<ul class="rows">${d.slice(0,4).map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<strong>${esc(p.title||cut(bare(p),60)||day(p.date))}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:idle('b','Nothing on the flip side yet, just crackle.')}${d.length?'<a class="more" href="#b-sides">All B-Sides</a>':''}<div class="acts"><button class="btn line" data-flip>Flip to A-Sides</button></div></div></div></div></section>
 ${fans()}
-<section class="contact" id="contact-s" aria-label="Contact"><div class="order"><svg viewBox="0 0 44 32" aria-hidden="true"><g fill="none" stroke="#26140c" stroke-width="3.4" stroke-linecap="round"><circle cx="8" cy="7" r="5"/><circle cx="8" cy="25" r="5"/><path d="M12 10l28 14M12 22L40 8"/></g></svg>
+<section class="contact" id="contact-s" aria-label="Contact"><div class="order"><svg viewBox="0 0 44 32" aria-hidden="true"><g class="halo" fill="none" stroke="#f6e8d6" stroke-width="8" stroke-linecap="round"><circle cx="8" cy="7" r="5"/><circle cx="8" cy="25" r="5"/><path d="M12 10l28 14M12 22L40 8"/></g><g fill="none" stroke="#26140c" stroke-width="3.4" stroke-linecap="round"><circle cx="8" cy="7" r="5"/><circle cx="8" cy="25" r="5"/><path d="M12 10l28 14M12 22L40 8"/></g></svg>
 <div class="o-h"><span>Kody Records</span><span>Contact</span></div><h2>Email me</h2><a class="addr" id="addr" href="mailto:me@kody.lu">me@kody.lu</a><br><button class="btn" data-copy>Copy email</button></div></section>`},
 album(a){if(track!==null&&!trackName(a,track))track=null;const all=recordsOf(a.id).sort(byDate),l=track===null?all:all.filter(x=>String(x.track)===track);
 return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${stick(lp(a),a.id)}<div><p class="cat">${a.kd}</p><h1>${a.name}</h1>${a.en?`<p class="big">${esc(a.en)}</p>`:''}
@@ -1033,7 +1043,7 @@ return`<section class="top" style="background:var(--sky)"><div class="wrap"><h1>
 post(id){const p=got.posts.find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That A-Side isn’t here. Very limited edition.')}<a class="btn" data-up href="#a-sides">Back to A-Sides</a></div></section>`;
 return`<section class="open" style="--c:var(--sky);--t:var(--ink)"><div class="wrap on">${jacket(p,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)),catNo(p),pics(p).length,'',sticky(noOf(p)+7))}<div><p class="cat">${catNo(p)}, ${runs(p)}</p><h1 class="zh">${esc(p.title)}</h1><p class="meta">${day(p.date)}</p>${genresOf(p).length?`<div class="picks" role="group" aria-label="Genres">${genresOf(p).map(g=>`<a href="#a-sides" data-g="${esc(g.id)}">${esc(g.name)}</a>`).join('')}</div>`:''}${songButton(p)}<div class="acts"><a class="btn" data-up href="#a-sides">Back to A-Sides</a>${shareB(p)}${edit?`<button class="btn line" data-write="blog" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="blog" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section><section class="page read">${spinner(p)}<article><div id="groove">${written(p)}</div>${endOfA(p)}</article></section>${along()}`},
 // The newest twelve are loose on the page. The rest are on their months, so the page stays short. The studio lists them all.
-diary(){const mix=mixes(),mine=edit?got.priv:[],one=mix.length==1&&!edit;return`<section class="top" style="background:var(--caramel)"><div class="wrap"><h1>B-Sides</h1></div></section><section class="page"><div class="wrap">${mix.length||mine.length?'':idle('b',edit?'One line, and a photo if you have one. Each becomes its own record.':'Nothing on the flip side yet, just crackle.',edit)}<ul class="shelf${one?' solo':''}">${edit?addFlexi:''}${mix.map(m=>`<li><a href="#mix-${m.k}">${mixSleeve(m)}<h3>${mixName(m.k)}</h3>${tag(mixNo(m.k),plural(m.l.length,'track'))}${mixing(m.k)?'<span class="meta">Still recording</span>':''}</a></li>`).join('')}</ul>${mine.length?`<h2>Only me</h2><ul class="shelf">${[...mine].sort(byDate).map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<h3 class="zh">${esc(p.title||bare(p).slice(0,90)+(bare(p).length>90?'…':'')||day(p.date))}</h3><span class="meta">${whenShort(p)}</span></a></li>`).join('')}</ul>`:''}</div></section>`},
+diary(){const mix=mixes(),mine=edit?got.priv:[],one=mix.length==1&&!edit;return`<section class="top" style="background:var(--caramel)"><div class="wrap"><h1>B-Sides</h1></div></section><section class="page"><div class="wrap">${mix.length||mine.length?'':idle('b',edit?'One line, and a photo if you have one. Each becomes its own record.':'Nothing on the flip side yet, just crackle.',edit)}<ul class="shelf${one?' solo':''}">${edit?addFlexi:''}${mix.map(m=>`<li><a href="#mix-${m.k}">${mixSleeve(m)}<h3>${mixName(m.k)}</h3>${tag(mixNo(m.k),plural(m.l.length,'track'))}${mixing(m.k)?'<span class="meta">Still recording</span>':''}</a></li>`).join('')}</ul>${mine.length?`<h2>Only me</h2><ul class="shelf">${[...mine].sort(byDate).map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<h3 class="zh">${esc(p.title||cut(bare(p),90)||day(p.date))}</h3><span class="meta">${whenShort(p)}</span></a></li>`).join('')}</ul>`:''}</div></section>`},
 mix(k){const l=mixes(),i=l.findIndex(m=>m.k==k),m=l[i];if(!m)return`<section class="page"><div class="wrap">${none('Nothing came out that month. NASA was asleep.')}<a class="btn" data-up href="#b-sides">Back to B-Sides</a></div></section>`;
 const n=m.l.length,half=Math.ceil(n/2),a=l[i+1],z=l[i-1],to=(q,d)=>`<a href="#mix-${q.k}"${d>0?' class="fwd"':''}><span>${d<0?arrow(-1):''}${d<0?'Earlier':'Later'}${d>0?arrow(1):''}</span><strong>${mixName(q.k)}</strong></a>`;
 return`<section class="open mix${n>4?' many':''}" style="--c:var(--caramel);--t:var(--ink)"><div class="wrap on">${stick(mixSleeve(m),+k.slice(5)+3)}<div><p class="cat">${mixNo(k)}, ${plural(n,'track')}</p><h1>${mixName(k)}</h1><p>${mixing(k)?'Still recording. The month isn’t over yet.':`Everything from ${mixName(k).split(' ')[0]}, in the order it came out.`}</p>
@@ -1092,7 +1102,7 @@ const counter=(more='')=>{const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most
 <g class="lid" id="t-lid"><path fill="#d9435f" d="M2 2h106a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H2a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z"/><circle cx="55" cy="-6" r="9" fill="#d9435f"/></g></g><g id="t-fly"></g></svg></button>
 <div class="till"><h2 id="t-n">${number(n)}</h2><p id="t-line" role="status">${full?'Ten is plenty. She’ll be hungry again tomorrow.':tally(n)}</p><div class="acts"><button class="btn" id="t-go" data-treat${full?' disabled':''}>${full?'Full for today':'Give NASA a treat'}</button>${more}</div></div></div>`};
 // On the front page: her counter, and the newest letter next to it.
-const fans=()=>{if(!mail&&state!='wait')return'';const x=got.letters[0];return`<section class="fans duo">${counter()}<div class="post-in"><div><h2>Fan Mail</h2><p>Write to Kody, or go straight to NASA. She handles the important ones.</p>${x?postcard({...x,body:x.body.length>220?x.body.slice(0,200).replace(/\s\S{0,15}$/,'')+'…':x.body}):mail?blank:''}<div class="acts"><button class="btn" data-mail>Write a letter</button>${x?`<a class="btn line" href="#fan-mail">Read ${got.letters.length>1?'all '+got.letters.length:'it all'}</a>`:''}${mail||state=='wait'?'<a class="btn line" href="#bootlegs">Draw a label</a>':''}</div></div></div></section>`};
+const fans=()=>{if(!mail&&state!='wait')return'';const x=got.letters[0];return`<section class="fans duo">${counter()}<div class="post-in"><div><h2>Fan Mail</h2><p>Write to Kody, or go straight to NASA. She handles the important ones.</p>${x?postcard({...x,body:x.body.length>220?cut(x.body,200):x.body}):mail?blank:''}<div class="acts"><button class="btn" data-mail>Write a letter</button>${x?`<a class="btn line" href="#fan-mail">Read ${got.letters.length>1?'all '+got.letters.length:'it all'}</a>`:''}${mail||state=='wait'?'<a class="btn line" href="#bootlegs">Draw a label</a>':''}</div></div></div></section>`};
 
 /* ---------- NASA on Tour ---------- */
 // A stop is {title: where, body: what she did, date, photos: one at most}. Every dated Planet NASA record is a stop by itself.
@@ -1160,7 +1170,7 @@ function render(){
   const html=links(a?pages.album(a):h.startsWith('rec-')?pages.record(h.slice(4)):h.startsWith('day-')?pages.day(h.slice(4)):h=='a-sides'?pages.blog():h.startsWith('post-')?pages.post(h.slice(5)):h.startsWith('mix-')?pages.mix(h.slice(4)):h=='b-sides'?pages.diary():h=='credits'?pages.credits():h=='nasa-on-tour'?pages.tour():h=='fan-mail'?pages.mail():h=='bootlegs'?pages.bootlegs():h=='crate'?pages.crate():h=='studio'?pages.studio():pages.home());
   const same=html===drawn;if(!same){main.innerHTML=drawn=html;for(const i of['road','bus'])if($(i))eye.observe($(i));const sg=main.querySelector('.song');if(sg)eye.observe(sg);if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker()}
   document.querySelectorAll('#menu-l a').forEach(n=>[h,h.startsWith('post-')?'a-sides':h.startsWith('day-')||h.startsWith('mix-')?'b-sides':h.startsWith('rec-')?findRecord(h.slice(4))?.album:h=='bootlegs'?'fan-mail':h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
-  if(!same)place();
+  if(!same){place();fitAll()}
   {const m=[...document.querySelectorAll('#menu-l a')].find(n=>where(n)=='radio');if(m)m.parentNode.hidden=state=='ok'&&!stations().length&&!edit}
   if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old&&or.bottom>40){scrollTo(0,spot?.y||0);shrinkHome(old,or,oo)}
   if(spot)hold=spot.y;else if(moved){hold=null;if(h=='radio')knock=true;if(h=='contact'||h=='about'||h=='radio')$(h=='contact'?'contact-s':'about-s').scrollIntoView();else if(last)scrollTo(0,0)}
@@ -1238,7 +1248,8 @@ let sx=null,sy=0; // on an album or a record, swipe its sleeve for the next one
 main.addEventListener('touchstart',e=>{sx=e.target.closest('.open')&&!e.target.closest('.peel')?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
 main.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],d=t.clientX-sx,a=album();if(Math.abs(d)>60&&Math.abs(d)>2*Math.abs(t.clientY-sy)){const to=a?near(a,d<0?1:-1).id:neighbour(d<0?1:-1)?.h;if(to)go(to,true)}sx=null},{passive:true});
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||cardUp()||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1,...($('bin')?{ArrowUp:-1,ArrowDown:1}:{})}[e.key];if(!n)return;const a=album();if($('bin')){e.preventDefault();return digTo(Math.round(dig.to)+n)}if(neighbour(n))return go(neighbour(n).h,true);if(a)go(near(a,n).id,true);else if($('belt')){e.preventDefault();slide(cur+n)}});
-addEventListener('resize',()=>{place();deckText();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
+document.fonts?.ready.then(()=>fitAll());
+addEventListener('resize',()=>{fitAll();place();deckText();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
 // Digging: a finger or the mouse pulls sleeves forward, a flick goes through several, and it always settles on one.
 let digging=null,dug=false,rest=0;
 main.addEventListener('pointerdown',e=>{dug=false;if(e.button||!e.isPrimary||!e.target.closest('#bin'))return;cancelAnimationFrame(dig.raf);digging={y:e.clientY,p:dig.pos,from:Math.round(dig.to),z:$('bin').querySelector('.box>a').offsetWidth*.5,v:0,ly:e.clientY,lt:e.timeStamp}});
@@ -1447,7 +1458,7 @@ $('w-files').onchange=async()=>{const fs=[...$('w-files').files],me=editing;if(!
   busy=false;$('w-save').disabled=false;photoRows();$('w-files').value='';if(bad.length)$('w-err').textContent='Not uploaded: '+bad.join(', ')};
 $('write').addEventListener('close',()=>{editing.fresh.splice(0).forEach(drop)}); // cancelled: don't keep photos nobody will see
 let strip=[];
-function caption(){const p=strip[at];if(!p)return;$('v-cap').textContent=[strip.length>1?`${at+1} of ${strip.length}`:'',p.cap,day(p.date)].filter(Boolean).join(', ');const r=here();$('v-ed').hidden=$('v-del').hidden=!edit||!r;$('v-cov').hidden=!edit||!r||r.loose||coverOf(r)==p.asset;$('v-prev').hidden=$('v-next').hidden=strip.length<2;$('v-prev').setAttribute('aria-disabled',!at);$('v-next').setAttribute('aria-disabled',at==strip.length-1)}
+function caption(){const p=strip[at];if(!p)return;{const n=[strip.length>1?`${at+1} of ${strip.length}`:'',day(p.date)].filter(Boolean).join(', ');$('v-cap').innerHTML=(p.cap?`<b>${esc(p.cap)}</b>`:'')+(n?`<span>${n}</span>`:'')}const r=here();$('v-ed').hidden=$('v-del').hidden=!edit||!r;$('v-cov').hidden=!edit||!r||r.loose||coverOf(r)==p.asset;$('v-prev').hidden=$('v-next').hidden=strip.length<2;$('v-prev').setAttribute('aria-disabled',!at);$('v-next').setAttribute('aria-disabled',at==strip.length-1)}
 function openPhoto(i){strip=[...shown];if(!strip[i])return;at=i;$('v-belt').innerHTML=strip.map((p,k)=>`<div${/^[\w-]+$/.test(p.sm||'')?` style="background:url(/_blob/${p.sm}) center/contain no-repeat"`:''}><img ${Math.abs(k-i)>1?'loading="lazy"':''} alt="${esc(sees(p))}" src="/_blob/${esc(p.asset)}"></div>`).join('');caption();if(own)history.pushState({...history.state,photo:1},'');$('view').showModal();$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:'instant'})}
 // A chosen track shows its records right below the list. If they start under the edge of the screen, move up just enough, but keep the track in view.
 function reveal(){const t=main.querySelector('.tracks [aria-pressed=true]'),q=main.querySelector('.shots .shelf .lp')||main.querySelector('.shots p');if(!t||!q)return;
@@ -1467,7 +1478,9 @@ document.addEventListener('click',e=>{
   else if('credits' in d)openCredits();
   else if('genres' in d)openGenres();
   else if('genre' in d){genre=d.genre||null;const y=scrollY;render();scrollTo(0,y);main.querySelector('.picks [aria-pressed=true]')?.focus({preventScroll:true})}
-  else if('flip' in d){side=side=='a'?'b':'a';$('flip').dataset.side=side;const was=b.closest('.side');$('flip').querySelectorAll('.side').forEach(x=>x.inert=x.dataset.s!=side);if(was)$('flip').querySelector(`[data-s=${side}] [data-flip]`).focus({preventScroll:true})}
+  else if('flip' in d){side=side=='a'?'b':'a';$('flip').dataset.side=side;const was=b.closest('.side'),box=$('flip').querySelector('.sides'),h=box.offsetHeight;$('flip').querySelectorAll('.side').forEach(x=>x.inert=x.dataset.s!=side);
+    if(innerWidth<=760){const to=box.offsetHeight,y=box.getBoundingClientRect().top;if(to!=h&&!calm())box.animate([{height:h+'px'},{height:to+'px'}],{duration:450,easing:'ease'});if(y<0)scrollBy({top:y-16,behavior:calm()?'instant':'smooth'})}
+    if(was)$('flip').querySelector(`[data-s=${side}] [data-flip]`).focus({preventScroll:true})}
   else if('spot' in d){const on=b.getAttribute('aria-pressed')!='true',ids=d.spot.split(' ');main.querySelectorAll('.pin.many').forEach(x=>x.setAttribute('aria-pressed',on&&x==b));main.querySelectorAll('.spots li').forEach(x=>x.hidden=on&&!ids.includes(x.dataset.id))}
   else if('tune' in d)openCard();
   else if('turn' in d){const l=b.closest('.lp'),on=l.classList.toggle('over'),t=b.querySelector('em');t.style.fontSize='';for(let z=parseFloat(getComputedStyle(t).fontSize);z>12&&t.scrollHeight>t.clientHeight+1;)t.style.fontSize=(z-=.5)+'px';b.setAttribute('aria-label',on?'Turn it back to the front':'Turn the sleeve over');l.querySelector('.sr').textContent=on?[...b.querySelectorAll('.back em,.back i,.back small span')].map(x=>[...x.childNodes].map(y=>y.textContent).join(' ')).join('. '):''}
