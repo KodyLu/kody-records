@@ -6,6 +6,8 @@
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/"] },
   "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  // Tells the owner about new letters. README.md says what to set up in Cloudflare first.
+  "send_email": [{ "name": "MAIL" }],
   // A deploy never removes variables added in the dashboard.
   "keep_vars": true,
   "observability": { "enabled": true }

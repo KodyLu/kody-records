@@ -9,6 +9,7 @@ import { DurableObject } from 'cloudflare:workers';
 const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox', 'bootlegs', 'demos'];
 const HIDDEN = "('private', 'inbox', 'demos')"; // lists that only the owner may read
 const DAY = 86400, STAY = 30 * DAY;
+const QUIET = 10 * 60e3, AGAIN = 60 * 60e3; // milliseconds: between two emails about letters, and before trying again when one couldn't be sent
 const enc = new TextEncoder();
 
 const json = (body, status = 200, headers = {}) =>
@@ -60,11 +61,28 @@ export class Store extends DurableObject {
     return this.rows(`INSERT INTO docs (list, id, data) VALUES ('tracklists', 'treats', '{"n":1}')
       ON CONFLICT (list, id) DO UPDATE SET data = json_object('n', coalesce(json_extract(data, '$.n'), 0) + 1) RETURNING json_extract(data, '$.n') AS n`)[0].n;
   }
-  letter(net, data) {
+  async letter(net, data, site) {
     if (this.rows("SELECT count(*) AS n FROM docs WHERE list = 'inbox'")[0].n >= 200) return 'full';
     if (!this.allow('letter:' + net, 5)) return 'wait';
     this.rows("INSERT INTO docs (list, id, data) VALUES ('inbox', ?, ?)", crypto.randomUUID(), JSON.stringify(data));
+    // The email goes out from the alarm below, so the visitor never waits for it. Letters that come close together share one.
+    const { kv } = this.ctx.storage;
+    kv.put('site', site);
+    if (await this.ctx.storage.getAlarm() === null) await this.ctx.storage.setAlarm(Math.max(Date.now(), (kv.get('mailed')?.on || 0) + QUIET));
     return '';
+  }
+  // Tells the owner about the letters that came since the last email and are still waiting.
+  async alarm() {
+    const { kv } = this.ctx.storage;
+    const l = this.rows("SELECT data FROM docs WHERE list = 'inbox' AND json_extract(data, '$.at') > ? ORDER BY json_extract(data, '$.at')", kv.get('mailed')?.upto || 0).map(r => JSON.parse(r.data));
+    if (!l.length) return;
+    try {
+      await this.env.MAIL.send(newMail(l, kv.get('site'), this.env));
+      kv.put('mailed', { upto: l.at(-1).at, on: Date.now() });
+    } catch (e) {
+      console.error('No email about new letters:', e.code || '', e);
+      await this.ctx.storage.setAlarm(Date.now() + AGAIN);
+    }
   }
   label(net, data) {
     if (this.rows("SELECT count(*) AS n FROM docs WHERE list = 'demos'")[0].n >= 100) return 'full';
@@ -112,8 +130,23 @@ async function letter(req, env) {
   const body = tidy(x.body).replace(/\n{3,}/g, '\n\n').trim(), name = tidy(x.name).replace(/\s+/g, ' ').trim();
   if (!body || body.length > 500 || name.length > 40) return json({ error: 'bad_data' }, 400);
   if (/https?:|www\.|\[url/i.test(body + ' ' + name)) return json({ error: 'link' }, 400);
-  const no = await store(env).letter(netOf(req), { to: x.to, name, body, at: Date.now() });
+  const no = await store(env).letter(netOf(req), { to: x.to, name, body, at: Date.now() }, new URL(req.url).origin);
   return no ? json({ error: no }, 429) : json({ ok: true });
+}
+// The email about new letters. It only ever goes to the owner. What visitors wrote is shown as plain text.
+const esc = t => String(t).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+function newMail(l, site, env) {
+  const who = x => x.name || 'A secret admirer', to = x => x.to === 'nasa' ? 'NASA' : 'Kody', one = l.length === 1, link = site + '/admin#fan-mail';
+  const title = one ? `A letter for ${to(l[0])}` : `${l.length} new letters`, note = `Only you can see ${one ? 'it' : 'them'} until you put ${one ? 'it' : 'them'} up.`;
+  const card = x => `<div style="background:#ffffff;border:2px solid #26140c;padding:18px 20px;margin:0 0 16px"><p style="margin:0 0 10px;font-size:20px;font-weight:800">Dear ${to(x)},</p>
+<p style="margin:0;font-size:17px;line-height:1.55;white-space:pre-wrap;word-break:break-word">${esc(x.body).replace(/\n/g, '<br>')}</p><p style="margin:18px 0 0;border-top:2px solid #26140c;padding-top:10px;font-weight:800">${esc(who(x))}</p></div>`;
+  return {
+    from: { email: env.MAIL_FROM || 'fan-mail@kody.lu', name: 'Kody Records' }, to: env.MAIL_TO || 'me@kody.lu', subject: one ? `${title}, from ${who(l[0])}` : title,
+    text: `${l.map(x => `Dear ${to(x)},\n\n${x.body}\n\n${who(x)}`).join('\n\n----------\n\n')}\n\n----------\n\n${note}\nOpen Fan Mail: ${link}\n`,
+    html: `<!DOCTYPE html><html lang="en"><body style="margin:0;background:#fff3d9"><div style="max-width:520px;margin:0 auto;padding:28px 18px;color:#26140c;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif">
+<h1 style="margin:0 0 18px;font-size:30px;line-height:1.1">${title}</h1>${l.map(card).join('')}<p style="margin:0 0 18px;font-size:16px;line-height:1.5">${note}</p>
+<a href="${esc(link)}" style="display:inline-block;background:#26140c;color:#ffffff;padding:13px 22px;font-weight:800;text-decoration:none">Open Fan Mail</a></div></body></html>`,
+  };
 }
 
 // A label arrives as pen lines, never as a picture: [colour, thickness, x, y, x, y, …], whole numbers only. Anything else is turned away, and what is kept is

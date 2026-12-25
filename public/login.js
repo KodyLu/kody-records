@@ -5,7 +5,7 @@ document.getElementById('f').onsubmit = async e => {
   const out = document.getElementById('e'); out.textContent = '';
   try {
     const r = await fetch('/api/login', { method: 'POST', body: JSON.stringify({ password: document.getElementById('p').value }) });
-    if (r.ok) return void (window.signedIn ? window.signedIn() : (location.href = '/admin')); // /new stays where it is
+    if (r.ok) return void (window.signedIn ? window.signedIn() : (location.href = '/admin' + location.hash)); // /new stays where it is
     out.textContent = say[(await r.json()).error] || 'That didn’t work. Try again.';
   } catch { out.textContent = 'Can’t connect just now. Try again.'; }
 };
