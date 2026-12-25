@@ -232,6 +232,7 @@ async function preview(env, path) {
     if (a === 'b-sides') return { title: 'B-Sides', text: 'One line each, sometimes with a photo.', path: '/b-sides', ...sleeve(a, 'A pink record labelled B-Sides') };
     if (a === 'nasa-on-tour') return { title: 'NASA on Tour', text: 'Where she’s been, and what she did there.', path: '/nasa-on-tour', ...sleeve(a, 'A tour poster: NASA the border collie leaning out of a pink car') };
     if (a === 'fan-mail') return { title: 'Fan Mail', text: 'Write to Kody, or go straight to NASA.', path: '/fan-mail', ...sleeve(a, 'NASA the border collie carrying a letter in her mouth') };
+    if (a === 'crate') return { title: 'The Crate', text: 'Every record in one box. Flick through until something looks right.', path: '/crate', ...sleeve(a, 'A wooden crate full of records') };
     if (a === 'credits') return { ...HOME, title: 'Credits', text: 'Who did what on this record.', path: '/credits' };
     return ['', 'home', 'about', 'albums', 'radio', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }

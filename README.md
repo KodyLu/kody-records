@@ -10,6 +10,12 @@ After deploying, open `/admin` on the site and sign in with the `ADMIN_PASSWORD`
 
 `/new` is the quick way to post a B-Side from a phone: one line, one photo, Post. It has its own icon for the Home Screen, asks for the same password as `/admin`, and nothing on the site links to it. What it posts is an ordinary B-Side, so the studio can edit it.
 
+The Crate (`/crate`) holds everything in one box, newest at the front, with the album covers at the back. Drag a sleeve down, scroll, or use the arrow keys to flick through, and tap the front one to open it. "NASA picks" opens something at random and sticks her reason to the sleeve; the reasons are in `reasons` in `public/index.html`.
+
+The sleeve of a record or an A-Side turns over. The back shows the date, and whatever you fill in under "Back of the sleeve" when you edit it: where, who with, and one line. Without a line, a record shows its album's tagline and an A-Side its title. Each record, A-Side and B-Side has a Share button, and links to the ones before and after it.
+
+The line at the foot of every page counts what visitors can see. Private B-Sides and letters aren't in it. The dog and the apologies never change.
+
 Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
 
 Records and A-Sides can carry a song, and the car on the front page has a radio, which opens as a card. Its stations are edited in the studio under "Car radio". Songs play in Apple Music's own player (`embed.music.apple.com`), which is only loaded when someone opens the radio or a song. The studio finds songs through Apple's public search, or from a pasted Apple Music link. Until you save your own stations, the radio plays the starter songs in `public/index.html`.
