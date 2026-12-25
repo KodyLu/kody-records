@@ -31,8 +31,8 @@
   const kit = {
     db: { collection, doc: p => { const i = p.lastIndexOf('/'); return doc(key(p.slice(0, i)), p.slice(i + 1)); } },
     user: { canEdit: owner, id: async () => (await owner()) ? 'owner' : null },
-    // The two things a visitor can send. Kept apart from db, which only the owner can write to.
-    mail: { letter: x => call('letter', 'POST', JSON.stringify(x)), treat: () => call('treat', 'POST') },
+    // The things a visitor can send. Kept apart from db, which only the owner can write to.
+    mail: { letter: x => call('letter', 'POST', JSON.stringify(x)), label: x => call('label', 'POST', JSON.stringify(x)), treat: () => call('treat', 'POST') },
     songs: q => call('songs?q=' + encodeURIComponent(q)),
     assets: { upload: blob => call('photo', 'POST', blob), delete: id => call('photo/' + id, 'DELETE') },
   };
@@ -88,6 +88,10 @@
         const name = `${dir}/${safe([p.date, p.title || p.body].filter(Boolean).join(' '))}`;
         z.add(name + '.txt', page(p));
         for (const q of p.photos || []) jobs.push([`${name}, photo ${q.n}.jpg`, q.asset]);
+      }
+      for (const [k, dir] of [['bootlegs', 'Bootlegs'], ['demos', 'Bootlegs, waiting']]) for (const x of rows(k)) {
+        const r = await fetch('/_label/' + x.id).catch(() => null);
+        if (r && r.ok) z.add(`${dir}/${safe([x.title, x.name && 'by ' + x.name].filter(Boolean).join(' '))}.svg`, await r.arrayBuffer());
       }
       const bio = rows('tracklists').find(x => x.id === 'bio');
       if (bio && bio.txt) z.add('Bio.txt', bio.txt + '\n');

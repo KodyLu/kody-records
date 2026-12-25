@@ -1,12 +1,13 @@
 // Kody Records on Cloudflare Workers.
 // Pages come from /public. Everything the owner adds, photo files included, lives in one SQLite store (a Durable Object), so a deploy has nothing else to set up.
 // One owner, one password (the ADMIN_PASSWORD secret). Private diary entries only ever leave the server for the owner.
-// Visitors can do two things: post a letter, which waits in 'inbox' until the owner moves it to 'letters', and give NASA a treat, which adds one to a number.
+// Visitors can do three things: post a letter, which waits in 'inbox' until the owner moves it to 'letters'; send a drawn record label, which waits in 'demos' until
+// the owner moves it to 'bootlegs'; and give NASA a treat, which adds one to a number.
 
 import { DurableObject } from 'cloudflare:workers';
 
-const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox'];
-const HIDDEN = "('private', 'inbox')"; // lists that only the owner may read
+const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox', 'bootlegs', 'demos'];
+const HIDDEN = "('private', 'inbox', 'demos')"; // lists that only the owner may read
 const DAY = 86400, STAY = 30 * DAY;
 const enc = new TextEncoder();
 
@@ -65,6 +66,12 @@ export class Store extends DurableObject {
     this.rows("INSERT INTO docs (list, id, data) VALUES ('inbox', ?, ?)", crypto.randomUUID(), JSON.stringify(data));
     return '';
   }
+  label(net, data) {
+    if (this.rows("SELECT count(*) AS n FROM docs WHERE list = 'demos'")[0].n >= 100) return 'full';
+    if (!this.allow('label:' + net, 5)) return 'wait';
+    this.rows("INSERT INTO docs (list, id, data) VALUES ('demos', ?, ?)", crypto.randomUUID(), JSON.stringify(data));
+    return '';
+  }
   // A row holds at most 2 MB, so a photo is kept in 1 MB parts. One call is one transaction: a photo is saved whole or not at all.
   save(id, file) {
     for (let at = 0, part = 0; at < file.byteLength; at += 1e6, part++) this.ctx.storage.sql.exec('INSERT INTO files (id, part, data) VALUES (?, ?, ?)', id, part, file.slice(at, at + 1e6));
@@ -108,6 +115,49 @@ async function letter(req, env) {
   const no = await store(env).letter(netOf(req), { to: x.to, name, body, at: Date.now() });
   return no ? json({ error: no }, 429) : json({ ok: true });
 }
+
+// A label arrives as pen lines, never as a picture: [colour, thickness, x, y, x, y, …], whole numbers only. Anything else is turned away, and what is kept is
+// copied number by number, so nothing but a drawing can get in. The colours, thicknesses and limits are the same in the page.
+const INKS = ['#26140c', '#ffffff', '#d9435f', '#f28b9d', '#f0a832', '#5f8f4e', '#2f6d96', '#8f7fd6'], PAPERS = ['#fff3d9', '#f9b4c0', '#a8d5ec', '#ffe3a6', '#cfe3c0', '#26140c'], NIBS = [5, 12, 28];
+const RUBBER = INKS.length; // a line in the colour of the paper
+const upTo = (v, most) => Number.isInteger(v) && v >= 0 && v <= most;
+function drawing(x) {
+  if (!upTo(x.paper, PAPERS.length - 1) || !Array.isArray(x.lines) || !x.lines.length || x.lines.length > 400) return null;
+  let points = 0, ink = false;
+  for (const l of x.lines) {
+    if (!Array.isArray(l) || l.length < 4 || l.length % 2 || (points += l.length / 2 - 1) > 3000) return null;
+    if (!l.every((v, i) => upTo(v, i > 1 ? 400 : i ? NIBS.length - 1 : RUBBER))) return null;
+    ink ||= l[0] !== RUBBER;
+  }
+  return ink ? { paper: x.paper, lines: x.lines.map(l => [...l]) } : null;
+}
+async function label(req, env) {
+  if (+req.headers.get('content-length') > 40000) return json({ error: 'bad_data' }, 400);
+  const x = await req.json().catch(() => null);
+  if (!x || typeof x !== 'object') return json({ error: 'bad_data' }, 400);
+  if (x.web) return json({ ok: true });
+  const title = tidy(x.title).replace(/\s+/g, ' ').trim(), name = tidy(x.name).replace(/\s+/g, ' ').trim(), art = drawing(x);
+  if (!art || !title || title.length > 40 || name.length > 40) return json({ error: 'bad_data' }, 400);
+  if (/https?:|www\.|\[url/i.test(title + ' ' + name)) return json({ error: 'link' }, 400);
+  const no = await store(env).label(netOf(req), { title, name, ...art, at: Date.now() });
+  return no ? json({ error: no }, 429) : json({ ok: true });
+}
+// The label as a picture. Until the owner says yes, only the owner can open it. The lines are checked again here, since an import can bring them too.
+async function labelPicture(req, env, id) {
+  const l = await rows(env, "SELECT list, data FROM docs WHERE list IN ('bootlegs', 'demos') AND id = ?", id), up = l.find(r => r.list === 'bootlegs'), row = up || (await isOwner(req, env) ? l[0] : null);
+  const art = row && drawing(JSON.parse(row.data));
+  if (!art) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+  const paper = PAPERS[art.paper], half = v => Math.round(v * 5) / 10; // the middle of two points
+  const path = ([, , ...p]) => {
+    let d = `M${p[0]} ${p[1]}`; const n = p.length;
+    if (n < 4) return d + 'h.01';
+    for (let i = 2; i < n - 2; i += 2) d += `Q${p[i]} ${p[i + 1]} ${half(p[i] + p[i + 2])} ${half(p[i + 1] + p[i + 3])}`;
+    return d + `L${p[n - 2]} ${p[n - 1]}`;
+  };
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><path fill="${paper}" d="M0 0h400v400H0z"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">${
+    art.lines.map(l => `<path stroke="${l[0] === RUBBER ? paper : INKS[l[0]]}" stroke-width="${NIBS[l[1]]}" d="${path(l)}"/>`).join('')}</g></svg>`;
+  return new Response(svg, { headers: { 'content-type': 'image/svg+xml', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; sandbox", 'cache-control': up ? 'public, max-age=3600' : 'private, no-store' } });
+}
 async function treat(req, env) {
   const n = await store(env).treat(netOf(req));
   return n ? json({ n }) : json({ error: 'full' }, 429);
@@ -120,6 +170,7 @@ async function api(req, env, url) {
   if (path === 'logout' && req.method === 'POST') return json({ ok: true }, 200, { 'set-cookie': cookie(url, '', 0) });
 
   if (path === 'letter' && req.method === 'POST') return letter(req, env);
+  if (path === 'label' && req.method === 'POST') return label(req, env);
   if (path === 'treat' && req.method === 'POST') return treat(req, env);
 
   if (path === 'page' && !write) {
@@ -134,8 +185,12 @@ async function api(req, env, url) {
     // Only the editing page asks for the owner's view. The site itself gets what every visitor gets, whoever is signed in.
     const mine = owner && url.searchParams.has('edit');
     const found = await rows(env, `SELECT list, id, data FROM docs${mine ? '' : ' WHERE list NOT IN ' + HIDDEN}`);
-    const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [], letters: [], ...(mine ? { inbox: [] } : {}) };
-    for (const r of found) out[r.list]?.push({ id: r.id, data: JSON.parse(r.data) });
+    const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [], letters: [], bootlegs: [], ...(mine ? { inbox: [], demos: [] } : {}) };
+    for (const r of found) {
+      const data = JSON.parse(r.data);
+      if (r.list === 'bootlegs' && !mine) delete data.lines; // visitors get the picture instead, one at a time
+      out[r.list]?.push({ id: r.id, data });
+    }
     return json(out);
   }
   if (path === 'songs' && !write) return owner ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
@@ -189,9 +244,9 @@ async function songs(q) {
 }
 
 // A photo is public once something public uses it. Any other photo, such as one in a private diary entry, is only for the owner.
-// Letters are written by visitors, so what they say never counts.
+// Letters and labels come from visitors, so what they say never counts.
 async function photo(req, env, id) {
-  const open = (await rows(env, "SELECT 1 FROM docs WHERE list NOT IN ('private', 'inbox', 'letters') AND instr(data, ?) LIMIT 1", id)).length > 0;
+  const open = (await rows(env, "SELECT 1 FROM docs WHERE list NOT IN ('private', 'inbox', 'letters', 'bootlegs', 'demos') AND instr(data, ?) LIMIT 1", id)).length > 0;
   const parts = open || await isOwner(req, env) ? await rows(env, 'SELECT data FROM files WHERE id = ? ORDER BY part', id) : [];
   if (!parts.length) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
   return new Response(new Blob(parts.map(x => x.data)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=86400' : 'private, no-store' } });
@@ -232,6 +287,7 @@ async function preview(env, path) {
     if (a === 'b-sides') return { title: 'B-Sides', text: 'One line each, sometimes with a photo.', path: '/b-sides', ...sleeve(a, 'A pink record labelled B-Sides') };
     if (a === 'nasa-on-tour') return { title: 'NASA on Tour', text: 'Where she’s been, and what she did there.', path: '/nasa-on-tour', ...sleeve(a, 'A tour poster: NASA the border collie leaning out of a pink car') };
     if (a === 'fan-mail') return { title: 'Fan Mail', text: 'Write to Kody, or go straight to NASA.', path: '/fan-mail', ...sleeve(a, 'NASA the border collie carrying a letter in her mouth') };
+    if (a === 'bootlegs') return { title: 'Bootlegs', text: 'Draw a record label. If Kody says yes, it gets pressed.', path: '/bootlegs', ...sleeve(a, 'NASA the border collie drawing on a record label with a pen in her mouth') };
     if (a === 'crate') return { title: 'The Crate', text: 'Every record in one box. Flick through until something looks right.', path: '/crate', ...sleeve(a, 'A wooden crate full of records') };
     if (a === 'credits') return { ...HOME, title: 'Credits', text: 'Who did what on this record.', path: '/credits' };
     return ['', 'home', 'about', 'albums', 'radio', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
@@ -295,6 +351,8 @@ export default {
       if (url.pathname.startsWith('/api/')) return await api(req, env, url);
       const m = url.pathname.match(/^\/_blob\/([0-9a-f-]{36})$/);
       if (m && read) return await photo(req, env, m[1]);
+      const q = url.pathname.match(/^\/_label\/([A-Za-z0-9-]{1,64})$/);
+      if (q && read) return await labelPicture(req, env, q[1]);
       // The one address where the site can be edited: the same page, for the signed-in owner only.
       if (/^\/(admin|studio)\/?$/i.test(url.pathname) && req.method === 'GET') {
         const to = !await isOwner(req, env) ? '/login' : url.pathname === '/admin' ? '' : '/admin';

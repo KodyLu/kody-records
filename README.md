@@ -34,11 +34,15 @@ The sleeves throw their shadow away from the sun or moon on the front page: long
 
 Kody's signature, next to the portrait on the front page, is traced from the real one. It writes itself in one stroke the first time it is seen, and only what the pen has been over is drawn; for visitors who ask for less motion it is simply there. `strokes` in `public/index.html` holds where the pen was at even moments and how thick the ink is there, and `ink` draws it.
 
+Tap NASA in the car and she looks at you; tap again and she turns away. Left alone, she goes back to the road. Five quick taps and she is out of the window. `heads` in `public/index.html` draws the three views, so a new costume in `wear` needs a hat seen from the front as well. What she says while ignoring people is in `snubs`.
+
+While an A-Side is being read, a tone arm moves across a record: in a bar at the top on phones and tablets, next to the text on wide screens. It starts at the edge, reaches the middle at the last line, then lifts. If the whole text fits on the screen, it goes by the clock instead.
+
 NASA dresses up by herself, by the visitor's own date: a Santa hat all December, a red scarf from Chinese New Year's Eve to the Lantern Festival, and a party hat on her birthday, 3 April. The drawings are in `wear` in `public/index.html`, and the days in `occasion`. Chinese New Year comes from a list up to 2060, `newYears`, because the calendar built into browsers puts some years a day late.
 
 Contact is a slip to cut out, with Kody's email address on it. The address opens an empty email.
 
-The line at the foot of every page counts what visitors can see. Private B-Sides and letters aren't in it. The dog and the apologies never change.
+The line at the foot of every page counts what visitors can see. Private B-Sides, letters and Bootlegs aren't in it. The dog and the apologies never change.
 
 Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
 
@@ -54,7 +58,9 @@ Fan Mail (`/fan-mail`) is where visitors write to Kody or to NASA. A letter wait
 
 "Give NASA a treat", on the front page and in Planet NASA, adds one to a number that everyone sees. The button stops at 10 a day per browser, and the server at 60 a day per network. The record behind her turns gold at 100 treats, platinum at 500 and diamond at 1,000.
 
-Letters and treats are the only things a visitor can write. To count them, the store keeps the visitor's network address for about a day, never with the letter.
+Bootlegs (`/bootlegs`, linked from Fan Mail) are record labels drawn by visitors. A new one waits until the owner says yes: open Bootlegs from the studio, then "Press it" or "Delete". Labels that are waiting can only be opened by the signed-in owner. No picture is ever uploaded. The page sends where the pen went, as whole numbers, and the server checks every number and draws the label itself at `/_label/…`. A label holds at most 400 lines and 3,000 points, with a name and a signature of 40 characters each and no links. One network can send 5 a day, and at most 100 can wait at once. The pen and paper colours are in both `public/index.html` (`inks`, `papers`, `nibs`) and `src/index.js`, and have to stay the same in both. New colours go at the end, because labels remember them by position. They are numbered `KD–X01` in the order they were drawn.
+
+Letters, labels and treats are the only things a visitor can write. To count them, the store keeps the visitor's network address for about a day, never with the letter or the label.
 
 - Texts and photos are kept in a SQLite Durable Object that belongs to the Worker. Deleting the Worker deletes them, so make a backup first.
 - When you're signed in, "Download a backup" in the studio saves a .zip of every photo and text, private B-Sides included. Keep it somewhere safe. "Import" in the studio puts it back: it shows what's in the file first, and only adds what isn't on the site yet.
