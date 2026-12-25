@@ -260,7 +260,7 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .fans{display:grid;grid-template-columns:minmax(0,1fr)}.fans>*{min-width:0}
 .feed{display:flex;flex-direction:column;background:var(--pink);overflow:hidden;text-align:center}
 .scene{display:block;width:100%;margin-top:auto;padding:clamp(20px,3vw,36px) var(--g) 0;border:0;background:none;cursor:pointer;position:relative;z-index:1;-webkit-tap-highlight-color:transparent}.scene svg{max-width:560px;margin:auto;overflow:visible}
-.scene .nod{transform-origin:-4px 34px}.scene .lid{transform-box:fill-box;transform-origin:100% 100%}
+.scene .dog>path[stroke="#e3d8cf"]{display:none}
 .till{background:var(--till);color:#fff;border-top:12px solid #7e4a2c;padding:clamp(30px,4vw,44px) var(--g) clamp(32px,4vw,48px)}.till :focus-visible{outline-color:#fff}
 .till h2{font-size:clamp(26px,3vw,34px)}.till h2 b{display:block;font-weight:400;font-size:clamp(68px,9vw,112px);line-height:1;font-variant-numeric:tabular-nums;color:#ffe3a6}
 .till p{min-height:3.3em;margin:10px auto 14px;max-width:24em;display:grid;place-items:center;text-wrap:balance}.till .acts{justify-content:center;margin:0}.till .btn{border-color:#fff;min-width:230px}.till .btn:not(.line){background:#fff;color:#26140c}.till .btn:disabled{opacity:1;background:#7e4a2c;color:#fff;border-color:#7e4a2c}
@@ -1528,17 +1528,83 @@ const bites=['Crunch.','Gone. Did you even throw it?','That was a small one.','S
 function tellTill(line){const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most;if(!$('feed'))return;$('t-n').innerHTML=number(n);$('t-wax').setAttribute('fill',wax);$('t-cut').setAttribute('stroke',cut);
   const g=$('t-go'),rest=()=>{if($('t-line'))$('t-line').textContent=ate.n>=most?'Ten is plenty. She’ll be hungry again tomorrow.':tally(treats())};g.disabled=full;g.textContent=full?'Full for today':'Give NASA a treat';
   clearTimeout(calmDown);if(line){$('t-line').textContent=line;calmDown=setTimeout(rest,2400)}else rest()}
-function crunch(){try{mic??=new AudioContext();mic.resume();for(let k=0;k<3;k++){const t=mic.currentTime+.02+k*.17,b=mic.createBuffer(1,mic.sampleRate*.07,mic.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()<.16?Math.random()*2-1:0)*(1-i/c.length);
-  const n=mic.createBufferSource(),f=mic.createBiquadFilter(),g=mic.createGain();n.buffer=b;f.type='bandpass';f.frequency.value=1900-k*350;f.Q.value=.8;g.gain.value=.55;n.connect(f).connect(g).connect(mic.destination);n.start(t)}}catch{}}
-function toss(){if(calm())return crunch();const el=document.createElementNS('http://www.w3.org/2000/svg','g'),at=(x,y,a,k=1)=>({transform:`translate(${x}px,${y}px) rotate(${a}deg) scale(${k})`});el.innerHTML=`<g transform="scale(1.250)">${bone}</g>`;$('t-fly').append(el);
-  $('t-lid').animate([{transform:'none'},{transform:'translateY(-20px) rotate(16deg)',offset:.35},{transform:'none'}],{duration:460,easing:'ease-out'});const nod=$('t-nod');
-  nod.animate([{transform:'none'},{transform:'rotate(-9deg)'}],{duration:260,delay:120,easing:'ease-out',fill:'forwards',id:'up'});
-  el.animate([at(464,196,0),{...at(404,120,-150),offset:.45},at(326,244,-330,.85)],{duration:430,easing:'cubic-bezier(.4,.2,.7,1)',fill:'forwards'}).finished.then(()=>{el.remove();crunch();nod.getAnimations().forEach(a=>a.id=='up'&&a.cancel());
-    nod.animate([{transform:'rotate(-9deg)'},{transform:'rotate(5deg)'},{transform:'rotate(-3deg)'},{transform:'rotate(4deg)'},{transform:'rotate(-2deg)'},{transform:'none'}],{duration:620,easing:'ease-in-out'});
-    for(let i=0;i<6;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',2+i%3);c.setAttribute('fill','#c98645');$('t-fly')?.append(c);c.animate([{transform:'translate(326px,258px)',opacity:1},{transform:`translate(${300+i*15}px,${318+i%2*8}px)`,opacity:1,offset:.8},{transform:`translate(${300+i*15}px,${318+i%2*8}px)`,opacity:0}],{duration:520+i*40,easing:'ease-in'}).finished.finally(()=>c.remove())}}).catch(()=>el.remove())}
-async function feed(){if(!mail||state=='wait'||ate.n>=most)return;ate.n++;fed.out++;toss();const was=plate(treats()-1)[1],now=plate(treats())[1];tellTill(now!=was?`She just went ${now}!`:bites[bite++%bites.length]);
+// One bite's worth of crunch; k makes the later ones a little lower.
+function crunch(k=0,wait=0){try{mic??=new AudioContext();mic.resume();const t=mic.currentTime+.01+wait,b=mic.createBuffer(1,mic.sampleRate*.07,mic.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()<.16?Math.random()*2-1:0)*(1-i/c.length);
+  const n=mic.createBufferSource(),f=mic.createBiquadFilter(),g=mic.createGain();n.buffer=b;f.type='bandpass';f.frequency.value=1900-k*350;f.Q.value=.8;g.gain.value=.55;n.connect(f).connect(g).connect(mic.destination);n.start(t)}catch{}}
+// How NASA eats. Nothing here plays a fixed clip: every part of her is a spring that is pulled to where it should be now, so a tap in the middle of a mouthful bends the movement instead of restarting it.
+// Her skull is stiff, her neck is not: points of the fur below the jaw follow the head less and less, down to the counter, where she stays put. All numbers are in her own drawing's units.
+const points=d=>{const l=[];let x=0,y=0,u=0,v=0;for(const[,c,a]of d.matchAll(/([a-z])([^a-z]*)/gi)){const C=c.toUpperCase(),n=(a.match(/-?\d*\.?\d+/g)||[]).map(Number),k=C=='C'?6:2;if(C=='Z'){l.push(['Z']);x=u;y=v;continue}
+  for(let i=0;i<n.length;i+=k){const q=[];for(let j=0;j<k;j+=2)q.push([n[i+j]+(c!=C?x:0),n[i+j+1]+(c!=C?y:0)]);[x,y]=q.at(-1);if(C=='M'&&!i)[u,v]=[x,y];l.push([C=='M'&&i?'L':C,...q])}}return l};
+const traced=(l,f)=>l.map(([c,...q])=>c+q.map(p=>f(...p).map(n=>n.toFixed(2)).join(' ')).join(' ')).join('');
+const mix=(a,b,k)=>a+(b-a)*k,soft=k=>(k=Math.max(0,Math.min(1,k)),k*k*(3-2*k));
+const spring=(x,w,z)=>({x,v:0,to:x,w,z}); // where it is, its speed, where it is going, how quick, how much it wobbles
+const nasaIs={turn:spring(0,15,.8),px:spring(0,15,.85),py:spring(0,15,.85),jaw:spring(1,34,.85),tongue:spring(1,20,.75),gx:spring(0,26,1),gy:spring(0,26,1),shut:spring(0,34,1),perk:spring(0,16,.6),earA:spring(0,24,.32),earB:spring(0,20,.32),ruff:spring(0,13,.4),lid:spring(0,20,.6)};
+const jawShut=[[15,15],[25,14],[38,12.5],[47,9.500],[45.500,16],[38,23.500],[27,24.500],[18,25],[14,22],[15,15]],jawOpen=[[16,19],[25,25],[35,26],[44,22],[42,29],[35,33],[28,33],[20,33],[16,28],[16,19]];
+const lap=[[32,22],[35,19],[42,19],[44,21],[46,30],[45,39],[39,40],[32,41],[30,31],[32,22]],lapIn=[[27,16],[30,14.500],[38,13],[41,13.500],[41,15],[39,17],[35,18],[31,19],[28,18],[27,16]];
+const flight=.56,meal={left:0,air:null,full:null,rest:9,crumbs:[],rig:null,on:0,t:0,said:[]};
+const spin=(x,y)=>{const a=nasaIs.turn.x*Math.PI/180,c=Math.cos(a),q=Math.sin(a);return[2+(x-2)*c-(y-32)*q+nasaIs.px.x,32+(x-2)*q+(y-32)*c+nasaIs.py.x]};
+// Take the drawing apart once: what moves with the skull goes in two groups, with the treat between them, behind her lips.
+function rigUp(){const dog=$('t-nod')?.querySelector('.dog');if(!dog)return null;if(meal.rig?.dog==dog)return meal.rig;
+  const svg=(n,o={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in o)e.setAttribute(k,o[k]);return e},extra=dog.querySelector('.hat'),scarf=dog.querySelector('.scarf');
+  const[earB,chest,line,fur,shade,mouth,jaw,tongue,muzzle,lip,nose,shine,eye,iris,pupil,glint,brow,earA]=[...dog.children].filter(x=>x!=extra&&x!=scarf);
+  const r={dog,earB,mouth,jaw,tongue,iris,pupil,glint,brow,earA,hat:extra,scarf,back:svg('g'),bone:svg('g'),front:svg('g'),blink:svg('path',{fill:'#6a4029'}),lash:svg('path',{fill:'none',stroke:'#3f2316','stroke-width':1.4,'stroke-linecap':'round'}),lick:svg('path',{fill:'#f0859a'}),crumbs:svg('g',{transform:'translate(212 200) scale(2.35)',fill:'#c98645'}),lid:$('t-lid')};
+  r.soft=[chest,line,fur,shade].map(e=>[e,points(e.getAttribute('d'))]);
+  mouth.before(r.back,r.bone,r.front);r.back.append(mouth);r.front.append(jaw,tongue,muzzle,lip,nose,shine,eye,iris,pupil,glint,r.blink,r.lash,brow,...(extra?[extra]:[]),earA,r.lick);r.bone.innerHTML=`<g transform="scale(.53)">${bone}</g>`;$('t-fly').replaceChildren(r.crumbs);meal.crumbs=[];
+  return meal.rig=r}
+const mouthAt=()=>spin(51,14);
+function eat(dt){const n=nasaIs,m=meal,q=n.turn,hurry=m.left||m.air?1.7+Math.min(1,m.left/3)*.9:1;m.t+=dt;
+  // the jar: open while something is coming out, and one treat in the air at a time
+  n.lid.to=m.left||(m.air&&m.air.s<.5)?74:0;
+  if(m.left&&!m.air&&n.lid.x>52&&m.t>.3&&(!m.full||m.full.c+flight*hurry>1.3)){m.left--;m.air={s:0}}
+  let look=[70,0],pose='rest';const f=m.full;
+  if(m.air){const a=m.air;a.s=Math.min(1,a.s+dt/flight);const k=a.s,[ex,ey]=spin(59,13),y0=12,h=-27,u=Math.sqrt(y0-h),g=u+Math.sqrt(12-h),z=k*g-u;
+    a.x=mix(107,ex,k**1.35);a.y=h+z*z+(ey-12)*k*k;a.r=mix(78,q.x-192,k);look=[a.x,a.y];pose=(1-k)*flight<.25?'open':'track';
+    if(k==1){m.air=null;m.full={c:0,bit:0,go:[]};q.v+=70;n.py.v+=14;n.jaw.to=.32;bitten(0)}}
+  else if(m.left){look=[107,6];pose='wait'}
+  if(f&&pose!='open'){const was=f.c;f.c+=dt*hurry;for(const[i,b]of[.3,.6].entries())if(was<b&&f.c>=b){q.v+=46;bitten(i+1)}
+    if(f.c<1.2)pose='chew';else if(f.c<1.56)pose=m.air||m.left?pose:'gulp';else if(!m.air&&!m.left){if(f.c<2.150)pose='lick';else{m.full=null;m.rest=0}}else m.full=null}
+  m.rest+=dt;if(pose=='rest'&&m.rest<.7)look=[107,8]; // a glance at the jar, in case there is more
+  const[ex,ey]=spin(15,-5),dx=look[0]-ex,dy=look[1]-ey,far=Math.hypot(dx,dy)||1,up=Math.atan2(dy,dx)*180/Math.PI,c=f?.c||0,set=(turn,px,py,jaw,tongue,shut,perk)=>Object.entries({turn,px,py,jaw,tongue,shut,perk}).forEach(([k,v])=>n[k].to=v);
+  if(pose=='rest')set(0,0,0,1,1,0,0);
+  if(pose=='wait')set(5,3,0,0,0,0,9);
+  if(pose=='track')set(Math.max(-17,up*.6),3,-1,.12,0,0,10);
+  if(pose=='open')set(-19,5,-1,2.1,0,0,5);
+  if(pose=='chew'){const big=c<.6;set(2+(big?-3*Math.sin(Math.PI*c/.3)**2:0),1,0,big?.34+.62*Math.sin(Math.PI*c/.3)**2:.06+.34*Math.sin(Math.PI*c/.2)**2,0,c<.16?.8:.1,-3)}
+  if(pose=='gulp')set(-9,1,-2,0,0,.95,-5);
+  if(pose=='lick')set(-2,0,0,.42,0,0,3);
+  const gaze=pose=='rest'&&m.rest>.7||pose=='gulp'?0:pose=='chew'&&!m.air?.35:1,tilt=q.x*Math.PI/180,gx=dx/far*1.500*gaze,gy=dy/far*1.500*gaze;n.gx.to=gx*Math.cos(tilt)+gy*Math.sin(tilt);n.gy.to=gy*Math.cos(tilt)-gx*Math.sin(tilt);
+  // ears and ruff are dragged along by the head
+  n.earA.to=n.perk.x-q.v*.07;n.earB.to=n.perk.x*.8-q.v*.06;n.ruff.to=-q.v*.035-n.px.v*.03;
+  for(const k in n){const o=n[k];o.v+=(o.w*o.w*(o.to-o.x)-2*o.z*o.w*o.v)*dt;o.x+=o.v*dt}
+  for(const b of m.crumbs){b.age+=dt;if(b.y<b.floor){b.v+=330*dt;b.x+=b.vx*dt;b.y=Math.min(b.floor,b.y+b.v*dt)}}m.crumbs=m.crumbs.filter(b=>b.age<1.1);
+  return pose=='rest'&&!m.full&&m.rest>1&&!m.crumbs.length&&Object.values(n).every(o=>Math.abs(o.v)<.02&&Math.abs(o.x-o.to)<.01)}
+function bitten(i){crunch(i);const[x,y]=mouthAt();if(i)for(let k=0;k<3;k++)meal.crumbs.push({x:x+k*3,y:y+6,vx:(k-1)*9+Math.random()*8,v:-Math.random()*9,floor:49+k%2*2,r:.8+(k+i)%3*.35,age:0});if(!i){const t=meal.said.shift();if(t?.line)tellTill(t.line)}}
+function show(r){const n=nasaIs,m=meal,j=Math.max(0,n.jaw.x),wide=Math.max(0,j-1)*20,base=`translate(${n.px.x.toFixed(2)} ${n.py.x.toFixed(2)}) rotate(${n.turn.x.toFixed(2)} 2 32)`,put=(e,t)=>e.setAttribute('transform',t),path=l=>`M${l[0].map(v=>v.toFixed(2)).join(' ')}C${l.slice(1).map(p=>p.map(v=>v.toFixed(2)).join(' ')).join(' ')}z`;
+  const c=m.full?.c??9,gulp=c>1.2&&c<1.62?Math.sin(Math.PI*(c-1.2)/.42):0,at=mix(22,46,(c-1.2)/.42);
+  for(const[e,l]of r.soft)e.setAttribute('d',traced(l,(x,y)=>{const w=1-soft((y-18)/32),[a,b]=spin(x,y),s=4*w*(1-w);return[mix(x,a,w)+s*n.ruff.x+(x>4?gulp*2.600*Math.exp(-(((y-at)/8)**2)):0),mix(y,b,w)+s*Math.abs(n.ruff.x)*.2]}));
+  put(r.back,base);put(r.front,base);put(r.earB,`${base} rotate(${n.earB.x.toFixed(2)} 5 -20)`);put(r.earA,`rotate(${n.earA.x.toFixed(2)} -8 -20)`);if(r.scarf)put(r.scarf,`rotate(${(n.turn.x*.1).toFixed(2)} 4 48)`);if(r.hat)put(r.hat,`rotate(${(n.earA.x*.22).toFixed(2)} 12 -28)`);
+  // the lower jaw changes from shut to its usual smile, and past that it swings on its hinge
+  const o=Math.min(1,j),t=wide*Math.PI/180,hinge=([x,y])=>[17+(x-17)*Math.cos(t)-(y-18)*Math.sin(t),18+(x-17)*Math.sin(t)+(y-18)*Math.cos(t)],low=jawShut.map((p,i)=>hinge([mix(p[0],jawOpen[i][0],o),mix(p[1],jawOpen[i][1],o)]));
+  r.jaw.setAttribute('d',path(low));const tip=low[3],k=Math.max(0,n.tongue.x),flat=lapIn.map(([x,y])=>hinge([x,y+14*o-7]));
+  const run=(...l)=>l.map(p=>p.map(v=>v.toFixed(2)).join(' ')).join(' '),dn=([x,y])=>[x,y+1];r.mouth.setAttribute('d',`M16 15C28 19 39 16 50 10C${run([mix(50,tip[0]+5,.4),mix(10,tip[1],.55)],[tip[0]+3,tip[1]-2.5],tip)}C${run(...[low[2],low[1],low[0]].map(dn))}z`);
+  r.tongue.setAttribute('d',path(lap.map((p,i)=>[mix(flat[i][0],p[0],k),mix(flat[i][1],p[1]+(j-1)*4*k,k)])));
+  const gx=n.gx.x,gy=n.gy.x;put(r.iris,`translate(${(gx*.75).toFixed(2)} ${(gy*.75).toFixed(2)})`);for(const e of[r.pupil,r.glint])put(e,`translate(${(gx*1.150).toFixed(2)} ${(gy*1.150).toFixed(2)})`);put(r.brow,`translate(0 ${(-n.perk.x*.13+n.shut.x*1.500).toFixed(2)})`);
+  // her lid is an arch that comes down over the eye and ends as a smile
+  const l=Math.max(0,Math.min(1,n.shut.x)),edge=((-6+10*l)*4/3-5).toFixed(2);r.blink.setAttribute('d',l<.04?'':`M8.6-5A6.4 6 0 0 1 21.4-5C21.4 ${edge} 8.6 ${edge} 8.6-5z`);r.lash.setAttribute('d',l<.04?'':`M8.8-5C8.8 ${edge} 21.2 ${edge} 21.2-5`);
+  const lk=c>1.56&&c<2.150&&!m.air?Math.sin(Math.PI*(c-1.56)/.59):0;r.lick.setAttribute('d',lk<.03?'':`M41 14.500C44 ${mix(15,19,lk).toFixed(2)} ${mix(48,57,lk).toFixed(2)} ${mix(14,18,lk).toFixed(2)} ${mix(49,61,lk).toFixed(2)} ${mix(12,5,lk).toFixed(2)}C${mix(50,62.500,lk).toFixed(2)} ${mix(10,-1,lk).toFixed(2)} ${mix(49,57,lk).toFixed(2)} ${mix(9,-1.500,lk).toFixed(2)} ${mix(48,55.500,lk).toFixed(2)} ${mix(10,4,lk).toFixed(2)}C${mix(47,54,lk).toFixed(2)} ${mix(11,9,lk).toFixed(2)} 48 11.500 41 14.500z`);
+  const a=m.air,held=m.full&&c<.62;r.bone.style.display=a||held?'':'none';
+  if(a)put(r.bone,`translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${a.r.toFixed(2)})`);
+  else if(held){const[x,y]=spin(mix(59,52,soft(c/.12))-19*(soft((c-.24)/.1)*.45+soft((c-.52)/.1)*.55),mix(12,14,c/.6));put(r.bone,`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(n.turn.x-12).toFixed(2)})`)}
+  put(r.lid,`rotate(${n.lid.x.toFixed(2)} 111 20)`);
+  r.crumbs.innerHTML=m.crumbs.map(b=>`<circle cx="${b.x.toFixed(2)}" cy="${b.y.toFixed(2)}" r="${b.r}" opacity="${Math.min(1,(1.100-b.age)*3).toFixed(2)}"/>`).join('')}
+function dine(now){const r=rigUp();if(!r){Object.assign(meal,{on:0,left:0,air:null,full:null,said:[]});return}
+  let dt=Math.min(.05,Math.max(0,(now-meal.at)/1000)),done=false;meal.at=now;for(const h=dt/Math.ceil(dt*240||1);dt>1e-6;dt-=h)done=eat(h);show(r);if(done)meal.on=0;else requestAnimationFrame(dine)}
+// The sound has to be allowed by the tap itself, or an iPhone stays silent.
+function toss(line){if(calm()){for(let k=0;k<3;k++)crunch(k,k*.17);tellTill(line);return}try{mic??=new AudioContext();mic.resume()}catch{}
+  const t={line};meal.left++;meal.said.push(t);if(!meal.on){meal.on=1;meal.t=0;requestAnimationFrame(now=>{meal.at=now;dine(now)})}return t}
+async function feed(){if(!mail||state=='wait'||ate.n>=most)return;ate.n++;fed.out++;const was=plate(treats()-1)[1],now=plate(treats())[1],up=now!=was;tellTill(up?`She just went ${now}!`:'');const t=toss(up?'':bites[bite++%bites.length]);
   try{const r=await mail.treat();fed.out--;fed.n=Math.max(fed.n,+r.n||0);if($('t-n'))$('t-n').innerHTML=number(treats())}
-  catch(z){fed.out--;if(z?.code=='full'){ate.n=most;tellTill()}else{ate.n=Math.max(0,ate.n-1);tellTill('That one rolled under the sofa. Try again.')}}}
+  catch(z){fed.out--;if(t)t.line='';if(z?.code=='full'){ate.n=most;tellTill()}else{ate.n=Math.max(0,ate.n-1);tellTill('That one rolled under the sofa. Try again.')}}}
 // The knob: a tap is the next station, a turn either way goes through them.
 let grip=null;const angle=(e,b)=>{const r=b.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
 $('deck').addEventListener('pointerdown',e=>{const b=e.target.closest('#knob');if(b&&!b.disabled&&!e.button){grip={a:angle(e,b),sum:0,turned:false};b.setPointerCapture(e.pointerId)}});
