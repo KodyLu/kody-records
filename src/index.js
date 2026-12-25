@@ -34,6 +34,13 @@ async function isOwner(req, env) {
   const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)kody=(\d+)\.([0-9a-f]{64})(?:;|$)/);
   return !!m && +m[1] > Date.now() / 1000 && same(m[2], await sign(env, 'session:' + m[1]));
 }
+// The key for the weekly backup: with it a request may read what the owner reads, and nothing else. Every write asks for the owner's own sign-in.
+// It is made from the password, so a new password also ends the old key.
+const backupKey = env => sign(env, 'backup');
+async function mayRead(req, env) {
+  const m = (req.headers.get('authorization') || '').match(/^Bearer ([0-9a-f]{64})$/);
+  return (m && ready(env) && same(m[1], await backupKey(env))) || isOwner(req, env);
+}
 const cookie = (url, value, age) => `kody=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${url.protocol === 'https:' ? '; Secure' : ''}`;
 async function session(env, url) {
   const until = String(Math.floor(Date.now() / 1000) + STAY);
@@ -177,7 +184,7 @@ async function label(req, env) {
 }
 // The label as a picture. Until the owner says yes, only the owner can open it. The lines are checked again here, since an import can bring them too.
 async function labelPicture(req, env, id) {
-  const l = await rows(env, "SELECT list, data FROM docs WHERE list IN ('bootlegs', 'demos') AND id = ?", id), up = l.find(r => r.list === 'bootlegs'), row = up || (await isOwner(req, env) ? l[0] : null);
+  const l = await rows(env, "SELECT list, data FROM docs WHERE list IN ('bootlegs', 'demos') AND id = ?", id), up = l.find(r => r.list === 'bootlegs'), row = up || (await mayRead(req, env) ? l[0] : null);
   const art = row && drawing(JSON.parse(row.data));
   if (!art) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
   const paper = PAPERS[art.paper], half = v => Math.round(v * 5) / 10; // the middle of two points
@@ -216,7 +223,7 @@ async function api(req, env, url) {
   if (path === 'me' && !write) return json({ owner }, 200, owner ? { 'set-cookie': await session(env, url) } : {});
   if (path === 'all' && !write) {
     // Only the editing page asks for the owner's view. The site itself gets what every visitor gets, whoever is signed in.
-    const mine = owner && url.searchParams.has('edit');
+    const mine = url.searchParams.has('edit') && (owner || await mayRead(req, env));
     const found = await rows(env, `SELECT list, id, data FROM docs${mine ? '' : ' WHERE list NOT IN ' + HIDDEN}`);
     const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [], letters: [], bootlegs: [], ...(mine ? { inbox: [], demos: [] } : {}) };
     for (const r of found) {
@@ -226,6 +233,7 @@ async function api(req, env, url) {
     }
     return json(out);
   }
+  if (path === 'backup-key' && !write) return owner ? json({ key: await backupKey(env) }) : json({ error: 'signed_out' }, 401);
   if (path === 'songs' && !write) return owner ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
   if (!write) return json({ error: 'not_found' }, 404);
   if (!owner) return json({ error: 'signed_out' }, 401);
@@ -280,7 +288,7 @@ async function songs(q) {
 // Letters and labels come from visitors, so what they say never counts.
 async function photo(req, env, id) {
   const open = (await rows(env, "SELECT 1 FROM docs WHERE list NOT IN ('private', 'inbox', 'letters', 'bootlegs', 'demos') AND instr(data, ?) LIMIT 1", id)).length > 0;
-  const parts = open || await isOwner(req, env) ? await rows(env, 'SELECT data FROM files WHERE id = ? ORDER BY part', id) : [];
+  const parts = open || await mayRead(req, env) ? await rows(env, 'SELECT data FROM files WHERE id = ? ORDER BY part', id) : [];
   if (!parts.length) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
   return new Response(new Blob(parts.map(x => x.data)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=86400' : 'private, no-store' } });
 }

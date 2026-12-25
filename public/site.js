@@ -43,6 +43,18 @@
   window.claude.desk = {
     done: () => { location.href = '/' + (location.hash === '#studio' ? '' : location.hash); },
     backup: b => { if (!b.busy) backup(b); },
+    // The key is asked for inside the copy itself: Safari only lets a page copy while it still counts as a tap.
+    key: async b => {
+      if (b.busy) return;
+      b.busy = true;
+      const say = b.textContent, key = call('backup-key').then(j => j.key);
+      key.catch(() => {});
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': key.then(k => new Blob([k], { type: 'text/plain' })) })]);
+        b.textContent = 'Copied';
+      } catch { b.textContent = 'Couldn’t copy. Try again'; }
+      setTimeout(() => { b.textContent = say; b.busy = false; }, 2500);
+    },
     signout: async () => { await call('logout', 'POST').catch(() => {}); location.href = '/'; },
   };
 
