@@ -220,7 +220,7 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
 #veil{position:fixed;inset:0;z-index:29;background:#17130fcc;touch-action:none}#veil[hidden]{display:none}
 #deck{position:fixed;z-index:30;right:0;bottom:0;width:100%;background:#26140c;color:#fff;border-top:4px solid #f28b9d;padding:4px 10px max(10px,env(safe-area-inset-bottom));outline:0}#deck[hidden]{display:none}#deck.warm[hidden]{display:block;opacity:0;pointer-events:none}#deck.fold{cursor:pointer}#deck :focus-visible{outline-color:#fff}
 .d-h{display:flex;align-items:center;gap:4px}.d-h p{flex:1;text-wrap:balance;font-weight:700;line-height:1.3;padding-left:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.d-h button{min-height:44px;padding:0 10px;border:0;background:none;font-weight:800;cursor:pointer}.d-h button:hover{text-decoration:underline}.d-h button[hidden]{display:none}
-.d-n{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;align-items:center;padding:0 4px;line-height:1.35}.d-n p{flex:1 1 150px;font-weight:800;color:#ffe3a6}.d-n a{display:flex;align-items:center;min-height:44px}.d-n #d-w{flex:1 0 100%;font-weight:400;color:#fff;padding-bottom:10px}.d-n [hidden],#deck.fold .d-n{display:none}#d-f{height:175px;overflow:hidden;border-radius:12px;background:#3a2015}#d-f{position:relative}#d-f.wait::before{content:"";position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#3a2015 0 5%,#f28b9d 6% 30%,#0000 31%),conic-gradient(#150a06,#4a3428 12%,#150a06 24% 50%,#4a3428 62%,#150a06 74%);animation:tuning 1.8s linear infinite}@keyframes tuning{to{transform:rotate(1turn)}}#d-f iframe{position:relative;display:block;width:100%;height:175px;border:0}#deck.fold #d-f{height:0;visibility:hidden}#deck.fold{padding-bottom:max(4px,env(safe-area-inset-bottom))}#deck:not(.car) .rad,#deck.fold .rad{display:none}
+.d-n{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;align-items:center;padding:0 4px;line-height:1.35}.d-n p{flex:1 1 150px;font-weight:800;color:#ffe3a6}.d-n a{display:flex;align-items:center;min-height:44px}.d-n #d-w{flex:1 0 100%;font-weight:400;color:#fff;padding-bottom:10px}.d-n [hidden],#deck.fold .d-n{display:none}#d-f{height:175px;overflow:hidden;border-radius:12px;background:#3a2015}#d-f{position:relative}#d-f.wait::before{content:"";position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#3a2015 0 5%,#f28b9d 6% 30%,#0000 31%),conic-gradient(#150a06,#4a3428 12%,#150a06 24% 50%,#4a3428 62%,#150a06 74%);animation:tuning 1.8s linear infinite}@keyframes tuning{to{transform:rotate(1turn)}}#d-f iframe{position:relative;display:block;width:100%;height:175px;border:0}#deck.list #d-f,#deck.list #d-f iframe{height:450px}#deck.list .keys,#deck.list .dial strong,#deck.list .dial p:not(.st,.w){display:none}#deck.list .dial{min-height:0}#deck.list .pre{margin-top:10px}@media(max-height:739px){#deck.list .dial{display:none}}#deck.fold #d-f{height:0;visibility:hidden}#deck.fold{padding-bottom:max(4px,env(safe-area-inset-bottom))}#deck:not(.car) .rad,#deck.fold .rad{display:none}
 #deck.car:not(.fold){left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));margin:auto;width:min(460px,calc(100% - 20px));max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;border:4px solid #f28b9d;border-radius:26px;padding:4px 12px 14px;}#deck.car:not(.fold):not([hidden]){animation:rise .38s cubic-bezier(.2,.9,.3,1)}#deck.car:not(.fold) .d-h p{font:400 21px/1.2 var(--d)}@keyframes rise{from{transform:translateY(60vh)}}
 @media(min-width:761px){#deck{right:20px;bottom:20px;width:440px;border:4px solid #f28b9d;border-radius:20px;padding-bottom:10px}#deck.car:not(.fold){top:0;bottom:0;height:max-content}}
 .dial{background:#6b3a22;color:#ffe3a6;border-radius:14px;padding:10px 16px 12px;margin-bottom:10px;min-height:132px;overflow:hidden}
@@ -836,9 +836,12 @@ const bio=()=>String(got.lists.find(l=>l.id=='bio')?.txt||'').trim()||bio0;
 const songPath=s=>{const m=String(s??'').match(/^(?:.*?https?:\/\/(?:embed\.|geo\.)?(?:music|itunes)\.apple\.com\/)?(?:([a-z]{2})\/)?(album|song)\/(?:([^\/?#\s]+)\/)?(?:id)?(\d+)\/?(?:\?([^#\s]*))?/s);if(!m)return null; // the same in worker/src/index.js
   const i=new URLSearchParams(m[5]||'').get('i'),slug=(m[3]||'-').replace(/[^\w%.~-]/g,'')||'-';if(m[2]=='album'&&!/^\d+$/.test(i||''))return null;
   return`${m[1]||'us'}/${m[2]}/${slug}/${m[4]}${m[2]=='album'?'?i='+i:''}`};
-const songOf=x=>{const u=songPath(x?.u);return u?{u,t:String(x.t||'Untitled'),a:String(x.a||''),w:String(x.w||'')}:null};
-// Until Kody picks songs: starters, without a word put in Kody's mouth.
-const radio0=[['Gaga FM',[['us/album/bad-romance/1476095083?i=1476095084','Bad Romance','Lady Gaga'],['us/album/just-dance/1440818588?i=1440818653','Just Dance','Lady Gaga']]],['Stefanie FM',[['us/album/green-light/297994281?i=297994309','Green Light','Stefanie Sun'],['us/album/cloudy-day/541856819?i=541857036','Cloudy Day','Stefanie Sun'],['us/album/kepler/1442851608?i=1442851755','Kepler','Stefanie Sun']]],['NASA Requests',[['us/album/space-oddity/1676421246?i=1676421247','Space Oddity','David Bowie'],['us/album/rocket-man/1440910513?i=1440910931','Rocket Man','Elton John'],['us/album/who-let-the-dogs-out/723351610?i=723351644','Who Let the Dogs Out','Baha Men']]]].map(([name,l])=>({name,songs:l.map(([u,t,a])=>({u,t,a,w:''}))}));
+// A radio station can also hold a whole playlist: au/playlist/heavy-rotation/pl.pm-0123. Apple's player then runs from song to song by itself.
+const listPath=s=>{const m=String(s??'').match(/^(?:.*?https?:\/\/(?:embed\.|geo\.)?(?:music|itunes)\.apple\.com\/)?(?:([a-z]{2})\/)?playlist\/(?:([^\/?#\s]+)\/)?(pl\.[\w-]+)\/?(?:[?#]\S*)?\s*$/s);return m&&`${m[1]||'us'}/playlist/${(m[2]||'-').replace(/[^\w%.~-]/g,'')||'-'}/${m[3]}`};
+const isList=u=>/^..\/playlist\//.test(u);
+const songOf=x=>{const u=songPath(x?.u)||listPath(x?.u);return u?{u,t:String(x.t||'Untitled'),a:String(x.a||''),w:String(x.w||'')}:null};
+// Until Kody saves stations in the studio: starters, without a word put in Kody's mouth. The playlist is Kody's pick, the songs aren't.
+const radio0=[['Gaga FM',[['us/album/bad-romance/1476095083?i=1476095084','Bad Romance','Lady Gaga'],['us/album/just-dance/1440818588?i=1440818653','Just Dance','Lady Gaga']]],['Stefanie FM',[['us/album/green-light/297994281?i=297994309','Green Light','Stefanie Sun'],['us/album/cloudy-day/541856819?i=541857036','Cloudy Day','Stefanie Sun'],['us/album/kepler/1442851608?i=1442851755','Kepler','Stefanie Sun']]],['NASA Requests',[['au/playlist/heavy-rotation/pl.pm-01ed408c735a7f33b1a730117b25ad95','Heavy Rotation','Apple Music for Kody']]]].map(([name,l])=>({name,songs:l.map(([u,t,a])=>({u,t,a,w:''}))}));
 const ownRadio=()=>{const x=got.lists.find(l=>l.id=='radio')?.stations;return Array.isArray(x)?x.map(s=>({name:String(s?.name||'').trim()||'Untitled FM',songs:(Array.isArray(s?.songs)?s.songs:[]).map(songOf).filter(Boolean)})):null};
 const stations=()=>(ownRadio()||radio0).filter(s=>s.songs.length);
 const tune={s:0,n:{},turn:0};
@@ -853,21 +856,23 @@ function radioCard(q){$('d-top').innerHTML=`<div class="dial" id="dial"><div cla
 function openCard(){if(state=='wait'){knock=true;return}const q=onAir();if(!q){if(edit)openRadio();return}radioCard(q);play(q.song,'Car radio',true);$('deck').focus({preventScroll:true})}
 // Change what the radio shows without redrawing it, so the needle slides and the knob turns.
 function tuned(){const q=onAir();if(!q||!deck.radio)return;$('knob').style.setProperty('--turn',tune.turn+'deg');$('needle').style.left=q.at*100+'%';$('said-r').innerHTML=dialText(q);$('d-low').querySelectorAll('[data-st]').forEach((b,i)=>b.setAttribute('aria-pressed',i==q.s));$('d-low').querySelectorAll('[data-skip]').forEach(b=>b.disabled=q.songs.length<2);
-  const d=$('dial');d.classList.remove('zz');void d.offsetWidth;d.classList.add('zz');play(q.song,'Car radio',true)}
+  const d=$('dial');d.classList.remove('zz');void d.offsetWidth;d.classList.add('zz');play(q.song,'Car radio',true);
+  // A playlist takes the room of the knob, so the keyboard moves on to the stations.
+  if(document.activeElement==$('knob')&&isList(q.song.u))$('d-low').querySelector('[aria-pressed=true]').focus()}
 function station(i,way){const l=stations().length;if(!l)return;const to=(i+l)%l;if(to==tune.s)return;tune.turn+=(way||Math.sign(to-tune.s))*45;tune.s=to;tuned()}
 function skipSong(n){const q=onAir();if(!q)return;tune.n[q.s]=(q.n+n+q.songs.length)%q.songs.length;tuned()}
 // One player for the whole site. It sits outside the page, so a song keeps playing while people look around.
 const deck={u:'',from:'',song:null,radio:false,at:'',on:false,been:false,late:0};
 // What to do next, above Apple's player. deck.at is how far the player has got: load, ready, slow, or none when Apple can't be reached.
 // deck.on means the visitor has pressed something inside it. That is all a page can know: Apple doesn't say whether a song is really playing.
-function hint(){$('d-f').classList.toggle('wait',!deck.on&&['load','slow'].includes(deck.at));$('d-n').textContent=deck.on?'No sound?':{load:'Tuning in…',ready:deck.been?'New song. Press Play again.':'Now press Play below.',slow:'Still tuning in…',none:'Can’t reach Apple Music.'}[deck.at]||'';
+function hint(){$('d-f').classList.toggle('wait',!deck.on&&['load','slow'].includes(deck.at));$('d-n').textContent=deck.on?'No sound?':{load:'Tuning in…',ready:deck.been&&!isList(deck.u)?'New song. Press Play again.':'Now press Play below.',slow:'Still tuning in…',none:'Can’t reach Apple Music.'}[deck.at]||'';
   if(deck.song)$('d-a').href='https://music.apple.com/'+deck.song.u;$('d-w').hidden=deck.on||!/MicroMessenger/i.test(navigator.userAgent)||!['slow','none'].includes(deck.at)}
 function mount(song){const f=document.createElement('iframe'),src='https://embed.music.apple.com/'+song.u+(song.u.includes('?')?'&':'?')+'theme=dark',now=at=>{if($('d-f').firstChild==f){deck.at=at;hint()}};
   f.title=`${song.t} on Apple Music`;f.allow='autoplay *; encrypted-media *; fullscreen *; clipboard-write';f.setAttribute('sandbox','allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');f.src=src;
   // A frame reports "loaded" even when it only holds an error page, so ask Apple separately.
   // Its Play button is drawn a moment after that.
   f.onload=()=>setTimeout(()=>{if(deck.at!='none')now('ready')},2000);fetch(src,{method:'HEAD',mode:'no-cors'}).catch(()=>now('none'));clearTimeout(deck.late);deck.late=setTimeout(()=>{if(deck.at=='load')now('slow')},8000);
-  Object.assign(deck,{u:song.u,song,at:'load',on:false});$('d-f').replaceChildren(f);hint()}
+  $('deck').classList.toggle('list',isList(song.u));Object.assign(deck,{u:song.u,song,at:'load',on:false});$('d-f').replaceChildren(f);hint()}
 // Get Apple's player ready out of sight (see-through, not hidden: browsers put hidden frames to sleep) once someone has looked at the car, or at a record's song, for a second. It takes seconds to load, and then it is there when they tap.
 const onPage=()=>here()||got.posts.find(p=>is(p,where().slice(5)));
 let warming=0;
@@ -1279,11 +1284,11 @@ $('t-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('t-
   busy=false;$('t-save').disabled=false};
 // Find a song by name, or by the link Apple Music gives when it is shared.
 let songs=null;
-function finder(el,done){let mine=0,t=0;el.innerHTML='<input type="search" autocomplete="off" maxlength="600" aria-label="Find a song" placeholder="Song name, or its Apple Music link"><div class="hits"></div><p class="meta" role="status" style="margin-top:6px"></p>';
+function finder(el,done,lists){let mine=0,t=0;el.innerHTML=`<input type="search" autocomplete="off" maxlength="600" aria-label="Find a song" placeholder="${lists?'Song name, or a song or playlist link':'Song name, or its Apple Music link'}"><div class="hits"></div><p class="meta" role="status" style="margin-top:6px"></p>`;
   const[q,hits,say]=el.children,tell=x=>{say.textContent=x};let found=[];
-  const run=async()=>{const v=q.value.trim(),my=++mine,link=/https?:/.test(v),u=link&&songPath(v);hits.innerHTML='';tell('');if(v.length<2)return;
-    if(link&&!u)return tell('That link isn’t for one song. In Apple Music, hold the song, choose Share Song, then Copy.');
-    tell('Looking…');let l=null;try{l=await songs(u||v)}catch{}if(my!=mine)return;
+  const run=async()=>{const v=q.value.trim(),my=++mine,link=/https?:/.test(v),u=link&&(songPath(v)||lists&&listPath(v));hits.innerHTML='';tell('');if(v.length<2)return;
+    if(link&&!u)return tell(lists?'That link isn’t for a song or a playlist. In Apple Music, choose Share, then Copy.':'That link isn’t for one song. In Apple Music, hold the song, choose Share Song, then Copy.');
+    tell('Looking…');let l=null;if(!isList(u||''))try{l=await songs(u||v)}catch{}if(my!=mine)return;
     if(u){const f=l?.[0];return done({u,t:f?.t||decodeURIComponent(u.split('/')[2].replace(/%(?![0-9a-f]{2})/gi,'')).replace(/^-$/,'').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase()),a:f?.a||'',w:''})}
     found=l||[];tell(l?l.length?'':'Nothing found. Try adding the artist, or paste the song’s Apple Music link.':'Search isn’t answering just now. Paste the song’s Apple Music link instead.');
     hits.innerHTML=found.map((x,i)=>`<button type="button" data-i="${i}"><strong>${esc(x.t)}</strong>${esc([x.a,x.al].filter(Boolean).join(', '))}</button>`).join('')};
@@ -1298,7 +1303,7 @@ function songField(){const el=$('w-song'),s=editing.song;if(!s)return finder(el,
 let rd=null;
 const moves=(i,n,what)=>`<button type="button" data-mv="-1" aria-label="Move ${what} up" ${i?'':'disabled'}>${chev(-1)}</button><button type="button" data-mv="1" aria-label="Move ${what} down" ${i<n-1?'':'disabled'}>${chev(1)}</button><button type="button" data-mv="0" aria-label="Remove ${what}">${cross}</button>`;
 function radioRows(){$('r-rows').innerHTML=rd.map((s,i)=>`<fieldset class="sg" data-i="${i}"><div class="t-row"><input id="r-${i}" data-f="name" maxlength="40" aria-label="Station ${i+1}" placeholder="Station name" value="${esc(s.name)}">${moves(i,rd.length,'station')}</div>${s.songs.map((x,k)=>`<div class="s-row" data-k="${k}">${songInputs(x,`r-${i}-${k}`,'Why you love it (optional)')}${moves(k,s.songs.length,'song')}</div>`).join('')}<div class="add"></div></fieldset>`).join('');
-  $('r-rows').querySelectorAll('.add').forEach((el,i)=>finder(el,x=>{rd[i].songs.push(x);radioRows();$(`r-${i}-${rd[i].songs.length-1}`).parentNode.querySelector('[data-f=w]').focus()}));$('r-new').hidden=rd.length>7}
+  $('r-rows').querySelectorAll('.add').forEach((el,i)=>finder(el,x=>{rd[i].songs.push(x);radioRows();$(`r-${i}-${rd[i].songs.length-1}`).parentNode.querySelector('[data-f=w]').focus()},true));$('r-new').hidden=rd.length>7}
 const spot=el=>{const f=el.closest('fieldset'),k=el.closest('.s-row')?.dataset.k,st=rd[f.dataset.i];return k===undefined?{list:rd,i:+f.dataset.i,x:st}:{list:st.songs,i:+k,x:st.songs[k]}};
 function openRadio(v){rd=structuredClone(v||ownRadio()||radio0);$('r-err').textContent='';radioRows();$('rd').showModal()}
 $('r-rows').addEventListener('input',e=>{const f=e.target.dataset.f;if(f)spot(e.target).x[f]=e.target.value});
@@ -1652,7 +1657,7 @@ async function feed(){if(!mail||state=='wait'||ate.n>=most)return;ate.n++;fed.ou
 // The knob: a tap is the next station, a turn either way goes through them.
 let grip=null;const angle=(e,b)=>{const r=b.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
 $('deck').addEventListener('pointerdown',e=>{const b=e.target.closest('#knob');if(b&&!b.disabled&&!e.button){grip={a:angle(e,b),sum:0,turned:false};b.setPointerCapture(e.pointerId)}});
-$('deck').addEventListener('pointermove',e=>{if(!grip)return;const b=$('knob');if(!b)return;const a=angle(e,b);grip.sum+=(a-grip.a+540)%360-180;grip.a=a;if(Math.abs(grip.sum)>=36){const w=Math.sign(grip.sum);grip.sum=0;grip.turned=true;station(tune.s+w,w)}});
+$('deck').addEventListener('pointermove',e=>{if(!grip)return;const b=$('knob');if(!b?.offsetWidth){grip=null;return}const a=angle(e,b);grip.sum+=(a-grip.a+540)%360-180;grip.a=a;if(Math.abs(grip.sum)>=36){const w=Math.sign(grip.sum);grip.sum=0;grip.turned=true;station(tune.s+w,w)}});
 for(const t of['pointerup','pointercancel'])$('deck').addEventListener(t,()=>{if(grip){const was=grip.turned;grip=null;if(was){tune.held=true;setTimeout(()=>{tune.held=false},50)}}});
 $('deck').addEventListener('click',e=>{if(e.target.closest('#knob')&&!tune.held)station(tune.s+1,1)});
 // Tap NASA and she looks round at you, barks and gives her opinion. Tap again and she turns her back on you, and nothing brings her round until she is left alone for a bit.
