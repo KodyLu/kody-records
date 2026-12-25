@@ -14,6 +14,12 @@ The Crate (`/crate`) holds everything in one box, newest at the front, with the 
 
 The sleeve of a record or an A-Side turns over. The back shows the date, and whatever you fill in under "Back of the sleeve" when you edit it: where, who with, and one line. Without a line, a record shows its album's tagline and an A-Side its title. Each record, A-Side and B-Side has a Share button, and links to the ones before and after it.
 
+Everything has a catalogue number, given in the order it was added: `KD–004–01` for the first record in the fourth album, `KD–A01` for A-Sides, `KD–B01` for B-Sides. New things never change old numbers, but deleting one moves the later ones up. Private B-Sides have no number, so visitors can't notice a gap. An A-Side also shows how long it takes to read, written like the length of a song.
+
+An A-Side ends with "End of Side A. Flip it over.", which opens the B-Side with the same number, starting again from the first when there are fewer of those. On every page but the front one, "Now on" at the top says which part of the site it belongs to, and opens the menu.
+
+Every opened record wears a small sticker that peels off, by a tap or a pull, with something underneath, and sticks back on. The four albums and the credits have their own. Records, A-Sides and B-Sides take turns through the nine in `pool`, by number, so new ones get theirs by themselves. Words and drawings are all in `stickers` in `public/index.html`.
+
 The line at the foot of every page counts what visitors can see. Private B-Sides and letters aren't in it. The dog and the apologies never change.
 
 Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
