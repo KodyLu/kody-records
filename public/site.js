@@ -31,6 +31,8 @@
   const kit = {
     db: { collection, doc: p => { const i = p.lastIndexOf('/'); return doc(key(p.slice(0, i)), p.slice(i + 1)); } },
     user: { canEdit: owner, id: async () => (await owner()) ? 'owner' : null },
+    // The two things a visitor can send. Kept apart from db, which only the owner can write to.
+    mail: { letter: x => call('letter', 'POST', JSON.stringify(x)), treat: () => call('treat', 'POST') },
     songs: q => call('songs?q=' + encodeURIComponent(q)),
     assets: { upload: blob => call('photo', 'POST', blob), delete: id => call('photo/' + id, 'DELETE') },
   };
@@ -79,7 +81,8 @@
       const folder = x => `Albums/${safe(x.album)}/${safe([x.date, x.title].filter(Boolean).join(' '))} (${x.id.slice(-4)})`;
       for (const x of recs.values()) z.add(folder(x) + '/about.txt', page(x));
       for (const p of rows('photos')) jobs.push([(recs.has(p.rec) ? folder(recs.get(p.rec)) : `Albums/${safe(p.album)}/Loose photos`) + `/${safe([p.date, p.cap].filter(Boolean).join(' ') || 'photo')}.jpg`, p.asset]);
-      for (const [k, dir] of [['posts', 'A-Sides'], ['diary', 'B-Sides'], ['private', 'B-Sides, only me'], ['tour', 'NASA on Tour']]) for (const p of rows(k)) {
+      for (const [k, dir] of [['posts', 'A-Sides'], ['diary', 'B-Sides'], ['private', 'B-Sides, only me'], ['tour', 'NASA on Tour'], ['letters', 'Fan Mail'], ['inbox', 'Fan Mail, waiting']]) for (let p of rows(k)) {
+        if (dir.startsWith('Fan Mail')) p = { ...p, title: `To ${p.to === 'nasa' ? 'NASA' : 'Kody'}, from ${p.name || 'a secret admirer'}`, date: new Date(+p.at || 0).toISOString().slice(0, 10) };
         const name = `${dir}/${safe([p.date, p.title || p.body].filter(Boolean).join(' '))}`;
         z.add(name + '.txt', page(p));
         for (const q of p.photos || []) jobs.push([`${name}, photo ${q.n}.jpg`, q.asset]);
@@ -88,6 +91,8 @@
       if (bio && bio.txt) z.add('Bio.txt', bio.txt + '\n');
       const c = rows('tracklists').find(x => x.id === 'credits');
       if (c) z.add('Credits.txt', (c.rows || []).map(x => `${x.role}: ${x.name}`).join('\n') + `\n\n${c.end || ''}\n`);
+      const fed = rows('tracklists').find(x => x.id === 'treats');
+      if (fed) z.add('Treats.txt', `NASA has had ${+fed.n || 0} treats.\n`);
       const air = rows('tracklists').find(x => x.id === 'radio');
       if (air) z.add('Car radio.txt', (air.stations || []).map(s => [s.name, ...(s.songs || []).map(q => `  ${[q.t, q.a, q.w].filter(Boolean).join(', ')}\n  https://music.apple.com/${q.u}`)].join('\n')).join('\n\n') + '\n');
       j.files = {}; // photo id -> its place in the .zip, so Import can put it all back

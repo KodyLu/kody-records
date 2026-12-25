@@ -1,10 +1,12 @@
 // Kody Records on Cloudflare Workers.
 // Pages come from /public. Everything the owner adds, photo files included, lives in one SQLite store (a Durable Object), so a deploy has nothing else to set up.
 // One owner, one password (the ADMIN_PASSWORD secret). Private diary entries only ever leave the server for the owner.
+// Visitors can do two things: post a letter, which waits in 'inbox' until the owner moves it to 'letters', and give NASA a treat, which adds one to a number.
 
 import { DurableObject } from 'cloudflare:workers';
 
-const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour'];
+const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox'];
+const HIDDEN = "('private', 'inbox')"; // lists that only the owner may read
 const DAY = 86400, STAY = 30 * DAY;
 const enc = new TextEncoder();
 
@@ -44,6 +46,25 @@ export class Store extends DurableObject {
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS files (id TEXT NOT NULL, part INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (id, part))');
   }
   rows(sql, ...values) { return this.ctx.storage.sql.exec(sql, ...values).toArray(); }
+  // How often one network may do something in a day. Turned-away requests write nothing, and old rows, addresses included, go after a day.
+  allow(who, most) {
+    const now = Math.floor(Date.now() / 1000);
+    this.rows('DELETE FROM tries WHERE since < ?', now - DAY);
+    if ((this.rows('SELECT n FROM tries WHERE ip = ?', who)[0]?.n || 0) >= most) return false;
+    this.rows('INSERT INTO tries (ip, n, since) VALUES (?, 1, ?) ON CONFLICT (ip) DO UPDATE SET n = n + 1', who, now);
+    return true;
+  }
+  treat(net) {
+    if (!this.allow('treat:' + net, 60)) return 0;
+    return this.rows(`INSERT INTO docs (list, id, data) VALUES ('tracklists', 'treats', '{"n":1}')
+      ON CONFLICT (list, id) DO UPDATE SET data = json_object('n', coalesce(json_extract(data, '$.n'), 0) + 1) RETURNING json_extract(data, '$.n') AS n`)[0].n;
+  }
+  letter(net, data) {
+    if (this.rows("SELECT count(*) AS n FROM docs WHERE list = 'inbox'")[0].n >= 200) return 'full';
+    if (!this.allow('letter:' + net, 5)) return 'wait';
+    this.rows("INSERT INTO docs (list, id, data) VALUES ('inbox', ?, ?)", crypto.randomUUID(), JSON.stringify(data));
+    return '';
+  }
   // A row holds at most 2 MB, so a photo is kept in 1 MB parts. One call is one transaction: a photo is saved whole or not at all.
   save(id, file) {
     for (let at = 0, part = 0; at < file.byteLength; at += 1e6, part++) this.ctx.storage.sql.exec('INSERT INTO files (id, part, data) VALUES (?, ?, ?)', id, part, file.slice(at, at + 1e6));
@@ -73,11 +94,33 @@ async function login(req, env, url) {
   return json({ ok: true }, 200, { 'set-cookie': await session(env, url) });
 }
 
+// ---------- from visitors ----------
+const netOf = req => network(req.headers.get('cf-connecting-ip') || 'local');
+const tidy = t => String(t ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
+async function letter(req, env) {
+  if (+req.headers.get('content-length') > 8000) return json({ error: 'bad_data' }, 400);
+  const x = await req.json().catch(() => null);
+  if (!x || typeof x !== 'object' || typeof x.body !== 'string' || !['kody', 'nasa'].includes(x.to)) return json({ error: 'bad_data' }, 400);
+  if (x.web) return json({ ok: true }); // a field people can't see: only a robot fills it in
+  const body = tidy(x.body).replace(/\n{3,}/g, '\n\n').trim(), name = tidy(x.name).replace(/\s+/g, ' ').trim();
+  if (!body || body.length > 500 || name.length > 40) return json({ error: 'bad_data' }, 400);
+  if (/https?:|www\.|\[url/i.test(body + ' ' + name)) return json({ error: 'link' }, 400);
+  const no = await store(env).letter(netOf(req), { to: x.to, name, body, at: Date.now() });
+  return no ? json({ error: no }, 429) : json({ ok: true });
+}
+async function treat(req, env) {
+  const n = await store(env).treat(netOf(req));
+  return n ? json({ n }) : json({ error: 'full' }, 429);
+}
+
 async function api(req, env, url) {
   const path = url.pathname.slice(5), write = req.method !== 'GET';
   if (write && req.headers.get('origin') !== url.origin) return json({ error: 'origin' }, 403);
   if (path === 'login' && req.method === 'POST') return login(req, env, url);
   if (path === 'logout' && req.method === 'POST') return json({ ok: true }, 200, { 'set-cookie': cookie(url, '', 0) });
+
+  if (path === 'letter' && req.method === 'POST') return letter(req, env);
+  if (path === 'treat' && req.method === 'POST') return treat(req, env);
 
   if (path === 'page' && !write) {
     const c = await preview(env, url.searchParams.get('at') || '/');
@@ -90,8 +133,8 @@ async function api(req, env, url) {
   if (path === 'all' && !write) {
     // Only the editing page asks for the owner's view. The site itself gets what every visitor gets, whoever is signed in.
     const mine = owner && url.searchParams.has('edit');
-    const found = await rows(env, `SELECT list, id, data FROM docs${mine ? '' : " WHERE list <> 'private'"}`);
-    const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [] };
+    const found = await rows(env, `SELECT list, id, data FROM docs${mine ? '' : ' WHERE list NOT IN ' + HIDDEN}`);
+    const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [], letters: [], ...(mine ? { inbox: [] } : {}) };
     for (const r of found) out[r.list]?.push({ id: r.id, data: JSON.parse(r.data) });
     return json(out);
   }
@@ -146,8 +189,9 @@ async function songs(q) {
 }
 
 // A photo is public once something public uses it. Any other photo, such as one in a private diary entry, is only for the owner.
+// Letters are written by visitors, so what they say never counts.
 async function photo(req, env, id) {
-  const open = (await rows(env, "SELECT 1 FROM docs WHERE list <> 'private' AND instr(data, ?) LIMIT 1", id)).length > 0;
+  const open = (await rows(env, "SELECT 1 FROM docs WHERE list NOT IN ('private', 'inbox', 'letters') AND instr(data, ?) LIMIT 1", id)).length > 0;
   const parts = open || await isOwner(req, env) ? await rows(env, 'SELECT data FROM files WHERE id = ? ORDER BY part', id) : [];
   if (!parts.length) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
   return new Response(new Blob(parts.map(x => x.data)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=86400' : 'private, no-store' } });
@@ -187,6 +231,7 @@ async function preview(env, path) {
     if (a === 'a-sides') return { title: 'A-Sides', text: 'The longer ones. Best played loud.', path: '/a-sides', ...sleeve(a, 'A pink record labelled A-Sides') };
     if (a === 'b-sides') return { title: 'B-Sides', text: 'One line each, sometimes with a photo.', path: '/b-sides', ...sleeve(a, 'A pink record labelled B-Sides') };
     if (a === 'nasa-on-tour') return { title: 'NASA on Tour', text: 'Where she’s been, and what she did there.', path: '/nasa-on-tour', ...sleeve(a, 'A tour poster: NASA the border collie leaning out of a pink car') };
+    if (a === 'fan-mail') return { title: 'Fan Mail', text: 'Write to Kody, or go straight to NASA.', path: '/fan-mail', ...sleeve(a, 'NASA the border collie carrying a letter in her mouth') };
     if (a === 'credits') return { ...HOME, title: 'Credits', text: 'Who did what on this record.', path: '/credits' };
     return ['', 'home', 'about', 'albums', 'radio', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }

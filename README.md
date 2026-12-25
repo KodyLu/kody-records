@@ -16,6 +16,12 @@ Records and A-Sides can carry a song, and the car on the front page has a radio,
 
 NASA on Tour (`/nasa-on-tour`, linked from Planet NASA) is a tour poster with a calendar. Every Planet NASA record with a date is a stop by itself. In the studio you can add other stops, reword any of them, or take them off. A stop without a photo is a rest day.
 
+Fan Mail (`/fan-mail`) is where visitors write to Kody or to NASA. A letter waits until the owner says yes: open Fan Mail from the studio, then "Put it up" or "Delete". Letters that are waiting are only ever sent to the signed-in owner. Letters are plain text, 500 characters at most, without links. One network can send 5 a day, and at most 200 can wait at once.
+
+"Give NASA a treat", on the front page and in Planet NASA, adds one to a number that everyone sees. The button stops at 10 a day per browser, and the server at 60 a day per network. The record behind her turns gold at 100 treats, platinum at 500 and diamond at 1,000.
+
+Letters and treats are the only things a visitor can write. To count them, the store keeps the visitor's network address for about a day, never with the letter.
+
 - Texts and photos are kept in a SQLite Durable Object that belongs to the Worker. Deleting the Worker deletes them, so make a backup first.
 - When you're signed in, "Download a backup" in the studio saves a .zip of every photo and text, private B-Sides included. Keep it somewhere safe. "Import" in the studio puts it back: it shows what's in the file first, and only adds what isn't on the site yet.
 - To change the password, edit the `ADMIN_PASSWORD` secret in the Worker's settings. Everyone signed in is signed out.
