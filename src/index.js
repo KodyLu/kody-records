@@ -11,7 +11,7 @@ const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', '
 const HIDDEN = "('private', 'inbox', 'demos')"; // lists that only the owner may read
 const DAY = 86400, STAY = 30 * DAY;
 const KEPT = 90; // days a visit stays in the visitors' log
-const QUIET = 10 * 60e3, AGAIN = 60 * 60e3; // milliseconds: between two emails about letters, and before trying again when one couldn't be sent
+const QUIET = 10 * 60e3, AGAIN = [2, 5, 15, 60]; // between two emails about letters, in milliseconds; and when one couldn't be sent, the minutes before each new try
 const enc = new TextEncoder();
 
 const json = (body, status = 200, headers = {}) =>
@@ -79,7 +79,9 @@ export class Store extends DurableObject {
     // The email goes out from the alarm below, so the visitor never waits for it. Letters that come close together share one.
     const { kv } = this.ctx.storage;
     kv.put('site', site);
-    if (await this.ctx.storage.getAlarm() === null) await this.ctx.storage.setAlarm(Math.max(Date.now(), (kv.get('mailed')?.on || 0) + QUIET));
+    // A new letter also brings forward a try that was put off.
+    const due = Math.max(Date.now(), (kv.get('mailed')?.on || 0) + QUIET), set = await this.ctx.storage.getAlarm();
+    if (set === null || set > due) await this.ctx.storage.setAlarm(due);
     return '';
   }
   // Tells the owner about the letters that came since the last email and are still waiting.
@@ -90,10 +92,18 @@ export class Store extends DurableObject {
     try {
       await this.env.MAIL.send(newMail(l, kv.get('site'), this.env));
       kv.put('mailed', { upto: l.at(-1).at, on: Date.now() });
+      kv.delete('unsent');
     } catch (e) {
       console.error('No email about new letters:', e.code || '', e);
-      await this.ctx.storage.setAlarm(Date.now() + AGAIN);
+      const n = (kv.get('unsent')?.n || 0) + 1;
+      kv.put('unsent', { n, on: Date.now(), code: e.code || '', why: String(e.message || e).slice(0, 300) });
+      await this.ctx.storage.setAlarm(Date.now() + (AGAIN[n - 1] || AGAIN.at(-1)) * 60e3);
     }
+  }
+  // How the last email went: when one was last accepted for sending, and what went wrong since.
+  async mail() {
+    const { kv } = this.ctx.storage;
+    return { sent: kv.get('mailed')?.on || 0, unsent: kv.get('unsent') || null, next: await this.ctx.storage.getAlarm() };
   }
   // Adds a page to a visit, or starts a new one. Addresses are only counted in memory, to stop a flood, and never stored.
   visit(net, id, data, page) {
@@ -286,6 +296,7 @@ async function api(req, env, url) {
   }
   if (path === 'backup-key' && !write) return owner ? json({ key: await backupKey(env) }) : json({ error: 'signed_out' }, 401);
   if (path === 'visits' && !write) return owner || await mayRead(req, env) ? json(await store(env).log()) : json({ error: 'signed_out' }, 401);
+  if (path === 'mail' && !write) return owner || await mayRead(req, env) ? json(await store(env).mail()) : json({ error: 'signed_out' }, 401);
   if (path === 'songs' && !write) return owner ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
   if (!write) return json({ error: 'not_found' }, 404);
   if (!owner) return json({ error: 'signed_out' }, 401);
