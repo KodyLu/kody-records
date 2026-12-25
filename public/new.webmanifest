@@ -1,0 +1,15 @@
+{
+  "name": "New B-Side",
+  "short_name": "New B-Side",
+  "description": "One line and a photo, straight to Kody Records.",
+  "id": "/new",
+  "start_url": "/new",
+  "scope": "/new",
+  "display": "standalone",
+  "background_color": "#eab07a",
+  "theme_color": "#eab07a",
+  "icons": [
+    { "src": "/new-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/new-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

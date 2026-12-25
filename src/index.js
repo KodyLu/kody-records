@@ -31,6 +31,10 @@ async function isOwner(req, env) {
   return !!m && +m[1] > Date.now() / 1000 && same(m[2], await sign(env, 'session:' + m[1]));
 }
 const cookie = (url, value, age) => `kody=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${url.protocol === 'https:' ? '; Secure' : ''}`;
+async function session(env, url) {
+  const until = String(Math.floor(Date.now() / 1000) + STAY);
+  return cookie(url, until + '.' + await sign(env, 'session:' + until), STAY);
+}
 
 export class Store extends DurableObject {
   constructor(ctx, env) {
@@ -66,8 +70,7 @@ async function login(req, env, url) {
   const { password } = await req.json().catch(() => ({}));
   if (typeof password !== 'string' || !same(await sign(env, 'try:' + password), await sign(env, 'try:' + env.ADMIN_PASSWORD))) return json({ error: 'wrong' }, 401);
   await rows(env, 'DELETE FROM tries WHERE ip = ?1 OR since < ?2', ip, now - DAY);
-  const until = String(now + STAY);
-  return json({ ok: true }, 200, { 'set-cookie': cookie(url, until + '.' + await sign(env, 'session:' + until), STAY) });
+  return json({ ok: true }, 200, { 'set-cookie': await session(env, url) });
 }
 
 async function api(req, env, url) {
@@ -82,6 +85,8 @@ async function api(req, env, url) {
   }
 
   const owner = await isOwner(req, env);
+  // /new asks this each time it opens. The answer renews the sign-in, so a phone that posts at least once a month stays signed in.
+  if (path === 'me' && !write) return json({ owner }, 200, owner ? { 'set-cookie': await session(env, url) } : {});
   if (path === 'all' && !write) {
     // Only the editing page asks for the owner's view. The site itself gets what every visitor gets, whoever is signed in.
     const mine = owner && url.searchParams.has('edit');
