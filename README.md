@@ -28,6 +28,12 @@ A-Sides can have genres, such as "Slow songs". Pick them, or type a new one, whe
 
 Night pressing turns the whole site dark from 8 at night to 5 in the morning, by the visitor's own clock, together with the sky on the front page. The button at the foot of every page and in the menu turns it on or off, and the browser remembers that until it's pressed back. Photos and covers keep their colours. The dark colours are the `.night` block in `public/index.html`; `/new` and the sign-in page have their own, and `public/night.js` sets it for them.
 
+Kody's signature, next to the portrait on the front page, is traced from the real one. It writes itself the first time it is seen, along the way the pen went; for visitors who ask for less motion it is simply there. The two paths are in `autograph` in `public/index.html`: the ink, and the line the pen followed.
+
+NASA dresses up by herself, by the visitor's own date: a Santa hat all December, a red scarf from Chinese New Year's Eve to the Lantern Festival, and a party hat on her birthday, 3 April. The drawings are in `wear` in `public/index.html`, and the days in `occasion`. Chinese New Year comes from a list up to 2060, `newYears`, because the calendar built into browsers puts some years a day late.
+
+Contact is a mail-order form. The address opens an empty email, and anything ticked on the form is written into it. The boxes are in `gripes`.
+
 The line at the foot of every page counts what visitors can see. Private B-Sides and letters aren't in it. The dog and the apologies never change.
 
 Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
