@@ -8,7 +8,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
   // Tells the owner about new letters. README.md says what to set up in Cloudflare first.
   "send_email": [{ "name": "MAIL" }],
-  // Puts letters written in Chinese into English (Workers AI). Nothing to set up; the free allowance is far more than the letters need.
+  // Puts letters written in Chinese into English (Workers AI). Nothing to set up; README.md says how far the free allowance goes.
   "ai": { "binding": "AI" },
   // A deploy never removes variables added in the dashboard.
   "keep_vars": true,

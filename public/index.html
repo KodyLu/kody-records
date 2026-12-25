@@ -1105,7 +1105,7 @@ const envelope=x=>`<g transform="translate(-190 -124.500) scale(6.550)"><path fi
 const bootleg=x=>{const c=waxes[(got.bootlegs.length-1-got.bootlegs.indexOf(x))%6],id='bl-'+esc(x.id);return`${vinyl(200,200,200,'#fff3d9','','',c,c=='#26140c'?'#4a3025':'#26140c40')}<clipPath id="${id}"><circle cx="200" cy="200" r="142"/></clipPath><image href="/_label/${esc(x.id)}" x="58" y="58" width="284" height="284" clip-path="url(#${id})"/><circle cx="200" cy="200" r="7" fill="#26140c" stroke="#fffa" stroke-width="3"/>`};
 const monthShelf=kind=>{const l=monthsOf(kind);return`<ul class="shelf${l.length==1&&!edit?' solo':''}">${l.map(m=>`<li><a href="#${kind}-${m.k}">${mixSleeve(m,kind)}<h3>${mixName(m.k)}</h3>${tag(mixNo(m.k,kind),plural(m.l.length,monthly[kind].one))}${mixing(m.k)?'<span class="meta">More to come</span>':''}</a></li>`).join('')}</ul>`};
 // A letter is {to: kody or nasa, name, body, at}. New ones wait in inbox, which only Kody can read; a yes moves the letter to letters, which everyone can.
-// A letter with Chinese in it is put into English by the server, a few seconds after it comes in: name and body are the English, and was is {name, body} as they
+// A letter with Chinese in it is put into English by the server, about a minute after it comes in: name and body are the English, and was is {name, body} as they
 // were written. Only the studio gets was. Chinese and no was: not translated yet.
 let fan='all';
 const chinese=x=>!x.was&&/\p{Script=Han}/u.test(`${x.name} ${x.body}`);
