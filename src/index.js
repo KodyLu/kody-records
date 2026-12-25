@@ -260,13 +260,15 @@ const ALBUMS = {
   'little-things': ['Little Things', 'Nothing extraordinary. Just things I want to remember.'],
   'planet-nasa': ['Planet NASA', 'Her world. I just pay the bills.'],
 };
-const HOME = { title: 'Kody Records', text: 'Photo albums, A-Sides and B-Sides, filed like a record collection.', path: '/', img: '/thumb.jpg', w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a pink car' };
+// Chat apps keep a picture by its address, so a new drawing needs a new number here.
+const ART = '?v=2';
+const HOME = { title: 'Kody Records', text: 'Photo albums, A-Sides and B-Sides, filed like a record collection.', path: '/', img: '/thumb.jpg' + ART, w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a pink car' };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const day = s => { const [y, m, d] = String(s || '').split('-'); return d ? `${+d} ${MONTHS[m - 1]} ${y}` : ''; };
 const clip = (t, n) => { const l = [...String(t || '').replace(/\s+/g, ' ').trim()]; return l.length > n ? l.slice(0, n).join('').replace(/\s\S{0,15}$/, '') + '…' : l.join(''); };
 const words = p => String(p.body || '').replace(/\s*\[photo \d+\]\s*/g, ' ').trim();
 const slug = t => String(t || '').normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50).replace(/^-|-$/g, ''); // the same in the page
-const sleeve = (id, alt) => ({ img: `/cards/${id}.jpg`, w: 1200, h: 630, alt });
+const sleeve = (id, alt) => ({ img: `/cards/${id}.jpg${ART}`, w: 1200, h: 630, alt });
 // The small copy (900 pixels at most) keeps the picture under the size WhatsApp accepts.
 function cover(x, title) {
   const w = +x.w || 1, h = +x.h || 1, k = x.sm ? Math.min(1, 900 / Math.max(w, h)) : 1;
