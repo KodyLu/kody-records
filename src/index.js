@@ -405,6 +405,14 @@ async function preview(env, path) {
     const l = (await rows(env, "SELECT data FROM docs WHERE list = 'diary' AND substr(json_extract(data, '$.date'), 1, 7) = ?", `${year}-${String(m + 1).padStart(2, '0')}`)).map(x => JSON.parse(x.data));
     return l.length ? { title: `${MONTHS[m]} ${year}`, text: `A month of B-Sides, ${l.length} track${l.length > 1 ? 's' : ''}.`, path, ...sleeve('b-sides', 'A pink record labelled B-Sides') } : gone;
   }
+  // A month of letters or labels, /fan-mail/december-2026. Which month a day belongs to depends on the visitor's own clock, so the ends are taken wide.
+  const post = { 'fan-mail': ['letters', 'Letters to Kody and NASA.', 'NASA the border collie carrying a letter in her mouth'], bootlegs: ['bootlegs', 'Record labels drawn by visitors.', 'NASA the border collie drawing on a record label with a pen in her mouth'] };
+  if (Object.hasOwn(post, a)) {
+    const [, word, y] = b.match(/^([a-z]+)-(\d{4})$/) || [], n = MONTHS.findIndex(x => x.toLowerCase() === word), [list, text, alt] = post[a];
+    if (n < 0) return null;
+    const l = await rows(env, "SELECT 1 FROM docs WHERE list = ? AND json_extract(data, '$.at') >= ? AND json_extract(data, '$.at') < ? LIMIT 1", list, Date.UTC(y, n, 1) - 14 * 36e5, Date.UTC(y, n + 1, 1) + 12 * 36e5);
+    return l.length ? { title: `${MONTHS[n]} ${y}, ${a === 'bootlegs' ? 'Bootlegs' : 'Fan Mail'}`, text, path, ...sleeve(a, alt) } : gone;
+  }
   if (album && b === 'loose-photos') {
     const l = await rows(env, `SELECT data FROM docs p WHERE list = 'photos' AND json_extract(data, '$.album') = ?
       AND NOT EXISTS (SELECT 1 FROM docs r WHERE r.list = 'records' AND r.id = json_extract(p.data, '$.rec')) ORDER BY json_extract(data, '$.at') LIMIT 1`, a);
