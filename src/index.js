@@ -90,6 +90,7 @@ async function api(req, env, url) {
     for (const r of found) out[r.list]?.push({ id: r.id, data: JSON.parse(r.data) });
     return json(out);
   }
+  if (path === 'songs' && !write) return owner ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
   if (!write) return json({ error: 'not_found' }, 404);
   if (!owner) return json({ error: 'signed_out' }, 401);
 
@@ -115,6 +116,28 @@ async function api(req, env, url) {
     }
   }
   return json({ error: 'not_found' }, 404);
+}
+
+// ---------- finding songs ----------
+// For the studio only: Apple's public song search, asked from here so the page itself talks to nobody but Apple's player.
+function songPath(s) { // the same in the page
+  const m = String(s ?? '').match(/^(?:.*?https?:\/\/(?:embed\.|geo\.)?(?:music|itunes)\.apple\.com\/)?(?:([a-z]{2})\/)?(album|song)\/(?:([^\/?#\s]+)\/)?(?:id)?(\d+)\/?(?:\?([^#\s]*))?/s);
+  if (!m) return null;
+  const i = new URLSearchParams(m[5] || '').get('i'), slug = (m[3] || '-').replace(/[^\w%.~-]/g, '') || '-';
+  if (m[2] === 'album' && !/^\d+$/.test(i || '')) return null;
+  return `${m[1] || 'us'}/${m[2]}/${slug}/${m[4]}${m[2] === 'album' ? '?i=' + i : ''}`;
+}
+async function songs(q) {
+  const u = songPath(q), id = u && (u.match(/\?i=(\d+)$/) || u.match(/(\d+)$/))[1];
+  const ask = u ? 'lookup?' + new URLSearchParams({ id, country: u.slice(0, 2) }) : 'search?' + new URLSearchParams({ term: q.slice(0, 120), country: 'au', media: 'music', entity: 'song', limit: '8' });
+  try {
+    const get = () => fetch('https://itunes.apple.com/' + ask, { signal: AbortSignal.timeout(6000), cf: { cacheTtlByStatus: { '200-299': 86400, '300-599': 0 }, cacheEverything: true } });
+    let r = await get();
+    if (!r.ok) { await new Promise(go => setTimeout(go, 700)); r = await get(); } // Apple turns some searches away and answers the next
+    if (!r.ok) throw new Error('Apple answered ' + r.status);
+    const found = (await r.json()).results || [];
+    return json(found.filter(x => x.kind === 'song').map(x => ({ u: songPath(x.trackViewUrl), t: x.trackName, a: x.artistName, al: x.collectionName })).filter(x => x.u));
+  } catch (e) { console.error(e); return json({ error: 'no_search' }, 502); }
 }
 
 // A photo is public once something public uses it. Any other photo, such as one in a private diary entry, is only for the owner.
@@ -159,7 +182,7 @@ async function preview(env, path) {
     if (a === 'a-sides') return { title: 'A-Sides', text: 'The longer ones. Best played loud.', path: '/a-sides', ...sleeve(a, 'A pink record labelled A-Sides') };
     if (a === 'b-sides') return { title: 'B-Sides', text: 'One line each, sometimes with a photo.', path: '/b-sides', ...sleeve(a, 'A pink record labelled B-Sides') };
     if (a === 'credits') return { ...HOME, title: 'Credits', text: 'Who did what on this record.', path: '/credits' };
-    return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
+    return ['', 'home', 'about', 'albums', 'radio', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
   const gone = { ...HOME, missing: true };
   if (album && b === 'loose-photos') {

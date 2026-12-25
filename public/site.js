@@ -31,6 +31,7 @@
   const kit = {
     db: { collection, doc: p => { const i = p.lastIndexOf('/'); return doc(key(p.slice(0, i)), p.slice(i + 1)); } },
     user: { canEdit: owner, id: async () => (await owner()) ? 'owner' : null },
+    songs: q => call('songs?q=' + encodeURIComponent(q)),
     assets: { upload: blob => call('photo', 'POST', blob), delete: id => call('photo/' + id, 'DELETE') },
   };
   // paths: visitors get real addresses (/planet-nasa/…); the studio keeps everything on /admin, after a #.
@@ -73,7 +74,7 @@
     b.busy = true;
     try {
       const j = await call('all?edit'), z = zip(), jobs = [], rows = k => j[k].map(x => ({ ...x.data, id: x.id }));
-      const page = (p, more = []) => [p.title, p.date, p.place && p.place.name, ...more, '', p.body].filter(x => x !== undefined && x !== null && x !== false).join('\n') + '\n';
+      const page = (p, more = []) => [p.title, p.date, p.place && p.place.name, ...more, p.song && p.song.t && `Song: ${[p.song.t, p.song.a, p.song.w].filter(Boolean).join(', ')}`, '', p.body].filter(x => x !== undefined && x !== null && x !== false).join('\n') + '\n';
       const recs = new Map(rows('records').map(x => [x.id, x]));
       const folder = x => `Albums/${safe(x.album)}/${safe([x.date, x.title].filter(Boolean).join(' '))} (${x.id.slice(-4)})`;
       for (const x of recs.values()) z.add(folder(x) + '/about.txt', page(x));
@@ -87,6 +88,8 @@
       if (bio && bio.txt) z.add('Bio.txt', bio.txt + '\n');
       const c = rows('tracklists').find(x => x.id === 'credits');
       if (c) z.add('Credits.txt', (c.rows || []).map(x => `${x.role}: ${x.name}`).join('\n') + `\n\n${c.end || ''}\n`);
+      const air = rows('tracklists').find(x => x.id === 'radio');
+      if (air) z.add('Car radio.txt', (air.stations || []).map(s => [s.name, ...(s.songs || []).map(q => `  ${[q.t, q.a, q.w].filter(Boolean).join(', ')}\n  https://music.apple.com/${q.u}`)].join('\n')).join('\n\n') + '\n');
       j.files = {}; // photo id -> its place in the .zip, so Import can put it all back
       const lost = []; let n = 0;
       for (const [path, id] of jobs) {

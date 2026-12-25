@@ -10,6 +10,8 @@ After deploying, open `/admin` on the site and sign in with the `ADMIN_PASSWORD`
 
 Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
 
+Records and A-Sides can carry a song, and the car on the front page has a radio with stations you edit in the studio under "Car radio". Songs play in Apple Music's own player (`embed.music.apple.com`), which is only loaded when someone presses Play. The studio finds songs through Apple's public search, or from a pasted Apple Music link. Until you save your own stations, the radio plays the starter songs in `public/index.html`.
+
 - Texts and photos are kept in a SQLite Durable Object that belongs to the Worker. Deleting the Worker deletes them, so make a backup first.
 - When you're signed in, "Download a backup" in the studio saves a .zip of every photo and text, private B-Sides included. Keep it somewhere safe. "Import" in the studio puts it back: it shows what's in the file first, and only adds what isn't on the site yet.
 - To change the password, edit the `ADMIN_PASSWORD` secret in the Worker's settings. Everyone signed in is signed out.

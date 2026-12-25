@@ -50,7 +50,7 @@ header .logo{font-family:var(--d);font-weight:400;font-size:19px;margin-right:au
 #menu .hd{display:flex;justify-content:space-between;align-items:center;min-height:44px}
 #menu .hd button{border:0;background:none;min-height:44px;font-weight:800;font-size:17px;cursor:pointer}
 #menu ol{list-style:none;margin:auto 0;padding:14px 0}
-#menu li a{display:flex;align-items:baseline;gap:18px;font:400 clamp(24px,min(5.4vw,5.8vh),54px)/1.1 var(--d);text-decoration:none;padding:.2em 0;border-top:2px solid #ffffff40}
+#menu li a{display:flex;align-items:baseline;gap:18px;font:400 clamp(24px,min(5.4vw,5.2vh),54px)/1.1 var(--d);text-decoration:none;padding:.2em 0;border-top:2px solid #ffffff40}
 #menu li a:hover,#menu li a[aria-current]{color:var(--h)}
 #menu li span{font:700 15px "Hanken Grotesk",sans-serif;margin-left:auto}
 #menu .mail{font-weight:700}
@@ -190,6 +190,28 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
 .desk{list-style:none;margin:18px 0 0;padding:0;border-bottom:2px solid}.desk li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:2px solid}.desk strong{display:block}.desk span{font-size:16px;overflow-wrap:anywhere}.desk .btn{flex:none}
 .page h2+.shelf{margin-top:22px}.shelf+h2{margin-top:clamp(44px,6vw,72px)}
 .btn[hidden],label[hidden]{display:none}.pack{list-style:none;margin:0;padding:0}.pack li{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;padding:9px 0;border-top:2px solid}.pack img,.pack i{width:56px;height:56px;object-fit:cover;border-radius:4px;background:#f9b4c0;display:block}.pack strong{display:block;overflow-wrap:anywhere;line-height:1.35}.pack span{font-size:16px}
+/* the car radio, and the player it shares with the records */
+.dash{background:#f28b9d;color:var(--ink);padding:clamp(28px,4vw,56px) var(--g);border-top:3px dashed #d96a80}.dash h2{font-size:clamp(32px,4.4vw,52px);margin-bottom:20px}
+.radio{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px clamp(18px,3vw,40px);align-items:center;max-width:1040px;background:#26140c;color:#fff;border-radius:30px;padding:clamp(16px,2.6vw,34px);box-shadow:inset 0 0 0 4px #4a2a1b,6px 8px 0 #0000002e}
+.radio :focus-visible,#deck :focus-visible{outline-color:#fff}
+.knob{width:clamp(104px,13vw,148px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}.knob:active{cursor:grabbing}.knob g{transform-origin:100px 100px;transform:rotate(var(--turn));transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.dial{background:#3a2015;color:#ffe3a6;border-radius:14px;padding:14px clamp(14px,2vw,24px) 16px;min-height:212px;transition:background .5s;overflow:hidden}.radio.on .dial{background:#6b3a22}
+.fm{position:relative;height:40px;margin-bottom:12px}.fm svg{height:100%;overflow:visible}.fm i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:#f28b9d;transition:left .55s cubic-bezier(.3,1.2,.5,1)}
+.dial .st{font-weight:800;font-variant-numeric:tabular-nums}.dial strong{display:block;font:400 clamp(24px,3.2vw,38px)/1.15 var(--d);color:#fff;margin:6px 0 2px;overflow-wrap:anywhere}.dial .w{margin-top:8px;color:#fff;overflow-wrap:anywhere}
+.dial.zz>div:last-child{animation:zz .42s ease-out}@keyframes zz{0%,30%{opacity:0;transform:translateX(18px)}45%{opacity:.7;transform:translateX(-5px)}60%{opacity:.25}}
+.keys{display:grid;grid-template-columns:52px 52px;gap:10px;justify-content:center}.keys button{min-height:52px;border:0;border-radius:12px;background:#4a2a1b;color:#fff;font-weight:800;cursor:pointer;display:grid;place-items:center;padding:0}.keys svg{width:20px}.keys .go{grid-column:1/-1;background:#f28b9d;color:var(--ink);font-size:17px;min-height:60px}.keys button:hover{background:#6b3a22}.keys .go:hover{background:#f9b4c0}.keys button:disabled{opacity:.4;cursor:default}
+.pre{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.pre button{min-height:48px;padding:6px 10px;border:0;border-radius:10px;background:#4a2a1b;color:#fff;font-weight:700;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}.pre button:hover{background:#6b3a22}.pre [aria-pressed=true]{background:#ffe3a6;color:var(--ink)}
+.dash .meta{margin-top:16px;font-size:16px}.dash .acts{margin-top:14px}
+@media(max-width:760px){.radio{grid-template-columns:auto minmax(0,1fr);border-radius:24px}.dial{grid-column:1/-1;order:-1;min-height:200px}.keys{grid-template-columns:1fr 1fr;justify-content:stretch}}
+.road button.rb{right:auto;left:14px;background:#fff;color:#26140c;border-color:#26140c}
+.song{display:flex;align-items:center;gap:14px;width:100%;max-width:460px;margin-top:20px;padding:10px 16px 10px 10px;border:2px solid;border-radius:16px;background:none;color:inherit;text-align:left;cursor:pointer;line-height:1.35}.song:hover{background:var(--t);color:var(--c);border-color:var(--t)}.song svg{width:52px;flex:none}.song strong,.song span span{display:block;overflow-wrap:anywhere}.song strong{font-size:18px}.song>b{margin-left:auto;padding-left:6px}
+#deck{position:fixed;z-index:30;right:0;bottom:0;width:100%;background:#26140c;color:#fff;border-top:4px solid #f28b9d;padding:4px 10px max(10px,env(safe-area-inset-bottom))}#deck[hidden]{display:none}
+.d-h{display:flex;align-items:center;gap:4px}.d-h p{flex:1;font-weight:700;line-height:1.3;padding-left:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.d-h button{min-height:44px;padding:0 10px;border:0;background:none;font-weight:800;cursor:pointer}.d-h button:hover{text-decoration:underline}
+#d-f{height:175px;overflow:hidden;border-radius:12px;background:#3a2015}#d-f iframe{display:block;width:100%;height:175px;border:0}#deck.fold #d-f{height:0;visibility:hidden}#deck.fold{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+@media(min-width:761px){#deck{right:20px;bottom:20px;width:440px;border:4px solid #f28b9d;border-radius:20px;padding-bottom:10px}}
+.s-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,46px);gap:6px;margin-bottom:16px}.s-row button{border:2px solid var(--ink);background:#fff;cursor:pointer;display:grid;place-items:center;padding:0}.s-row button:disabled{opacity:.3;cursor:default}.s-row svg{width:18px}.s-row input+input{grid-column:1/-1}.s-row input:first-child{grid-area:1/1}.s-row button{grid-row:1;min-height:46px}.s-row.one{grid-template-columns:minmax(0,1fr) auto}.s-row.one button{padding:0 16px;font-weight:700}
+.hits{display:grid}.hits button{min-height:44px;border:2px solid var(--ink);border-top:0;background:#fff;text-align:left;padding:6px 12px;cursor:pointer;line-height:1.35}.hits button:hover{background:#f9b4c0}.hits strong{display:block}
+fieldset.sg{border:0;margin:0;padding:0}fieldset.sg legend{font-weight:700;padding:0;margin-bottom:6px}#r-rows fieldset{border-top:3px solid var(--ink);padding-top:16px;margin-bottom:26px}#r-rows .s-row{padding-left:14px;border-left:4px solid #f9b4c0}
 /* dialogs */
 dialog{border:0;padding:0;max-width:min(620px,calc(100vw - 24px));width:100%;background:#fff;color:var(--ink);max-height:calc(100dvh - 24px);overflow:auto}
 dialog::backdrop{background:#17130fcc}
@@ -210,7 +232,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}
 footer strong{font:400 22px var(--d);margin-right:auto}footer a{min-height:44px;display:flex;align-items:center;font-weight:700}
 @media(max-width:760px){.open .wrap,.flip .wrap,.me{grid-template-columns:minmax(0,1fr)}.rec{max-width:300px;margin:auto}.open .lp{max-width:400px}}
 @media(max-width:480px){#view{width:100vw;max-width:none;height:100dvh;max-height:none}#view .cap p{flex-basis:100%}.belt{--w:min(58vw,50vh);padding-inline:calc(50% - var(--w)*.55)}.belt a{width:calc(var(--w)*1.1);padding-inline:calc(var(--w)*.05)}.crate .arrows{display:none}}
-@media(prefers-reduced-motion:reduce){.road *,.me .disc{animation:none!important}.road button{display:none}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.road *,.me .disc{animation:none!important}.road button[data-road]{display:none}*{transition:none!important}}
 </style></head><body>
 <header><div class="wrap"><a class="logo" href="#home"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 15a15 15 0 1 0 30 0a15 15 0 1 0-30 0zM9 15a6 6 0 1 1 12 0a6 6 0 1 1-12 0z"/><circle cx="15" cy="15" r="1.8" fill="currentColor"/></svg>Kody Records</a>
 <button id="menu-b" aria-haspopup="dialog">Menu<svg viewBox="0 0 26 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3.4" d="M0 3h26M0 10h26M0 17h26"/></svg></button></div></header>
@@ -218,6 +240,8 @@ footer strong{font:400 22px var(--d);margin-right:auto}footer a{min-height:44px;
 <g class="needle"><path fill="none" stroke="#26140c" stroke-opacity=".25" stroke-width="12" d="M400 48v150q0 30-24 46l-58 40"/><path fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" d="M392 40v150q0 30-24 46l-54 38"/><path fill="#fff" d="M324 256l12 18-40 28-13-19z"/><circle cx="392" cy="40" r="26" fill="#fff"/><circle cx="392" cy="40" r="11" fill="#26140c"/></g></svg><strong><span>Kody Records</span></strong><small>Tap to skip</small></div>
 <main id="main" tabindex="-1" style="outline:0"></main>
 <footer><div class="wrap"><strong>Kody Records</strong><a href="#about">About</a><a href="#albums">Albums</a><a href="#a-sides">A-Sides</a><a href="#b-sides">B-Sides</a><a href="#credits">Credits</a><a href="mailto:me@kody.lu">me@kody.lu</a></div></footer>
+
+<aside id="deck" aria-label="Music player" hidden><div class="d-h"><p id="d-t"></p><button id="d-n">Next</button><button id="d-s" aria-expanded="true" aria-controls="d-f">Hide</button><button id="d-x">Close</button></div><div id="d-f"></div></aside>
 
 <dialog id="menu" aria-label="Menu"><div class="in"><div class="hd"><strong>Kody Records</strong><button data-close>Close</button></div><ol id="menu-l"></ol><a class="mail" href="mailto:me@kody.lu">me@kody.lu</a></div></dialog>
 
@@ -228,6 +252,7 @@ footer strong{font:400 22px var(--d);margin-right:auto}footer a{min-height:44px;
 <div id="w-pw"><label>Place on the map (optional)<input id="w-place" maxlength="80" autocomplete="off" placeholder="Start typing a city"></label><div id="w-hits"></div><div class="map" id="w-map"><img src="/world.svg" width="1000" height="470" alt="World map"><span class="pin" id="w-pin"><i></i></span></div><p class="meta" style="margin-top:8px">Not in the list? Type its name, then tap the map. City list from GeoNames.</p></div>
 <label><span id="w-bl">Text</span><textarea id="w-body"></textarea></label>
 <div id="w-ps"><p id="w-pt" style="font-weight:700;margin-bottom:6px">Photos</p><div id="w-rows"></div><label class="file"><span class="btn line" id="w-add">Add photos</span><input id="w-files" type="file" accept="image/*" multiple aria-label="Add photos"></label><p class="meta" id="w-pm" style="margin-top:8px">The first photo becomes the cover. Photos you don’t place in the text appear below it. Location data is removed.</p></div>
+<fieldset class="sg" id="w-sl"><legend>Song (optional)</legend><div id="w-song"></div></fieldset>
 <p class="err" id="w-err" role="alert"></p>
 <div class="acts" style="margin:0"><button class="btn" id="w-save">Save</button><button type="button" class="btn line" data-close>Cancel</button></div></form></dialog>
 
@@ -245,6 +270,11 @@ footer strong{font:400 22px var(--d);margin-right:auto}footer a{min-height:44px;
 <div><div id="c-rows"></div><button type="button" class="btn line" id="c-new">Add a credit</button></div>
 <label>Small print<input id="c-end" maxlength="200"></label><p class="err" id="c-err" role="alert"></p>
 <div class="acts" style="margin:0"><button class="btn" id="c-save">Save</button><button type="button" class="btn line" data-close>Cancel</button></div></form></dialog>
+
+<dialog id="rd" aria-labelledby="r-h"><form id="r-form"><h2 id="r-h">Edit the car radio</h2>
+<div><div id="r-rows"></div><button type="button" class="btn line" id="r-new">Add a station</button></div>
+<p class="meta">A station without songs stays off the air. Remove them all and the radio leaves the site.</p><p class="err" id="r-err" role="alert"></p>
+<div class="acts" style="margin:0"><button class="btn" id="r-save">Save</button><button type="button" class="btn line" data-close>Cancel</button></div></form></dialog>
 
 <dialog id="add" aria-labelledby="a-h"><form id="a-form"><h2 id="a-h">Add photos</h2>
 <label>Photos<span class="file"><span class="btn">Choose photos</span><span id="a-n">None chosen yet</span><input id="a-files" type="file" accept="image/*" multiple></span></label>
@@ -449,7 +479,7 @@ ${k.light?`<ellipse cx="44" cy="404" rx="46" ry="56" fill="url(#d3)"/><ellipse c
 <g class="pet" id="pet" role="button" tabindex="0" aria-label="Say hi to NASA, the brown border collie"><g transform="translate(226 319) rotate(-3) scale(.92)"><g class="tilt">${nasa}</g></g></g><g class="paws" fill="#fff" stroke="#e3d8cf" stroke-width="1.600"><path d="M204 362c0-9 24-9 25 0v8c0 8-25 8-25 0zM236 362c0-9 24-9 25 0v8c0 8-25 8-25 0z"/><path fill="none" stroke-linecap="round" d="M212 369v5M220 369v5M244 369v5M252 369v5"/></g></g>
 ${[160,484].map(x=>`<path fill="#1c0e08" d="M${x-52} 470a52 52 0 0 1 104 0z"/><g class="wheel" style="transform-origin:${x}px 471px"><circle cx="${x}" cy="471" r="42" fill="#26140c"/><circle cx="${x}" cy="471" r="32" fill="#8d8580"/><circle cx="${x}" cy="471" r="32" fill="none" stroke="#eee8e0" stroke-width="3"/>${[...Array(10)].map((_,i)=>`<path fill="#eee8e0" d="M${x-2.500} 467 ${x-4.500} 441h9L${x+2.500} 467z" transform="rotate(${i*36} ${x} 471)"/>`).join('')}<circle cx="${x}" cy="471" r="8" fill="#eee8e0"/><circle cx="${x}" cy="471" r="4" fill="#f28b9d"/></g>`).join('')}
 <g transform="translate(24 -8)" fill="${k.note}"><path class="note" d="M372 150v-42h7c1 11 14 13 12 28-3-8-7-9-12-10v26a11 8 0 1 1-7-2z"/><path class="note" style="--d:-1.4s" d="M452 196v-54l46-12v54a14 11 0 1 1-8-10v-26l-30 8v44a14 11 0 1 1-8-4z"/><path class="note" style="--d:-2.8s" d="M548 150V98h8c2 14 18 16 16 36-4-10-10-12-16-13v32a13 10 0 1 1-8-3z"/></g>
-<g class="say" id="say"><path fill="#fff" d="M74 172h112a22 22 0 0 1 22 22v18a22 22 0 0 1-22 22h-4l14 28-40-28H74a22 22 0 0 1-22-22v-18a22 22 0 0 1 22-22z"/><text x="130" y="213" text-anchor="middle" ${T} font-size="26" fill="#26140c">Woof!</text></g></svg><span class="sr" role="status" id="said"></span><button data-road>${moving?'Park':'Drive'}</button></figure>`};
+<g class="say" id="say"><path fill="#fff" d="M74 172h112a22 22 0 0 1 22 22v18a22 22 0 0 1-22 22h-4l14 28-40-28H74a22 22 0 0 1-22-22v-18a22 22 0 0 1 22-22z"/><text x="130" y="213" text-anchor="middle" ${T} font-size="26" fill="#26140c">Woof!</text></g></svg><span class="sr" role="status" id="said"></span>${stations().length?'<button class="rb" data-tune>Radio</button>':''}<button data-road>${moving?'Park':'Drive'}</button></figure>`};
 // The newest public thing, whatever it is. Private B-Sides never count, so Kody sees what visitors see.
 function fresh(){
   const l=[...got.posts.map(p=>({at:p.at,href:'post-'+p.id,kind:'A-Side',name:p.title,date:p.date,pic:()=>sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))})),
@@ -470,20 +500,63 @@ const credits0={rows:[['Executive producer','NASA'],['Vocals','Kody Lu, uninvite
 const credits=()=>{const x=got.lists.find(l=>l.id=='credits');return Array.isArray(x?.rows)?{rows:x.rows.map(q=>[String(q?.role??''),String(q?.name??'')]),end:String(x.end||'')}:credits0};
 const bio0=`I sing backing vocals for Lady Gaga and Stefanie Sun. Only in the car, and neither of them knows yet.\n\nI studied applied linguistics at the University of Queensland, and I live with a border collie who ignores me in every language. Her name is NASA. She understands perfectly. She just disagrees.`;
 const bio=()=>String(got.lists.find(l=>l.id=='bio')?.txt||'').trim()||bio0;
+// Songs play in Apple's own player. A song is kept as {u,t,a,w}: its Apple Music address, title, artist and Kody's line about it.
+// Only a clean address ever reaches the player: us/song/bad-romance/123 or us/album/the-fame/123?i=456.
+const songPath=s=>{const m=String(s??'').match(/^(?:.*?https?:\/\/(?:embed\.|geo\.)?(?:music|itunes)\.apple\.com\/)?(?:([a-z]{2})\/)?(album|song)\/(?:([^\/?#\s]+)\/)?(?:id)?(\d+)\/?(?:\?([^#\s]*))?/s);if(!m)return null; // the same in worker/src/index.js
+  const i=new URLSearchParams(m[5]||'').get('i'),slug=(m[3]||'-').replace(/[^\w%.~-]/g,'')||'-';if(m[2]=='album'&&!/^\d+$/.test(i||''))return null;
+  return`${m[1]||'us'}/${m[2]}/${slug}/${m[4]}${m[2]=='album'?'?i='+i:''}`};
+const songOf=x=>{const u=songPath(x?.u);return u?{u,t:String(x.t||'Untitled'),a:String(x.a||''),w:String(x.w||'')}:null};
+// Until Kody picks songs: starters, without a word put in Kody's mouth.
+const radio0=[['Gaga FM',[['us/album/bad-romance/1476095083?i=1476095084','Bad Romance','Lady Gaga'],['us/album/just-dance/1440818588?i=1440818653','Just Dance','Lady Gaga']]],['Stefanie FM',[['us/album/green-light/297994281?i=297994309','Green Light','Stefanie Sun'],['us/album/cloudy-day/541856819?i=541857036','Cloudy Day','Stefanie Sun'],['us/album/kepler/1442851608?i=1442851755','Kepler','Stefanie Sun']]],['NASA Requests',[['us/album/space-oddity/1676421246?i=1676421247','Space Oddity','David Bowie'],['us/album/rocket-man/1440910513?i=1440910931','Rocket Man','Elton John'],['us/album/who-let-the-dogs-out/723351610?i=723351644','Who Let the Dogs Out','Baha Men']]]].map(([name,l])=>({name,songs:l.map(([u,t,a])=>({u,t,a,w:''}))}));
+const ownRadio=()=>{const x=got.lists.find(l=>l.id=='radio')?.stations;return Array.isArray(x)?x.map(s=>({name:String(s?.name||'').trim()||'Untitled FM',songs:(Array.isArray(s?.songs)?s.songs:[]).map(songOf).filter(Boolean)})):null};
+const stations=()=>(ownRadio()||radio0).filter(s=>s.songs.length);
+const tune={s:0,n:{},turn:0};
+function onAir(){const l=stations();if(!l.length)return null;const s=tune.s=Math.min(tune.s,l.length-1),st=l[s],n=(tune.n[s]||0)%st.songs.length;return{l,s,n,name:st.name,songs:st.songs,song:st.songs[n],at:(s+.5)/l.length}}
+const mhz=q=>(88+2*Math.round(q.at*98)/10+.1).toFixed(1);
+const skip=d=>`<svg viewBox="0 0 20 16" aria-hidden="true"><path fill="currentColor" d="${d<0?'M20 0v16L9 8zM11 0v16L0 8z':'M0 0v16l11-8zM9 0v16l11-8z'}"/></svg>`;
+const dialText=q=>`<p class="st">${esc(q.name)}, ${mhz(q)}</p><strong>${esc(q.song.t)}</strong><p>${esc(q.song.a)}</p>${q.song.w?`<p class="w">${esc(q.song.w)}</p>`:''}`;
+function radio(){const q=onAir(),btn=edit?'<div class="acts"><button class="btn" data-radio>Edit the radio</button></div>':'';
+  if(!q)return edit?`<section class="dash" id="radio-s"><div class="wrap"><h2>Car radio</h2><p>Nothing on the air, so visitors don’t see the radio.</p>${btn}</div></section>`:'';
+  return`<section class="dash" id="radio-s"><div class="wrap"><h2>Car radio</h2><div class="radio${deck.radio?' on':''}" id="radio" style="--turn:${tune.turn}deg">
+<button class="knob" id="knob" aria-label="Next station"${q.l.length>1?'':' disabled'}><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#4a2a1b"/>${[...Array(11)].map((_,i)=>`<path stroke="#ffe3a6" stroke-width="4" stroke-linecap="round" transform="rotate(${i*27-135} 100 100)" d="M100 8v9"/>`).join('')}<circle cx="100" cy="106" r="74" fill="#150a06"/><g><circle cx="100" cy="100" r="74" fill="#efe9e1"/>${[...Array(24)].map((_,i)=>`<path stroke="#b9aca2" stroke-width="4" stroke-linecap="round" transform="rotate(${i*15} 100 100)" d="M100 29v10"/>`).join('')}<circle cx="100" cy="100" r="54" fill="#fff"/><path stroke="#f28b9d" stroke-width="11" stroke-linecap="round" d="M100 56v26"/></g></svg></button>
+<div class="dial" id="dial"><div class="fm" aria-hidden="true"><svg viewBox="0 0 600 40" preserveAspectRatio="none">${[...Array(41)].map((_,i)=>`<path stroke="#ffe3a6" stroke-opacity="${i%4?.45:1}" stroke-width="2" vector-effect="non-scaling-stroke" d="M${i*15} 40v-${i%4?12:24}"/>`).join('')}</svg><i id="needle" style="left:${q.at*100}%"></i></div><div id="said-r" aria-live="polite">${dialText(q)}</div></div>
+<div class="keys"><button class="go" data-play>Play</button><button data-skip="-1" aria-label="Previous song"${q.songs.length>1?'':' disabled'}>${skip(-1)}</button><button data-skip="1" aria-label="Next song"${q.songs.length>1?'':' disabled'}>${skip(1)}</button></div>
+<div class="pre" role="group" aria-label="Stations">${q.l.map((s,i)=>`<button data-st="${i}" aria-pressed="${i==q.s}">${esc(s.name)}</button>`).join('')}</div></div>
+<p class="meta">Turn the knob to change station. Songs play through Apple Music: a preview for everyone, the whole song if you’re signed in with a subscription.</p>${btn}</div></section>`}
+// Change what the radio shows without redrawing it, so the needle slides and the knob turns.
+function tuned(){const q=onAir();if(!q)return;const el=$('radio');if(el){el.style.setProperty('--turn',tune.turn+'deg');$('needle').style.left=q.at*100+'%';$('said-r').innerHTML=dialText(q);el.querySelectorAll('[data-st]').forEach((b,i)=>b.setAttribute('aria-pressed',i==q.s));el.querySelectorAll('[data-skip]').forEach(b=>b.disabled=q.songs.length<2);
+    const d=$('dial');d.classList.remove('zz');void d.offsetWidth;d.classList.add('zz')}
+  if(deck.radio)play(q.song,`${q.name}, ${mhz(q)}`,true)}
+function station(i,way){const l=stations().length;if(!l)return;const to=(i+l)%l;if(to==tune.s)return;tune.turn+=(way||Math.sign(to-tune.s))*45;tune.s=to;tuned()}
+function skipSong(n){const q=onAir();if(!q)return;tune.n[q.s]=(q.n+n+q.songs.length)%q.songs.length;tuned()}
+// One player for the whole site. It sits outside the page, so a song keeps playing while people look around.
+const deck={u:'',from:'',song:null,radio:false};
+function deckText(){const f=$('deck').classList.contains('fold');$('d-t').textContent=f?[deck.song.t,deck.song.a].filter(Boolean).join(', '):deck.from;$('d-s').textContent=f?'Show':'Hide';$('d-s').setAttribute('aria-expanded',!f);room()}
+const foot=document.querySelector('footer'),room=()=>{foot.style.paddingBottom=$('deck').hidden?'':$('deck').offsetHeight+(innerWidth>760?52:32)+'px'};
+function play(song,from,radio=false){const d=$('deck'),again=!d.hidden&&deck.u==song.u;Object.assign(deck,{u:song.u,song,from,radio});d.hidden=false;if(!again||!radio)d.classList.remove('fold');$('d-n').hidden=!radio||onAir().songs.length<2;
+  // A new frame each time: changing the address of an old one would fill the Back button with songs.
+  if(!again){const f=document.createElement('iframe');f.title=`${song.t} on Apple Music`;f.allow='autoplay *; encrypted-media *; fullscreen *; clipboard-write';f.setAttribute('sandbox','allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');f.src='https://embed.music.apple.com/'+song.u+(song.u.includes('?')?'&':'?')+'theme=dark';$('d-f').replaceChildren(f)}
+  $('radio')?.classList.toggle('on',radio);deckText();
+  // Keep the radio's own buttons clear of the player, if there is room for both.
+  if(radio&&!again&&$('radio')){const b=$('radio').getBoundingClientRect(),by=b.bottom+14-d.getBoundingClientRect().top;if(by>0&&b.top-by>=0)scrollBy({top:by,behavior:calm()?'instant':'smooth'})}}
+function eject(){$('deck').hidden=true;$('d-f').replaceChildren();Object.assign(deck,{u:'',song:null,radio:false});$('radio')?.classList.remove('on');room()}
+$('d-x').onclick=eject;$('d-n').onclick=()=>skipSong(1);$('d-s').onclick=()=>{$('deck').classList.toggle('fold');deckText()};
+const songButton=x=>{const s=songOf(x.song);return s?`<button class="song" data-song><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#f28b9d','','')}</svg><span><strong>${esc(s.t)}</strong>${s.a?`<span>${esc(s.a)}</span>`:''}${s.w?`<span>${esc(s.w)}</span>`:''}</span><b>Play</b></button>`:''};
+
 const pages={
 studio(){
   const top='<section class="top" style="background:#f28b9d"><div class="wrap"><h1>The studio</h1></div></section><section class="page"><div class="wrap">',end='</div></section>',desk=window.claude?.desk;
   if(!edit)return top+(state=='wait'?'<p>Dropping the needle…</p>':none('This room is for Kody. NASA has asked for a key too.')+'<a class="btn" href="#home">Back to the records</a>')+end;
   const row=(n,t,b)=>`<li><div><strong>${n}</strong><span>${t}</span></div>${b}</li>`,n=(l,w)=>l?l+' '+w+(l>1?'s':''):'Nothing yet';
   return`${top}<h2>Make something new</h2><ul class="shelf">${addSleeve('blog','New A-Side')}${addFlexi}${albums.map(a=>`<li><button data-write="record" data-al="${a.id}">${lp(a)}<strong>${a.name}</strong><span class="meta">New record</span></button></li>`).join('')}</ul>
-<h2>Change what’s here</h2><ul class="desk">${row('Bio','The words next to the car','<button class="btn line" data-bio>Edit</button>')}${albums.map(a=>row(a.name,'Heading, description and tracks',`<button class="btn line" data-tl="edit" data-al="${a.id}" aria-label="Edit ${a.name}">Edit</button>`)).join('')}${row('Credits','Who did what','<button class="btn line" data-credits>Edit</button>')}${row('Import','Add a packed file or a backup','<button class="btn line" data-import>Import</button>')}${row('A-Sides',n(got.posts.length,'A-Side'),'<a class="btn line" href="#a-sides">Open</a>')}${row('B-Sides',n(diary().length,'B-Side'),'<a class="btn line" href="#b-sides">Open</a>')}</ul>
+<h2>Change what’s here</h2><ul class="desk">${row('Bio','The words next to the car','<button class="btn line" data-bio>Edit</button>')}${albums.map(a=>row(a.name,'Heading, description and tracks',`<button class="btn line" data-tl="edit" data-al="${a.id}" aria-label="Edit ${a.name}">Edit</button>`)).join('')}${row('Car radio',ownRadio()?`${n(stations().length,'station')}, ${n(stations().reduce((k,s)=>k+s.songs.length,0),'song')}`:'Starter songs, until you pick your own','<button class="btn line" data-radio>Edit</button>')}${row('Credits','Who did what','<button class="btn line" data-credits>Edit</button>')}${row('Import','Add a packed file or a backup','<button class="btn line" data-import>Import</button>')}${row('A-Sides',n(got.posts.length,'A-Side'),'<a class="btn line" href="#a-sides">Open</a>')}${row('B-Sides',n(diary().length,'B-Side'),'<a class="btn line" href="#b-sides">Open</a>')}</ul>
 <p style="margin-top:18px">To edit or delete a record, a photo, an A-Side or a B-Side, open it. The buttons are on its page.</p>${desk?'<div class="acts"><button class="btn line" data-desk="backup">Download a backup</button><button class="btn line" data-desk="signout">Sign out</button></div>':''}${end}`},
 credits(){const c=credits();return`<section class="open" style="--c:#f28b9d;--t:#26140c;flex:1"><div class="wrap"><svg class="inner" viewBox="0 0 400 400" aria-hidden="true"><path fill="#26140c" opacity=".18" d="M8 10h392v390H8z"/><path fill="#fff" d="M0 0h392v390H0z"/><path fill="none" stroke="#f9b4c0" stroke-width="3" d="M14 14h364v362H14z"/><circle cx="196" cy="195" r="104" fill="#e9dfd8"/><svg x="96" y="95" width="200" height="200" viewBox="0 0 400 400">${vinyl(200,200,200,'#a8d5ec','Credits')}</svg></svg>
 <div><h1>Credits</h1><dl class="notes">${c.rows.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${c.end?`<p style="margin-top:18px">${esc(c.end)}</p>`:''}<div class="acts"><button class="btn line" data-intro>Play the intro</button>${edit?'<button class="btn line" data-credits>Edit credits</button>':''}</div></div></div></section>`},
 home(){const a=albums[cur],d=diary();return`<section class="crate on" id="albums-list" aria-label="Albums" style="--c:${a.c};--t:${a.t}"><div class="head"><h1>Kody Records</h1><div class="arrows"><button data-go="-1" aria-label="Previous album">${arrow(-1)}</button><button data-go="1" aria-label="Next album">${arrow(1)}</button></div></div>
 <div class="belt" id="belt">${albums.map((x,i)=>`<a href="#${x.id}" draggable="false" data-i="${i}" class="${i==cur?'act':''}">${lp(x)}<div class="txt"><p class="cat">${x.kd}${count(x.id)?`, ${count(x.id)} record${count(x.id)>1?'s':''}`:''}</p><h2>${x.name}</h2><p>${esc(x.about)}</p></div></a>`).join('')}</div></section>
 ${fresh()}<section class="me" id="about-s">${drive()}<div><div class="disc"><i></i><img src="${face}" width="480" height="480" alt="Cartoon portrait of Kody: messy dark brown hair, black glasses and a grey T-shirt"></div><h2>Kody Lu</h2>${bio().split(/\n\s*\n/).map(x=>`<p>${esc(x.trim()).replace(/\n/g,'<br>')}</p>`).join('')}<div class="now"><a class="btn" href="mailto:me@kody.lu">Say hello</a><a class="btn line" href="#planet-nasa">Meet NASA</a></div></div></section>
-<section class="flip" id="flip" data-side="${side}"><div class="wrap"><button class="rec" data-flip aria-label="Flip the record"><span><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#fff','Kody Records','A-Sides','#f28b9d','#d96a80')}</svg></i><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#a8d5ec','Kody Records','B-Sides','#f28b9d','#d96a80')}</svg></i></span></button>
+${radio()}<section class="flip" id="flip" data-side="${side}"><div class="wrap"><button class="rec" data-flip aria-label="Flip the record"><span><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#fff','Kody Records','A-Sides','#f28b9d','#d96a80')}</svg></i><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#a8d5ec','Kody Records','B-Sides','#f28b9d','#d96a80')}</svg></i></span></button>
 <div class="sides"><div class="side" data-s="a" ${side=='a'?'':'inert'}><h2>A-Sides</h2>${got.posts.length?`<ul class="rows">${got.posts.slice(0,4).map(p=>`<li><a href="#post-${esc(p.id)}">${sleeveMini(p)}<strong>${esc(p.title)}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:`<p style="margin-top:14px">${note()||'The first A-Side isn’t out yet. It’s still warming up.'}</p>`}<a class="more" href="#a-sides">All A-Sides</a><div class="acts"><button class="btn line" data-flip>Flip to B-Sides</button></div></div>
 <div class="side" data-s="b" ${side=='b'?'':'inert'}><h2>B-Sides</h2>${d.length?`<ul class="rows">${d.slice(0,4).map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<strong>${esc(p.title||bare(p).slice(0,60)||day(p.date))}${!p.title&&bare(p).length>60?'…':''}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:`<p style="margin-top:14px">${note()||'Nothing on the flip side yet, just crackle.'}</p>`}<a class="more" href="#b-sides">All B-Sides</a><div class="acts"><button class="btn line" data-flip>Flip to A-Sides</button></div></div></div></div></section>
 <section class="contact" id="contact-s"><div class="wrap"><div><h2>Contact</h2><p><a class="addr" href="mailto:me@kody.lu">me@kody.lu</a></p></div><a class="lp0" href="mailto:me@kody.lu" aria-label="Email me@kody.lu"><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#f9b4c0','me@kody.lu','Say hello')}</svg></a><button class="btn" data-copy>Copy email</button></div></section>`},
@@ -495,14 +568,14 @@ ${l.length?'':none(edit?'Nothing pressed yet. Make a record for a trip, a night 
 <ul class="shelf">${edit?addSleeve('record','New record'):''}${l.map(x=>{const n=photosOf(x).length;return`<li><a href="#rec-${esc(x.id)}">${sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}<h3 class="zh">${esc(x.title)}</h3><span class="meta">${n} photo${n==1?'':'s'}${x.date?', '+day(x.date):''}</span></a></li>`}).join('')}</ul></div></section>`},
 record(id){const x=findRecord(id),a=x&&albums.find(b=>b.id==x.album);if(!a){shown=[];return`<section class="page"><div class="wrap">${none('That record isn’t here. Someone must have borrowed it.')}<a class="btn" href="#home">Back to the albums</a></div></section>`}
 shown=photosOf(x);const caps=shown.map((p,i)=>[p,i]).filter(([p])=>p.cap);
-return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}<div><p class="cat">${a.kd}, ${a.name}</p><h1 class="zh">${esc(x.title)}</h1><p class="meta">${[esc(placeOf(x)?.name||''),esc(trackName(a,x.track)||''),day(x.date)].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}
+return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}<div><p class="cat">${a.kd}, ${a.name}</p><h1 class="zh">${esc(x.title)}</h1><p class="meta">${[esc(placeOf(x)?.name||''),esc(trackName(a,x.track)||''),day(x.date)].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}${songButton(x)}
 ${caps.length?`<ol class="tracks">${caps.slice(0,12).map(([p,i])=>`<li><button data-view="${i}"><i>${i+1}</i>${esc(p.cap)}</button></li>`).join('')}</ol>`:''}
 <div class="acts"><a class="btn" href="#${a.id}">Back to the album</a>${edit&&!x.loose?`<button class="btn line" data-write="record" data-id="${esc(x.id)}">Edit</button><button class="btn line" data-del="record" data-id="${esc(x.id)}">Delete</button>`:''}</div></div></div></section>
 <section class="shots"><div class="wrap"><div class="bar"><h2>Photos</h2>${edit&&!x.loose?'<button class="btn" data-add>Add photos</button>':''}</div>
 ${shown.length?`<div class="grid">${shown.map(thumb).join('')}</div>`:none(edit?'A very quiet record. Give it some photos.':'A very quiet record. No photos yet.')}</div></section>`},
 blog(){return`<section class="top" style="background:#a8d5ec"><div class="wrap"><h1>A-Sides</h1></div></section><section class="page"><div class="wrap">${got.posts.length?'':none('The first A-Side isn’t out yet. It’s still warming up.')}<ul class="shelf">${edit?addSleeve('blog','New A-Side'):''}${got.posts.map(p=>`<li><a href="#post-${esc(p.id)}">${sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))}<h3 class="zh">${esc(p.title)}</h3><span class="meta">${day(p.date)}</span></a></li>`).join('')}</ul></div></section>`},
 post(id){const p=got.posts.find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That A-Side isn’t here. Very limited edition.')}<a class="btn" href="#a-sides">Back to A-Sides</a></div></section>`;
-return`<section class="open" style="--c:#a8d5ec;--t:#26140c"><div class="wrap on">${sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))}<div><p class="cat">A-Side</p><h1 class="zh">${esc(p.title)}</h1><p class="meta">${day(p.date)}</p><div class="acts"><a class="btn" href="#a-sides">Back to A-Sides</a>${edit?`<button class="btn line" data-write="blog" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="blog" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section><section class="page"><article>${written(p)}</article></section>`},
+return`<section class="open" style="--c:#a8d5ec;--t:#26140c"><div class="wrap on">${sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))}<div><p class="cat">A-Side</p><h1 class="zh">${esc(p.title)}</h1><p class="meta">${day(p.date)}</p>${songButton(p)}<div class="acts"><a class="btn" href="#a-sides">Back to A-Sides</a>${edit?`<button class="btn line" data-write="blog" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="blog" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section><section class="page"><article>${written(p)}</article></section>`},
 diary(){const d=diary();return`<section class="top" style="background:#eab07a"><div class="wrap"><h1>B-Sides</h1></div></section><section class="page"><div class="wrap">${d.length?'':none(edit?'One line, and a photo if you have one. Each becomes its own record.':'Nothing on the flip side yet, just crackle.')}<ul class="shelf">${edit?addFlexi:''}${d.map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<h3 class="zh">${esc(p.title||bare(p).slice(0,90)+(bare(p).length>90?'…':'')||day(p.date))}</h3><span class="meta">${day(p.date)}${p.priv?', only me':''}</span></a></li>`).join('')}</ul></div></section>`},
 day(id){const p=diary().find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That B-Side isn’t here. Probably down the back of the crate.')}<a class="btn" href="#b-sides">Back to B-Sides</a></div></section>`;
 const long=p.title||bare(p).length>280,line=p.title||(long?'':bare(p)),more=long?written(p):written({...p,body:pics(p).map(x=>`[photo ${x.n}]`).join('')});
@@ -540,8 +613,9 @@ function render(){
   const same=html===drawn;if(!same){main.innerHTML=drawn=html;if($('road'))eye.observe($('road'))}
   document.querySelectorAll('#menu-l a').forEach(n=>[h,h.startsWith('post-')?'a-sides':h.startsWith('day-')?'b-sides':h.startsWith('rec-')?findRecord(h.slice(4))?.album:h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
   if(!same)place();
+  {const m=[...document.querySelectorAll('#menu-l a')].find(n=>where(n)=='radio');if(m)m.parentNode.hidden=state=='ok'&&!stations().length&&!edit}
   if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old&&or.bottom>40){scrollTo(0,0);shrinkHome(old,or,oo)}
-  if(moved){if(h=='contact'||h=='about')$(h+'-s').scrollIntoView();else if(last)scrollTo(0,0);last=h}
+  if(moved){if(h=='contact'||h=='about'||(h=='radio'&&$('radio-s')))$(h+'-s').scrollIntoView();else if(last)scrollTo(0,0);last=h}
   settle(h);
 }
 addEventListener('hashchange',render);
@@ -571,8 +645,8 @@ let sx=null,sy=0; // on an album page, swipe its sleeve to change album
 main.addEventListener('touchstart',e=>{sx=e.target.closest('.open')?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
 main.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],d=t.clientX-sx,a=album();if(a&&Math.abs(d)>60&&Math.abs(d)>2*Math.abs(t.clientY-sy))go(near(a,d<0?1:-1).id);sx=null},{passive:true});
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(!n)return;const a=album();if(a)go(near(a,n).id);else if($('belt')){e.preventDefault();slide(cur+n)}});
-addEventListener('resize',()=>{place();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
-$('menu-l').innerHTML=links([['home','Home','#f28b9d',''],['about','About','#fff0c4',''],...albums.map(a=>[a.id,a.name,a.id=='planet-nasa'?a.l:a.c,a.kd]),['a-sides','A-Sides','#a8d5ec',''],['b-sides','B-Sides','#f6cf9c',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join(''));
+addEventListener('resize',()=>{place();room();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
+$('menu-l').innerHTML=links([['home','Home','#f28b9d',''],['about','About','#fff0c4',''],...albums.map(a=>[a.id,a.name,a.id=='planet-nasa'?a.l:a.c,a.kd]),['a-sides','A-Sides','#a8d5ec',''],['b-sides','B-Sides','#f6cf9c',''],['radio','Car radio','#ffe3a6',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join(''));
 $('menu-b').onclick=()=>$('menu').showModal();
 $('menu').addEventListener('click',e=>{const a=e.target.closest('#menu-l a');if(!a)return;$('menu').close();if(where(a)==where())last='-',render()});
 
@@ -590,6 +664,39 @@ $('t-rows').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing&&e.target.tagName=='
 $('t-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('t-save').disabled=true;
   try{await db.doc('tracklists/'+tl.al).set({tracks:tl.rows.map(t=>({id:t.id,name:t.name.trim()})).filter(t=>t.name),about:$('t-about').value.trim(),txt:$('t-txt').value.trim(),en:$('t-en').value.trim()});$('tl').close()}catch(x){$('t-err').textContent=why(x)}
   busy=false;$('t-save').disabled=false};
+// Find a song by name, or by the link Apple Music gives when it is shared.
+let songs=null;
+function finder(el,done){let mine=0,t=0;el.innerHTML='<input type="search" autocomplete="off" maxlength="600" aria-label="Find a song" placeholder="Song name, or its Apple Music link"><div class="hits"></div><p class="meta" role="status" style="margin-top:6px"></p>';
+  const[q,hits,say]=el.children,tell=x=>{say.textContent=x};let found=[];
+  const run=async()=>{const v=q.value.trim(),my=++mine,link=/https?:/.test(v),u=link&&songPath(v);hits.innerHTML='';tell('');if(v.length<2)return;
+    if(link&&!u)return tell('That link isn’t for one song. In Apple Music, hold the song, choose Share Song, then Copy.');
+    tell('Looking…');let l=null;try{l=await songs(u||v)}catch{}if(my!=mine)return;
+    if(u){const f=l?.[0];return done({u,t:f?.t||decodeURIComponent(u.split('/')[2].replace(/%(?![0-9a-f]{2})/gi,'')).replace(/^-$/,'').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase()),a:f?.a||'',w:''})}
+    found=l||[];tell(l?l.length?'':'Nothing found. Try adding the artist, or paste the song’s Apple Music link.':'Search isn’t answering just now. Paste the song’s Apple Music link instead.');
+    hits.innerHTML=found.map((x,i)=>`<button type="button" data-i="${i}"><strong>${esc(x.t)}</strong>${esc([x.a,x.al].filter(Boolean).join(', '))}</button>`).join('')};
+  q.oninput=()=>{clearTimeout(t);mine++;t=setTimeout(run,/https?:/.test(q.value)?0:450)};
+  q.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();hits.firstElementChild?hits.firstElementChild.click():run()}};
+  hits.onclick=e=>{const b=e.target.closest('button');if(b){const{t,a,u}=found[b.dataset.i];done({u,t,a,w:''})}}}
+const songInputs=(s,id,line)=>`<input id="${id}" data-f="t" maxlength="120" aria-label="Song title" placeholder="Song title" value="${esc(s.t)}"><input data-f="a" maxlength="120" aria-label="Artist" placeholder="Artist" value="${esc(s.a)}"><input data-f="w" maxlength="160" aria-label="Your line about it" placeholder="${line}" value="${esc(s.w)}">`;
+const clean=s=>({u:s.u,t:s.t.trim()||'Untitled',a:s.a.trim(),w:s.w.trim()});
+function songField(){const el=$('w-song'),s=editing.song;if(!s)return finder(el,x=>{editing.song=x;songField();el.querySelector('[data-f=w]').focus()});
+  el.innerHTML=`<div class="s-row one">${songInputs(s,'w-st','Your line, like: Played on the drive there')}<button type="button">Remove</button></div>`;
+  el.firstChild.oninput=e=>{s[e.target.dataset.f]=e.target.value};el.querySelector('button').onclick=()=>{editing.song=null;songField();el.querySelector('input').focus()}}
+let rd=null;
+const moves=(i,n,what)=>`<button type="button" data-mv="-1" aria-label="Move ${what} up" ${i?'':'disabled'}>${chev(-1)}</button><button type="button" data-mv="1" aria-label="Move ${what} down" ${i<n-1?'':'disabled'}>${chev(1)}</button><button type="button" data-mv="0" aria-label="Remove ${what}">${cross}</button>`;
+function radioRows(){$('r-rows').innerHTML=rd.map((s,i)=>`<fieldset class="sg" data-i="${i}"><div class="t-row"><input id="r-${i}" data-f="name" maxlength="40" aria-label="Station ${i+1}" placeholder="Station name" value="${esc(s.name)}">${moves(i,rd.length,'station')}</div>${s.songs.map((x,k)=>`<div class="s-row" data-k="${k}">${songInputs(x,`r-${i}-${k}`,'Why you love it (optional)')}${moves(k,s.songs.length,'song')}</div>`).join('')}<div class="add"></div></fieldset>`).join('');
+  $('r-rows').querySelectorAll('.add').forEach((el,i)=>finder(el,x=>{rd[i].songs.push(x);radioRows();$(`r-${i}-${rd[i].songs.length-1}`).parentNode.querySelector('[data-f=w]').focus()}));$('r-new').hidden=rd.length>7}
+const spot=el=>{const f=el.closest('fieldset'),k=el.closest('.s-row')?.dataset.k,st=rd[f.dataset.i];return k===undefined?{list:rd,i:+f.dataset.i,x:st}:{list:st.songs,i:+k,x:st.songs[k]}};
+function openRadio(v){rd=structuredClone(v||ownRadio()||radio0);$('r-err').textContent='';radioRows();$('rd').showModal()}
+$('r-rows').addEventListener('input',e=>{const f=e.target.dataset.f;if(f)spot(e.target).x[f]=e.target.value});
+$('r-rows').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const{list,i}=spot(b),m=+b.dataset.mv,[x]=list.splice(i,1);if(m)list.splice(i+m,0,x);radioRows()});
+$('r-rows').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.f)e.preventDefault()});
+$('r-new').onclick=()=>{rd.push({name:'',songs:[]});radioRows();$('r-'+(rd.length-1)).focus()};
+$('r-form').onsubmit=async e=>{e.preventDefault();if(busy)return;
+  if(rd.some(s=>!s.name.trim()&&s.songs.length)){$('r-err').textContent='Every station needs a name.';return}
+  busy=true;$('r-save').disabled=true;
+  try{tune.s=0;tune.n={};await db.doc('tracklists/radio').set({stations:rd.map(s=>({name:s.name.trim(),songs:s.songs.map(clean)})).filter(s=>s.name)});$('rd').close()}catch(x){$('r-err').textContent=why(x)}
+  busy=false;$('r-save').disabled=false};
 let cr=null;
 function creditRows(){$('c-rows').innerHTML=cr.map(([a,b],i)=>`<div class="t-row cr"><input id="c-a${i}" data-i="${i}" data-k="0" maxlength="80" aria-label="Role ${i+1}" placeholder="Role" value="${esc(a)}"><input id="c-b${i}" data-i="${i}" data-k="1" maxlength="160" aria-label="Name ${i+1}" placeholder="Who did it" value="${esc(b)}"><button type="button" data-mv="-1" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}>${chev(-1)}</button><button type="button" data-mv="1" data-i="${i}" aria-label="Move down" ${i<cr.length-1?'':'disabled'}>${chev(1)}</button><button type="button" data-mv="0" data-i="${i}" aria-label="Remove credit">${cross}</button></div>`).join('')}
 function openCredits(v){const c=v||credits();cr=c.rows.map(x=>[...x]);$('c-end').value=c.end;$('c-err').textContent='';creditRows();$('cr').showModal()}
@@ -625,7 +732,7 @@ $('i-file').onchange=async()=>{const f=$('i-file').files[0];if(!f||busy)return;p
     for(const x of fresh.records)rows.push(await line(x.data.cover||own.get(x.id)[0]?.data.asset,x.data.title||'Untitled',alb(x.data.album),day(x.data.date),ph(own.get(x.id).length)));
     for(const[k,l]of rest){const t=got.records.find(q=>q.id==k);rows.push(await line(l[0].data.asset,(t?t.title:alb(l[0].data.album))+'',t?'More photos for this record':'Loose photos',ph(l.length)))}
     for(const[k,w]of[['posts','A-Side'],['diary','B-Side'],['private','B-Side, only me']])for(const x of fresh[k]){const p={...x.data,body:String(x.data.body??'')},q=pics(p);rows.push(await line(q[0]?.asset,p.title||bare(p).slice(0,90)||'B-Side',w,day(p.date),ph(q.length)))}
-    for(const x of fresh.tracklists)rows.push(await line('',x.id=='bio'?'Bio':x.id=='credits'?'Credits':alb(x.id)||x.id,'Your saved text'));
+    for(const x of fresh.tracklists)rows.push(await line('',x.id=='bio'?'Bio':x.id=='credits'?'Credits':x.id=='radio'?'Car radio':alb(x.id)||x.id,'Your saved text'));
     $('i-l').innerHTML=rows.join('');const was=old?` ${old==1?'One thing is':old+' things are'} already on the site, so ${old==1?'it stays':'they stay'} as ${old==1?'it is':'they are'}.`:'';
     $('i-say').textContent=rows.length?'This is what will be added.'+was:'There’s nothing new in this file.'+was;
     $('i-save').hidden=!rows.length;$('i-save').textContent='Add to the site'
@@ -674,6 +781,7 @@ function openWrite(kind,id,vals,al){
   if(kind=='record'){const a=albums.find(x=>x.id==editing.album);$('w-track').innerHTML=a.tracks.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');$('w-track').value=vals?.track??p?.track??track??a.tracks[0]?.id??'';if($('w-track').selectedIndex<0)$('w-track').insertAdjacentHTML('afterbegin','<option value="" selected>No track</option>');show('w-kl',a.tracks.length)}
   const b=kind=='diary';show('w-tl',!b||p?.title);$('w-body').maxLength=b&&(p?.body||'').length<=280?280:100000;$('w-files').multiple=!b;$('w-pt').textContent=b?'Photo (optional)':'Photos';show('w-pm',!b);
   show('w-ps',kind!='record'&&assets);editing.pics=vals?.pics||pics(p);editing.fresh=vals?.fresh||[];$('w-files').value='';photoRows();
+  show('w-sl',kind!='diary');editing.song=vals?vals.song||null:songOf(p?.song);songField();
   $('w-body').style.minHeight=kind=='blog'?'':'110px';
   $('w-title').value=vals?.title??p?.title??'';$('w-date').value=vals?.date??p?.date??today();$('w-body').value=vals?.body??p?.body??'';
   $('w-priv').value=vals?.priv??(p?.priv?'1':'');$('w-err').textContent='';$('write').showModal();
@@ -707,6 +815,12 @@ document.addEventListener('click',e=>{
   else if('credits' in d)openCredits();
   else if('flip' in d){side=side=='a'?'b':'a';$('flip').dataset.side=side;const was=b.closest('.side');$('flip').querySelectorAll('.side').forEach(x=>x.inert=x.dataset.s!=side);if(was)$('flip').querySelector(`[data-s=${side}] [data-flip]`).focus({preventScroll:true})}
   else if('spot' in d){const on=b.getAttribute('aria-pressed')!='true',ids=d.spot.split(' ');main.querySelectorAll('.pin.many').forEach(x=>x.setAttribute('aria-pressed',on&&x==b));main.querySelectorAll('.spots li').forEach(x=>x.hidden=on&&!ids.includes(x.dataset.id))}
+  else if('tune' in d)$('radio-s').scrollIntoView({behavior:calm()?'instant':'smooth',block:'center'});
+  else if('play' in d){const q=onAir();if(q)play(q.song,`${q.name}, ${mhz(q)}`,true)}
+  else if(d.skip)skipSong(+d.skip);
+  else if(d.st)station(+d.st);
+  else if('song' in d){const x=here()||got.posts.find(p=>is(p,where().slice(5))),s=songOf(x?.song);if(s)play(s,x.title)}
+  else if('radio' in d)openRadio();
   else if('road' in d){moving=!moving;$('road').classList.toggle('moving',moving);b.textContent=moving?'Park':'Drive'}
   else if(d.track){track=d.track=='all'||track===d.track?null:d.track;const y=scrollY;render();scrollTo(0,y)}
   else if('bio' in d){$('b-txt').value=bio();$('b-err').textContent='';$('bio').showModal()}
@@ -719,6 +833,12 @@ document.addEventListener('click',e=>{
   else if(d.del){const k=d.del,p=listOf(k).find(x=>x.id==d.id);if(!p)return;const l=k=='record'?photosOf(p):pics(p);
     ask(`Delete this ${words[k][0]}?`,async()=>{if(k=='record')for(const q of l){await db.doc('photos/'+q.id).delete();await drop(q)}await ref(k,p).delete();if(k!='record')for(const q of l)await drop(q);go(k=='record'?p.album:k=='blog'?'a-sides':'b-sides')},l.length?`${l.length} photo${l.length>1?'s':''} in it will be deleted too. This can’t be undone.`:undefined)}
 });
+// The knob: a tap is the next station, a turn either way goes through them.
+let grip=null;const angle=(e,b)=>{const r=b.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+main.addEventListener('pointerdown',e=>{const b=e.target.closest('#knob');if(b&&!b.disabled&&!e.button){grip={a:angle(e,b),sum:0,turned:false};b.setPointerCapture(e.pointerId)}});
+main.addEventListener('pointermove',e=>{if(!grip)return;const b=$('knob');if(!b)return;const a=angle(e,b);grip.sum+=(a-grip.a+540)%360-180;grip.a=a;if(Math.abs(grip.sum)>=36){const w=Math.sign(grip.sum);grip.sum=0;grip.turned=true;station(tune.s+w,w)}});
+for(const t of['pointerup','pointercancel'])main.addEventListener(t,()=>{if(grip){const was=grip.turned;grip=null;if(was){tune.held=true;setTimeout(()=>{tune.held=false},50)}}});
+main.addEventListener('click',e=>{if(e.target.closest('#knob')&&!tune.held)station(tune.s+1,1)});
 // NASA tilts her head, barks and gives her opinion.
 let mic=null,hush=0,says=0;
 function bark(){try{mic??=new AudioContext();mic.resume();const t=mic.currentTime+.02,out=mic.createGain(),f=mic.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(1250,t);f.frequency.exponentialRampToValueAtTime(520,t+.17);
@@ -755,7 +875,7 @@ $('p-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('p-
 $('v-del').onclick=()=>{const p=strip[at];ask('Delete this photo?',async()=>{await db.doc('photos/'+p.id).delete();$('view').close();await drop(p)})};
 $('view').addEventListener('close',()=>{const y=scrollY;render();scrollTo(0,y)}); // show changes made while a photo was open
 $('view').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();turn(n)}});
-for(const i of['write','add','ask','tl','cr','bio','pc','im'])$(i).addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+for(const i of['write','add','ask','tl','rd','cr','bio','pc','im'])$(i).addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 $('k-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{await asking();$('ask').close()}catch(x){$('k-err').textContent='That didn’t delete. Try again.'}busy=false};
 $('w-form').onsubmit=async e=>{
   e.preventDefault();if(busy)return;const{kind,id,was}=editing;
@@ -764,6 +884,7 @@ $('w-form').onsubmit=async e=>{
   const p={title:$('w-title').value.trim(),date:$('w-date').value,body:$('w-body').value.trim(),at:was?.at||Date.now()};
   if(kind=='record'){p.album=editing.album;p.track=$('w-track').value;if(p.album=='somewhere-else'){const name=$('w-place').value.trim(),q=editing.place;if(!name!=!q){$('w-err').textContent=q?'Give the place on the map a name.':'Choose the city from the list, or tap the map to place it.';return}if(q)p.place={name,lat:q.lat,lng:q.lng}}if(was?.cover)p.cover=was.cover}
   else if(editing.pics.length)p.photos=editing.pics.map(x=>({...x,cap:x.cap.trim()}));
+  if(editing.song&&kind!='diary')p.song=clean(editing.song);
   if((!p.body&&!p.photos&&kind!='record')||(kind!='diary'&&!p.title)||!p.date){const it=words[kind][0];$('w-err').textContent=!p.date?'Pick a date first.':kind!='diary'&&!p.title?`Every ${it} needs a ${kind=='record'?'name':'title'}.`:'It’s silent. Write something or add a photo.';return}
   busy=true;$('w-save').disabled=true;
   try{const key={id:id||'k'+Date.now().toString(36),priv};await ref(kind,key).set(p);if(was&&kind=='diary'&&!!was.priv!=priv)await ref(kind,was).delete();const kept=new Set(editing.pics.map(x=>x.asset)),gone=kind=='record'?[]:pics(was).filter(x=>!kept.has(x.asset));editing.fresh=[];$('write').close();gone.forEach(drop);$('w-form').reset();go({blog:'post-',record:'rec-',diary:'day-'}[kind]+key.id)}
@@ -789,7 +910,7 @@ $('a-form').onsubmit=async e=>{
 
 /* keep an unfinished draft when the page updates */
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>$('write').open?{kind:editing.kind,id:editing.id,v:{title:$('w-title').value,date:$('w-date').value,body:$('w-body').value,priv:$('w-priv').value,track:$('w-track').value,pics:editing.pics,fresh:editing.fresh,place:editing.place,placeName:$('w-place').value},al:editing.album}:$('tl').open?{kind:'tl',al:tl.al,v:{rows:tl.rows,about:$('t-about').value,txt:$('t-txt').value,en:$('t-en').value}}:$('cr').open?{kind:'cr',v:{rows:cr,end:$('c-end').value}}:$('bio').open?{kind:'bio',v:$('b-txt').value}:{});
+hot?.snapshot?.(()=>$('write').open?{kind:editing.kind,id:editing.id,v:{title:$('w-title').value,date:$('w-date').value,body:$('w-body').value,priv:$('w-priv').value,track:$('w-track').value,pics:editing.pics,fresh:editing.fresh,place:editing.place,song:editing.song,placeName:$('w-place').value},al:editing.album}:$('tl').open?{kind:'tl',al:tl.al,v:{rows:tl.rows,about:$('t-about').value,txt:$('t-txt').value,en:$('t-en').value}}:$('rd').open?{kind:'rd',v:rd}:$('cr').open?{kind:'cr',v:{rows:cr,end:$('c-end').value}}:$('bio').open?{kind:'bio',v:$('b-txt').value}:{});
 let resume=null;const back=d=>{resume=d?.kind?d:null};
 hot?.ready?hot.ready(back):back(hot?.data);
 
@@ -807,13 +928,13 @@ render();intro();
   const slow=setTimeout(()=>{if(state=='wait'){state='slow';render()}},10000);
   const[d,u]=await Promise.all([use('db'),use('user')]);
   if(!d){clearTimeout(slow);state='off';render();return}
-  db=d;edit=!!(await u?.canEdit?.());uid=await u?.id?.()??null;if(edit){assets=await use('assets');/* the deployed site has /admin instead */if(window.claude.desk)document.body.insertAdjacentHTML('afterbegin','<div class="ed" role="region" aria-label="Editing"><div class="wrap"><strong>Editing</strong><a href="#studio">Studio</a><button class="btn" data-desk="done">Done</button></div></div>');else $('menu-l').insertAdjacentHTML('beforeend','<li><a href="#studio" style="--h:#a8d5ec">Studio<span>Only you</span></a></li>')}
+  db=d;edit=!!(await u?.canEdit?.());uid=await u?.id?.()??null;if(edit){assets=await use('assets');songs=await use('songs');/* the deployed site has /admin instead */if(window.claude.desk)document.body.insertAdjacentHTML('afterbegin','<div class="ed" role="region" aria-label="Editing"><div class="wrap"><strong>Editing</strong><a href="#studio">Studio</a><button class="btn" data-desk="done">Done</button></div></div>');else $('menu-l').insertAdjacentHTML('beforeend','<li><a href="#studio" style="--h:#a8d5ec">Studio<span>Only you</span></a></li>')}
   const need=new Set(['lists','records','posts','photos','pub',...(edit&&uid?['priv']:[])]);
   const sub=(k,q)=>q.onSnapshot(s=>{got[k]=s.docs.map(x=>({...x.data(),id:x.id,...(k=='priv'?{priv:true}:{})})).map(p=>({...p,body:String(p.body??''),date:String(p.date??'')})).sort(byDate);
     if(k=='lists')for(const a of albums){const x=got.lists.find(l=>l.id==a.id);Object.assign(a,a.first,x&&Array.isArray(x.tracks)?{tracks:x.tracks.map(t=>({id:String(t.id),name:String(t.name)})),about:x.about||'',txt:x.txt||'',en:x.en||''}:{})}
     if(!s.metadata.fromCache){need.delete(k);if(!need.size){clearTimeout(slow);state='ok'}}
     if(!$('view').open||k=='photos'){render()}
-    if(resume&&!need.size){const r=resume;resume=null;if(edit)r.kind=='tl'?openTracks(r.al,false,r.v):r.kind=='cr'?openCredits(r.v):r.kind=='bio'?($('b-txt').value=r.v,$('bio').showModal()):openWrite(r.kind,r.id,r.v,r.al)}},()=>{clearTimeout(slow);state='slow';render()});
+    if(resume&&!need.size){const r=resume;resume=null;if(edit)r.kind=='tl'?openTracks(r.al,false,r.v):r.kind=='rd'?openRadio(r.v):r.kind=='cr'?openCredits(r.v):r.kind=='bio'?($('b-txt').value=r.v,$('bio').showModal()):openWrite(r.kind,r.id,r.v,r.al)}},()=>{clearTimeout(slow);state='slow';render()});
   sub('lists',db.collection('tracklists'));sub('records',db.collection('records'));sub('posts',db.collection('posts'));sub('photos',db.collection('photos'));sub('pub',db.collection('diary'));if(edit&&uid)sub('priv',db.collection('data/users/'+uid));
   render();
 })();
