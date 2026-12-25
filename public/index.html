@@ -212,7 +212,7 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
 .hits{display:grid}.hits button{min-height:44px;border:2px solid var(--ink);border-top:0;background:#fff;text-align:left;padding:6px 12px;cursor:pointer;line-height:1.35}.hits button:hover{background:#f9b4c0}.hits strong{display:block}
 fieldset.sg{border:0;margin:0;padding:0}fieldset.sg legend{font-weight:700;padding:0;margin-bottom:6px}#r-rows fieldset{border-top:3px solid var(--ink);padding-top:16px;margin-bottom:26px}#r-rows .s-row{padding-left:14px;border-left:4px solid #f9b4c0}
 /* NASA on Tour: a gig poster, with the dates on the planet she drives over */
-.tour{position:relative;overflow:hidden;background:#2f6d96;color:#fff;text-align:center;padding:clamp(22px,3vw,40px) var(--g) 0}.band .wide{display:none}.band+.shots{padding-top:clamp(12px,2vw,20px)}
+.tour{position:relative;overflow:hidden;background:#2f6d96;color:#fff;text-align:center;padding:clamp(22px,3vw,40px) var(--g) 0}.band .wide{display:none}.band:has(+.fans){--hill:#f9b4c0}
 .bill p{font-weight:700}.bill h1,.bill h2{margin:clamp(14px,1.6vw,22px) auto;fill:#f9b4c0}.bill .l1{display:none}.bill .last{font-size:19px;overflow-wrap:anywhere}.tour :focus-visible{outline-color:#fff}
 .bill .btn{margin-top:14px;background:#fff;color:var(--ink);border-color:#fff}
 .road.bus{background:none;z-index:1;width:min(100%,560px);margin:clamp(20px,3vw,36px) auto 0}.road.bus>svg{overflow:visible;height:auto}
@@ -234,7 +234,8 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 @media(min-width:900px){.bill .l2{display:none}.bill .l1{display:block}.bill h1{max-width:1000px}.stop{grid-template-columns:92px minmax(0,1fr) 148px;gap:24px;padding:24px 0}.stop time b{font-size:62px}.stop time{font-size:18px}.stop h3{font-size:27px}.stop p{font-size:17px}span.shot{font-size:17px}
 .tabs{display:none}#dates{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 clamp(40px,6vw,88px);align-items:start}#dates>.acts,#dates>.off,#dates>.turn{grid-column:1/-1}#dates[data-v] .legs,#dates[data-v] .cal{display:block}.cal{position:sticky;top:24px}.ed~main .cal{top:80px}
 .band .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:end;text-align:left}.band .bill{padding-bottom:36px}.band .l1{display:none}.band .l2{display:block}.band .bill h2{max-width:380px;margin-inline:0}}
-.dates .turn{margin-top:36px}
+.dates .turn{margin-top:36px}.shots .turn{margin-top:clamp(36px,4vw,56px)}
+@media(max-width:899px){.band .l1{display:block}.band .l2,.band .bill p:first-child{display:none}.band .bill h2{margin:0 auto 10px;max-width:460px}.band .road.bus{width:min(78%,340px);margin-top:18px}.band .hill{height:48px;margin-top:-7px}}
 /* fan mail and treats: NASA at the counter, and letters as postcards */
 .fans{display:grid;grid-template-columns:minmax(0,1fr)}.fans>*{min-width:0}
 .feed{display:flex;flex-direction:column;background:#f9b4c0;overflow:hidden;text-align:center}
@@ -742,10 +743,10 @@ ${fans()}
 <section class="contact" id="contact-s"><div class="wrap"><div><h2>Contact</h2><p><a class="addr" href="mailto:me@kody.lu">me@kody.lu</a></p></div><a class="lp0" href="mailto:me@kody.lu" aria-label="Email me@kody.lu"><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#f9b4c0','me@kody.lu','Say hello')}</svg></a><button class="btn" data-copy>Copy email</button></div></section>`},
 album(a){if(track!==null&&!trackName(a,track))track=null;const all=recordsOf(a.id).sort(byDate),l=track===null?all:all.filter(x=>String(x.track)===track);
 return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${lp(a)}<div><p class="cat">${a.kd}</p><h1>${a.name}</h1><p class="big">${esc(a.about)}</p><p>${esc(a.txt)}</p><p class="en">${esc(a.en)}</p>
-<ol class="tracks${edit?' mine':''}">${a.tracks.map((t,i)=>`<li><button data-track="${esc(t.id)}" aria-pressed="${track===t.id}"><i>${i<Math.ceil(a.tracks.length/2)?'A'+(i+1):'B'+(i+1-Math.ceil(a.tracks.length/2))}</i>${esc(t.name)}<span>${all.filter(x=>String(x.track)===t.id).length||''}</span></button></li>`).join('')}${edit?'<li><button data-tl="new"><i>+</i>Add a track</button></li>':''}</ol>${edit?'<div class="acts"><button class="btn line" data-tl="">Edit tracks and text</button></div>':''}</div></div><div class="wrap turn" style="display:flex"><a href="#${near(a,-1).id}">${arrow(-1)}${near(a,-1).name}</a><a href="#${near(a,1).id}">${near(a,1).name}${arrow(1)}</a></div></section>
-${a.id=='somewhere-else'?world(all):a.id=='planet-nasa'?tourBand():''}<section class="shots"><div class="wrap"><div class="bar"><h2>${track===null?'Records':esc(trackName(a,track))}</h2>${track===null?'':'<button class="btn line" data-track="all">Show all</button>'}</div>
+<ol class="tracks${edit?' mine':''}">${a.tracks.map((t,i)=>`<li><button data-track="${esc(t.id)}" aria-pressed="${track===t.id}"><i>${i<Math.ceil(a.tracks.length/2)?'A'+(i+1):'B'+(i+1-Math.ceil(a.tracks.length/2))}</i>${esc(t.name)}<span>${all.filter(x=>String(x.track)===t.id).length||''}</span></button></li>`).join('')}${edit?'<li><button data-tl="new"><i>+</i>Add a track</button></li>':''}</ol>${edit?'<div class="acts"><button class="btn line" data-tl="">Edit tracks and text</button></div>':''}</div></div></section>
+<section class="shots"><div class="wrap"><div class="bar"><h2>${track===null?'Records':esc(trackName(a,track))}</h2>${track===null?'':'<button class="btn line" data-track="all">Show all</button>'}</div>
 ${l.length?'':none(edit?'Nothing pressed yet. Make a record for a trip, a night or a good week, then fill it with photos.':'Nothing pressed yet. NASA says it’s coming along.')}
-<ul class="shelf">${edit?addSleeve('record','New record'):''}${l.map(x=>{const n=photosOf(x).length;return`<li><a href="#rec-${esc(x.id)}">${sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}<h3 class="zh">${esc(x.title)}</h3><span class="meta">${n} photo${n==1?'':'s'}${x.date?', '+day(x.date):''}</span></a></li>`}).join('')}</ul></div></section>${a.id=='planet-nasa'&&mail?`<section class="fans">${counter('<button class="btn line" data-mail="nasa">Write to NASA</button>')}</section>`:''}`},
+<ul class="shelf">${edit?addSleeve('record','New record'):''}${l.map(x=>{const n=photosOf(x).length;return`<li><a href="#rec-${esc(x.id)}">${sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}<h3 class="zh">${esc(x.title)}</h3><span class="meta">${n} photo${n==1?'':'s'}${x.date?', '+day(x.date):''}</span></a></li>`}).join('')}</ul><nav class="turn" aria-label="More albums"><a href="#${near(a,-1).id}">${arrow(-1)}${near(a,-1).name}</a><a href="#${near(a,1).id}">${near(a,1).name}${arrow(1)}</a></nav></div></section>${a.id=='somewhere-else'?world(all):a.id=='planet-nasa'?tourBand():''}${a.id=='planet-nasa'&&mail?`<section class="fans">${counter('<button class="btn line" data-mail="nasa">Write to NASA</button>')}</section>`:''}`},
 record(id){const x=findRecord(id),a=x&&albums.find(b=>b.id==x.album);if(!a){shown=[];return`<section class="page"><div class="wrap">${none('That record isn’t here. Someone must have borrowed it.')}<a class="btn" data-up href="#home">Back to the albums</a></div></section>`}
 shown=photosOf(x);const caps=shown.map((p,i)=>[p,i]).filter(([p])=>p.cap);
 return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${x.loose?sleeved(x.id,coverSm(x),a.l,''):jacket(x,coverSm(x),a.l,esc((x.date||'').slice(0,4)),a.kd,shown.length,a.en)}<div><p class="cat">${a.kd}, ${a.name}${nth()}</p><h1 class="zh">${esc(x.title)}</h1><p class="meta">${[esc(placeOf(x)?.name||''),esc(trackName(a,x.track)||''),day(x.date)].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}${songButton(x)}
@@ -852,7 +853,7 @@ function grow(f,crate,x,top){const l=main.querySelector('.open .lp,.open .flexi'
   l.querySelectorAll('img').forEach(i=>{i.loading='eager';i.decoding='sync'});
   const k=f.r.width/n.width;l.style.transformOrigin='0 0';l.animate([{transform:`translate(${f.r.left-n.left}px,${f.r.top-n.top}px) scale(${k})`},{transform:'none'}],{duration:ms,easing:ease}).finished.then(()=>{l.classList.remove('fly');l.style.transformOrigin=''},()=>{});
   if(l.matches('.lp'))slip(l,f.out,17,ms);
-  fade([...sec.querySelectorAll('.wrap>div:not(.lp,.fx)'),...sec.querySelectorAll('.turn')],380,110,14);fade([...main.children].filter(q=>q!=sec),380,160)}
+  fade([...sec.querySelectorAll('.wrap>div:not(.lp,.fx)')],380,110,14);fade([...main.children].filter(q=>q!=sec),380,160)}
 function shrinkHome(l,r,o){const t=$('belt')?.children[cur]?.firstElementChild;if(!t)return;const n=t.getBoundingClientRect(),end=out(t);if(n.bottom<40||n.top>innerHeight)return;
   l.classList.add('fly','home');Object.assign(l.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});main.append(l);t.style.visibility='hidden';
   slip(l,o,end,480);l.querySelector('.disc').style.transform=`translateX(${end}%)`;
@@ -885,7 +886,7 @@ addEventListener('hashchange',render);
 if(own){
   history.scrollRestoration='manual';addEventListener('popstate',()=>{leaving=0;if($('view').open&&!history.state?.photo)$('view').close();render()});
   if(web)document.querySelectorAll('header a[href^="#"],footer a[href^="#"]').forEach(a=>a.href=url(where(a)));
-  document.addEventListener('click',e=>{const a=e.target.closest(web?'a[href^="/"]':'a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if('up' in a.dataset)up(where(a));else if(where(a)!=where())visit(a.href,!!a.closest('.along,.open .turn'))});
+  document.addEventListener('click',e=>{const a=e.target.closest(web?'a[href^="/"]':'a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if('up' in a.dataset)up(where(a));else if(where(a)!=where())visit(a.href,!!a.closest('.along,.shots .turn'))});
 }
 
 /* ---------- swiping between records ---------- */
@@ -1099,6 +1100,9 @@ $('write').addEventListener('close',()=>{editing.fresh.splice(0).forEach(drop)})
 let strip=[];
 function caption(){const p=strip[at];if(!p)return;$('v-cap').textContent=[strip.length>1?`${at+1} of ${strip.length}`:'',p.cap,day(p.date)].filter(Boolean).join(', ');const r=here();$('v-ed').hidden=$('v-del').hidden=!edit||!r;$('v-cov').hidden=!edit||!r||r.loose||coverOf(r)==p.asset;$('v-prev').hidden=$('v-next').hidden=strip.length<2;$('v-prev').setAttribute('aria-disabled',!at);$('v-next').setAttribute('aria-disabled',at==strip.length-1)}
 function openPhoto(i){strip=[...shown];if(!strip[i])return;at=i;$('v-belt').innerHTML=strip.map((p,k)=>`<div${/^[\w-]+$/.test(p.sm||'')?` style="background:url(/_blob/${p.sm}) center/contain no-repeat"`:''}><img ${Math.abs(k-i)>1?'loading="lazy"':''} alt="${esc(p.cap||'')}" src="/_blob/${esc(p.asset)}"></div>`).join('');caption();if(own)history.pushState({...history.state,photo:1},'');$('view').showModal();$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:'instant'})}
+// A chosen track shows its records right below the list. If they start under the edge of the screen, move up just enough, but keep the track in view.
+function reveal(){const t=main.querySelector('.tracks [aria-pressed=true]'),q=main.querySelector('.shots .shelf .lp')||main.querySelector('.shots p');if(!t||!q)return;
+  const by=Math.min(q.getBoundingClientRect().bottom+24-innerHeight,t.getBoundingClientRect().top-12);if(by>0)scrollBy({top:by,behavior:calm()?'instant':'smooth'})}
 const turn=n=>{const i=Math.max(0,Math.min(strip.length-1,at+n));$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:calm()?'instant':'smooth'})};
 $('v-belt').addEventListener('scroll',()=>{const b=$('v-belt'),i=Math.round(b.scrollLeft/(b.clientWidth||1));if($('view').open&&i!=at&&strip[i]){at=i;caption()}},{passive:true});
 const ask=(t,run,more='This can’t be undone.')=>{asking=run;$('k-p').textContent=more;$('k-h').textContent=t;$('k-h').className='zh';$('k-err').textContent='';$('ask').showModal()};
@@ -1128,7 +1132,7 @@ document.addEventListener('click',e=>{
   else if('song' in d){const x=here()||got.posts.find(p=>is(p,where().slice(5))),s=songOf(x?.song);if(s)play(s,x.title)}
   else if('radio' in d)openRadio();
   else if('road' in d){moving=!moving;$('road').classList.toggle('moving',moving);b.textContent=moving?'Park':'Drive'}
-  else if(d.track){track=d.track=='all'||track===d.track?null:d.track;const y=scrollY;render();scrollTo(0,y)}
+  else if(d.track){track=d.track=='all'||track===d.track?null:d.track;const y=scrollY;render();scrollTo(0,y);if(track!==null)reveal()}
   else if('bio' in d){$('b-txt').value=bio();$('b-err').textContent='';$('bio').showModal()}
   else if(d.desk)window.claude.desk[d.desk](b);
   else if('import' in d){packClear();$('i-n').textContent='None chosen yet';$('im').showModal()}
