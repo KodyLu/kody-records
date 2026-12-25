@@ -28,6 +28,10 @@ A-Sides can have genres, such as "Slow songs". Pick them, or type a new one, whe
 
 Night pressing turns the whole site dark from 8 at night to 5 in the morning, by the visitor's own clock, together with the sky on the front page. The button at the foot of every page and in the menu turns it on or off, and the browser remembers that until it's pressed back. Photos and covers keep their colours. The dark colours are the `.night` block in `public/index.html`; `/new` and the sign-in page have their own, and `public/night.js` sets it for them.
 
+The sleeves throw their shadow away from the sun or moon on the front page: long and rosy to the right at sunrise, short by day, long and violet to the left at dusk, blue at night. Turning Night pressing on or off changes them with the sky. The four are at the top of the styles in `public/index.html`, as `--sx`, `--sy` and `--sc`.
+
+"Latest pressing" says how long ago the thing was added to the site, in the visitor's own days, such as "Pressed 2 days ago". The date Kody gave it is on its own page.
+
 Kody's signature, next to the portrait on the front page, is traced from the real one. It writes itself in one stroke the first time it is seen, and only what the pen has been over is drawn; for visitors who ask for less motion it is simply there. `strokes` in `public/index.html` holds where the pen was at even moments and how thick the ink is there, and `ink` draws it.
 
 NASA dresses up by herself, by the visitor's own date: a Santa hat all December, a red scarf from Chinese New Year's Eve to the Lantern Festival, and a party hat on her birthday, 3 April. The drawings are in `wear` in `public/index.html`, and the days in `occasion`. Chinese New Year comes from a list up to 2060, `newYears`, because the calendar built into browsers puts some years a day late.

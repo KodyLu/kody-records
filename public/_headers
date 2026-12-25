@@ -2,4 +2,4 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-9vl/gTiwPRLw+nABbhCtXQquVYBpuv0luhjVqQ+Kb4s=' 'sha256-ouRiE7BGDFOqd2et3mPmjOrb03ocnlgOWfWfeH7A/uo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src https://embed.music.apple.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-o3+bA46hsr/qeSd6eLi7Kfin0c4Q/J3BB0+ZSJhq57s=' 'sha256-P2zAvZh0QN/J+JaQvuny1dsdjybvqao3Sha6JOtC9uU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; frame-src https://embed.music.apple.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'

@@ -22,11 +22,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kody Records">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Hanken+Grotesk:wght@400;600;800&display=swap">
-<script>(()=>{/* before anything is drawn: is it night here? A choice made with the Night pressing button wins over the clock */let c='';try{c=localStorage.getItem('kody-records-night')||''}catch{}const h=new Date().getHours();if(c?c=='1':h<5||h>=20){document.documentElement.classList.add('night');addEventListener('DOMContentLoaded',()=>{const m=document.querySelector('meta[data-night]');if(m){m.dataset.day??=m.content;m.content=m.dataset.night}})}})()</script>
+<script>(()=>{/* before anything is drawn: is it night here, and where is the sun? A choice made with the Night pressing button wins over the clock */let c='';try{c=localStorage.getItem('kody-records-night')||''}catch{}const h=new Date().getHours(),l=h<5||h>=20;document.documentElement.dataset.sun=l||c=='1'?'night':h<8?'dawn':h<17?'day':'dusk';if(c?c=='1':l){document.documentElement.classList.add('night');addEventListener('DOMContentLoaded',()=>{const m=document.querySelector('meta[data-night]');if(m){m.dataset.day??=m.content;m.content=m.dataset.night}})}})()</script>
 <style>
 :root{color-scheme:light;--hd:#3a2015;--hdt:#ffffff;--ink:#26140c;--on:#fff;--dark:#26140c;--paper:#fff;--card:#fff;--field:#fff;--cream:#fff3d9;--pop:#f9b4c0;--err:#b3200a;--blue:#235a80;
 --sky:#a8d5ec;--honey:#f6cf9c;--caramel:#eab07a;--pink:#f9b4c0;--rose:#f28b9d;--choc:#5a3220;--cocoa:#3a2015;--sea:#2f6d96;--till:#5a3220;--g:max(5vw,16px);--d:"Bowlby One","PingFang SC","Microsoft YaHei","Noto Sans SC",Impact,sans-serif}
 /* Night pressing: the same page in the dark. Every colour a page is painted with is a name above, so only the names change here. Photos, covers and stickers keep theirs. */
+/* Sleeves throw their shadow away from the sun or moon in the front page’s sky: long at sunrise and dusk, short by day */
+:root{--sx:-4px;--sy:9px;--sc:#26140c33}[data-sun=dawn]{--sx:12px;--sy:7px;--sc:#7a2f4a40}[data-sun=dusk]{--sx:-12px;--sy:7px;--sc:#45206a4d}[data-sun=night]{--sx:6px;--sy:10px;--sc:#1c145047}.night{--sc:#04021599}
 .night{color-scheme:dark;--hd:#140b07;--ink:#fbeedf;--on:#26140c;--dark:#120906;--paper:#1f130e;--card:#2c1b13;--field:#1a0f0a;--cream:#1f130e;--pop:#6b3042;--err:#ff9f8e;--blue:#a8d5ec;
 --sky:#1b4159;--honey:#4a2e18;--caramel:#57351b;--pink:#552a38;--rose:#6a2f3f;--choc:#331c12;--cocoa:#27150d;--sea:#17394f;--till:#2f1a10}
 *{box-sizing:border-box;min-width:0}
@@ -91,7 +93,7 @@ main{flex:1;display:flex;flex-direction:column}
 .disc i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,#fff0 0 8%,#fff3 12%,#fff0 17% 50%,#fff3 60%,#fff0 66%),repeating-radial-gradient(#1b1716 0 2px,#322a27 3px 4px)}.me .disc{animation:spin 6s linear infinite paused}.moving+div .disc{animation-play-state:running}
 .signed{display:flex;align-items:center;margin-bottom:22px;--z:clamp(190px,20vw,250px)}.signed .disc{flex:none;width:var(--z);margin:0;z-index:1}
 /* Kody's own signature in silver marker on the sleeve */
-.signed>span{flex:0 1 var(--z);height:var(--z);margin-left:calc(var(--z)*-.26);padding:0 calc(var(--z)*.045) 0 calc(var(--z)*.285);background:#5a3220;box-shadow:6px 8px 0 #0000002e;display:grid;align-items:center}
+.signed>span{flex:0 1 var(--z);height:var(--z);margin-left:calc(var(--z)*-.26);padding:0 calc(var(--z)*.045) 0 calc(var(--z)*.285);background:#5a3220;box-shadow:var(--sx) var(--sy) 0 var(--sc);display:grid;align-items:center}
 .sig{width:100%;overflow:visible}
 .disc img{position:absolute;inset:13%;width:74%;height:74%;border-radius:50%}
 .road{margin:0;position:relative;background:#8cc6e4}.road svg{width:100%;height:100%}
@@ -117,7 +119,7 @@ main{flex:1;display:flex;flex-direction:column}
 .now{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @keyframes spin{to{transform:rotate(360deg)}}
 .lp{position:relative;margin-right:16%}
-.lp .cover{position:relative;box-shadow:6px 8px 0 #0000002e}
+.lp .cover{position:relative;box-shadow:var(--sx) var(--sy) 0 var(--sc)}
 .lp .disc{position:absolute;inset:3%;width:94%;transition:transform .45s;transform:translateX(17%)}
 .cat{font-weight:800}
 .en{margin-top:10px;font-weight:600}
@@ -127,7 +129,7 @@ main{flex:1;display:flex;flex-direction:column}
 .rec>span{display:block;position:relative;aspect-ratio:1;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.5,.1,.3,1)}.rec i{font-style:normal;position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.rec i+i,.flip[data-side=b] .rec>span{transform:rotateY(180deg)}.rec svg{display:block;width:100%}
 .sides{display:grid}.side{grid-area:1/1;min-width:0;transition:opacity .35s .3s}.side[inert]{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}.side .btn{border-color:currentColor}
 .latest{background:var(--dark);color:#fff;padding:clamp(28px,4vw,56px) var(--g)}.latest a{display:grid;grid-template-columns:clamp(110px,22vw,230px) minmax(0,1fr);gap:clamp(24px,7vw,110px);align-items:center;text-decoration:none}.latest .flexi{display:block;width:100%}
-.latest h2{font-size:clamp(17px,1.8vw,22px);color:#f9b4c0}.latest strong{display:block;font:400 clamp(24px,4vw,50px)/1.12 var(--d);margin:8px 0;overflow-wrap:anywhere}.latest a:hover strong{text-decoration:underline}
+.latest h2{font-size:clamp(17px,1.8vw,22px);color:#f9b4c0}.latest strong{display:block;font:400 clamp(24px,4vw,50px)/1.12 var(--d);margin:8px 0;overflow-wrap:anywhere}.latest span{display:block}.latest a:hover strong{text-decoration:underline}
 .world{background:var(--sea);color:#fff;padding:clamp(24px,4vw,52px) var(--g)}.world h2{font-size:26px;margin-bottom:14px}.map{position:relative;background:var(--sea)}.map>img{display:block;width:100%;height:auto}
 .pin{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;padding:7px;border:0;background:none;cursor:pointer;display:block;border-radius:50%}.pin i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#f28b9d 13% 48%,#26140c 50%);box-shadow:0 2px 5px #0007;font:800 12px "Hanken Grotesk",sans-serif;color:#26140c;transition:transform .2s}.pin.many i{background:radial-gradient(circle,#f9b4c0 0 56%,#26140c 58%)}.pin:hover i,.pin[aria-pressed=true] i{transform:scale(1.3)}
 .spots{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 10px}.spots a{display:block;padding:10px 16px;border:2px solid #fff;border-radius:22px;text-decoration:none;font-weight:700;overflow-wrap:anywhere}.spots a:hover{background:#fff;color:#26140c}.world :focus-visible{outline-color:#fff}
@@ -263,7 +265,7 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .hail{background:var(--pink);padding:clamp(28px,4vw,56px) var(--g) 0;overflow:hidden}.hail .wrap{display:grid;gap:22px;align-items:end}.hail h1{font-size:clamp(58px,17vw,132px);line-height:.95}.hail p{font-size:19px;margin-top:16px;max-width:22em;text-wrap:balance}.hail .acts{margin-top:22px}.hail svg{overflow:visible;max-width:480px;margin:0 auto}
 .wall{background:var(--cream);flex:1;padding:clamp(28px,4vw,56px) var(--g) clamp(44px,6vw,84px)}.wall .tabs{display:grid;max-width:460px;grid-template-columns:repeat(3,1fr)}.wall h2{font-size:26px;margin-bottom:18px}.letters+h2{margin-top:52px}
 .letters{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:24px clamp(18px,2.4vw,30px)}
-.letter{display:flex;flex-direction:column;min-height:214px;background:#fff;color:var(--ink);padding:18px 18px 16px 20px;box-shadow:6px 8px 0 #0000001f;text-align:left}.letter>div:first-child{flex:1}
+.letter{display:flex;flex-direction:column;min-height:214px;background:#fff;color:var(--ink);padding:18px 18px 16px 20px;box-shadow:var(--sx) var(--sy) 0 var(--sc);text-align:left}.letter>div:first-child{flex:1}
 .letter h3{font-size:21px;line-height:1.2;padding-top:4px}.letter .say{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;font-size:17px;line-height:1.55}
 .letter .by{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px;border-top:2px solid var(--ink);margin-top:18px;padding-top:10px;overflow-wrap:anywhere}.letter .acts{margin-top:14px}
 .frank{float:right;position:relative;width:116px;height:112px;margin:0 0 6px 12px}.frank>svg{position:absolute}.stamp{width:84px}.frank .stamp{right:0;top:0}.frank .mark{width:66px;left:0;top:46px;transform:rotate(-11deg)}
@@ -276,7 +278,7 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 /* one record: its sleeve turns over, NASA's note sticks to it, and the next one is at the foot of the page */
 .turnover{display:block;position:relative;width:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer;perspective:1300px;-webkit-tap-highlight-color:transparent}
 .turnover>span{display:block;position:relative;aspect-ratio:1;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.45,.05,.25,1)}
-.turnover .sleeve,.back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:6px 8px 0 #0000002e}.back{box-shadow:-6px 8px 0 #0000002e;transform:rotateY(180deg)}
+.turnover .sleeve,.back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:var(--sx) var(--sy) 0 var(--sc)}.back{box-shadow:calc(var(--sx)*-1) var(--sy) 0 var(--sc);transform:rotateY(180deg)}
 .over .turnover>span{transform:rotateY(180deg)}.over .disc{transform:none}
 .turnover .cue{position:absolute;right:10px;top:10px;width:44px;height:44px;aspect-ratio:auto;transition:none;transform:none;border-radius:50%;background:#fff;color:#26140c;display:grid;place-items:center;box-shadow:0 2px 6px #0004}.cue svg{width:24px}@media(hover:hover){.turnover:hover .cue{background:#f9b4c0}}
 .back{background:#fff3d9;color:#26140c;text-align:left;container-type:inline-size;line-height:1.35}.back>span{display:flex;flex-direction:column;height:100%;padding:6.5cqw;font-size:max(13.5px,4.3cqw)}
@@ -303,7 +305,6 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .under em{position:relative;white-space:nowrap;margin-top:-13px;padding:6px 11px;background:#fff;color:#26140c;font:400 15px/1.2 var(--d);text-align:center;box-shadow:0 2px 8px #0004;transform:rotate(-2deg) scale(.4);opacity:0;transition:transform .2s,opacity .12s}
 .open-s{cursor:pointer}.open-s .under{pointer-events:auto}.open-s .under svg{transform:none;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}.open-s .under em{transform:rotate(-2deg);opacity:1;transition:transform .35s .12s cubic-bezier(.3,1.5,.5,1),opacity .12s .12s}
 .open-s .skin{transform:translate(var(--px),var(--py)) rotate(-24deg) scale(.5)}.br{--px:-112%;--py:-136%}.tr{--px:-112%;--py:-22%}.bl{--px:112%;--py:-136%}
-.lp .inner.cover{box-shadow:none}
 .peek{position:absolute;bottom:14%;right:0;width:31%;transition:transform .3s cubic-bezier(.4,0,.6,1)}.peek svg{overflow:visible}.out .peek{transform:translateX(82%) rotate(3deg);transition:transform .6s .4s cubic-bezier(.3,1.5,.5,1)}
 /* genres on the A-Sides, and the months of B-Sides */
 .picks{display:flex;flex-wrap:wrap;gap:8px 10px}.picks :is(button,a){min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 18px;border:2px solid;border-color:currentColor;border-radius:99px;background:none;color:inherit;font-weight:700;line-height:1.25;text-align:left;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}.picks span{font-weight:400;font-variant-numeric:tabular-nums}
@@ -544,6 +545,9 @@ const months='January February March April May June July August September Octobe
 const day=s=>{const[y,m,d]=String(s||'').split('-');return d?`${+d} ${months[m-1]} ${y}`:''};
 // The date and time on the clock where Kody is, such as 2026-12-25T23:40.
 const clockNow=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+// How long ago something was put up, counted in the visitor's own days.
+const pressed=at=>{const a=new Date(at),b=new Date(),n=Math.max(0,Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5)),ago=(k,w)=>`Pressed ${k} ${w}${k>1?'s':''} ago`;
+  return n<1?'Pressed today':n<2?'Pressed yesterday':n<14?ago(n,'day'):n<60?ago(Math.floor(n/7),'week'):n<365?ago(Math.min(11,Math.round(n/30.4)),'month'):ago(Math.floor(n/365),'year')};
 const today=()=>clockNow().slice(0,10);
 // B-Sides say the weekday and the time too. The time is kept as Kody's own clock read when it was posted ('local'), so it is the same for visitors everywhere.
 // It only shows while it belongs to the date: a B-Side dated to another day has no time. The first one was posted before times were kept.
@@ -691,7 +695,7 @@ const phase=()=>{const h=new Date().getHours();return late()||choice.get()=='1'?
 // Night pressing: the whole site goes dark with that sky. The button turns it off or on, and that is remembered until it is pressed back to what the clock says.
 const root=document.documentElement,choice={key:'kody-records-night',v:'',get(){try{return localStorage.getItem(this.key)||''}catch{return this.v}},set(v){this.v=v;try{v?localStorage.setItem(this.key,v):localStorage.removeItem(this.key)}catch{}}};
 const isNight=()=>choice.get()?choice.get()=='1':late();
-function lights(){const on=isNight(),m=document.querySelector('meta[data-night]');root.classList.toggle('night',on);if(m){m.dataset.day??=m.content;m.content=on?m.dataset.night:m.dataset.day}
+function lights(){root.dataset.sun=phase();const on=isNight(),m=document.querySelector('meta[data-night]');root.classList.toggle('night',on);if(m){m.dataset.day??=m.content;m.content=on?m.dataset.night:m.dataset.day}
   document.querySelectorAll('[data-lights]').forEach(b=>{b.setAttribute('aria-pressed',on);b.lastChild.textContent='Night pressing: '+(on?'on':'off');b.setAttribute('aria-label','Night pressing')})}
 function flick(){const on=!root.classList.contains('night'),run=()=>{lights();sky()};choice.set(on==late()?'':on?'1':'0');document.startViewTransition&&!calm()?document.startViewTransition(run):run()}
 const skies={
@@ -735,7 +739,7 @@ function fresh(){
   const l=[...got.posts.map(p=>({at:p.at,href:'post-'+p.id,kind:'A-Side',name:p.title,date:p.date,pic:()=>sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))})),
     ...got.pub.map(p=>({at:p.at,href:'day-'+p.id,kind:'B-Side',name:p.title||bare(p).slice(0,110)+(bare(p).length>110?'…':'')||day(p.date),date:p.date,pic:()=>flexi(p)})),
     ...albums.flatMap(a=>recordsOf(a.id).map(x=>{const q=photosOf(x);return{at:Math.max(0,...q.map(y=>+y.at||0)),n:q.length,href:'rec-'+x.id,kind:a.name,name:x.title,date:x.date,pic:()=>sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}}).filter(x=>x.n))].sort((a,b)=>(b.at||0)-(a.at||0)),x=l[0];
-  return x?`<section class="latest" aria-label="Latest pressing"><div class="wrap on"><a href="#${esc(x.href)}">${x.pic()}<div><h2>Latest pressing</h2><strong>${esc(x.name)}</strong><span>${[x.kind,x.n?x.n+' photo'+(x.n>1?'s':''):'',day(x.date)].filter(Boolean).join(', ')}</span></div></a><div class="acts"><a class="btn" href="#crate">Dig in the crate</a><button class="btn" data-pick>NASA picks</button></div></div></section>`:edit&&state=='ok'?'<section class="latest"><div class="wrap"><h2>Latest pressing</h2><p>The next thing you add shows up here. Visitors won’t see this band until then.</p></div></section>':''}
+  return x?`<section class="latest" aria-label="Latest pressing"><div class="wrap on"><a href="#${esc(x.href)}">${x.pic()}<div><h2>Latest pressing</h2><strong>${esc(x.name)}</strong><span>${[x.kind,x.n?x.n+' photo'+(x.n>1?'s':''):'',x.at?'':day(x.date)].filter(Boolean).join(', ')}</span>${x.at?`<span data-pressed="${+x.at}">${pressed(+x.at)}</span>`:''}</div></a><div class="acts"><a class="btn" href="#crate">Dig in the crate</a><button class="btn" data-pick>NASA picks</button></div></div></section>`:edit&&state=='ok'?'<section class="latest"><div class="wrap"><h2>Latest pressing</h2><p>The next thing you add shows up here. Visitors won’t see this band until then.</p></div></section>':''}
 // Places on the map: a record can carry {name,lat,lng}, chosen by Kody. The map runs from 84° north to 57° south.
 const onMap=(lat,lng)=>[(lng+180)/3.6,(84-lat)/360*1200/4.7];
 const placeOf=x=>{const p=x?.place,a=+p?.lat,b=+p?.lng;return p&&isFinite(a)&&isFinite(b)?{name:String(p.name||''),lat:a,lng:b}:null};
@@ -895,7 +899,7 @@ studio(){
   return`${top}<h2>Make something new</h2><ul class="shelf">${addSleeve('blog','New A-Side')}${addFlexi}${albums.map(a=>`<li><button data-write="record" data-al="${a.id}">${lp(a)}<strong>${a.name}</strong><span class="meta">New record</span></button></li>`).join('')}</ul>
 <h2>Change what’s here</h2><ul class="desk">${row('Bio','The words next to the car','<button class="btn line" data-bio>Edit</button>')}${albums.map(a=>row(a.name,'Heading, description and tracks',`<button class="btn line" data-tl="edit" data-al="${a.id}" aria-label="Edit ${a.name}">Edit</button>`)).join('')}${row('NASA on Tour',n(stops().length,'stop'),'<a class="btn line" href="#nasa-on-tour">Open</a>')}${row('Fan Mail',[waiting().length&&waiting().length+' waiting for you',got.letters.length&&got.letters.length+' on the wall'].filter(Boolean).join(', ')||'Nothing yet','<a class="btn line" href="#fan-mail">Open</a>')}${row('Car radio',ownRadio()?`${n(stations().length,'station')}, ${n(stations().reduce((k,s)=>k+s.songs.length,0),'song')}`:'Starter songs, until you pick your own','<button class="btn line" data-radio>Edit</button>')}${row('Credits','Who did what','<button class="btn line" data-credits>Edit</button>')}${row('Import','Add a packed file or a backup','<button class="btn line" data-import>Import</button>')}${row('A-Sides',n(got.posts.length,'A-Side'),'<a class="btn line" href="#a-sides">Open</a>')}${row('Genres',esc(genres().map(g=>g.name).join(', '))||'None yet','<button class="btn line" data-genres>Edit</button>')}${row('B-Sides',n(diary().length,'B-Side'),'<a class="btn line" href="#b-sides">Open</a>')}</ul>
 <p style="margin-top:18px">To edit or delete a record, a photo, a tour stop, an A-Side or a B-Side, open it. The buttons are on its page.</p>${desk?'<div class="acts"><button class="btn line" data-desk="backup">Download a backup</button><button class="btn line" data-desk="signout">Sign out</button></div>':''}${end}`},
-credits(){const c=credits();return`<section class="open" style="--c:var(--rose);--t:var(--ink);flex:1"><div class="wrap"><div class="lp">${peek}<svg class="inner cover" viewBox="0 0 400 400" aria-hidden="true"><path fill="#26140c" opacity=".18" d="M8 10h392v390H8z"/><path fill="#fff" d="M0 0h392v390H0z"/><path fill="none" stroke="#f9b4c0" stroke-width="3" d="M14 14h364v362H14z"/><circle cx="196" cy="195" r="104" fill="#e9dfd8"/><svg x="96" y="95" width="200" height="200" viewBox="0 0 400 400">${vinyl(200,200,200,'#a8d5ec','Credits')}</svg></svg>${sticky('credits')}</div>
+credits(){const c=credits();return`<section class="open" style="--c:var(--rose);--t:var(--ink);flex:1"><div class="wrap"><div class="lp">${peek}<svg class="inner cover" viewBox="0 0 392 390" aria-hidden="true"><path fill="#fff" d="M0 0h392v390H0z"/><path fill="none" stroke="#f9b4c0" stroke-width="3" d="M14 14h364v362H14z"/><circle cx="196" cy="195" r="104" fill="#e9dfd8"/><svg x="96" y="95" width="200" height="200" viewBox="0 0 400 400">${vinyl(200,200,200,'#a8d5ec','Credits')}</svg></svg>${sticky('credits')}</div>
 <div><h1>Credits</h1><dl class="notes">${c.rows.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${c.end?`<p style="margin-top:18px">${esc(c.end)}</p>`:''}<div class="acts"><button class="btn line" data-intro>Play the intro</button>${edit?'<button class="btn line" data-credits>Edit credits</button>':''}</div></div></div></section>`},
 home(){const a=albums[cur],d=diary();return`<section class="crate on" id="albums-list" aria-label="Albums" style="--c:${a.c};--t:${a.t}"><div class="head"><h1>Kody Records</h1><div class="arrows"><button data-go="-1" aria-label="Previous album">${arrow(-1)}</button><button data-go="1" aria-label="Next album">${arrow(1)}</button></div></div>
 <div class="belt" id="belt">${albums.map((x,i)=>`<a href="#${x.id}" draggable="false" data-i="${i}" class="${i==cur?'act':''}">${lp(x)}<div class="txt"><p class="cat">${x.kd}${count(x.id)?`, ${count(x.id)} record${count(x.id)>1?'s':''}`:''}</p><h2>${x.name}</h2><p>${esc(x.about)}</p></div></a>`).join('')}</div></section>
@@ -1431,7 +1435,7 @@ const pat=()=>{if(loose)return;const t=Date.now();taps=t-tapped<1200?taps+1:1;ta
 main.addEventListener('click',e=>{if(e.target.closest('.pet'))pat()});
 main.addEventListener('keydown',e=>{if(e.target.id=='pet'&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)pat()}});
 const sky=()=>{const f=$('road');if(f&&!loose&&(f.dataset.phase!=phase()||f.dataset.wear!=occasion())&&!f.contains(document.activeElement)){f.outerHTML=drive();eye.observe($('road'))}};
-lights();setInterval(()=>{lights();sky()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){lights();sky()}});
+const tick=()=>{lights();sky();const t=main.querySelector('[data-pressed]');if(t)t.textContent=pressed(+t.dataset.pressed)};lights();setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 $('a-files').onchange=()=>{const n=$('a-files').files.length;$('a-n').textContent=n?n+(n>1?' photos':' photo'):'None chosen yet'};
 $('v-prev').onclick=()=>turn(-1);$('v-next').onclick=()=>turn(1);
 $('v-cov').onclick=async()=>{const{id,...x}=here();$('v-cov').disabled=true;try{await db.doc('records/'+id).set({...x,cover:strip[at].asset});$('v-cov').hidden=true}catch{$('v-cap').textContent='That didn’t save. Try again.'}$('v-cov').disabled=false};
