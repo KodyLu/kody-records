@@ -26,9 +26,9 @@ Every month with a B-Side visitors can see gets a compilation by itself, such as
 
 A-Sides can have genres, such as "Slow songs". Pick them, or type a new one, when you write an A-Side; rename, reorder or remove them under "Genres" in the studio. Visitors can filter by the ones in use, once there are two A-Sides.
 
-Night pressing turns the whole site dark from 8 at night to 5 in the morning, by the visitor's own clock, together with the sky on the front page. The button at the foot of every page and in the menu turns it on or off, and the browser remembers that until it's pressed back. Photos and covers keep their colours. The dark colours are the `.night` block in `public/index.html`; `/new` and the sign-in page have their own, and `public/night.js` sets it for them.
+Night pressing turns the whole site dark when the visitor's phone or computer is set to dark, and back when that changes, also while the page is open. The sky on the front page keeps to the visitor's clock. The button at the foot of every page and in the menu turns it on or off, and the browser remembers that until it's pressed back. Photos and covers keep their colours. The dark colours are the `.night` block in `public/index.html`; `/new` and the sign-in page have their own, and `public/night.js` sets it for them.
 
-The sleeves throw their shadow away from the sun or moon on the front page: long and rosy to the right at sunrise, short by day, long and violet to the left at dusk, blue at night. Turning Night pressing on or off changes them with the sky. The four are at the top of the styles in `public/index.html`, as `--sx`, `--sy` and `--sc`.
+The sleeves throw their shadow away from the sun or moon on the front page: long and rosy to the right at sunrise, short by day, long and violet to the left at dusk, blue at night. Like the sky they follow the clock, whether the page is light or dark. The four are at the top of the styles in `public/index.html`, as `--sx`, `--sy` and `--sc`.
 
 "Latest pressing" says how long ago the thing was added to the site, in the visitor's own days, such as "Pressed 2 days ago". The date Kody gave it is on its own page.
 

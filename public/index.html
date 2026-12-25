@@ -22,7 +22,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kody Records">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Hanken+Grotesk:wght@400;600;800&display=swap">
-<script>(()=>{/* before anything is drawn: is it night here, and where is the sun? A choice made with the Night pressing button wins over the clock */let c='';try{c=localStorage.getItem('kody-records-night')||''}catch{}const h=new Date().getHours(),l=h<5||h>=20;document.documentElement.dataset.sun=l||c=='1'?'night':h<8?'dawn':h<17?'day':'dusk';if(c?c=='1':l){document.documentElement.classList.add('night');addEventListener('DOMContentLoaded',()=>{const m=document.querySelector('meta[data-night]');if(m){m.dataset.day??=m.content;m.content=m.dataset.night}})}})()</script>
+<script>(()=>{/* before anything is drawn: does this device use dark colours, and where is the sun? A choice made with the Night pressing button wins over the device. The old key was from when it followed the clock */const q=matchMedia('(prefers-color-scheme: dark)'),r=document.documentElement,h=new Date().getHours(),set=()=>{let c='';try{localStorage.removeItem('kody-records-night');c=localStorage.getItem('kody-records-lights')||''}catch{}const on=c?c=='1':q.matches,m=document.querySelector('meta[data-night]');r.classList.toggle('night',on);if(m){m.dataset.day??=m.content;m.content=on?m.dataset.night:m.dataset.day}};r.dataset.sun=h<5||h>=20?'night':h<8?'dawn':h<17?'day':'dusk';set();addEventListener('DOMContentLoaded',set);addEventListener('pageshow',set);q.addEventListener?.('change',set)})()</script>
 <style>
 :root{color-scheme:light;--hd:#3a2015;--hdt:#ffffff;--ink:#26140c;--on:#fff;--dark:#26140c;--paper:#fff;--card:#fff;--field:#fff;--cream:#fff3d9;--pop:#f9b4c0;--err:#b3200a;--blue:#235a80;
 --sky:#a8d5ec;--honey:#f6cf9c;--caramel:#eab07a;--pink:#f9b4c0;--rose:#f28b9d;--choc:#5a3220;--cocoa:#3a2015;--sea:#2f6d96;--till:#5a3220;--g:max(5vw,16px);--d:"Bowlby One","PingFang SC","Microsoft YaHei","Noto Sans SC",Impact,sans-serif}
@@ -690,14 +690,13 @@ const sign=()=>{if(calm())wrote=1;$('ink')?.setAttribute('d',ink(wrote))};
 const pen=new IntersectionObserver(l=>{if(writing||wrote||!l.some(x=>x.isIntersecting))return;writing=true;pen.disconnect();let was=0;
   const step=t=>{wrote=Math.min(1,wrote+(was?Math.min(50,t-was):0)/3400);was=t;sign();if(wrote<1)requestAnimationFrame(step);else writing=false};setTimeout(()=>requestAnimationFrame(step),250)},{threshold:.4});
 // The sky follows the visitor's own clock.
-const late=()=>{const h=new Date().getHours();return h<5||h>=20};
-const phase=()=>{const h=new Date().getHours();return late()||choice.get()=='1'?'night':h<8?'dawn':h<17?'day':'dusk'};
-// Night pressing: the whole site goes dark with that sky. The button turns it off or on, and that is remembered until it is pressed back to what the clock says.
-const root=document.documentElement,choice={key:'kody-records-night',v:'',get(){try{return localStorage.getItem(this.key)||''}catch{return this.v}},set(v){this.v=v;try{v?localStorage.setItem(this.key,v):localStorage.removeItem(this.key)}catch{}}};
-const isNight=()=>choice.get()?choice.get()=='1':late();
+const phase=()=>{const h=new Date().getHours();return h<5||h>=20?'night':h<8?'dawn':h<17?'day':'dusk'};
+// Night pressing: the whole site goes dark when the visitor's device does. The button turns it off or on, and that is remembered until it is pressed back to what the device uses. The sky keeps to the clock.
+const root=document.documentElement,choice={key:'kody-records-lights',v:'',get(){try{return localStorage.getItem(this.key)||''}catch{return this.v}},set(v){this.v=v;try{v?localStorage.setItem(this.key,v):localStorage.removeItem(this.key)}catch{}}};
+const system=matchMedia('(prefers-color-scheme: dark)'),isNight=()=>choice.get()?choice.get()=='1':system.matches;
 function lights(){root.dataset.sun=phase();const on=isNight(),m=document.querySelector('meta[data-night]');root.classList.toggle('night',on);if(m){m.dataset.day??=m.content;m.content=on?m.dataset.night:m.dataset.day}
   document.querySelectorAll('[data-lights]').forEach(b=>{b.setAttribute('aria-pressed',on);b.lastChild.textContent='Night pressing: '+(on?'on':'off');b.setAttribute('aria-label','Night pressing')})}
-function flick(){const on=!root.classList.contains('night'),run=()=>{lights();sky()};choice.set(on==late()?'':on?'1':'0');document.startViewTransition&&!calm()?document.startViewTransition(run):run()}
+function flick(){const on=!root.classList.contains('night');choice.set(on==system.matches?'':on?'1':'0');document.startViewTransition&&!calm()?document.startViewTransition(lights):lights()}
 const skies={
 day:{sky:['#8cc6e4','#fbd9c0'],far:'#d9a882',near:'#a06a44',tree:['#4a2a1b','#8f7fd6','#b3a6ea'],road:['#3a2015','#5a3220'],note:'#26140c',cabin:'#fbe3dc',light:0},
 dawn:{sky:['#a9c3ee','#ffd0c9'],far:'#dba49c',near:'#9c5f62',tree:['#46261f','#8a78cc','#b7a6e6'],road:['#38201c','#57322c'],note:'#26140c',cabin:'#ffe9dc',light:.3},
@@ -1435,7 +1434,7 @@ const pat=()=>{if(loose)return;const t=Date.now();taps=t-tapped<1200?taps+1:1;ta
 main.addEventListener('click',e=>{if(e.target.closest('.pet'))pat()});
 main.addEventListener('keydown',e=>{if(e.target.id=='pet'&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)pat()}});
 const sky=()=>{const f=$('road');if(f&&!loose&&(f.dataset.phase!=phase()||f.dataset.wear!=occasion())&&!f.contains(document.activeElement)){f.outerHTML=drive();eye.observe($('road'))}};
-const tick=()=>{lights();sky();const t=main.querySelector('[data-pressed]');if(t)t.textContent=pressed(+t.dataset.pressed)};lights();setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+const tick=()=>{lights();sky();const t=main.querySelector('[data-pressed]');if(t)t.textContent=pressed(+t.dataset.pressed)};lights();system.addEventListener?.('change',lights);setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 $('a-files').onchange=()=>{const n=$('a-files').files.length;$('a-n').textContent=n?n+(n>1?' photos':' photo'):'None chosen yet'};
 $('v-prev').onclick=()=>turn(-1);$('v-next').onclick=()=>turn(1);
 $('v-cov').onclick=async()=>{const{id,...x}=here();$('v-cov').disabled=true;try{await db.doc('records/'+id).set({...x,cover:strip[at].asset});$('v-cov').hidden=true}catch{$('v-cap').textContent='That didn’t save. Try again.'}$('v-cov').disabled=false};
