@@ -63,6 +63,11 @@
   window.claude.desk = {
     done: () => { location.href = '/' + (location.hash === '#studio' ? '' : location.hash); },
     visits: () => call('visits'),
+    // Puts a letter into English now, instead of waiting for the site's next try.
+    english: async id => {
+      const { data } = await call('english/' + id, 'POST');
+      for (const k of ['inbox', 'letters']) if (all[k].some(x => x.id === id)) { all[k] = all[k].flatMap(x => x.id !== id ? [x] : data ? [{ id, data }] : []); tell(k); }
+    },
     backup: b => { if (!b.busy) backup(b); },
     // The key is asked for inside the copy itself: Safari only lets a page copy while it still counts as a tap.
     key: async b => {
@@ -119,7 +124,7 @@
       for (const [k, dir] of [['posts', 'A-Sides'], ['diary', 'B-Sides'], ['private', 'B-Sides, only me'], ['tour', 'NASA on Tour'], ['letters', 'Fan Mail'], ['inbox', 'Fan Mail, waiting']]) for (let p of rows(k)) {
         if (dir.startsWith('Fan Mail')) p = { ...p, title: `To ${p.to === 'nasa' ? 'NASA' : 'Kody'}, from ${p.name || 'a secret admirer'}`, date: new Date(+p.at || 0).toISOString().slice(0, 10) };
         const name = `${dir}/${safe([p.date, p.title || p.body].filter(Boolean).join(' '))}`;
-        z.add(name + '.txt', page(p));
+        z.add(name + '.txt', page(p) + (p.was ? `\nAs it was written:\n${p.was.body}\n${p.was.name || ''}\n` : ''));
         for (const q of p.photos || []) jobs.push([`${name}, photo ${q.n}.jpg`, q.asset]);
       }
       for (const [k, dir] of [['bootlegs', 'Bootlegs'], ['demos', 'Bootlegs, waiting']]) for (const x of rows(k)) {
