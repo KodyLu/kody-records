@@ -1134,10 +1134,10 @@ const counter=(more='')=>{const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most
 <g transform="translate(410 200)"><path fill="#fff" fill-opacity=".55" d="M8 18h94c8 6 12 14 12 26v66c0 10-4 14-14 14H10c-10 0-14-4-14-14V44c0-12 4-20 12-26z"/>${[[24,108,-8],[62,110,6],[90,100,-62],[36,90,18],[70,88,-14],[18,76,64],[50,70,4],[88,68,24],[34,54,-24],[68,52,10]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${bone}</g>`).join('')}<path fill="none" stroke="#fff" stroke-width="5" d="M8 18h94c8 6 12 14 12 26v66c0 10-4 14-14 14H10c-10 0-14-4-14-14V44c0-12 4-20 12-26z"/><path fill="#fff" d="M14 66h82v32H14z"/><text x="55" y="88" text-anchor="middle" ${T} font-size="18" fill="#26140c">Treats</text>
 <g class="lid" id="t-lid"><path fill="#d9435f" d="M2 2h106a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H2a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z"/><circle cx="55" cy="-6" r="9" fill="#d9435f"/></g></g><g id="t-fly"></g></svg></button>
 <div class="till"><h2 id="t-n">${number(n)}</h2><p id="t-line" role="status">${full?'Ten is plenty. She’ll be hungry again tomorrow.':tally(n)}</p><div class="acts"><button class="btn" id="t-go" data-treat${full?' disabled':''}>${full?'Full for today':'Give NASA a treat'}</button>${more}</div></div></div>`};
-// On the front page: her counter, and next to it the newest letter and the newest Bootlegs, side by side.
+// On the front page: her counter, and next to it the newest letter and the newest Bootleg, side by side. The empty label always stays, for whoever is next.
 const fans=()=>{if(!mail&&state!='wait')return'';const x=got.letters[0],b=got.bootlegs;return`<section class="fans duo">${counter()}<div class="post-in"><div><div class="names"><h2><button data-slide="0">Fan Mail</button></h2><h2><button data-slide="1">Bootlegs</button></h2></div><div class="slides" id="post">
 <div><p>Write to Kody, or go straight to NASA. She handles the important ones.</p>${x?postcard({...x,body:x.body.length>220?cut(x.body,200):x.body}):mail?blank:''}<div class="acts"><button class="btn" data-mail>Write a letter</button>${x?`<a class="btn line" href="#fan-mail">Read ${got.letters.length>1?'all '+got.letters.length:'it all'}</a>`:''}</div></div>
-<div><p>Record labels drawn by visitors, and pressed if Kody says yes.</p><ul class="pressings">${b.slice(0,2).map(q=>pressing(q)).join('')}${b.length<2&&mail?`<li>${unpressed()}</li>`:''}</ul><div class="acts"><button class="btn" data-draw>Draw a label</button>${b.length?`<a class="btn line" href="#bootlegs">See all</a>`:''}</div></div></div></div></div></section>`};
+<div><p>Record labels drawn by visitors, and pressed if Kody says yes.</p><ul class="pressings">${b.slice(0,1).map(q=>pressing(q)).join('')}${mail?`<li>${unpressed()}</li>`:''}</ul><div class="acts"><button class="btn" data-draw>Draw a label</button>${b.length?`<a class="btn line" href="#bootlegs">See all</a>`:''}</div></div></div></div></div></section>`};
 
 /* ---------- NASA on Tour ---------- */
 // A stop is {title: where, body: what she did, date, photos: one at most}. Every dated Planet NASA record is a stop by itself.
@@ -1237,13 +1237,24 @@ function tall(b){const[x,y]=b.children,p=across(b);b.style.height=Math.round(x.o
 function glide(b){const p=across(b),i=Math.round(p);b.parentNode.style.setProperty('--p',p.toFixed(3));if(b.id=='pair')tall(b);
   main.querySelectorAll('[data-slide]').forEach(x=>{const on=String(+x.dataset.slide==i);if(x.getAttribute('aria-pressed')!=on)x.setAttribute('aria-pressed',on)});return i}
 const wake=(b,i)=>[...b.children].forEach((x,k)=>{x.inert=k!=i});
-function lay(){const b=slides();if(!b)return;const i=b.id=='pair'?Math.max(0,leaves.indexOf(where())):post;clearTimeout(landing);if(!b.dataset.on){b.dataset.on=1;sized.disconnect();for(const x of b.children)sized.observe(x)}
+function lay(){const b=slides();if(!b)return;const i=b.id=='pair'?Math.max(0,leaves.indexOf(where())):post;clearTimeout(landing);if(!b.dataset.on){b.dataset.on=1;swipeFrom(b.closest('.fans')||b.previousElementSibling);sized.disconnect();for(const x of b.children)sized.observe(x)}
   if(Math.abs(across(b)-i)>.01)b.scrollTo({left:i*b.clientWidth,behavior:'instant'});wake(b,i);glide(b)}
 function slideTo(i){const b=slides();if(b)b.scrollTo({left:i*b.clientWidth,behavior:calm()?'instant':'smooth'})}
-function docked(){const b=slides();if(!b)return;const p=across(b),i=Math.round(p);if(Math.abs(p-i)>.02)return;wake(b,i);if(b.id=='post'){post=i;return}
+function docked(){const b=slides();if(!b||tow?.on)return;b.style.scrollSnapType='';const p=across(b),i=Math.round(p);if(Math.abs(p-i)>.02)return;wake(b,i);if(b.id=='post'){post=i;return}
   const h=leaves[i];if(where()==h||!leaves.includes(where()))return;
   const bar=b.previousElementSibling,y=bar.getBoundingClientRect().top+scrollY-(document.querySelector('.ed:not([hidden])')?.offsetHeight||0);
   history.replaceState(history.state,'',url(h));last=h;hold=null;render();if(scrollY>y)scrollTo({top:y,behavior:'instant'})}
+// The sides themselves scroll by touch. The names above them, and NASA with her treats on the front page, belong to the same block but not to the part that scrolls,
+// so a swipe that starts there is handed on. Up and down is left to the page.
+let tow=null;
+function swipeFrom(zone){
+  zone.addEventListener('touchstart',e=>{const b=slides(),t=e.touches[0],n=main.querySelector('[data-slide]').getBoundingClientRect();
+    tow=e.touches.length>1||b.contains(e.target)||n.top>innerHeight?null:{x:t.clientX,y:t.clientY,from:b.scrollLeft,on:false}},{passive:true});
+  zone.addEventListener('touchmove',e=>{if(!tow)return;const b=slides(),t=e.touches[0],dx=t.clientX-tow.x,dy=t.clientY-tow.y;
+    if(!tow.on){if(Math.hypot(dx,dy)<4)return;if(Math.abs(dx)<=Math.abs(dy)||!e.cancelable){tow=null;return}tow.on=true;b.style.scrollSnapType='none'}
+    e.preventDefault();b.scrollLeft=tow.from-dx},{passive:false});
+  for(const k of['touchend','touchcancel'])zone.addEventListener(k,e=>{const p=tow,b=slides();tow=null;if(!p?.on||!b)return;const d=e.changedTouches[0].clientX-p.x,i=Math.round(p.from/b.clientWidth);
+    slideTo(k=='touchend'&&Math.abs(d)>36?(d<0?1:0):i);clearTimeout(landing);landing=setTimeout(docked,110)})}
 main.addEventListener('scroll',e=>{if(e.target!=slides())return;glide(e.target);clearTimeout(landing);landing=setTimeout(docked,110)},true);
 
 /* ---------- the needle on an A-Side ---------- */
