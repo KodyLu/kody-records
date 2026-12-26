@@ -356,9 +356,9 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 /* the music wall: album covers in frames, some big, some small, above a floor with NASA on it */
 .gallery{background:var(--pink);flex:1;display:flex;flex-direction:column;padding:clamp(24px,4vw,52px) var(--g) 0;overflow:hidden}.gallery>.wrap{max-width:1080px}
 .gallery h1{font-size:clamp(38px,8vw,84px);line-height:1}.gallery h1+p{font-size:19px;margin-top:8px}.gallery .acts{margin-top:18px}
-.hang{container-type:inline-size;margin:clamp(24px,3.4vw,40px) auto clamp(58px,7.4vw,96px)}
+.hang{container-type:inline-size;margin:clamp(24px,3.4vw,40px) auto clamp(58px,10vw,96px)}
 .hang ul{--gap:clamp(8px,1.3cqw,14px);--n:4;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:calc((100cqw - (var(--n) - 1)*var(--gap))/var(--n));grid-auto-flow:dense;gap:var(--gap)}
-@container(min-width:560px){.hang ul{--n:6}}@container(min-width:820px){.hang ul{--n:8}}
+@container(min-width:560px){.hang ul{--n:5}}@container(min-width:820px){.hang ul{--n:8}}
 .hang li{position:relative;--b:clamp(5px,.75cqw,8px)}.hang .big{grid-area:span 2/span 2;--b:clamp(9px,1.3cqw,14px)}
 .frame{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:var(--f);box-shadow:calc(var(--sx)*.6) calc(var(--sy)*.6) 0 var(--sc),inset 0 0 0 2px #ffffff2b;color:#26140c}button.frame{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s}
 button.frame{transform-origin:50% 0}button.frame:active{transform:scale(.97)}@media(hover:hover){button.frame:hover{transform:rotate(-2deg)}li:nth-child(even)>button.frame:hover{transform:rotate(2deg)}}
@@ -1025,11 +1025,12 @@ function placeCrate(){if(!$('bin')){cancelAnimationFrame(dig.raf);return}dig.n=-
 /* ---------- the music wall ---------- */
 // Kody's favourite albums, kept in tracklists/wall as {list: [{asset, sm, w, h, t: album, a: artist, line, big}]}, in the order they hang.
 // Until the first cover is up, empty frames keep the places. They fill four, six and eight columns without a gap.
-const places=15; // frames on the wall while there are fewer albums than that
+const places=25; // frames on the wall while there are fewer albums than that
 const sheet=x=>{const y=String(x.y||'').trim().slice(0,40),g=String(x.g||'').trim().slice(0,60),tr=(Array.isArray(x.tr)?x.tr:[]).map(t=>String(t).trim().slice(0,160)).filter(Boolean).slice(0,80);return{...(y?{y}:{}),...(g?{g}:{}),...(tr.length?{tr}:{})}}; // released, genre, songs: what the back of the sleeve says
 const onWall=x=>(Array.isArray(x?.list)?x.list:[]).filter(q=>q?.asset).map(q=>({asset:String(q.asset),...(q.sm?{sm:String(q.sm)}:{}),w:+q.w||1,h:+q.h||1,t:String(q.t||''),a:String(q.a||''),line:String(q.line||''),big:!!q.big,...sheet(q)}));
 const hung=()=>onWall(got.lists.find(l=>l.id=='wall'));
-const bigAt=i=>i%10==0||i%10==7,rails=['#5a3220','#26140c','#a8653c','#2f6d96','#7e4a2c','#d9435f','#3a2015'];
+const bigAt=i=>[0,2,8,16,18].includes(i%25), // 25 frames, five of them big, fill 4, 5 and 8 columns with no gap
+  rails=['#5a3220','#26140c','#a8653c','#2f6d96','#7e4a2c','#d9435f','#3a2015'];
 const noCover=big=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff6ea" d="M0 0h100v100H0z"/><g fill="none" stroke="#26140c" stroke-opacity=".2" stroke-width="${big?1:1.8}"><circle cx="50" cy="50" r="34"/>${big?'<circle cx="50" cy="50" r="29"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="19"/>':''}<circle cx="50" cy="50" r="12"/></g><circle cx="50" cy="50" r="${big?1.6:2.4}" fill="#26140c" fill-opacity=".3"/></svg>`;
 const wallFloor=()=>`<div class="floor"><svg viewBox="0 0 300 200" aria-hidden="true"><g transform="rotate(-9 90 196)"><path fill="#2f6d96" d="M34 104h92v92H34z"/><circle cx="80" cy="150" r="30" fill="#a8d5ec"/></g><g transform="rotate(-4 90 196)"><path fill="#ffe3a6" d="M52 100h96v96H52z"/><path fill="#d9435f" d="M52 160c30-26 60-26 96 0v36H52z"/><circle cx="118" cy="128" r="13" fill="#f0a832"/></g><g transform="translate(224 87) scale(.78)">${seated()}</g></svg></div>`;
 
@@ -1246,7 +1247,7 @@ function shrinkHome(l,r,o){const t=$('belt')?.children[cur]?.firstElementChild;i
   fade([main.querySelector('.crate .head'),...[...$('belt').children].filter((a,i)=>i!=cur)],340,80);$('belt').children[cur].lastElementChild.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:420})}
 let last='',drawn='',rise=false;
 // The frames go up one after another, from the top, and swing on their nail for a moment.
-function hangUp(){if(still())return;[...main.querySelectorAll('.hang li')].map(l=>[l,l.offsetTop,l.offsetLeft]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).forEach(([l],i)=>l.animate([{opacity:0,transform:'translateY(-34px) rotate(-7deg)',easing:'cubic-bezier(.3,.6,.4,1)'},{opacity:1,transform:'translateY(0) rotate(4.5deg)',offset:.42,easing:'ease-in-out'},{transform:'translateY(0) rotate(-2.4deg)',offset:.66,easing:'ease-in-out'},{transform:'translateY(0) rotate(1deg)',offset:.85,easing:'ease-in-out'},{opacity:1,transform:'none'}],{duration:950,delay:80+Math.min(i,18)*70,fill:'backwards'}))}
+function hangUp(){if(still())return;[...main.querySelectorAll('.hang li')].map(l=>[l,l.offsetTop,l.offsetLeft]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).forEach(([l],i)=>l.animate([{opacity:0,transform:'translateY(-34px) rotate(-7deg)',easing:'cubic-bezier(.3,.6,.4,1)'},{opacity:1,transform:'translateY(0) rotate(4.5deg)',offset:.42,easing:'ease-in-out'},{transform:'translateY(0) rotate(-2.4deg)',offset:.66,easing:'ease-in-out'},{transform:'translateY(0) rotate(1deg)',offset:.85,easing:'ease-in-out'},{opacity:1,transform:'none'}],{duration:950,delay:80+Math.min(i,24)*55,fill:'backwards'}))}
 const eye=new IntersectionObserver(l=>l.forEach(x=>{const t=x.target,on=x.isIntersecting;t.classList.toggle('away',!on);if(t.matches('.song')){if(on)warm(t);else clearTimeout(warming)}})); // the drive rests while it is off screen
 function render(){
   const g=where(),h={blog:'a-sides',diary:'b-sides'}[g]||g, a=albums.find(x=>x.id==h), moved=h!=last;
