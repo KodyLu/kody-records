@@ -6,6 +6,7 @@
 // Apart from that, the site writes down each visit for the owner: see "the visitors' log".
 
 import { DurableObject } from 'cloudflare:workers';
+import { filed, follow as keepUp, homeless, shelf, shelve } from './shelf.js';
 
 const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox', 'bootlegs', 'demos'];
 const HIDDEN = "('private', 'inbox', 'demos')"; // lists that only the owner may read
@@ -97,10 +98,10 @@ export class Store extends DurableObject {
     const set = await this.ctx.storage.getAlarm();
     if (set === null || set > at) await this.ctx.storage.setAlarm(at);
   }
-  // Call this after something was saved: what is in Chinese waits for its English, and Claude hears about it, if the owner has set that up (`wake` below).
+  // Call this after something was saved: what is in Chinese waits for its English, the photo of a B-Side for its place in an album, and Claude hears about it, if the owner has set that up (`wake` below).
   async english(data, list) {
     const { kv } = this.ctx.storage;
-    if (!lacking(list, data) || !kv.get('call')) return;
+    if (!(lacking(list, data) || (list === 'diary' && homeless(data))) || !kv.get('call')) return;
     const now = Date.now(), c = kv.get('called') || {}, at = Math.max(now + 20e3, (c.on || 0) + GAP[VISITORS.includes(list) ? 'visitor' : 'owner'] * 60e3); // what is saved in one go is told in one go
     kv.put('called', { ...c, n: 0, next: c.next > now ? Math.min(c.next, at) : at });
     await this.wake(kv.get('called').next);
@@ -108,8 +109,8 @@ export class Store extends DurableObject {
   async alarm() {
     for (const at of [await this.notify(), await this.tell()]) if (at) await this.wake(at);
   }
-  todo() { return this.untranslated().length; } // how much there is for Claude to do
-  // Tells Claude that something waits for its English. Returns when to do that again, in case it is still waiting then.
+  todo() { return this.untranslated().length + shelf(this, forVisitors).waiting.length; } // how much there is for Claude to do
+  // Tells Claude that something waits for its English, or a photo for its album. Returns when to do that again, in case it is still waiting then.
   async tell() {
     const { kv } = this.ctx.storage, to = kv.get('call'), c = kv.get('called') || {}, now = Date.now(), day = Math.floor(now / 864e5);
     if (!to || !this.todo()) return 0;
@@ -162,6 +163,7 @@ export class Store extends DurableObject {
       if (PAGES.includes(list)) now.eng = [...(x.eng || []), ...fits.map(p => [p.zh, told.get(p.zh)])];
       else for (const p of fits) if (p.what === 'name') Object.assign(now, { name: clip(told.get(p.zh), 80), signed: x.name }); else now.en = told.get(p.zh);
       if (fits.length) this.rows('UPDATE docs SET data = ? WHERE list = ? AND id = ?', JSON.stringify(now), list, at);
+      if (fits.length && list === 'diary') this.keepUp(at, list, x);
     }
     return { filled: n, left: this.untranslated().filter(r => r.id === id).flatMap(r => wanting(r.list, JSON.parse(r.data))) };
   }
@@ -237,6 +239,10 @@ export class Store extends DurableObject {
     await this.english(data, 'demos');
     return '';
   }
+  // B-Sides with a photo and the albums, see shelf.js. One call is one transaction.
+  shelf() { return shelf(this, forVisitors); }
+  shelve(id, want) { return this.ctx.storage.transactionSync(() => shelve(this, id, want, forVisitors)); }
+  keepUp(id, list, was) { this.ctx.storage.transactionSync(() => keepUp(this, id, list, was, forVisitors)); }
   // A row holds at most 2 MB, so a photo is kept in 1 MB parts. One call is one transaction: a photo is saved whole or not at all.
   save(id, file) {
     for (let at = 0, part = 0; at < file.byteLength; at += 1e6, part++) this.ctx.storage.sql.exec('INSERT INTO files (id, part, data) VALUES (?, ?, ?)', id, part, file.slice(at, at + 1e6));
@@ -291,7 +297,7 @@ const chinese = x => chineseName(x) || chineseLetter(x);
 // What visitors get of something: null if it has no English yet.
 function forVisitors(x) {
   if (chineseLetter(x)) return null;
-  const { en, own, signed, ...rest } = x;
+  const { en, own, signed, filed: _, ...rest } = x;
   return { ...rest, ...(en ? { body: en } : {}), ...(chineseName(x) ? { name: '' } : {}) };
 }
 // A B-Side as it is about to be saved, next to what was there. English the owner changed becomes theirs. New Chinese under the site's own English gets new English.
@@ -505,7 +511,15 @@ async function api(req, env, url) {
     return path === 'cover' ? artwork(q('u'), !!q('big')) : id ? albumSongs(id, q('c')) : path === 'artists' ? artists(q('q')) : albums(q('q'));
   }
   if (path === 'songs' && !write) return owner || await mayRead(req, env) ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
+  // B-Sides whose photo has no place in an album yet, and the tracks there are.
+  if (path === 'shelf' && !write) return owner || await mayFill(req, env) || await mayRead(req, env) ? json(await store(env).shelf()) : json({ error: 'signed_out' }, 401);
   if (!write) return json({ error: 'not_found' }, 404);
+  const spot = path.match(/^shelf\/([A-Za-z0-9-]{1,63})$/);
+  if (spot && req.method === 'POST' && (owner || await mayFill(req, env))) {
+    const want = await req.json().catch(() => null);
+    const x = want && typeof want === 'object' ? await store(env).shelve(spot[1], want) : { error: 'bad_data' };
+    return json(x, x.error ? { not_found: 404, filed: 409 }[x.error] || 400 : 200);
+  }
   if (!owner) return json({ error: 'signed_out' }, 401);
 
   if (path === 'songs/follow' && req.method === 'POST') {
@@ -546,15 +560,19 @@ async function api(req, env, url) {
       const text = await req.text();
       let data; try { data = JSON.parse(text); } catch {}
       if (text.length > 500000 || !data || typeof data !== 'object' || Array.isArray(data)) return json({ error: 'bad_data' }, 400);
+      let side; // a B-Side as it was
       if (['diary', 'private'].includes(m[1])) {
         const was = (await rows(env, "SELECT data FROM docs WHERE list IN ('diary', 'private') AND id = ?", m[2]))[0];
-        data = settle(data, was && JSON.parse(was.data));
+        side = was && JSON.parse(was.data);
+        data = settle(data, side);
+        if (filed(side)) data.filed = side.filed;
       }
       if (PAGES.includes(m[1])) {
         const was = (await rows(env, 'SELECT data FROM docs WHERE list = ? AND id = ?', m[1], m[2]))[0];
         data = keepEnglish(data, was && JSON.parse(was.data));
       }
       await rows(env, 'INSERT INTO docs (list, id, data) VALUES (?, ?, ?) ON CONFLICT (list, id) DO UPDATE SET data = excluded.data', m[1], m[2], JSON.stringify(data));
+      if (filed(side)) await store(env).keepUp(m[2], m[1], side);
       if (FOREIGN.includes(`'${m[1]}'`)) await store(env).english(data, m[1]);
       return json({ ok: true, data, usually: await store(env).usually() });
     }

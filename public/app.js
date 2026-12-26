@@ -80,6 +80,11 @@ const sleeved=(id,img,label,k)=>img?`<div class="lp face">${pdisc(img)}</div>`:`
 const dm=s=>{const[y,m,d]=String(s||'').split('-');return d?`${+d} ${(months[m-1]||'').slice(0,3)}`:''};
 // the black record behind a photo: only its rim shows. The thin lighter edge keeps it visible on dark backgrounds; /new draws the same one in new.js
 const black=`<circle cx="200" cy="200" r="196" fill="#26140c" stroke="#7d5744" stroke-width="1.6"/><g fill="none" stroke="#4a3025" stroke-width="1.2">${[188,180,172,164,156].map(r=>`<circle cx="200" cy="200" r="${r}"/>`).join('')}</g><g fill="#fff" opacity=".05"><path d="M200 200L52.7 71.9A195.2 195.2 0 0 1 136.4 15.4zM200 200L347.3 328.1A195.2 195.2 0 0 1 263.6 384.6z"/><path d="M200 200L62.0 62.0A195.2 195.2 0 0 1 123.7 20.3zM200 200L338.0 338.0A195.2 195.2 0 0 1 276.3 379.7z"/><path d="M200 200L71.9 52.7A195.2 195.2 0 0 1 111.4 26.1zM200 200L328.1 347.3A195.2 195.2 0 0 1 288.6 373.9z"/><path d="M200 200L82.5 44.1A195.2 195.2 0 0 1 99.5 32.7zM200 200L317.5 355.9A195.2 195.2 0 0 1 300.5 367.3z"/></g>`;
+// The records in an album, a month at a time and the newest first. The months come from the dates by themselves. What has no date goes last.
+const monthIn=x=>/^\d{4}-(0[1-9]|1[0-2])\b/.test(x.date||'')?x.date.slice(0,7):'';
+function byMonth(l,a){const m=new Map(),add=edit?addSleeve('record','New record'):'';for(const x of l)m.set(monthIn(x),[...(m.get(monthIn(x))||[]),x]);
+  const card=x=>`<li><a href="#rec-${esc(x.id)}">${sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}<h3 class="zh">${esc(x.title)}</h3>${tag(catNo(x),plural(photosOf(x).length,'photo'))}${x.date?`<span class="meta">${day(x.date)}</span>`:''}</a></li>`;
+  return!m.size?add&&`<ul class="shelf">${add}</ul>`:[...m].sort((p,q)=>p[0]<q[0]?1:-1).map(([k,l],i)=>`${k||m.size>1?`<h3 class="mon" id="mon-${k||0}">${k?mixName(k):'No date'}</h3>`:''}<ul class="shelf"${k||m.size>1?` aria-labelledby="mon-${k||0}"`:''}>${i?'':add}${l.map(card).join('')}</ul>`).join('')}
 // what lies over the photo: a thin edge round it and the hole
 const overIt=`<circle cx="200" cy="200" r="146" fill="none" stroke="#fff3d9" stroke-width="3"/><circle cx="200" cy="200" r="6" fill="#26140c" stroke="#fff" stroke-width="2.5"/>`;
 // the same record for the other things with a photo, records and A-Sides and tour stops. B-Sides need theirs as one drawing, for the sleeve of their month
@@ -612,7 +617,7 @@ return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">
 <ol class="tracks${edit?' mine':''}">${a.tracks.map((t,i)=>`<li><button data-track="${esc(t.id)}" aria-pressed="${track===t.id}"><i>${i<Math.ceil(a.tracks.length/2)?'A'+(i+1):'B'+(i+1-Math.ceil(a.tracks.length/2))}</i>${esc(t.name)}<span>${all.filter(x=>String(x.track)===t.id).length||''}</span></button></li>`).join('')}${edit?'<li><button data-tl="new"><i>+</i>Add a track</button></li>':''}</ol>${edit?'<div class="acts"><button class="btn line" data-tl="">Edit tracks and text</button></div>':''}</div></div></section>
 <section class="shots"><div class="wrap"><div class="bar"><h2>${track===null?'Records':esc(trackName(a,track))}</h2>${track===null?'':'<button class="btn line" data-track="all">Show all</button>'}</div>
 ${l.length?'':none(edit?'Nothing pressed yet. Make a record for a trip, a night or a good week, then fill it with photos.':'Nothing pressed yet. NASA says it’s coming along.')}
-<ul class="shelf">${edit?addSleeve('record','New record'):''}${l.map(x=>{const n=photosOf(x).length;return`<li><a href="#rec-${esc(x.id)}">${sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}<h3 class="zh">${esc(x.title)}</h3>${tag(catNo(x),plural(n,'photo'))}${x.date?`<span class="meta">${day(x.date)}</span>`:''}</a></li>`}).join('')}</ul><nav class="turn" aria-label="More albums"><a href="#${near(a,-1).id}">${arrow(-1)}${near(a,-1).name}</a><a href="#${near(a,1).id}">${near(a,1).name}${arrow(1)}</a></nav></div></section>${a.id=='somewhere-else'?world(all):a.id=='planet-nasa'?tourBand():''}${a.id=='planet-nasa'&&mail?`<section class="fans">${counter('<button class="btn line" data-mail="nasa">Write to NASA</button>')}</section>`:''}`},
+${byMonth(l,a)}<nav class="turn" aria-label="More albums"><a href="#${near(a,-1).id}">${arrow(-1)}${near(a,-1).name}</a><a href="#${near(a,1).id}">${near(a,1).name}${arrow(1)}</a></nav></div></section>${a.id=='somewhere-else'?world(all):a.id=='planet-nasa'?tourBand():''}${a.id=='planet-nasa'&&mail?`<section class="fans">${counter('<button class="btn line" data-mail="nasa">Write to NASA</button>')}</section>`:''}`},
 record(id){const x=findRecord(id),a=x&&albums.find(b=>b.id==x.album);if(!a){shown=[];return`<section class="page"><div class="wrap">${none('That record isn’t here. Someone must have borrowed it.')}<a class="btn" data-up href="#home">Back to the albums</a></div></section>`}
 shown=photosOf(x);
 return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${x.loose?stick(sleeved(x.id,coverSm(x),a.l,''),a.kd.at(-1)*2):jacket(x,coverSm(x),a.l,esc((x.date||'').slice(0,4)),catNo(x),shown.length,a.en,sticky(noOf(x)-1+a.kd.at(-1)*2+1))}<div><p class="cat">${catNo(x)}, ${a.name}</p><h1 class="zh">${esc(x.title)}</h1><p class="meta">${[esc(placeOf(x)?.name||''),esc(trackName(a,x.track)||''),day(x.date)].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}${songButton(x)}${engNote(x)}
@@ -1159,19 +1164,25 @@ const described=({alt,...x},t)=>{const v=String(t||'').trim();return v?{...x,alt
 function english(){const b=editing.kind=='diary'&&!$('w-priv').value,p=editing.was,on=b&&(!!p?.en||han($('w-body').value));$('w-el').style.display=on?'':'none';$('w-zh').style.display=b&&!on?'':'none';$('w-bl').textContent=on?'As you wrote it':words[editing.kind][2]}
 $('w-priv').onchange=english;$('w-body').addEventListener('input',()=>{if(editing.kind=='diary')english()});
 const extra=['loc','with','line']; // what the back of a sleeve says
+// What the form asks depends on the album: its tracks, and a spot on the map for Somewhere Else. A record that is there already can move to another album.
+function albumRows(want){const show=(i,on)=>$(i).style.display=on?'':'none',rec=editing.kind=='record',a=albums.find(x=>x.id==editing.album),map=rec&&a.id=='somewhere-else';
+  show('w-al',rec&&editing.id);show('w-kl',rec&&a.tracks.length);show('w-pw',map);show('w-lol',!map);if(!rec)return;
+  $('w-album').innerHTML=albums.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');$('w-album').value=a.id;
+  $('w-track').innerHTML=a.tracks.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');$('w-track').value=want??a.tracks[0]?.id??'';if($('w-track').selectedIndex<0)$('w-track').insertAdjacentHTML('afterbegin','<option value="" selected>No track</option>')}
+$('w-album').onchange=()=>{const{was,album}=editing,at=$('w-place').value.trim();editing.album=$('w-album').value;if(album=='somewhere-else'&&at&&!$('w-loc').value){$('w-loc').value=at;$('w-back').open=true}albumRows(editing.album==was?.album?was.track:undefined)};
 function openWrite(kind,id,vals,al){
   const p=id?listOf(kind).find(x=>x.id==id):null,w=words[kind],show=(i,on)=>$(i).style.display=on?'':'none';
   if(id&&!p)return;
   editing={kind,id:id||null,was:p,album:p?.album||al||album()?.id||null};
   $('w-h').textContent=(p?'Edit ':'New ')+w[0];$('w-tl').firstChild.data=w[1];$('w-bl').textContent=w[2];
-  $('w-title').required=kind!='diary';show('w-pl',kind=='diary');show('w-kl',kind=='record');
-  show('w-pw',editing.album=='somewhere-else'&&kind=='record');{const q=vals?vals.place:placeOf(p);editing.place=q?{lat:q.lat,lng:q.lng,hand:q.hand}:null;$('w-place').value=vals?vals.placeName||'':q?.name||'';$('w-hits').innerHTML='';pinDown()}
-  if(kind=='record'){const a=albums.find(x=>x.id==editing.album);$('w-track').innerHTML=a.tracks.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');$('w-track').value=vals?.track??p?.track??track??a.tracks[0]?.id??'';if($('w-track').selectedIndex<0)$('w-track').insertAdjacentHTML('afterbegin','<option value="" selected>No track</option>');show('w-kl',a.tracks.length)}
+  $('w-title').required=kind!='diary';show('w-pl',kind=='diary');
+  {const q=vals?vals.place:placeOf(p);editing.place=q?{lat:q.lat,lng:q.lng,hand:q.hand}:null;$('w-place').value=vals?vals.placeName||'':q?.name||'';$('w-hits').innerHTML='';pinDown()}
+  albumRows(vals?.track??p?.track??track);
   const b=kind=='diary';show('w-tl',!b||p?.title);$('w-body').maxLength=b&&(p?.zh??p?.body??'').length<=280?280:100000;$('w-files').multiple=!b;$('w-pt').textContent=b?'Photo (optional)':'Photos';show('w-pm',!b);
   show('w-ps',kind!='record'&&assets);editing.pics=vals?.pics||pics(p);editing.fresh=vals?.fresh||[];$('w-files').value='';photoRows();
   show('w-gl',kind=='blog');editing.genres=new Set(vals?.genres||idsOf(p));editing.made=vals?.made||[];$('w-gn').value='';genreChips();
   show('w-sl',kind!='diary');editing.song=vals?vals.song||null:songOf(p?.song);songField();
-  show('w-back',kind!='diary');show('w-lol',!(kind=='record'&&editing.album=='somewhere-else'));for(const k of extra)$('w-'+k).value=vals?.[k]??p?.[k]??'';$('w-back').open=extra.some(k=>$('w-'+k).value);
+  show('w-back',kind!='diary');for(const k of extra)$('w-'+k).value=vals?.[k]??p?.[k]??'';$('w-back').open=extra.some(k=>$('w-'+k).value);
   $('w-body').style.minHeight=kind=='blog'?'':'110px';
   $('w-title').value=vals?.title??p?.title??'';$('w-date').value=vals?.date??p?.date??today();$('w-body').value=vals?.body??p?.zh??p?.body??'';$('w-en').value=vals?.en??p?.en??'';
   $('w-priv').value=vals?.priv??(p?.priv?'1':'');english();$('w-err').textContent='';$('write').showModal();
@@ -1534,7 +1545,7 @@ $('w-form').onsubmit=async e=>{
   if((!p.body&&!p.photos&&kind!='record')||(kind!='diary'&&!p.title)||!p.date){const it=words[kind][0];$('w-err').textContent=!p.date?'Pick a date first.':kind!='diary'&&!p.title?`Every ${it} needs a ${kind=='record'?'name':'title'}.`:'It’s silent. Write something or add a photo.';return}
   busy=true;$('w-save').disabled=true;
   try{const made=kind=='blog'?editing.made.filter(g=>editing.genres.has(g.id)&&!genres().some(x=>x.id==g.id)):[];if(made.length)await db.doc('tracklists/genres').set({list:[...genres(),...made]});
-    const key={id:id||'k'+Date.now().toString(36),priv};await ref(kind,key).set(p);if(was&&kind=='diary'&&!!was.priv!=priv)await ref(kind,was).delete();const kept=new Set(editing.pics.map(x=>x.asset)),gone=kind=='record'?[]:pics(was).filter(x=>!kept.has(x.asset));editing.fresh=[];$('write').close();gone.forEach(drop);$('w-form').reset();go({blog:'post-',record:'rec-',diary:'day-'}[kind]+key.id)}
+    const key={id:id||'k'+Date.now().toString(36),priv};await ref(kind,key).set(p);if(was&&kind=='record'&&was.album!=p.album)for(const{id,body,...q}of got.photos.filter(q=>q.rec==key.id))await db.doc('photos/'+id).set({...q,album:p.album});if(was&&kind=='diary'&&!!was.priv!=priv)await ref(kind,was).delete();const kept=new Set(editing.pics.map(x=>x.asset)),gone=kind=='record'?[]:pics(was).filter(x=>!kept.has(x.asset));editing.fresh=[];$('write').close();gone.forEach(drop);$('w-form').reset();go({blog:'post-',record:'rec-',diary:'day-'}[kind]+key.id)}
   catch(x){$('w-err').textContent=why(x)}
   busy=false;$('w-save').disabled=false};
 async function shrink(f){ // re-encoding also drops EXIF location

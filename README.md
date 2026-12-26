@@ -18,12 +18,22 @@ Records, A-Sides, NASA's tour stops and photo captions go out in English the sam
 
 The site doesn't translate anything itself. It keeps whatever is in Chinese away from visitors until it has its English, and Claude writes that: a scheduled task in the owner's Claude project looks once an hour. To have Claude come as soon as something is saved, open Studio → Calling Claude and give it the Fire URL and the token of a scheduled task (at claude.ai/code/routines: edit the task, add the API trigger, generate a token). The site tries them before it keeps them, never sends them back out, and leaves them out of backups. It then waits at least 3 minutes between two calls, 15 when only a visitor sent something, makes at most 40 a day, and calls again after 15 minutes, 1 hour and 6 hours, then once a day, if something is still waiting.
 
-With each call goes a pass that works for 3 hours. It lets Claude do two things, with the pass as `x-pass` and the site's own `Origin`:
+With each call goes a pass that works for 3 hours. It lets Claude give photos their place in the albums ("B-Sides in the albums" below) and do two more things, with the pass as `x-pass` and the site's own `Origin`:
 
 - `GET /api/english` lists what waits. With `?song=…&by=…` (or `album`, or `artist`) it gives an official name instead: what counts is what the Australian Apple Music shows, and an empty answer means the title stays in Chinese. 孙燕姿 is always Stefanie Sun.
 - `PUT /api/english/<id>` with `[[the Chinese, the English], …]` fills in English that isn't there yet. It can't change English that is there, or the Chinese, or anything else, and it turns away English with Chinese left in it, apart from titles in quotation marks.
 
 The signed-in owner can do both too, and the backup key can read the list.
+
+### B-Sides in the albums
+
+A B-Side with a photo that everyone can read also gets a place in one of the four albums. Claude looks at the photo and the line, picks the album and the track, or adds a track when none fits, and gives it a title. It is called the way it is for the English. What goes into the album is a record of its own with its own copy of the photo, so the B-Side stays as it is and deleting one never breaks the other. Each B-Side is filed once: move, rewrite or delete its record and it stays that way. A new photo or a new line on the B-Side goes to the record too, unless the record says something else by now. Switching the B-Side to "Only me" takes its photo out of the album. In the data, `filed` on the B-Side holds the line the record got.
+
+`GET /api/shelf` lists the ones that wait and the tracks of each album, and `POST /api/shelf/<id>` files one, with `{album, track, title, alt}`, `add: true` for a new track, and `place` for Somewhere Else. The pass and the signed-in owner can do both, the backup key can read the list. All of it is in `src/shelf.js`.
+
+Inside an album, and inside each of its tracks, the records stand under their months, such as "December 2026", the newest first. The months come from the records' own dates; what has no date goes last (`byMonth` in `public/app.js`).
+
+A record can move to another album: "Edit", then "Album". Its photos go with it, and its number changes, because numbers count within an album.
 
 The Crate (`/crate`) holds everything in one box, newest at the front, with the album covers at the back. Drag a sleeve down, scroll, or use the arrow keys to flick through, and tap the front one to open it. "NASA picks" opens something at random and sticks her reason to the sleeve; the reasons are in `reasons` in `public/app.js`.
 
