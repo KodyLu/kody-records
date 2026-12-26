@@ -445,7 +445,7 @@ async function songs(q) {
   const ask = u ? 'lookup?' + new URLSearchParams({ id, country: u.slice(0, 2) }) : 'search?' + new URLSearchParams({ term: q.slice(0, 120), country: 'au', media: 'music', entity: 'song', limit: '8' });
   try {
     const found = await apple(ask);
-    return json(found.filter(x => x.kind === 'song').map(x => ({ u: songPath(x.trackViewUrl), t: x.trackName, a: x.artistName, al: x.collectionName })).filter(x => x.u));
+    return json(found.filter(x => x.kind === 'song').map(x => ({ u: songPath(x.trackViewUrl), t: x.trackName, a: x.artistName, al: x.collectionName, ...(ART_AT.test(x.artworkUrl100) ? { art: x.artworkUrl100 } : {}) })).filter(x => x.u));
   } catch (e) { console.error(e); return json({ error: 'no_search' }, 502); }
 }
 
@@ -523,6 +523,8 @@ async function preview(env, path) {
     if (a === 'bootlegs') return { title: 'Bootlegs', text: 'Draw a record label. If Kody says yes, it gets pressed.', path: '/bootlegs', ...sleeve(a, 'NASA the border collie drawing on a record label with a pen in her mouth') };
     if (a === 'crate') return { title: 'The Crate', text: 'Every record in one box. Flick through until something looks right.', path: '/crate', ...sleeve(a, 'A wooden crate full of records') };
     if (a === 'music-wall') return { title: 'Music Wall', text: 'My favourite albums.', path: '/music-wall', ...sleeve(a, 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
+    if (a === 'top-artists') return { title: 'Top Artists', text: 'The twenty-five I play the most.', path: '/top-artists', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
+    if (a === 'top-songs') return { title: 'Top Songs', text: 'The twenty-five I play the most.', path: '/top-songs', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'credits') return { ...HOME, title: 'Credits', text: 'Who did what on this record.', path: '/credits' };
     return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }

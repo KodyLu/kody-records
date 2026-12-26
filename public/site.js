@@ -143,6 +143,11 @@
         z.add('Music Wall.txt', (wall.list || []).map(q => [[q.t, q.a, q.line].filter(Boolean).join(', '), [q.y, q.g].filter(Boolean).join(', '), ...(q.tr || []).map((t, i) => `  ${i + 1}. ${t}`)].filter(Boolean).join('\n')).join('\n\n') + '\n');
         for (const q of wall.list || []) jobs.push([`Music Wall/${safe([q.t, q.a].filter(Boolean).join(', ') || 'album')}.jpg`, q.asset]);
       }
+      for (const [id, name] of [['artists', 'Top Artists'], ['songs', 'Top Songs']]) {
+        const l = (rows('tracklists').find(x => x.id === id) || {}).list || [];
+        if (l.length) z.add(name + '.txt', l.map((q, i) => `${i + 1}. ${[q.t, q.a, q.n && q.n + ' plays'].filter(Boolean).join(', ')}`).join('\n') + '\n');
+        l.forEach((q, i) => { if (q.asset) jobs.push([`${name}/${String(i + 1).padStart(2, '0')} ${safe([q.t, q.a].filter(Boolean).join(', '))}.jpg`, q.asset]); });
+      }
       j.files = {}; // photo id -> its place in the .zip, so Import can put it all back
       const lost = []; let n = 0;
       for (const [path, id] of jobs) {
