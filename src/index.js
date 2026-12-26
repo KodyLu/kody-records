@@ -607,9 +607,10 @@ async function follow(env, link) {
 // Letters and labels come from visitors, so what they say never counts.
 async function photo(req, env, id) {
   const open = (await rows(env, "SELECT 1 FROM docs WHERE list NOT IN ('private', 'inbox', 'letters', 'bootlegs', 'demos') AND instr(data, ?) LIMIT 1", id)).length > 0;
+  // What is under an id never changes: a new picture gets a new one. So browsers may keep it.
   const parts = open || await mayRead(req, env) ? await rows(env, 'SELECT data FROM files WHERE id = ? ORDER BY part', id) : [];
   if (!parts.length) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
-  return new Response(new Blob(parts.map(x => x.data)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=86400' : 'private, no-store' } });
+  return new Response(new Blob(parts.map(x => x.data)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=31536000, immutable' : 'private, no-store' } });
 }
 
 // ---------- link previews ----------

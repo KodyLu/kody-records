@@ -4,13 +4,14 @@
   const editing = location.pathname === '/admin';
   if (editing && !location.hash) history.replaceState(null, '', '#studio');
   let all = null, subs = [];
-  const call = async (path, method = 'GET', body) => {
-    const r = await fetch('/api/' + path, { method, body });
+  const call = async (path, method = 'GET', body, asked) => {
+    const r = await (asked || fetch('/api/' + path, { method, body }));
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw { code: j.error || 'unavailable' };
     return j;
   };
-  const load = call(editing ? 'all?edit' : 'all').then(j => (all = j));
+  // The page's head has already asked for what visitors see (window.early). If that failed, it is asked for again.
+  const load = (editing ? call('all?edit') : window.early ? call('all', 'GET', undefined, window.early).catch(() => call('all')) : call('all')).then(j => (all = j));
   load.catch(() => {});
   const key = p => p.startsWith('data/users/') ? 'private' : p;
   const snap = k => ({ docs: all[k].map(x => ({ id: x.id, data: () => x.data })), metadata: { fromCache: false } });

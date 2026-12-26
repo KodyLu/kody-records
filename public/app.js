@@ -1,0 +1,1534 @@
+// Made by build-worker.py from index.html.
+{
+const $=i=>document.getElementById(i), main=$('main');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T='font-family="Bowlby One,Impact,sans-serif"';
+
+/* ---------- Sleeve art ---------- */
+// NASA, sitting on the north pole of her planet
+const collie=`<g transform="translate(212 88)"><path fill="#70442c" d="M26 70c30 8 52-10 50-40-8 4-14 12-20 16-10 6-22 4-34 0z"/>
+<path fill="#70442c" d="M-36 74c-8-34 2-72 24-80h24c24 8 34 46 26 80z"/><path fill="#55301e" d="M20 0c14 18 20 46 18 74H24z"/><path fill="#fff" d="M-26-8h52l4 14-6 2 3 13-7 2 1 13-5 4v34h-14l-2-24-2 24h-14V44l-6-6 2-10-7-4 3-12-6-4z"/><path fill="none" stroke="#dcecf5" stroke-width="2.500" stroke-linecap="round" d="M-10 14l3 9M4 12l2 10M-2 30l1 9"/>
+<path fill="#70442c" d="M-8-55L-44-80c-3 18 2 36 16 50z"/><path fill="#a8747a" d="M-20-55l-18-15c0 11 3 20 9 28z"/><g transform="scale(-1 1)"><path fill="#70442c" d="M-8-55L-44-80c-3 18 2 36 16 50z"/><path fill="#a8747a" d="M-20-55l-18-15c0 11 3 20 9 28z"/></g><path fill="#70442c" d="M0-62c17 0 26 9 29 23l11 14-7 1 5 13-10-1-1 10-10-2c-10 6-24 6-34 0l-10 2-1-10-10 1 5-13-7-1 11-14c3-14 12-23 29-23z"/><path fill="#fff" d="M-4-62h8c-2 9-1 15 1 20 10 4 14 12 13 22-1 9-7 15-18 15s-17-6-18-15c-1-10 3-18 13-22 2-5 3-11 1-20z"/>
+<path fill="#3d1a16" d="M-12-17c8 4 16 4 24 0-1 13-5 19-12 19s-11-6-12-19z"/><path fill="#f28b9d" d="M-8-9c5-3 11-3 16 0-1 7-4 10-8 10s-7-3-8-10z"/><path fill="#8d625f" d="M-8-31c3-3 13-3 16 0 1 6-3 11-8 11s-9-5-8-11z"/><circle cx="-16" cy="-38" r="4.500" fill="#26140c"/><circle cx="16" cy="-38" r="4.500" fill="#26140c"/><circle cx="-14.500" cy="-39.500" r="1.500" fill="#fff"/><circle cx="17.500" cy="-39.500" r="1.500" fill="#fff"/></g>`;
+
+const art={
+'somewhere-else':`<defs><linearGradient id="s1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6fb4d8"/><stop offset="1" stop-color="#fbd9c0"/></linearGradient><linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a8653c"/><stop offset="1" stop-color="#6b3a22"/></linearGradient></defs>
+<path fill="url(#s1)" d="M0 0h400v400H0z"/><circle cx="268" cy="176" r="66" fill="#fff0c4"/>
+<path fill="#d9b79c" d="M0 226c60-20 90-26 140-14s120 10 260-16v90H0z"/>
+<path fill="url(#s2)" d="M22 258c14-40 34-62 78-66 50-5 98-4 140 4 34 7 46 34 60 62z"/><path fill="#4a2617" opacity=".55" d="M196 193c18 0 32 1 44 3 34 7 46 34 60 62h-76c-4-24-10-46-28-65zM92 194c-8 22-10 44-8 64H70c2-26 10-48 22-64z"/>
+<path fill="#4a2a1b" d="M0 256h400v144H0z"/><path fill="#7d4a2d" d="M0 256h400v26c-150-12-260 6-400 22z"/>
+<path fill="#26140c" d="M206 256h12c4 34-44 44-36 74 6 22 58 34 92 70H86c-8-40 28-52 44-78 18-30 74-34 76-66z"/><path fill="none" stroke="#ffe3a6" stroke-width="5" stroke-dasharray="16 15" d="M212 262c0 36-56 42-52 74 3 24 22 38 26 64"/>
+<g fill="#26140c"><path d="M338 172h6v150h-6zM318 188h46v5h-46zM324 204h34v4h-34z"/><path d="M284 208h4v72h-4zM272 216h28v3h-28z"/></g><path fill="none" stroke="#26140c" stroke-width="1.6" d="M320 188c-20 22-34 28-46 28M362 188c14 8 26 10 40 8"/>
+<text x="24" y="62" ${T} font-size="40" fill="#26140c">Somewhere</text><text x="24" y="104" ${T} font-size="40" fill="#26140c">Else</text>`,
+// one bunch of heart balloons, each a different kind of love: family, friends, a partner, NASA
+'in-good-company':(()=>{const heart='M0 90C-30 62-120 10-120-50-120-90-92-112-60-112-34-112-12-98 0-72 12-98 34-112 60-112 92-112 120-90 120-50 120 10 30 62 0 90z';
+const icon=g=>`<g fill="#fff" transform="translate(6 -18) scale(2.2)">${g}</g>`;
+const house=icon('<path stroke="#fff" stroke-width="5" stroke-linejoin="round" d="M0-20L24 0H-24z"/><path d="M12-20h7v14h-7zM-18-2h36v24h-36z"/><path fill="#5f8f4e" d="M0 14C-13 6-11-3-5-4-2-4 0-2 0 0 0-2 2-4 5-4 11-3 13 6 0 14z"/>');
+const star=icon('<path stroke="#fff" stroke-width="4" stroke-linejoin="round" d="M0-21l6.200 13 14.300 1.900-10.500 9.900 2.600 14.200L0 11l-12.600 7 2.600-14.200-10.500-9.900L-6.200-8z"/>');
+const paw=icon('<path d="M0-2c9 0 17 9 17 17 0 9-9 9-17 6-8 3-17 3-17-6C-17 7-9-2 0-2z"/><ellipse cx="-19" cy="-5" rx="6" ry="8" transform="rotate(-24 -19 -5)"/><ellipse cx="-7" cy="-15" rx="6" ry="8.500"/><ellipse cx="7" cy="-15" rx="6" ry="8.500"/><ellipse cx="19" cy="-5" rx="6" ry="8" transform="rotate(24 19 -5)"/>');
+const note=icon('<ellipse cx="-11" cy="15" rx="8.500" ry="6.500" transform="rotate(-18 -11 15)"/><ellipse cx="13" cy="10" rx="8.500" ry="6.500" transform="rotate(-18 13 10)"/><path d="M-7-16l28-7v33h-5v-20l-18 4.500V15h-5z"/>');
+const dots='<g fill="#d9435f"><circle cx="-50" cy="-60" r="11"/><circle cy="-30" r="11"/><circle cx="50" cy="-60" r="11"/><circle cx="-80" cy="-24" r="11"/><circle cx="80" cy="-24" r="11"/><circle cx="-38" cy="6" r="11"/><circle cx="38" cy="6" r="11"/><circle cy="44" r="11"/></g>';
+const stripes=`<clipPath id="gc"><path d="${heart}"/></clipPath><path clip-path="url(#gc)" fill="#2f6d96" d="M-110-120h18v220h-18zM-74-120h18v220h-18zM-38-120h18v220h-18zM-2-120h18v220H-2zM34-120h18v220H34zM70-120h18v220H70zM106-120h18v220h-18z"/>`;
+// x, y, size, tilt, balloon, knot, picture; back to front
+const bunch=[[80,192,.4,-22,'#5f8f4e','#48713a',house],[320,86,.4,14,'#8f7fd6','#6f5fb8',star],[334,194,.42,22,'#f0a832','#c98518',paw],[130,260,.36,-18,'#fff6ea','#e2b9b0',dots],[274,264,.36,16,'#a8d5ec','#6fb4d8',stripes],[258,162,.4,6,'#2f6d96','#1f4a68',note],[168,182,.46,-6,'#d9435f','#a92f48','']];
+// every string leaves its balloon straight down and comes in to the bow from above
+const string=([x,y,k,r])=>{const a=r*Math.PI/180,dx=-Math.sin(a),dy=Math.cos(a),n=v=>v.toFixed(1),X=x+dx*97*k,Y=y+dy*97*k,l=Math.hypot(X-200,Y-343)*.3;return`M${n(X)} ${n(Y)}C${n(X+dx*l)} ${n(Y+dy*l)} ${n(200+(X-200)*.22)} ${n(343-l)} 200 343`};
+return`<path fill="#f7a8b7" d="M0 0h400v400H0z"/><circle cx="318" cy="170" r="128" fill="#fbc0cb"/>
+<path fill="none" stroke="#7a2f3d" stroke-width="1.800" stroke-linecap="round" d="${bunch.map(string).join('')}M200 343c-3 14-14 18-16 34M200 343c0 12 5 20 1 39M200 343c4 13 13 17 17 32"/>
+${bunch.map(([x,y,k,r,c,d,g])=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})"><path fill="${d}" d="M0 84l-9 15h18z"/><path fill="${c}" d="${heart}"/>${g}<path fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="9" stroke-linecap="round" d="M-94-56c2-18 12-28 28-30"/></g>`).join('')}
+<path fill="#d9435f" d="M200 343c-9-15-30-17-29-3s20 13 29 3c9 10 28 11 29-3s-20-12-29 3z"/><path fill="none" stroke="#a92f48" stroke-width="2" stroke-linecap="round" d="M193 341c-4-4-8-6-12-6M207 341c4-4 8-6 12-6"/><circle cx="200" cy="343" r="5.500" fill="#a92f48"/>
+<text x="24" y="62" ${T} font-size="40" fill="#26140c">In Good</text><text x="24" y="104" ${T} font-size="40" fill="#26140c">Company</text>`})(),
+'little-things':`<path fill="#eab07a" d="M0 0h400v400H0z"/><g fill="#fbe0b4"><path d="M214-10h92l-70 190h-92zM318-10h92l-70 190h-92zM138 196h92L148 420H56zM242 196h92l-82 224h-92zM352 180l60-160v160zM346 196h66v180l-14 44H264z"/></g><g fill="#d9975e" opacity=".55"><path d="M400 214c-34-10-58-6-78 14 28 8 54 4 78-14zM404 246c-30 0-50 10-62 32 28 0 48-10 62-32zM392 180c-24-20-46-26-68-18 16 20 40 26 68 18z"/></g>
+<ellipse cx="116" cy="232" rx="78" ry="76" fill="#26140c" opacity=".14"/><circle cx="110" cy="222" r="74" fill="#fff6ea"/><circle cx="110" cy="222" r="60" fill="none" stroke="#ecd9c4" stroke-width="3"/><path fill="none" stroke="#f28b9d" stroke-width="13" stroke-linecap="round" d="M148 190c16-20 36-2 18 16"/><circle cx="110" cy="222" r="50" fill="#f28b9d"/><circle cx="110" cy="222" r="42" fill="#7e4a2c"/><circle cx="110" cy="222" r="38" fill="#c08552"/><path fill="#fff6ea" d="M110 250c-34-20-34-42-20-46 9-3 17 3 20 10 3-7 11-13 20-10 14 4 14 26-20 46z"/><path fill="none" stroke="#c08552" stroke-width="3" stroke-linecap="round" d="M96 218c0 8 5 14 14 20 9-6 14-12 14-20"/><path fill="none" stroke="#bdb2ab" stroke-width="5" stroke-linecap="round" d="M58 262l34 30"/><ellipse cx="54" cy="258" rx="11" ry="7" transform="rotate(42 54 258)" fill="#d6cdc6"/>
+<g transform="translate(300 118) rotate(11)"><path fill="#26140c" opacity=".14" d="M-68-24H76v64H-68z"/><path fill="#2f6d96" d="M-74-32H74v22a10 10 0 0 0 0 20v22H-74V10a10 10 0 0 0 0-20z"/><path stroke="#fff" stroke-width="2.500" stroke-dasharray="5 6" d="M32-30v60"/><text x="-58" y="4" ${T} font-size="25" fill="#fff">LIVE</text><text x="-57" y="21" font-family="Hanken Grotesk,sans-serif" font-weight="700" font-size="12" fill="#f9b4c0">Admit one</text><path fill="#f9b4c0" d="M51-12l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z"/></g>
+<ellipse cx="270" cy="314" rx="78" ry="76" fill="#26140c" opacity=".14"/><circle cx="264" cy="304" r="74" fill="#a8d5ec"/><circle cx="264" cy="304" r="54" fill="#fff6ea"/><path fill="#f3c56b" d="M264 264c12-4 24 2 28 11 11 4 16 17 12 28 3 12-5 24-16 27-8 10-24 12-33 5-13 1-25-8-26-20-8-9-6-24 4-30 4-13 18-23 31-21z"/><g fill="none" stroke="#d99a3c" stroke-width="2.600" stroke-linecap="round"><path d="M236 312c-6-22 14-42 36-36 16 4 24 18 20 32M246 320c-12-16-2-36 16-36 14 0 22 12 18 24M256 324c18 6 36-6 36-22M258 308c-4-10 10-16 14-6M240 288c6-12 18-18 30-16M250 330c14 6 32 0 40-12"/></g><g fill="#d9435f"><circle cx="240" cy="296" r="9"/><circle cx="286" cy="322" r="9"/><circle cx="282" cy="284" r="7"/></g><g fill="#5f8f4e"><path d="M256 322c-12-2-16 6-16 12 10 2 16-4 16-12zM258 320c10-6 18 0 20 6-8 6-16 2-20-6z"/></g><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M236 291c1-2 3-3 5-3M282 317c1-2 3-3 5-3"/>
+<path fill="none" stroke="#a3968d" stroke-width="5.500" stroke-linecap="round" d="M364 356v-58M354 250v26c0 14 20 14 20 0v-26M364 250v34"/>
+<g transform="translate(70 346) rotate(-9)"><path fill="#26140c" opacity=".14" d="M-40-36h92v96h-92z"/><path fill="#fff" d="M-46-44h92v98h-92z"/><path fill="#8cc6e4" d="M-38-36h76v64h-76z"/><circle cx="16" cy="-8" r="13" fill="#fff0c4"/><path fill="#8f7fd6" d="M-38-20c8-14 26-14 32-2 12 0 14 16 4 20-10 6-26 6-36 2z"/><path fill="#4a2a1b" d="M-22 2h5v26h-5z"/><path fill="#d96a80" d="M-38 14c24-10 50-8 76 2v12h-76z"/></g>
+<g fill="#8f7fd6"><path d="M196 152c-8-8-4-16 4-18 6 6 6 14-4 18zM198 154c4-10 14-10 18-4-4 8-12 10-18 4zM196 156c4 8 0 14-8 16-4-8 0-14 8-16z"/><circle cx="196" cy="154" r="3.500" fill="#fff0c4"/></g>
+<text x="24" y="62" ${T} font-size="40" fill="#26140c">Little</text><text x="24" y="104" ${T} font-size="40" fill="#26140c">Things</text>`,
+'planet-nasa':`<defs><linearGradient id="n1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0e5"/><stop offset="1" stop-color="#8cc6e4"/></linearGradient><clipPath id="nc"><circle cx="206" cy="246" r="98"/></clipPath></defs>
+<path fill="#2f6d96" d="M0 0h400v400H0z"/><path fill="#1f4a68" d="M0 310c120-70 250-10 400-110v200H0z"/><path fill="#17394f" d="M0 372c140-50 260 0 400-74v102H0z"/>
+${[[40,150,2],[92,196,3],[340,60,3],[300,120,2],[368,150,2],[60,262,2],[330,330,3],[262,30,2],[372,246,2],[120,136,2],[30,350,3],[240,372,2]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}
+<path fill="none" stroke="#f6cf9c" stroke-width="15" d="M112 282c-70 48-46 74 56 34" /><g transform="translate(0 44)"><g transform="rotate(-24 206 246)"><path fill="none" stroke="#f6cf9c" stroke-width="16" d="M58 246a148 38 0 0 1 296 0"/></g>
+<circle cx="206" cy="246" r="98" fill="url(#n1)"/><g clip-path="url(#nc)"><path fill="#fff" opacity=".55" d="M90 200c60 26 130-20 230 4v18c-90-20-160 24-230 2z"/><path fill="#ee7f94" opacity=".55" d="M90 288c80 20 140-24 230 0v26c-90-22-160 18-230 0z"/><path fill="#2f6d96" opacity=".28" d="M262 140a110 110 0 0 1-90 206c90 20 160-20 150-110z"/></g>
+<g transform="rotate(-24 206 246)"><path fill="none" stroke="#f6cf9c" stroke-width="16" d="M58 246a148 38 0 0 0 296 0"/><path fill="none" stroke="#fff0c4" stroke-width="4" d="M62 252a148 38 0 0 0 288 0"/></g>
+${collie}<circle cx="332" cy="196" r="17" fill="#fff0c4"/><path fill="#c9a94e" d="M340 181a17 17 0 0 1-14 31 20 20 0 0 0 14-31z"/></g>
+<text x="24" y="56" ${T} font-size="34" fill="#fff">Planet</text><text x="24" y="92" ${T} font-size="34" fill="#fff">NASA</text>`};
+art['planet-nasa']=art['planet-nasa'].replace('<path fill="none" stroke="#f6cf9c" stroke-width="15" d="M112 282c-70 48-46 74 56 34" />','');
+
+const albums=[
+{id:'somewhere-else',kd:'KD–001',name:'Somewhere Else',about:'On faraway places',en:'Places I’ve been, and places I’m still thinking about.',c:'var(--sky)',t:'var(--ink)',h:'#a8d5ec',l:'#6fb4d8',tracks:['Travel','Cities','Landscapes','Life in Australia','Streets around the world']},
+{id:'planet-nasa',kd:'KD–002',name:'Planet NASA',about:'A planet of NASA’s own',en:'Her world. I just pay the bills.',c:'var(--choc)',t:'#ffffff',h:'#f9b4c0',l:'#f9b4c0',tracks:['Puppy days','Growing up','Now']},
+{id:'little-things',kd:'KD–003',name:'Little Things',about:'On the small details of life',en:'Nothing extraordinary. Just things I want to remember.',c:'var(--pink)',t:'var(--ink)',h:'#f9b4c0',l:'#f7a3b2',tracks:['Coffee','Dinners','Light through the window','Favourite objects','Concerts','Everyday snaps']},
+{id:'in-good-company',kd:'KD–004',name:'In Good Company',about:'On people and companionship',en:'The people who make anywhere feel like home.',c:'var(--caramel)',t:'var(--ink)',h:'#eab07a',l:'#f6cf9c',tracks:['Me','Friends','Family','Get-togethers','Moments worth remembering']}];
+// Track names and album text can be edited in the page; what is above is the starting point.
+for(const a of albums){a.tracks=a.tracks.map((name,i)=>({id:String(i),name}));a.first={tracks:a.tracks,about:a.about,en:a.en}}
+const trackName=(a,id)=>a.tracks.find(t=>t.id===String(id))?.name;
+const arrow=d=>`<svg viewBox="0 0 22 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="${d<0?'M10 1L2 9l8 8M2 9h20':'M12 1l8 8-8 8M20 9H0'}"/></svg>`;
+const cover=a=>`<svg class="cover" viewBox="0 0 400 400" role="img" aria-label="${a.name} cover">${art[a.id]}<text x="376" y="382" text-anchor="end" font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="15" fill="${/little|good/.test(a.id)?'#26140c':'#fff'}">${a.kd}</text></svg>`;
+// vinyl centred on (cx,cy), radius r
+const vinyl=(cx,cy,r,l,k='',top='Kody Records',wax='#26140c',cut='#4a3025')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${wax}"/>${[.94,.86,.78,.7,.62,.54,.46].map(f=>`<circle cx="${cx}" cy="${cy}" r="${r*f}" fill="none" stroke="${cut}" stroke-width="1.2"/>`).join('')}
+<g fill="#fff" opacity=".13"><path d="M${cx} ${cy}L${cx-r*.72} ${cy-r*.69}A${r} ${r} 0 0 1 ${cx-r*.42} ${cy-r*.9}z"/><path d="M${cx} ${cy}L${cx+r*.72} ${cy+r*.69}A${r} ${r} 0 0 1 ${cx+r*.42} ${cy+r*.9}z"/></g>
+<g><circle cx="${cx}" cy="${cy}" r="${r*.36}" fill="${l}"/><path fill="#26140c" opacity=".16" d="M${cx-r*.36} ${cy}a${r*.36} ${r*.36} 0 0 0 ${r*.72} 0z"/><text x="${cx}" y="${cy-r*.14}" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="${r*.066}" fill="#26140c">${top}</text><text x="${cx}" y="${cy+r*.2}" text-anchor="middle" font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="${r*.09}" fill="#26140c">${k}</text></g><circle cx="${cx}" cy="${cy}" r="${r*.03}" fill="#fff"/>`;
+const lp=a=>`<div class="lp"><svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,a.l,a.kd)}</svg>${cover(a)}</div>`;
+const wax=['#f28b9d','#a8d5ec','#f6cf9c','#5a3220','#f9b4c0','#2f6d96'];
+const pickOf=(id,n)=>[...String(id)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%n;
+// sleeve art for records without a photo: three patterns, coloured by id so they never change
+const art0=id=>{const n=pickOf(id,30),a=wax[n%5],b=n%5==3?'#f6cf9c':'#26140c',w='#fff';return`<svg viewBox="0 0 300 300" aria-hidden="true"><path fill="${a}" d="M0 0h300v300H0z"/>${n%3==0?[130,100,70,40].map((q,i)=>`<circle cx="150" cy="300" r="${q*1.7}" fill="${[w,a,b,'#f9b4c0'][i]}"/>`).join(''):n%3==1?[0,1,2,3,4].map(i=>`<path fill="${i%2?w:b}" d="M${i*60} 300V${60+((n*7+i*53)%150)}a30 30 0 0 1 60 0V300z"/>`).join(''):`<circle cx="196" cy="112" r="74" fill="${w}"/><path fill="${b}" d="M0 206c70-50 130-40 180 0s90 30 120 6v88H0z"/><path fill="#f9b4c0" d="M0 262c80-30 190-30 300 0v38H0z"/>`}</svg>`};
+const sleeved=(id,img,label,k)=>`<div class="lp"><svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,label,k)}</svg><div class="cover sleeve">${img?`<img loading="lazy" alt="" src="/_blob/${esc(img)}">`:art0(id)}</div></div>`;
+const dm=s=>{const[y,m,d]=String(s||'').split('-');return d?`${+d} ${(months[m-1]||'').slice(0,3)}`:''};
+// one diary day: a coloured record, no sleeve
+const flexi=p=>{const pic=pics(p)[0],pid='pd-'+esc(p.id);if(pic)return`<svg class="flexi" viewBox="0 0 400 400" aria-hidden="true"><defs><clipPath id="${pid}"><circle cx="200" cy="200" r="196"/></clipPath></defs><circle cx="200" cy="200" r="196" fill="#26140c"/><image href="/_blob/${esc(small(pic))}" x="4" y="4" width="392" height="392" preserveAspectRatio="xMidYMid slice" clip-path="url(#${pid})"/>${[186,164,142,120,98,76].map(q=>`<circle cx="200" cy="200" r="${q}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.4"/>`).join('')}<g fill="#fff" opacity=".16"><path d="M200 200L59 65A196 196 0 0 1 118 24z"/><path d="M200 200L341 335A196 196 0 0 1 282 376z"/></g><circle cx="200" cy="200" r="30" fill="#fff"/><circle cx="200" cy="200" r="7" fill="#26140c"/></svg>`;const c=wax[pickOf(p.id,6)],dark=c=='#5a3220'||c=='#2f6d96';return`<svg class="flexi" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,196,'#fff',esc((p.date||'').slice(0,4)),dm(p.date),c,dark?'#ffffff55':'#26140c40').replace(/font-size="[\d.]+"/,'font-size="24"')}</svg>`};
+// A month's sleeve: its name in big letters and its own records on the front, one large or up to twelve small. Each month has a colour.
+const mixInk=['#a8d5ec','#f9b4c0','#f0a832','#bfe3cf','#8f7fd6','#2f6d96','#f28b9d','#eab07a','#ffe3a6','#d9435f','#5a3220','#3f6b4a'];
+function mixSleeve(m,kind){const i=m.k.slice(5)-1,name=months[i],bg=mixInk[i],ink=[4,5,9,10,11].includes(i)?'#fff':'#26140c',l=kind?m.l.slice(0,12):m.l.slice(-12),n=l.length;
+  const at=n==1?[[200,254,128]]:n==2?[[124,236,102],[284,262,102]]:n==3?[[100,212,80],[300,212,80],[200,284,80]]:n==4?[[92,200,70],[236,200,70],[164,286,70],[308,286,70]]:(()=>{const rows=n<9?[Math.ceil(n/2),Math.floor(n/2)]:[Math.ceil(n/3),Math.ceil((n-1)/3),Math.floor(n/3)],w=rows[0],q=Math.min(352/(2*w),rows.length==2?kind?52:62:kind?36:42),y0=128+q,y1=350-q;
+    return rows.flatMap((c,j)=>Array.from({length:c},(_,k)=>{const step=w>1?(352-2*q)/(w-1):0,off=c<w?step*(w-c)/2:0;return[24+q+off+k*step,y0+j*(y1-y0)/(rows.length-1),q]}))})();
+  return`<div class="lp"><svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,bg,m.k.slice(0,4),name)}</svg><svg class="cover" viewBox="0 0 400 400" role="img" aria-label="${mixName(m.k)} sleeve"><path fill="${bg}" d="M0 0h400v400H0z"/>${l.map((p,j)=>{const[x,y,q]=at[j];return kind=='mail'?`<g transform="translate(${x} ${y}) rotate(${[-7,5,-3,8,-5,4][j%6]}) scale(${q/200})">${envelope(p)}</g>`:`<circle cx="${x}" cy="${y+q*.05}" r="${q}" fill="#26140c" opacity=".2"/><g transform="translate(${x-q} ${y-q}) scale(${q/200})">${kind?bootleg(p):flexi(p).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`}).join('')}
+<g fill="${ink}"><text x="22" y="66" ${T} font-size="${name.length>8?50:54}">${name}</text><text x="24" y="104" ${T} font-size="30">${m.k.slice(0,4)}</text><g font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="15"><text x="24" y="382">${plural(m.l.length,kind?monthly[kind].one:'track')}</text><text x="376" y="102" text-anchor="end">${mixNo(m.k,kind)}</text></g></g></svg></div>`}
+const sleeveMini=p=>pics(p)[0]?`<img class="mini" loading="lazy" alt="" src="/_blob/${esc(small(pics(p)[0]))}">`:art0(p.id);
+const plus='<svg viewBox="0 0 60 60" aria-hidden="true"><path stroke="currentColor" stroke-width="9" d="M30 4v52M4 30h52"/></svg>';
+const addSleeve=(kind,t)=>`<li><button class="new" data-write="${kind}"><div class="lp"><svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#f9b4c0')}</svg><div class="cover sleeve">${plus}</div></div><strong>${t}</strong></button></li>`;
+const addFlexi=`<li><button class="new" data-write="diary"><svg class="flexi" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="194" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="14 11"/><circle cx="200" cy="200" r="70" fill="#f9b4c0"/><path stroke="currentColor" stroke-width="14" d="M200 160v80M160 200h80"/></svg><strong>New B-Side</strong></button></li>`;
+
+/* ---------- data ---------- */
+let db=null,assets=null,edit=false,uid=null,state='wait',moving=true,side='a',cur=0,track=null,shown=[],at=0,editing=null,asking=null,busy=false;
+const got={lists:[],records:[],posts:[],photos:[],pub:[],priv:[],tour:[],letters:[],inbox:[],bootlegs:[],demos:[]};
+let mail=null; // what visitors can send: a letter, a label, a treat
+const near=(a,n)=>albums[(albums.indexOf(a)+n+4)%4];
+const byDate=(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0);
+const diary=()=>[...got.pub,...got.priv].sort(byDate);
+const months='January February March April May June July August September October November December'.split(' ');
+const day=s=>{const[y,m,d]=String(s||'').split('-');return d?`${+d} ${months[m-1]} ${y}`:''};
+// The date and time on the clock where Kody is, such as 2026-12-25T23:40.
+const clockNow=(at=Date.now())=>{const d=new Date(at),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+// How long ago something was put up, counted in the visitor's own days.
+const pressed=at=>{const a=new Date(at),b=new Date(),n=Math.max(0,Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5)),ago=(k,w)=>`Pressed ${k} ${w}${k>1?'s':''} ago`;
+  return n<1?'Pressed today':n<2?'Pressed yesterday':n<14?ago(n,'day'):n<60?ago(Math.floor(n/7),'week'):n<365?ago(Math.min(11,Math.round(n/30.4)),'month'):ago(Math.floor(n/365),'year')};
+const today=()=>clockNow().slice(0,10);
+// The visitors' log, for the studio on kody.lu only: {n, since, days, visits: [{at, country, region, on, from, pages}]}, newest first. log.n is how many visits are on the page.
+const log={d:null,off:false,n:10},dayOf=at=>clockNow(at).slice(0,10);
+const landOf=v=>{try{return v.country&&v.country!='XX'?new Intl.DisplayNames('en',{type:'region'}).of(v.country).replace(' SAR China',''):'Somewhere'}catch{return v.country}};
+const cameFrom=v=>[v.region,landOf(v)].filter((x,i,l)=>x&&l.indexOf(x)==i).join(', ');
+function openLog(){log.n=10;window.claude.desk.visits().then(d=>{log.d=d;log.off=false},()=>{log.off=true}).then(()=>{if(['studio','visitors'].includes(where()))render()})}
+// B-Sides say the weekday and the time too. The time is kept as Kody's own clock read when it was posted ('local'), so it is the same for visitors everywhere.
+// It only shows while it belongs to the date: a B-Side dated to another day has no time. The first one was posted before times were kept.
+const weekday=s=>{const d=new Date(s+'T00:00Z');return isNaN(d)?'':['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getUTCDay()]};
+const localOf=p=>p?.local||{kmy2furev:'2026-12-25T11:37'}[p?.id]||'';
+const clock=p=>{const m=/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/.exec(localOf(p));return m&&m[1]==p.date?m[2]:''};
+const hour=p=>[weekday(p.date),clock(p)].filter(Boolean).join(', '); // Friday, 23:40
+const when=p=>[[weekday(p.date),day(p.date)].filter(Boolean).join(' '),clock(p)].filter(Boolean).join(', '); // Friday 25 December 2026, 23:40
+const whenShort=p=>when(p).replace(/^(\w{3})\w*( \d+ \w{3})\w*/,'$1$2'); // Fri 25 Dec 2026, 23:40
+const note=()=>state=='wait'?'Dropping the needle…':state=='slow'?'The needle’s skipping. Some things may be missing until the connection comes back.':state=='off'?'Can’t connect just now. Try again in a moment.':'';
+
+/* ---------- addresses ---------- */
+// On kody.lu every page has its own address, so a shared link brings its own title and picture: /planet-nasa/studio-session-789e85.
+// The last six characters find the record, so a new title never breaks an old link. In the studio and in the Claude preview the same pages are #rec-….
+const web=!!window.claude?.paths,tail=id=>String(id).slice(-6),is=(x,id)=>x.id==id||(web&&id.length==6&&tail(x.id)==id);
+const slug=t=>String(t||'').normalize('NFKD').replace(/[\u0300-\u036f'’]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,50).replace(/^-|-$/g,''); // the same in worker/src/index.js
+// Which page a link or the address bar points to: home, planet-nasa, rec-…, post-…, day-…
+function where(u=location,full=''){
+  if(full)return web?full.replace(/^(rec|post|day)-(?!loose-).*(.{6})$/,'$1-$2'):full;
+  if(!web||u.hash.length>1){const h=u.hash.slice(1)||'home';return web?h.replace(/^(rec|post|day)-(?!loose-).*(.{6})$/,'$1-$2'):h}
+  const[a,b]=u.pathname.slice(1).split('/');
+  return!b?a||'home':a=='b-sides'&&mixAt(b)?'mix-'+mixAt(b):leaves.includes(a)&&mixAt(b)?(a=='bootlegs'?'boot-':'mail-')+mixAt(b):b=='loose-photos'?'rec-loose-'+a:({'a-sides':'post-','b-sides':'day-'}[a]||'rec-')+tail(b)}
+const url=h=>web?address(h):'#'+h;
+function address(h){ // the public one, also from the studio
+  if(h.startsWith('mix-')){const k=h.slice(4);return mixes().some(m=>m.k==k)?'/b-sides/'+mixName(k).toLowerCase().replace(' ','-'):null}
+  const by=monthOf(h);if(by)return monthsOf(by[0]).some(m=>m.k==by[1])?`/${monthly[by[0]].up}/${mixName(by[1]).toLowerCase().replace(' ','-')}`:null;
+  const[,k,id]=h.match(/^(rec|post|day)-(.+)$/)||[];if(!k)return h=='home'?'/':'/'+h;
+  const x=k=='rec'?findRecord(id):(k=='post'?got.posts:got.pub).find(p=>is(p,id));if(!x)return null;
+  return`/${k=='rec'?x.album:k=='post'?'a-sides':'b-sides'}/${x.loose?'loose-photos':[slug(x.title||(k=='day'?bare(x):'')),tail(x.id)].filter(Boolean).join('-')}`}
+const links=s=>web?s.replace(/href="#([^"]+)"/g,(m,h)=>`href="${url(h)||'/'}"`):s;
+function go(h,swap){if(own)visit(url(h)||'/',swap||where(null,h)==where());else location.hash=h}
+
+/* ---------- the way back ---------- */
+// Every page that is opened gets a place in the browser's history: {id, up}. up is the place it was opened from, and is missing when someone came straight from a shared link.
+// Leaving a page writes down how far it was scrolled, so our Back and the phone's own both return to that very spot.
+// The next or previous record takes the place of the one before it, so Back always leads out, however many were flicked through.
+const own=web||!!window.claude?.desk,newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let genre=null,want=null; // the genre chosen on A-Sides, and the one a link there asks for
+let spots={},entry='',hold=null,leaving=0;try{spots=JSON.parse(sessionStorage.getItem('kody-records-spots'))||{}}catch{}
+function visit(u,swap){history[swap?'replaceState':'pushState'](swap?history.state:{id:newId(),up:entry},'',u);render()}
+function keep(){if(!own||!entry||!last)return;delete spots[entry];spots[entry]={h:last,y:Math.round(scrollY),track,genre,cur,side,dig:Math.round(dig.pos)||0,fan,seen:{...seen},tour:{...tour}};
+  for(const k of Object.keys(spots).slice(0,-60))delete spots[k];try{sessionStorage.setItem('kody-records-spots',JSON.stringify(spots))}catch{}}
+addEventListener('pagehide',keep);
+for(const t of['wheel','touchmove'])addEventListener(t,()=>{hold=null},{passive:true});
+// The page above this one, for when there is nothing to go back to. The front page has none.
+const walls=['music-wall','top-artists','top-songs'];
+const parentOf=h=>h.startsWith('rec-')?findRecord(h.slice(4))?.album||'home':h.startsWith('post-')?'a-sides':h.startsWith('day-')?boxOf(diary().find(x=>is(x,h.slice(4)))):h.startsWith('mix-')?'b-sides':monthOf(h)?monthly[monthOf(h)[0]].up:h=='nasa-on-tour'?'planet-nasa':albums.some(a=>a.id==h)||['a-sides','b-sides','credits','fan-mail','bootlegs','crate',...walls,'visitors'].includes(h)?(own&&!web?'studio':'home'):'';
+const before=()=>own?history.state?.up:'';
+function leave(){if(Date.now()-leaving<500)return;leaving=Date.now();history.go(history.state.photo?-2:-1)} // an open photo has a place of its own
+function up(h){if(before()&&spots[before()]?.h==h)leave();else go(h,true)}
+$('back-b').onclick=()=>{if(before())leave();else go(parentOf(where())||'home',true)};
+// Browsers share what the page's head says, not only the address bar, so the head follows along.
+const canon=document.querySelector('link[rel=canonical]');let told=canon?new URL(canon.href).pathname:'';
+function settle(h){
+  const u=url(h);if(!web||!u)return;
+  if(location.pathname+location.hash!=u)history.replaceState(history.state,'',u+location.search);
+  if(u==told)return;told=u;
+  fetch('/api/page?at='+encodeURIComponent(u)).then(r=>r.ok?r.json():null).then(p=>{if(!p||told!=u)return;document.title=p.title;canon.href=p.url;
+    for(const k in p.tags)document.querySelector(`meta[property="${k}"],meta[name="${k}"]`)?.setAttribute('content',p.tags[k])}).catch(()=>{})}
+
+/* ---------- pages ---------- */
+const none=t=>`<p>${note()||t}</p>`;
+// While a side has nothing on it: NASA next to a record player that is still warming up, or in front of a gramophone that only crackles.
+const seated=()=>`<path fill="#70442c" d="M-60 120c-22 8-42 6-56-8-6 16 4 28 26 29 16 1 30-1 40-5z"/><path fill="#e3d8cf" d="M18 84h18l3 44c5 2 8 6 8 12H18z"/><path fill="#70442c" d="M-16 6C-40 26-64 58-74 92c-6 20-5 38 2 48H12C30 116 42 84 40 50 34 20 8 0-16 6z"/><path fill="#fff" d="M40 46c5 24 0 50-9 72-14-4-25-24-26-50 0-14 14-26 35-22z"/><path fill="#fff" d="M4 78c8 8 20 10 27 6l-3 44c6 2 9 6 9 12H4c2-20 3-40 0-62z"/><path fill="#5d3521" d="M-72 140c-10-32 12-58 40-54 24 4 32 30 26 54z"/><path fill="#fff" d="M-38 140c0-8 6-12 14-12h14c8 0 13 5 13 12z"/><path fill="#fff" d="M-26 47l2 15 9-5 4 14 10-7 6 14 9-8 22 2V44z"/>${pup()}`;
+const idles={
+a:()=>`<svg viewBox="11 0 326 226" role="img" aria-label="NASA the border collie sitting next to a record player that is still warming up"><path fill="#a8d5ec" d="M78 212a118 118 0 1 1 184 0z"/><g transform="translate(-91 63) scale(.92)">${collie}</g><path fill="#fff" d="M85 212c0-6 4-10 10-10h7v10zM123 212c0-6-4-10-10-10h-7v10z"/>
+<rect x="186" y="104" width="122" height="78" rx="9" fill="#f28b9d"/><rect x="195" y="113" width="104" height="69" rx="4" fill="#f9b4c0"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M214 162c-8-9 8-15 0-24s8-15 0-24"/><path d="M236 162c-8-9 8-15 0-24s8-15 0-24"/><path d="M258 162c-8-9 8-15 0-24s8-15 0-24"/></g>
+<path fill="#d9435f" d="M186 180h122l6 8v18a6 6 0 0 1-6 6H186a6 6 0 0 1-6-6v-18z"/><path fill="#b8324c" d="M180 188h134v5H180z"/><ellipse cx="238" cy="180" rx="46" ry="8" fill="#26140c"/><ellipse cx="238" cy="179.500" rx="15" ry="2.800" fill="#fff3d9"/><path fill="none" stroke="#fff3d9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M299 176v-11l-24-3"/><circle cx="198" cy="202" r="4.500" fill="#fff3d9"/><circle cx="212" cy="202" r="4.500" fill="#fff3d9"/><path stroke="#fff3d9" stroke-width="3" stroke-linecap="round" d="M262 199h36M262 205h36"/><path stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M14 214.500h312"/></svg>`,
+b:()=>`<svg viewBox="11 0 326 226" role="img" aria-label="NASA the border collie listening to a gramophone that only crackles"><path fill="#eab07a" d="M78 212a118 118 0 1 1 184 0z"/><g transform="translate(108 100) scale(.8)">${seated()}</g>
+<path fill="#c98518" d="M206 62C232 92 262 104 292 104c14 0 20 8 20 20v49h-14v-45c0-5-3-8-8-8-32 0-60 12-84 32z"/><ellipse cx="206" cy="107" rx="15" ry="46" fill="#f0a832"/><ellipse cx="205" cy="107" rx="9.500" ry="37" fill="#6b3a22"/><ellipse cx="280" cy="176" rx="42" ry="6.500" fill="#26140c"/><ellipse cx="280" cy="175.500" rx="13" ry="2.200" fill="#f28b9d"/><path fill="#7e4a2c" d="M236 181h88v24h-88z"/><path fill="#5a3220" d="M230 203h100v9H230zM232 178h96v6h-96z"/><path fill="none" stroke="#5a3220" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M324 193h9v-10"/>
+<g fill="none" stroke="#26140c" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"><path d="M184 82l-7 3 3 6-8 3"/><path d="M182 108h-7l-1 6-7-1"/><path d="M185 132l-7-2-2 6-7-2"/></g><path stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M14 214.500h312"/></svg>`};
+const idle=(k,t,plain)=>note()||plain?none(t):`<figure class="idle">${idles[k]()}<figcaption>${t}</figcaption></figure>`;
+const photosOf=rec=>got.photos.filter(p=>p.rec==rec.id||(rec.loose&&p.album==rec.album&&!got.records.some(x=>x.id==p.rec))).sort((a,b)=>(a.at||0)-(b.at||0));
+const recordsOf=id=>{const l=got.records.filter(x=>x.album==id),z={id:'loose-'+id,loose:true,album:id,title:'Loose photos',date:'',body:''};return photosOf(z).length?[...l,z]:l};
+const findRecord=id=>got.records.find(x=>is(x,id))||albums.map(a=>recordsOf(a.id).find(x=>x.id==id)).find(Boolean);
+// Each photo is kept twice: full size, and a small copy (sm) for grids and covers.
+const small=x=>x?.sm||x?.asset;
+const coverSm=rec=>{const l=photosOf(rec);return small(l.find(p=>p.asset==rec.cover)||l[0])};
+const coverOf=rec=>{const l=photosOf(rec);return(l.find(p=>p.asset==rec.cover)||l[0])?.asset};
+// Photos inside a post or an entry are kept in it, so a private entry's photos are only listed for Kody. [photo 2] in the text marks where photo 2 goes.
+const pics=p=>Array.isArray(p?.photos)?p.photos.filter(x=>x?.asset).map(x=>({asset:String(x.asset),...(x.sm?{sm:String(x.sm)}:{}),w:+x.w||1,h:+x.h||1,cap:String(x.cap||''),...(x.alt?{alt:String(x.alt)}:{}),n:+x.n||0})):[];
+// A photo can carry a description (alt) for screen readers and search engines. It is never shown on the page; without one, the caption does the job.
+const sees=x=>String(x?.alt||x?.cap||'');
+const bare=p=>pics(p).length?p.body.replace(/\s*\[photo \d+\]\s*/g,' ').trim():p.body;
+// Long lines end after a whole word.
+const dots3=t=>t.replace(/[\s.,:;–-]+$/,'')+'…',cut=(t,n)=>t.length>n?dots3(t.slice(0,n).replace(/\s\S{0,15}$/,'')):t;
+// The same for a title that has more words than its two lines hold. The styles alone would cut in the middle of a word.
+const fit=l=>l.forEach(e=>{e.textContent=e.full??=e.textContent;const w=e.full.split(' '),over=()=>e.scrollHeight>e.clientHeight+8;while(over()&&w.length>1){w.pop();e.textContent=dots3(w.join(' '))}if(w.length<2)e.textContent=e.full}),fitAll=()=>fit(document.querySelectorAll('.along strong,.dig-c h2 span'));
+const thumb=(x,i)=>`<button data-view="${i}" style="--r:${Math.min(3,Math.max(.4,(+x.w/+x.h)||1))}" aria-label="View photo ${esc(sees(x)||day(x.date)||i+1)}"><img loading="lazy" alt="${esc(sees(x))}" src="/_blob/${esc(small(x))}">${x.cap?`<span>${esc(x.cap)}</span>`:''}</button>`;
+function written(p){shown=pics(p);if(!shown.length)return`<div class="text">${esc(p.body)}</div>`;const put=new Set();
+  const text=p.body.split(/\[photo (\d+)\]/).map((t,i)=>{if(i%2==0)return t.trim()?`<div class="text">${esc(t.trim())}</div>`:'';
+    const k=shown.findIndex(x=>x.n==t),x=shown[k];if(!x||put.has(k))return'';put.add(k);return`<button class="pic" data-view="${k}" aria-label="View photo ${esc(sees(x)||k+1)}"><img loading="lazy" width="${x.w}" height="${x.h}" style="width:auto" alt="${esc(sees(x))}" src="/_blob/${esc(x.asset)}">${x.cap?`<span>${esc(x.cap)}</span>`:''}</button>`}).join('');
+  const rest=shown.map((x,i)=>put.has(i)?'':thumb(x,i)).join('');return text+(rest?`<div class="grid">${rest}</div>`:'')}
+const count=id=>recordsOf(id).length;
+// Catalogue numbers, in the order things were added, so a new one never changes an old one: KD–002–01 in an album, KD–A01, KD–B01.
+// A private B-Side has none: a gap in the numbers would tell visitors it is there.
+const noOf=x=>{const l=x.album?got.records.filter(y=>y.album==x.album):got.posts.includes(x)?got.posts:got.pub;return[...l].sort((a,b)=>(a.at||0)-(b.at||0)||(a.id<b.id?-1:1)).indexOf(x)+1};
+const catNo=x=>{const n=noOf(x),a=x.album&&albums.find(q=>q.id==x.album);return!n?a?a.kd:'':`${a?a.kd+'–':got.posts.includes(x)?'KD–A':'KD–B'}${String(n).padStart(2,'0')}`};
+// How long an A-Side takes to read, written like the length of a song: 230 words, or 350 Chinese characters, a minute, and four seconds a photo.
+const runs=p=>{let han=0;const w=(bare(p).replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g,()=>(han++,' ')).match(/[\p{L}\p{N}][^\s]*/gu)||[]).length,t=Math.max(5,Math.round(w/230*60+han/350*60+pics(p).length*4));return`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+// An A-Side can have genres: it keeps their ids, and the names are in tracklists/genres, so a new name shows everywhere at once.
+// These two are only offered in the studio until Kody saves a list. Visitors see a genre once an A-Side has it.
+const genres0=[{id:'slow',name:'Slow songs'},{id:'dog',name:'Dog problems'}];
+const genres=()=>{const l=got.lists.find(x=>x.id=='genres')?.list;return Array.isArray(l)?l.map(g=>({id:String(g?.id||''),name:String(g?.name||'').trim()})).filter(g=>g.id&&g.name):genres0};
+const idsOf=p=>Array.isArray(p?.genres)?p.genres.map(String):[],genresOf=p=>genres().filter(g=>idsOf(p).includes(g.id));
+// Every month with B-Sides in it is a compilation, made here from their dates, so there is nothing to put together. Private ones are never on it.
+const mixName=k=>`${months[k.slice(5)-1]} ${k.slice(0,4)}`,mixNo=(k,kind)=>`KD–${kind?monthly[kind].no:'C'}${k.slice(2,4)}${k.slice(5)}`,mixing=k=>k==today().slice(0,7);
+const mixAt=b=>{const[,m,y]=b.match(/^([a-z]+)-(\d{4})$/)||[],i=months.findIndex(x=>x.toLowerCase()==m);return i<0?'':`${y}-${String(i+1).padStart(2,'0')}`};
+const mixes=()=>{const q={};for(const p of got.pub){const k=p.date.slice(0,7);if(/^\d{4}-(0[1-9]|1[0-2])$/.test(k))(q[k]??=[]).push(p)}return Object.keys(q).sort().reverse().map(k=>({k,l:q[k].sort((a,b)=>byDate(b,a))}))};
+// Where a B-Side is found: its month, or B-Sides when only Kody can see it. With gone, where to go once it is deleted.
+const boxOf=(p,gone)=>{const m=p&&!p.priv&&mixes().find(m=>m.l.some(x=>x.id==p.id));return m&&!(gone&&m.l.length<2)?'mix-'+m.k:'b-sides'};
+const tag=(a,b)=>`<span class="meta tag"><b>${a}</b>${b?`<span>${b}</span>`:''}</span>`;
+// the drive home: scenery loops past, the car bounces, notes drift off behind it
+const twice=(w,x)=>x+`<g transform="translate(${w} 0)">${x}</g>`;
+const tree=`<path fill="#4a2a1b" d="M92 420c4-90-2-150-10-196h13c10 60 16 120 15 196z"/><path fill="#8f7fd6" d="M88 118c50-8 96 24 92 62 22 30-8 60-46 52-24 20-66 16-82-2-40 4-62-30-40-58-6-38 34-62 76-54z"/><path fill="#b3a6ea" d="M80 134c40-10 74 10 78 38-30-14-50-6-66 4-22-14-44-10-56 2-2-24 16-42 44-44z"/>`;
+const face='data:image/webp;base64,UklGRiovAABXRUJQVlA4IB4vAAAwLAGdASrgAeABPpFEnEulo6Yso5O6CZASCWVuul44UOW67D+n9yD5Db5+dLxw7X8558D/deqDyfeiZ5zfOA82nf3N6xyC31R/z/Vr5a/vP7352+h32n7ofF9jHrYflL+l64+2v5v6gv5R/Q/9PwToAvrp6Cv33nn/Nf6P2AeFr9X9gL+i/4r0VNCb1b7C37G+nR7Hf3h9qUfV7a9F5BRbr5VFA80th8ZguVOutGA/eit1DZvgtVnp79Wlfe5Z4LBgcMBBzhxbTA57yhmQ6COM5CIiIiIiH/XpQarf3dzDqzabBOK1db3SqmbddeXmC/2fqxd/xLEtGiRbsjOTHg3RDMZRLzigkCr4JoPPZqtQhmFBOcz+RYgFH6X1/+mzSv/0AHVdE1ePMGyGPbxJh4od7K+D1XDl+xNX6cbWmRWzKbnbqq7FFDo7CVsIDZl96Tj+eHuQDY650TedqO1uKGfOna8QJBRq/Hw1/hyB+37Rcn03qa7sHMcUp5LLlKgPT8nG073D7BpJpJs1SV3REKlsNZWJitY9nMHYdlwjDmu0NtuJlEfi6L6vnWE7zAr29QTH6YUpuc2A4UDyzDweG2V8vi28axpHOcc4R/okSEbIsA7pxZ/kX8/w9v4hkS96fNVJG9Qpee88Xgp++drpubX8fAWeJJ2bj9/3c0R3YFmDm1g84xuA48M1zW2t/w9+XhJ393Dfszn/bZ0Gyucbilc7hIDdNbtVf0PpkPNyAPYkGgFCiBZgYc/0Pm6NesgqfxY7FeWPMx4dbnHm/g0ffHyxLDyrDUcxXI9EtaH9fEOe+aJ7IGum+mc3YU/hWGAO3ZgNvFX/Czk7Bpk0LzFlH66VapAqKno3rTivpDo/Je7zKPuyy9OpvR2HxC843C1dEjVu2Xf29f+pYWDMbj2WMCnlaWLbYEF4DAgRXoabKZuIEmTJkDrvoqyaRlqI42ATuaxIMfK6HbEmslcY32grTcM6hFi5IGC0DvYOtDBPapdB+v23+kQntzibh+ZGIiC9bHVajpTMESpcbH/X36cNtVHWzCsqyLgqap/S12SHLd16x4ox8fQ0KwtsJnH5lgLx0XQeee+9vqKC7WNnqXDYd1HzgpnUR84u1AW/bazny89e9NdD1vbhH2uTStSLaL8sNDyEVXrDpwBz0u/RMU2kamzXCQHVjd5e18mR3kKqLwJ9t3oj0D+00Y5ISL8a1wjvhAaB41D4tGPWDJNbXQ+8sWx2ymOYjum4KRnCh+GW3d/uTpM2RvmwIcaRXfhbM2h1iRSW2IljuarUy4MniTxvZlNfa28ZKyaWMtrWEAcFYNDL4k0T8uOJYJq3MVP3XhVvUEPdhZr+9B2Y70nQ5L/pGN7VpIueMBkxH3N07OvBNmu3EaiM8JfBWUiKjHDBx3OCAkoZ36rTcVckOvH2cEvTVd+eaUscTNLu/1XTYhPCbmytqI4LfMmLVemh8uLh6H7WTSTeYqNnhq7URohJmNzyEt8P0DBi2wV/7mUHfCYEBOoc15R7xWQxp/Hunr5g3QZAtYUgRstC1DrQTYrTHF+FZQHdbzYrQacf7DsFv07sZRbCXDuhU8amiIsv5GM1DpLhPinmN4RTAJp9F0cFhnwVe3ktckNjpG55hmxCDyvdrC7A+GDOf/FirU0ZTRl7pE2l5ZBSLeAtUvfSsDSdwNbQy9lU2lj338zO7EFuBawf8OCuDscZL8vnMWjPGPs4uKyRaUOLwYC33KdKC7eYwqZ7CjbdLgWVCpM693DC6g+iHRusEnQz46aY+E0aF034jYVR9EWgLVVrAn9JX6b7VjBDFHajmjOddOF3f9gFgDmIe8OiJhDLotjvE6QcALq04XkOjDxZTnKQKEodWVqsxCXLxDUCAcx2A8aDTEBcYPMLD5J3rDdh6k7Oy8kuOJCBbXSLjUFyRZzoaPT2K2O7hmoWeZcJ/ns9YjSwuk+KTCJFaK5uYqvHTsewG7sPLqymvgOtawQ8KCQ7Lgv7+sbTPr0EfwqWuKIRowkcSSo/mGt9Vr/BWEFZgW10MtMcacTquD/B6S97hPqQXhgGdbIYN1Y7MGUyPU+WF1poJbnIZ0jfIMQ/iWcjarXLL8vZH6aRPWp8PJAdny3HMZMqSDT4fG68/obGtyAObjUrNR+AjDehuUZaH6Ot4CzwGRDq5s4UKFkbUdphOjvuz4uxzsVoqW+CgbUD+OOretZyxHiKcAdNpM9W5JRuGpWhij2DaeH++kUdH9u+WQLSUV574zLHCxlnJAKb3rXdlK+JeswJLbBf47MwGJlONOy77rpisthT0EpKWH5+CAhWnj4a/V55q/pckhZ3Ng2XqjonJMGEeUPV0Q+k8cM4Q5xW3emnJ2F/r3pV6a0CUzCzDn76DCLinTGZdclrq5/Qc68YUpNNEV2MbBC/PAn4nw1mxht7qpyutn4H4SqVbS6JGrKG2nlGmNpbtugEHTmm0LQl7MX7P3RKmx5LJw0IMcbF6Vpn3qvJElpVVs5eENEJ6kL8cxWesjc5doQRWbvqgeRxK9+w45kJfXvyDC57nJsQDXtAJEOS36SGUzAmQNHRLFfWdB3eV4SpTR8LeaDbYKlk/u/yqke1QOOKBj1CUpt0Ty7xshIX+mdNnmpvjjC/ApCyK0IrboyyGqO+Okt2fCjutSgMxbfTN9vNKhMfI7sIrnJmhjm7cgvegji/2S82N/wXRfG2QJqYSFaOYxVArBMxwaa7acwILfqbrRtUfc9gedIUwhfLYWPF4aIGQCb3U2lDVbjCj30f5DUeXyCmzYc7nzu7QsajzXWbsJhbNaqUujBHBE4LjGrHwSj8m5EFsEUIDevH9seY1hIsP2mfFDvxQS3A0EnCsGtUfJMPF5/kEDccH6toHKb7CHcSgbyil/8V2GF3YdA/KLx82M7GmtjkJb1A2pY1HlyBQqEslNrWdjqLWv+wo5y6e1SQeT06+NRNxNfffBwGAZTt5Vyhv2TaEnXTn+QYp9sC2GU9Jfsw3/QQU/sdkyHRAWtHF3SRSobQKpydDwuBACQQt9hp1pf6fkCqXlylbTh0D8qqW7G9RKfs7Z/WyscJdgIEDSvtHi4U/+/vorcG0VSQAhwHQBYWhIGAuckQjNRAGrEsug4cunP8miW4POLI/ZJkcDNvJtSLN6S+4cAjjGIsLGWeJ5bFvDmXX/vjvyItmuiuZkA7Zea1rCiLw9rPU5v5APeNLIgHqqoQAP75fGjKFb61WXKE/SuU10B3vBTILanOWSov+2ubjLH2y3aPcfPi6sgF7wLmlgKOjGjSUMfOXwI9bAPUGcKnY0WLTPVaLU0oJLKF5yQBbbkGyFETFSAgtNDZ9TSpqwP8NceoyqFO5l7pi4aRw1HUaot3l3ZMmnN1O1Z2fMyKXjSrQmthP8T/xa8ZwFS2ipe+C0SLBeaEnscAGXZungOBTEw/7MjOX07f0kEptlIai2taigC5eFnl3fdfFvD8k7naeVvoxLxpRsQlD7d0Ti+HX48LzkQRo+OjDjqvFkddH9w00PoVi/ldgjOiAUSHMNgJP1FtuIXLdzsT16rD+0SoWzB5QR7Fu+g995wxRYTDbq7lZen63LvVya6PCNH4jZOWlc4ygfF1NHqj8B/RJOpJ2g5KSX0/D6XQzJvFW2W2eg6qAACUYAPfDsMT2GvSzdN9v/Rdo5hrHrHBI0Yvl3hAS7s2DRWi0FC5yr6SY2MTVKPmriR7H9aoHKb8BwDejQgwEFT36+nYy899fn/i6mIwdUswqN+FPbW6O8/b8ADMAFMGPNgncaK3H/Bm8mUAzZECA1GE0+EtE5QTeU5tGKF1Yvig5RsjOi9plrf6HqdVbuMl8ihvjqll56YwrwS2djQnbNeoQXpctXs0yjNhFII84nR2yDpYJQAA3zK7jUXAWT2K8v9UBhA7Sl/Yh/K2f4Ynu3y0R+ZiCJfdseYL31zynOFeInY4ejbF5dsCPHICi1uwsGmYhSLgyEIvaBhr1U2dB2fWIR9Hc9nMY6xlx0NFN4T8BtP2nY4kxbZZODQWbc4p/B88OCu4CHmceL22NMbXD43Op1HmsBBPJjNu6E71wD+0ck/vTQsXlBxMjjIqMEVARqPoUmAU4Qc6SqFoRJ4qmuFWFDoa+cOKUhYI6ZI1IOjOOyROCrZUnC0Z2BwY56hKxeyAS4SIRDAtWkMbQ2GIAsaSl8ie1nKFFvROx7icK1/oDD3yK6zUbbhYxIQOpbKOo7KcnMenRFRv8FDMIiZlS/luFGiSgpfOJ3AEgIDH8GyYsEJRGhaRsaOP2Sz03ndAzGAWU3B5xgewplBTeg41aVnkWw2jkWXaqQLlLjBFYgCVWRWleVqaaytKsoN8h0ep49sG4HxfgeVGJXNXS8OWYeoaAwXAqvFwjdG/w2OaXdKvjZyG314sruhBF8PHqyOfnt84VW2VVFHTB1DG8gv7QWstsRm1X2dR0Ud+iLKpnHRURP0WDgF5BNYbAlCd1dkuJaCWjc5Ez3QvrgfvD980AoZ0BgJjurLl7mQGmCT/0Qs5EzbSYe5ts74Fei/K3ABfi/NNP4BYfAFxhj2xRDkHbumVCkI5k5OhDLZh/FsL06v5M5Q6OjKMiJASwS6TSzv5egWzBlOfsJn/NrARpFY+bFOeJ5cjzV/dWkISVrPPObZk44l98IG16Z9ZKIzT+wPITDV6qIkYdyIJMBKy+44cuKXTb7g6TD5BVzD9CeCoDAwqZwP+7GqBgOzjhcwsxoygBTUcvdsBb80xFSv4lgHqknW1CRkMHtkOtpIjUJS6l5RwS+gKtqR52h1Su5k+vVHqtuc4DSGI0alI0pdcGS1kAf2AlGvhV+MT/MLJPflYNZcMsxBMwLKkAwkjdRfxNWGK2QXvCbeiu4fnhkVz95Ip74Zf9PuAQnQPZ7pXb9Zkz5jR4AFsfir98FXQfruaIIW3Em1abr+rx+YngeixzsCdWe0F+KUIle2MwAQ2ryeDUtCBRKn37rivg4cTPWj0GAF3L0v6Agt4h/y4A55N0CLHOuMKV29SRcutRTLai1qCVqe5/W95r3ZcshuU9STt7g1uirdlJSVQTfPpLAKvjM/FM98kE3qEjVRX9VBKZ7tzjDTHBPbFd9XpOVEeY08BGV1REkPkPpGrdcMWEquhavPkzgzD1zoTdzKhVzj4rR60uCNjiPaOEB2gSolNJNiVk1PQfNAxtKt/SzjCQTd9fPy6OBBJoVwXkPtTVUw8sVLdyneR1muUgje71nEq1tHSZCWTUGiFdiYRtaSCvCXGUPjkrCAdWfGI5h7yNdHXtSs5ol2oYw7vK5uC8Yk4cCWP+LkmDKTR94Qk9/4TiruhKnHLTtR9HXuocIIiEjIvjWrclwH51Xbw9P6WQgLcBmH/glxOt4xw7E/jKrDqj130yviTi8IsOOT3viiRr7QtF1cqzTT4zCMBM1n4Pm7ccDwRLHCixp+JdjX39o0qDrVksJWcvqUwNvdRJXvxTXDtI9Bafu7zB3cAmrTHS3DRDoqG8O3bLrx99tmxUFGAmLlQeLezJCS8ENseCsctdSz2HSZNrsG2xG8LukhQltiNd2JUDd2+sgQTC/CEkzNSdqZ7EpnqCKd/Jf21BEseWXLB1nWJ1tq4r9catW9KvJninvS52xUE+GzyAfM9bGvZPFcluXE3t4obz76O9dgbkEMMsW/WUII59Nmq1b72TvbiFvPYpoUBPQd6Oj2qaC59A8TP3kN1D3NyI93gMwuYZCh7HZIhZ3bqyNXKtuxp/uxyseKoa0v7lZh3saMHDGrVhdqRHlVEM6sKbFnRo6eXxFVnC3xBPkmRl6y76Oxes1TkVrGfnntCitgdVEG1taZvbZZbvABmipqTQvAhWPZX0xrBECn2NtT7eEuQp9gxSqAsSKAJOop7C5TdNZwQl5h96l56jStFlrILKBbMlfd5rW6dm+kbgXKSGvhlLKMiFEwCQ+HICq543PD6q+uI4jBIJitfnyXLUo+30Xvqb/Hmeg0MiAcFqy/qc4PPaLsaiXxHkHAagueOzMr28lZH8W65uf9AIkaWW5T6fiTzyG8MVwY6uQ6oBOnkSVAg7U90we9ANNGj0SJdx3GIbU/MgJBuf2EL09GuBDwYn+Ti2JVDCQuRAqVFONcuB8UpsEjCbnxfVW5n/rU4d2tqCQkXfNec3BSXIrJlvy6luSWipvFFerjuuNp+y5M34gsPRfMEo2kSFZ/inXciQj+uPQQljsp9ahaLOu6qdt9z2kd3AwX86TfGkJSiVrTU6BSu2g5QZ6rMgTSO8ozjHQBepGTkzDvVXOJEO0gw1ADp/8XXBAnqmd7uhDNWobmWNHPG+Bf5TAAZd5hwh1pg0Xfs/BUo3Cjn5YW5SPcFv+fbV6OCFvYwoWYkGj8+44smH15N/Wc34dYn6BrLrMZ43rGtxChUZrYhr9IyC9nBCSusKHjs20Rf+9SN7g30G+uLjYTt1C1CpDpSaelQPt+YanCmIfI3K/GbA9HppOT8e+9YyP3xNkvLL3ZpmCDNBKebX/EZxFt3BOzzpO309PT7mHBspJAZE+Q+YQEr3VreuVZ9O//K3UMlM+Or2kdqte2ckHmh/P2cPwnsvRCaoauH3Y/bknlHTksWls4GNHz3sdQD/WDHWDriA+AvsFYvYWjIcE3lyNnHZ60ujQD+m9J06DDJvpMWNE4Z+r+mF8vgsJW/ksSEQs77clb7qbU5YcEALaDqsijENPiwCc8jfXKutbtx2yWTn1xfzh/VXs+iglCXPM5IFNM4Sm5CW0xJZSAc6r0KoqlpWCG7S8Ra0CkFdS2BwVBuwDuX84g4Jb/8dIURONV1CsSGU9FLALGASisK9szyz6dEXZz3cyWOlyWLZKvKgNRWpz6BdbdDIikWqgXlqm1DP2/+leLGW6m+lA6tLbPdNnkypu2sBZt5nig+S/yUpcXtaWRer16EoXVNjctnJSAZ92Rir50Tuu7Qoqh/qWryAA84l5XtAOxOJa465jhKyna9mAqlownZw5M1UwTR44AHvMEdXM3713GBew+GOYE2Nfhp2mqRU3blupnMlFGja+CPb0vri0ixyJ7ohKjBcn2LoRifL+T0PwKYRQ51GXO2s1vbwkfKxX5fm8hBoczsOR9wK0JF/BnlnSllTr8A+8iEIMP4TyGgqe5yyQegy5KRiFSJNVpR53CA/c/l4ypsD9crtk8ogbHNZlXFOoHwSWIsZolUrz6ogVnSkHf7yJgQaT8IgRMNCCe6o4lQh5vHbrhQjCjI8GLyZh5+iv6sLUBqfv0DACRy+KufQSKleUofblelWHKo71+pitEMLZhXZatfKNk3HFtutPHHfFxpfnrnS14HpM+Gq63SpTGtA48tQ3u4KUCppiQbQJ4Q5Tt5Orfhaozv0GiVPXLazRZSKpVtAcayPOy4HDD0ISEhl/ULNrU71CFMb75/zlaF2yg2djyAR/rtZkLFVP5CbQxWd1rj3xnHjx8aPqawCIX3DhvhU8uoDF5OGI6yxwjGMuhbn/p4CquR+MGeS/KGKjNFDXj7+3y6XH2gPI/Eo2fNVzdDfHvbxFi8veJio+GjCc4N3LqdTDOsy/WhYpbzWehsqRaMzHcNgMG6enG8ox2d2dXJ8iYdKOyGACB34FCM/pvz8Q1TVewM7O831YXEkMvLM+KAg8L1OGR3bmrDnIuTFzuUIlibNKd7fR1n1+AAAgk6LFmyb7Do6/mMLBgsRDavSGyKXpFi0AhWsXdhayPmz2zAjWP2BsUmF5ZFM9Cgm0FW/XhxkQyt/Mk91j11u+Vv6bPClS7w8qzDai3vrFKvjntA3Vv/RQpP96AJXxuuM5z0Jic+8kmcAqb299QlTxckdSUYZqVnkQLDnnixCL0RBX27OGFpgdCMAFdlrfTNeS2PWHgaH1l2l3LrkpJi3L//04qZ7RObPcq6EnvzmMEiieK04vG/nGcIkQhzq0YZg5XNArJfQGt/WW4BEom6xaj3qYli32yLQt05qq84FcEDvRScpx/6RFFY1DnVLflrpyit49/PI9U7MQ8koBu6JLYNUHdv/CGzcBGhOTasYc3Myx3dx7sNsixRmco6rmyWdwnvM8gNJS/lC0XiRwgYouFoh5aDasemqX7hlavm9uZ16ucUN1/PtDHlnJJa1ny4ZuhP6VBprBfT1VUunSlM5N6RnwLiAo7vaSnWov6zGdpny3uloVaR9s5ugTZwyvQvtHsINA/eUHS4sVBz6mKaGm3FX7Sf54CY+eq9GBT1QkUI2yg6p6oKTEG83PPfImxqBgVK857knmZ5xInnsCH46k/L/NWCL53iG8WmXjePqGH/hgaIibbNVlQ7+HOLR2gi4NpyxvWpCZdXTaWI/sd6Z0rpaS2aa0WVcHniURivGx9lWLMpUa4vzdbgwuWKjOwd8dbt40FrP8jQjNu01lllMmEVnCdR54LfK4BPAHebXchPM7Exgs6t4kUlTNCqJsys9lvrJthWid0qAX2RK9QgocxqXwBJyDAijOztKlrzigHuubm3n+AEs71EUybrPQ48LmhvFzOCyDxRm3yyTovep3VofSYLzHRk0JqgFk3iofVKhX0xFQd9B2vja7EvHvmVR6deB1rVnhZEj8dovdXQ1Nxu61EkKnZld8JOyG+NuV4Ux57tAXhj5MLHeQKwv7ZR1q7U515wqTaNgdg72f6zfol4POxDMQ02kOxQ9um0audzlys6z3pt6vB5h0G46/sIMv5hva8+Nr+DVFlZI97wPN7tkPq4bhdMG/HyfdOHlCdnK+j3zYUJfLeoQ/DirpGLD1S6EFhC+sum2JHTVo/lS0kUereDzlx/vpnILUZ9doF6e6WDbAYuCL5GouQG1Gf6aInmIFmplfKdav4OG3cibsON7kMVLgiG1PwUbzLMtI/K7MzSRWQSpvxmSjm+VGoZ1xHnc66UBb8Gt63lzvzK1Lqb6wR4J5vfjfF7b46h+ZOLtS+eWEtSpxUqO7LS8nE7l6ALGX3ZoJ+Qw30FqigDeH02mrOmA0zebYe4zSTUphR381wpSVUDIKR8n2fXOwhz6ej1kpm90UDMKOjoCR8wqXr8M4Oj9qKI2QgoN/ovHWWQ1FpvE5ceQWGGUnQof68op815fINylV9IyB6voFo0NGid/9Q0qsh14gpImtsQ0ttqi5tbfqphVTmGqvvYJP/m6HaHw7U8buSqKoWPZ8wnBA3t5FWqef8cSG3rifS/Y44nIKp5EJZqamftcC4Jc5dC12NZVqVjHDazpJkrYB6/b+GPfE5i576ZIKfofiqMleUMSIQJzmg2jZhvztapYYxtsHP1YTQHDBPA59Y3iL/aaIzfwRxa4YTwyAZVKqQYAGSIw7bZpD9UifHTHgnvLf4OAoIx7A/UMOeB9OC4A0MhkVQBAI7LZ4d/NvO1GPA8Zly0H1n80lFlF4roIr8zgxegHN2lYtvAP7xAjJVG3GjZLdqrLiNCzPg7JPm3E/mjpXNCqQoMasaTVSWyjBxj37y7FSXtB6C6e6hNBmhJ1HLLsmQ+vc6AuSY+1cmCXX3S7RQ2ScR2iXdGfiMkR6N4nMPXcVP5FiD7p2m5+0BWiTukKGpkzs/FNvNd/sKzgbr4pIFcQE+S2lgXvBBqINBggFLbKzJp0xbJWc+Pgg6OZDvPfvzdQ6AMSAGpygjsVz18Vm01vP5PM6QbmZ0z0xIVzWFwco2OMT+N10N6Zm3jkcA5+49Z3jf/cD94i1d9ZzsgeISqfMUCmBSzYOS8jA65cuZhzxJEnCqGSlWf2blMZhLfqK6DrKrDHoS/eMABW4DTmlTJZO/P/x9Blq/ciCyU/2jZDDThk2QdHEbRfzthILUXJX+rR2SXyexV7lPE8B9uR8fPiz7yNFPZpUU4+cx4OVeoES6u0vUDDxTlstL9FAnnt6f0qo5iCNwtSCEyvbZY321oFcB1kFqc+dboHS134dfapGxZlVbR5ff0uZJVnZJHXvZjRJUCX+hZefJ/7pCb/Ko+B5ATYXzKyQOPDdZZrT4KWvaQMIID1s/RNLMT+BuDM0Mxv8o4JYqYwaPFerSQmJDrZjdk7phj7kVRw9iClBEKYSdm7r5AIsUXlGPBhgyyzhDd5uJ/sgrRqDpnGEIYJgMs7+NFzpiAlF/tctkWZsWA9+VnjzbVFE80Pnv7Gl26Je/75iYx4CH+KZ0qs7geZZgjob+R5h7BPCEAxN7hzlTw5dO2f7k7ASLG06Vpsh9LatIWB+tGhck8BS/M+59uvGQHLJvKpFvmxvYODvnwydiE0edyRhBc25qSjPxf6E6s70pEeqpEf5exIf8xYbSnYcOLveMRzpXwsJNqcJpGEMF8QaGvk5n1DvfKmBXNEXdy0D96DmnPKqf0TSg4KV2ldmAr7z+QNuSUlypXusB1GVeqHnxO1kHracjakM+0UjztPxKvlfBSTmY39+gMm43te35G8pYE4McAc1S37NJC0PNJT3D3a4E1d2v/47wt0ThpiaNOp6VSG+kJusgRAgkvArEU5G+lfCO2V3VOhg1a+7zm5SvbEm2nosMkAqMwr50ESo9kimoyv26UJczod9mHe1DRM0z70c4aT+peGBynQXf4hz8aVmf+lArnoOStFgjOdKS07SIs+aDOKciMJTuVWCna3Ok2N96Dcf4rEVGWGCC4JtqPrvBJoDObbpHFAsZRQCTEmVAVaHrcedMvD6wbm9nxTolmYQ0LB530SX6Y4+PgsW7C3hpp7bWsl/IXS4yogsVbEV43YgAjedew/I7tgpr/V8yAIdWtp6B8fj+dBaLF+dQVwKY9RWeDdLD2o401c04TEvojkkjATSwO/7/VyipViqh+HLV+GH5YnDEpJ5sMa1fqg37Cyfb3YQc4KHiChSkBl1cPopFCMH5GALnL6OFyrcQMF8eRu3+twSln16rshe/3Vo7Ae0VSm8DqTzBz9WLNlEosOjaCbtcyTnFlnXD+QYAJlNVwMTyOAjOH2HkGgy5dM+8wVulMp5/z+Vf6XZoMnhKbPdPyphddJpaayU3XiUOi72TiCpkqZ2KvJfWB313IaNBlsGDgONK3lWX1JRD7LrMpev7KuUSxRp1ae4YUahbz8jHA+LENvjYLq9X4Xf23snWl7yktg+Dl64XeboEunrPVn2VPtR2rmeWEEaqRWfcv0UiTKwPuyYE3glBWtt1+hgpWGMQy0pTAbaMUtocR5YfNYI7VKza3lnFba4pEUVjwAUA8gHH9fUHEe8gMW/sq7TIePliY1uvQ0zOSVUGDmbgeqXsh9pzqO0RjpTHrVgS86ju6BgizYknSmi32utSrv6m4JHhbYAVaJIE6NjD5Yav4XLdCJfGrBZvubrHPUO/2SAFx31zLGCphDtXNU0PVX+xSI1NoamQQXON16+cfdgmN/DlG95GBKnM92a7YXbxgC7kMpCe/FLXgCzNlm6+HC6DZ1XY4neQWoze59/rYj8px1zlPgsfNa/jiSG8L+zDeRO4sS23ZoXHdB+Jb1xc8IO7hwWcNoGdTLDKXLuS1VYD5jv80lRVURmaUw5NOMVMFa+OMghN3AbrXInSl4mH5HqZXgCEjnL/Hqpi6c+4W644JhJkE6DphnOBretOPfRfheNSqBRQOU4uXSSQRTPhHxOddXFvqQq73YFIGbaG1zzKnmDEHNeEV24EeTaN71QRwendaUDIfvpTjYBmccgvWyw9ydrirYZ6cLTv/MoGqU7f4xfCJXkjF9SjSL6Q7CBywPv4NWT+4wwtcupb1hRrPreGBvkBqTO86GYVbSuCXzBtDbZ1KrTDbTtK82/saaRXZJ/m6s5CPaq5iFa+L0rIq/+te1r8aNjXxyyd1wrHM6Z7njXxBZJRU06Ll4f2/IZWXwHcaMvO4oSG6p1ZDF4i8yoDke+S00I9mrDXfWXe4PqJxrLaEXWMLq7uVErFECuK0KhtxSNiSn1R40UdPo7CobB5F03WFC6ZRkfi77PKA/65YxCnWJTPo38C2uD7rXm+tPnhbax4gk9ge0738yMjPt6YSzuJdZHuVhDJlwO9D6rtMnC9iyijdeLm+SxQugPhKCkqVrBxABd1BFIpo9HoqZ/Aikhjs4qbpkhQj1EFERzoysrbYHX5XcPG1oxJZMrf9dF9ZWT4i0FDVsjlkG8ORorVrgh7SAKEydkOq5qlyIcD3/W6uGWV5btVUll59vexbmKfphhlv7tiK48ekOdlvgBhshd54U1RWlfp+4UXKYvO9qJ/oO6E07Fsz4FRuLez9ajd9oeofHz8BicfKvL20Eciy4uTltzVQXzvlrf2l3xNk2ap8OQ8dJy98r5umhrsTiomCNJHI58WiBURi+M2RuFB/w9g6l0AteZNcoTOt/yEDKJ1lq1ga4/xJl7kgLs8SsWOBMzYK2/waJ520JQygmOP/1mZW8b5BZ43lV/q5mYE10G0zFbZGlTyGiKFrixxqfc/rJ5Du+w8YC01wFtOuuQBdsoils3Tv6rBSusfCLlnaF+bEEOGKWCJNmA+SWG8QnW/sEDvhz/dEL41mpYx/cwtgiURtUxJ0laPcQ2Gr+AKnWIRTKxSAv3XnMAHGmR9lYOgJJe6IiXKcl+iBWtmAtq9P9JlbYVkHfj2FDA19IFyTXrLAmN2me1m4HJRhAcsn9R6kVRYV6Z/0zI+tG/FbsihcKF+yKMyrPGSFnx6QcTX5K+yQf4sv+U2pBHyLPDeakV1Q9O8CPAicrKtTVT6jcQ7LBqIvUjeRqpFNazIdvNei/oO1P5VdEPA4pqbRHfh+8ko/IZT2/1ug86Onh7RLNhf9xwEInpCJZ09ibshZWvDZZFDVhXMQ0Gmnsc12MccAimtaANlnXT9H4uaQ6QQT5dNjKfQYMu31lEdnjDl8M6sLSp7D0yk1eC/Vxbo5d8wWZ9b4Up0APnNfp2D9gF2qJnPVNSbj0ep5k08+z/O80VD6ToAEA3fiY4to0sgyrV+UZUC7q+G9fwSbMCSTmwoXmRQ/n0XuhrVmEA9gPQG3kRhISsfnCh/sqy4s4LHRFQoX9KSMIvCx8bGwrXyw+HRt+b2trf72AVOre+1XA/UxsAw5evODYSdUXkoCUANo/faiwvBZkBbfj2aApsZ/Fm6jpFOTvTTZ4oFYtFx22cNRs+v3D7pcvVe0SzzcgMw738kNkGj4biN3HiLeyRXkdUFbndlGxzE0eRrgZWKPVbCL+y9DypRxN0t42ZWdNUDoLjd2c1kBWHLjv+QCMW3huWI/gSovKx8+89d/Yp2NIHUS93nJK2eOiHuwKk+zu+m+8FAsVhci5IvlgeXjN1Ebr0ufTZ93sMlvK8QMbNYLyFaUlcJh72blY4gomUIWS2TM0FGLPPVHHG/z3JQ4m0OmKX8XqpEYKbOcoDHDHTXDO+2NMbWQ1f+BeJbZA1nbZhigLuRvLwu7sLv6p03AopgAZSPb7ld43GrL3EgJfCvDRufS9XlwPSf2q/JKIRooCf3s0nJV5hyoGXIAdZO3Rlld/mH2FbElJw2f6SqFJAAVcOe9QWW5OkOJ867ClNDtyJJdK/WmlX7QdNClEPqJysvUpL3+t+ujbPZ4UAxLh8BjE2Bb9XVYA1srUTxvvsIbM2MCMcZ6j8EKrsmRh8Cz+at8XOc81f6jPOY4Y6nWF9ef1yVMQo31Aktqu+v4M9QPdf6fbWlnlWv1ylQkfg4o1xQ43RxD6O0LFbjW0Y9YrL2RG/H1zUWeQPudRF73YIIAt2NvuZz3Fvq2U6s+JrbN/xsihat1L5z1VTUusYlMkuhgW12uUMCMeEKO8AZPw5WujPBvNvimXayrPEnqAVv8Xc3wZM6gB3D8Xln+4OBC4LHADW7Nl7cqAHWZTCpSOncGUeT+AarHDPkR9h5mf0gRkxgo3WvzGML/tDF57xMrtuKeEfGUBX5vnOvBUv4owhcsVQrcpTt63fEqLToUOb38+f+6binEKtMQ0hrpSUMasolhWZyooRqpiG9glpWISYR4Yl3m3opMvMST2NazI5cNCq9fYzAAFx4fVJgCtuwJhM29KWeqMkgFz/3Jn9bGhLKXdgXnB160gAjPSr/Zn5v97DtjUWV4iDRcgdHwaj7NDQ/hqHOrn1JAHgKnZ9L/qq0gn3t+CDo3LsAbwwfNK+kd12puOOsEj7KqrB2dCgJK+5652ECdT1qeOf7Zz6EWdCl99CNf3Px3Ym/aNVEdFvX8vkX60fhnmLnNZw3v6V/sb3H3wM55iXS+s8kv1n2rMrRw4QZhbQ/T9tAYnKOf4zfMJgzjvS3tbXVwcb8ktWfc56D/5In3fwgR7etR4fKF7KQ9TPu+vVohV0wnuSu8k2LaXW/HJJ2HjPwngXAFgcCGAGCn6oAnBLbtVZaTzGhfVPcvWj4BxCFQy99plyuB+Eev0zaDwASaqRgGcKifTMWZcUeooQsvlHIwFMwOBHLnaje4sQRZeLSNavsJYKRsz5/8mCOjwtnCeqVcHL54CpvIHdG0MlPublPL6tBOco9VnZXALLJFZcIvSFLtWHXxIJD6x2P/s8eRWyEIMN1ylik7opaLQJhFAeZmQivHzzW/rJCLLqbtjBRrclxiEKvAT2BnREQOYIz4yW89J5IS1cswhQA6ogK9mbwyAQyqDkwf5zQzn4ZvdNFS7lOAFqG/kZsde79BKZ1/X9teIpXcVOPXzWUnlPIMXN2Fiqg/6RFKETDbDhLAAkj+ZOpqQoD5nsbVKf3TJhCahWwdJmtVaGswtx1pAAAHS8iWMofN1y6C7kcKhShfXOaBpxdlb4YIHGkxoItAFh48EDZwK6AxmJ6pyvR3Aof/zr23xeLFMIAbI+ghkNVtcTwADgiVSbfQT2kDvtU4pdmemC4/dMkvY7AGfEjMlBFuagfj2ZDYGBtiL6aqi59IvA9yM6wJZHVY23TzR31x9LVs2Ndx0Z+9R3VHJq4Wcq/k08jcz8o5STQSQT4RM75QZMVTjbDHJ7UsQnyCEAo2Vk9tNWa2bcGbDN4aLarRV5O197J/ce2L03rphXrE1YODOD4b4jIDdyBfj05i4Kj/+Lwm7I/H4bBTS/ELQJeq2rmaWiUTsGRcB7UB+mAhOwhQWjTXd5wkVgACyRBwby/Wmd0v2s4EjpR4D/jf13NjPETaU39jz419/CbMsmSuZpz7jBA2TDbqXEBr8+WaZxAVCVPY4l5MuKJZ7h9CkGo5DoWY1TByXRwAAFGkTHMJE1VYs7oUbUVTJsHOz9zyenNpycd2kPvaBUwLEjczibCNeu8/kbW4eQO9Kryte4mj2ATlverOg4yfr8Rgl8Qm98bAdJgqBX7YsUNfoj28aXAF/3U6/zvCxWNqtk3UhxLNf2RvSRTLe1OUyklXbOVgjnWLBNUyvlmkPTO+Iso/jF1heteqPU7atEcLecsGErSdXtCo4IdT4ikJjgE6wiwXVcPSwgvuDRRXo2emWQtjWrmQhCvfUM85TqL9i6wP5bawQE8tcI6kzXAAIi8ThBUJ30cW3S6WkpoxIsLap7XwIkHekwbJEr8re6eKIMz1j97nj0BrYQU0ElnDOS16AKoSRkG419z2nKGkBJc+22SdMpNg6p1PCDDOdIEagiIhhvFYMCCG/m0fOXpcJbOzCzh2Lrfs2/6QpBg4OYwgwsDswWAFRkEOz0tn7Ecuf1dPZKIN12oWBqWhmAAAABM03e6zlhxCGZCNsnCyyCWazFpOqLyFnzRZYnuGOVH44+hvYnzGVd0ZR+jeAyBg6pWzmQWI9VSL9KcvCAehzQPOhVATLRLGpUwR6P6OKrsuvNkmd5RiRs+yk3wuM5bAlXCxuON7+8IlK1Bm+JPsp3ktlKy/6x+lpYMhl89OAhsmg9EMTpJr7Wq31ZxKQje+ndZO/Hi1pYIftc2ZJ2zle+qjFXiAAhUF+DPpBwvd9P/x8AhrsPpqfOqkAUVhbBCcyQErwUXJajphmtmCEdtEHGmwK+QnPPt3w497VWM4p6ZOsVt9STIVY4evXrDFMv/vczL4QieP4fEhJg6ahjK5ioUkuHr46sULHyIeBBaxyL1NBZ274+CsspKrNlVuo4QJuKtPOy2UV2DsNBMNjIeqZreKd6rVw4F2kThbvmDADOJaeRyLyceQjfXoxC6iYzmn17GkRwtqk0gRN2GU34M0oHeyzA1bOADHgAAAAA==';
+// NASA in profile with her head out of the back window; from her photos: upright fluffy ears, thin white blaze, white muzzle and chest, brown-pink nose.
+const nasa=`<g class="dog"><g class="ear r"><path fill="#4a2918" d="M-2-20C-2-38 5-50 15-57c8 11 9 25 3 38z"/></g>
+<path fill="#fff" d="M-10 22C-18 32-22 40-24 50L38 52c1-5 1-9 0-13-2 2-4 3-6 3 1-7-1-14-6-20z"/><path fill="none" stroke="#e3d8cf" stroke-width="2.400" stroke-linecap="round" d="M30 40c1 3 1 6 0 9"/>
+<path fill="#70442c" d="M-16-25C-6-33 12-32 21-21c4 5 6 9 9 12l-2 27C24 31 16 39 5 45c0-4 0-7-2-10-5 6-12 10-20 11 2-4 3-8 3-12-6 4-13 5-20 4 4-4 6-8 6-12-4 0-8-1-11-3 8-8 9-18 9-27 1-10 6-16 14-21z"/><path fill="#5d3521" d="M-14 12c3 9 10 14 21 17-3 5-7 8-12 10 0-3-1-5-2-7-3 3-7 5-11 5 3-8 4-16 4-25z"/>
+<path fill="#4a1f26" d="M18 17c11 3 21 0 32-6-1 7-4 12-9 15-9 3-17 2-23-3z"/><path fill="#fff" d="M16 19c9 6 19 7 28 3-2 7-9 11-16 11-8 0-12-5-12-14z"/><path class="tongue" fill="#f0859a" d="M32 22c3-3 10-3 12-1 2 9 1 18-5 19-7 1-9-9-7-18z"/>
+<path fill="#fff" d="M11-28c8 3 13 11 17 18 6 2 14 2 21 5 6 2 8 8 5 13-4 5-12 6-19 8-6 3-13 5-19 3-5-6-4-16 3-22C20-12 17-21 9-29z"/><path fill="none" stroke="#a88781" stroke-width="1.600" stroke-linecap="round" d="M52 11c-8 5-22 5-33 9-2-1-4-3-5-5"/>
+<path fill="#7f5450" d="M44-7c7-3 15 1 14 7-1 5-8 5-11 1-2-3-3-5-3-8z"/><path fill="#b08a84" d="M47-6c4-1 7 0 8 3-3 0-6-1-8-3z"/>
+<ellipse cx="15" cy="-5" rx="6.200" ry="5.800" fill="#3f2316"/><circle cx="15.500" cy="-5" r="4.700" fill="#a8652e"/><circle cx="16" cy="-5" r="3.200" fill="#1a0f0a"/><circle cx="17.600" cy="-6.800" r="1.600" fill="#fff"/><path fill="none" stroke="#9a6545" stroke-width="2.200" stroke-linecap="round" d="M9-15c3-2 6-2 9 0"/>
+<g class="ear"><path fill="#5d3521" d="M-23-15c-6-16-3-33 7-45C-3-52 7-39 7-22 2-25-4-25-9-21c-5 0-10 3-14 6z"/><path fill="#c79a9c" d="M-13-51c9 7 13 16 14 26-4-1-7 0-10 1 1-9 0-18-4-27z"/></g></g>`;
+// What she wears on special days: a Santa hat all December, a red scarf from Chinese New Year's Eve to the Lantern Festival, a party hat on her birthday.
+// Hats sit between her ears, the scarf goes under her ruff. The second drawing is the hat seen from the front.
+// Chinese New Year's Day, month and day, from 2027 to 2060. Browsers have a Chinese calendar of their own, but it puts 2027 and 2030 a day late.
+const newYears='206 126 213 203 123 211 131 219 208 128 215 204 124 212 201 122 210 130 217 206 126 214 202 123 211 201 219 208 128 215 204 124 212 202'.split(' ');
+const occasion=(d=new Date())=>{const y=d.getFullYear(),m=d.getMonth()+1,q=+newYears[y-2027],n=q&&Math.round((Date.UTC(y,m-1,d.getDate())-Date.UTC(y,Math.floor(q/100)-1,q%100))/864e5);
+  return m==4&&d.getDate()==3?'birthday':m==12?'xmas':n>=-1&&n<15?'spring':''};
+const wear={
+xmas:['in a Santa hat','Ho ho?',`<g class="hat"><path fill="#c22f45" d="M-11-27C-9-44 0-58 13-62 25-65 37-58 42-45 36-49 31-49 27-46 28-39 27-32 24-24z"/><path fill="#a32238" d="M27-46C22-43 17-42 12-43 17-38 21-31 22-24l3-1C28-32 28-39 27-46z"/><path fill="none" stroke="#e0596c" stroke-width="2" stroke-linecap="round" d="M-3-38C0-47 6-54 14-57"/><circle cx="43" cy="-41" r="6.500" fill="#fff"/><path fill="none" stroke="#e3d8cf" stroke-width="1.300" stroke-linecap="round" d="M40-37c2 2 5 2 7 0"/><path fill="none" stroke="#e3d8cf" stroke-width="10.500" stroke-linecap="round" d="M5-28.500C12-29 18-27.500 24-24"/><path fill="none" stroke="#fff" stroke-width="9.500" stroke-linecap="round" d="M5-29.300C12-29.800 18-28.300 24-24.800"/></g>`,
+`<g class="hat"><path fill="#c22f45" d="M-17-32C-15-49-6-62 8-65 22-67 33-58 37-43 31-47 25-48 20-46 20-41 19-36 17-31z"/><path fill="#a32238" d="M20-46C15-46 10-46 5-48 10-43 13-37 14-31h3C19-36 20-41 20-46z"/><path fill="none" stroke="#e0596c" stroke-width="2" stroke-linecap="round" d="M-9-43C-6-51 0-57 8-59"/><circle cx="38" cy="-38" r="6.500" fill="#fff"/><path fill="none" stroke="#e3d8cf" stroke-width="1.300" stroke-linecap="round" d="M35-34c2 2 5 2 7 0"/><path fill="none" stroke="#e3d8cf" stroke-width="11.500" stroke-linecap="round" d="M-14-32C-5-36 5-36 14-32"/><path fill="none" stroke="#fff" stroke-width="10.500" stroke-linecap="round" d="M-14-33C-5-37 5-37 14-33"/></g>`],
+birthday:['in a party hat','Cake?',`<g class="hat"><path fill="#a8d5ec" d="M-7-27L17-73 25-23C15-31 4-32-7-27z"/><path fill="#f28b9d" d="M-1.300-38L3.900-48C10-50.500 16-49.500 21-47.500L22.800-36.500C15-40.500 7-41-1.300-38zM8.600-57L12.800-65C15-66 16.500-66 18.300-65L19.700-56C16-58 12-58.200 8.600-57z"/><path fill="#26140c" opacity=".1" d="M17-73L25-23C22-25.500 19-27.500 15-29z"/><path fill="none" stroke="#e3ab3a" stroke-width="4" stroke-linecap="round" d="M2-29.500C10-31.500 18-28.500 25-23"/><g fill="#fff0c4"><circle cx="17" cy="-73" r="5"/><circle cx="12" cy="-76" r="3.200"/><circle cx="22" cy="-76" r="3.200"/><circle cx="17" cy="-79" r="3.200"/><circle cx="12.500" cy="-70" r="3.200"/><circle cx="21.500" cy="-70" r="3.200"/></g></g>`,
+`<g class="hat"><path fill="#a8d5ec" d="M-15-32L0-77 15-32C6-37-6-37-15-32z"/><path fill="#f28b9d" d="M-11.300-43L-7.700-54C-3-56.500 3-56.500 7.700-54L11.300-43C4-46.500-4-46.500-11.300-43zM-4.700-63L-2-71h4L4.700-63C2-64.500-2-64.500-4.700-63z"/><path fill="#26140c" opacity=".1" d="M0-77L15-32C12-34 9-35 5-35.500z"/><path fill="none" stroke="#e3ab3a" stroke-width="4" stroke-linecap="round" d="M-14-33C-6-37.500 6-37.500 14-33"/><g fill="#fff0c4"><circle cy="-77" r="5"/><circle cx="-5" cy="-80" r="3.200"/><circle cx="5" cy="-80" r="3.200"/><circle cy="-83" r="3.200"/><circle cx="-4.500" cy="-74" r="3.200"/><circle cx="4.500" cy="-74" r="3.200"/></g></g>`],
+spring:['in a red scarf','Feast?',`<g class="scarf"><path fill="#a32238" d="M-16 37C-28 34-38 41-46 39-52 38-56 35-60 36l-3 11c5-1 8 3 15 3 10 0 20-6 31-1z"/><path fill="#d9304a" d="M-16 38C-26 40-30 48-38 52-43 54-47 53-51 55l2 11c5-2 9-1 15-4 9-4 12-11 21-12z"/><path fill="#d9304a" d="M-24 34C-12 41 20 44 37 38c3 4 3 9 2 13C20 57-12 55-26 48c-1-5 0-10 2-14z"/><path fill="none" stroke="#a32238" stroke-width="1.800" stroke-linecap="round" d="M4 49c10 1 20 1 28-1"/><g stroke="#ffd98f" stroke-width="2.200" stroke-linecap="round"><path d="M-56 37l-3 10M-46 55l2 10"/></g></g>`]};
+const nape='<path fill="#70442c" d="M-16-25',crown='<g class="ear"><path';
+const pup=()=>{const o=occasion(),[,,x]=wear[o]||[],at=o=='spring'?nape:crown;return x?nasa.replace(at,x+at):nasa};
+// NASA looking straight at you, after the photo of her sitting: ears out, a thin blaze that widens into a white muzzle, mouth a little open. Hats go on behind the ears' front edge.
+const half=`<g class="ear"><path fill="#5d3521" d="M-9-31C-15-42-25-51-37-56-40-42-38-26-30-12z"/><path fill="#c79a9c" d="M-17-32C-22-40-28-46-34-49-35-39-33-29-28-20z"/><path fill="#70442c" d="M-9-31C-14-34-19-34-23-31-26-27-28-20-30-12L-12-20z"/></g>`;
+const flipped=x=>`<g transform="scale(-1 1)">${x}</g>`;
+const cheek='<path fill="#5d3521" d="M-28-14C-32-4-32 6-29 13l-3 3c1 3 3 5 5 6l-1 5c3 1 5 1 7 1l1 5c5-1 9-4 12-8C-17 20-23 8-22-6z"/>';
+const gaze=`<g transform="translate(-15 -13)"><ellipse rx="6.200" ry="5.800" fill="#3f2316"/><circle r="4.700" fill="#a8652e"/><circle r="3.200" fill="#1a0f0a"/><circle cx="1.700" cy="-1.800" r="1.600" fill="#fff"/></g>`;
+const ahead=()=>{const o=occasion(),[,,x='',y='']=wear[o]||[];return`<path fill="#fff" d="M-14 16C-20 28-23 40-24 52H38C37 40 34 28 28 16z"/>${o=='spring'?x:''}<g transform="translate(7 0)">${half}${flipped(half)}
+<path fill="#70442c" d="M0-38C14-39 25-33 28-20 32-8 33 4 30 13l3 3c-1 3-3 5-5 6l1 5c-3 1-5 1-7 1l-1 5C12 34 5 32 0 28-5 32-12 34-21 33l-1-5c-2 0-4 0-7-1l1-5c-2-1-4-3-5-6l3-3C-33 4-32-8-28-20-25-33-14-39 0-38z"/>${cheek}${flipped(cheek)}
+<path fill="#fff" d="M-10 13C-10 26-6 32 0 32s10-6 10-19z"/><path fill="#4a1f26" d="M-9 10C-9 22-5 27 0 27s9-5 9-17z"/><path fill="#f0859a" d="M-6 18c3-3 9-3 12 0 0 6-2 9-6 9s-6-3-6-9z"/>
+<path fill="#fff" d="M-3.500-37.800Q0-38.600 3.500-37.800C3-30 3-24 6-18 14-15 18-8 18 1 18 10 11 15 5 14 3 14 1 13 0 11-1 13-3 14-5 14-11 15-18 10-18 1-18-8-14-15-6-18-3-24-3-30-3.500-37.800z"/><path fill="none" stroke="#a88781" stroke-width="1.600" stroke-linecap="round" d="M0 5v6M0 11C-2 15-9 16-13 11M0 11C2 15 9 16 13 11"/>
+<path fill="#7f5450" d="M-8.500-6C-7-10 7-10 8.500-6 9-1 4 5 0 5S-9-1-8.500-6z"/><path fill="#b08a84" d="M-5-7c2-1.500 8-1.500 10 0-2 1.500-8 1.500-10 0z"/><g class="eyes">${gaze}${gaze.replace('-15','15')}</g>
+<path fill="none" stroke="#9a6545" stroke-width="2.200" stroke-linecap="round" d="M-20-23c3-2 6-2 9 0M20-23c-3-2-6-2-9 0"/>${o=='spring'?'':y}</g>`};
+// And not looking at you: the same head as in the wind, turned round, nose up, eyes and mouth shut.
+const away=()=>{const o=occasion(),[,,x='']=wear[o]||[],[a,b]=nasa.replace('<g class="dog">','').replace(/<\/g>$/,'').split(nape),turn=q=>`<g transform="translate(14 0) scale(-1 1)">${q}</g>`;
+  const top=(nape+b).replace(/<path fill="#4a1f26"[^]*?<path class="tongue"[^>]*>/,'<path fill="#fff" d="M13 15C24 13 38 12 49 8 47 16 38 25 27 26 18 27 13 22 13 15z"/>').replace(/<ellipse cx="15"[^]*?stroke="#9a6545"[^>]*>/,'<path fill="none" stroke="#3f2316" stroke-width="2.600" stroke-linecap="round" d="M9-6c3 4 9 4 13 0"/><path fill="none" stroke="#9a6545" stroke-width="2.200" stroke-linecap="round" d="M9-14c3-3 7-3 10-1"/>');
+  return turn(a)+(o=='spring'?x:'')+turn(`<g transform="rotate(-13 0 24)">${o&&o!='spring'?top.replace(crown,x+crown):top}</g>`)};
+const heads=()=>`<g class="po side-on">${pup()}</g><g class="po front"><g class="dog">${ahead()}</g></g><g class="po snub"><g class="dog">${away()}</g></g>`;
+const dressed=()=>wear[occasion()]?.[0]?', '+wear[occasion()][0]:'';
+// Kody in profile at the wheel, after the avatar: fluffy dark brown hair, big black glasses, pill eye, blush, grey T-shirt; singing.
+const kody=`<path fill="#6f6460" d="M-40 110c-2-30 4-48 26-54h26c18 5 26 24 28 54z"/><path fill="#f2ab88" d="M-15 28h26l1 27c-7 8-20 8-28 0z"/><path fill="#e39a78" d="M-8 42c5 5 12 7 19 7v7c-8 0-15-6-19-14z"/><path fill="none" stroke="#4b413f" stroke-width="5" stroke-linecap="round" d="M-17 56c7 9 21 9 29 0"/>
+<g class="driver"><path fill="#ffd2ae" d="M-12-12h49c3 8 3 14 2 20 3 3 6 6 5 9-1 2-4 3-5 4 1 3 1 5 0 7 1 3 0 6-3 7-2 9-13 14-26 14C-6 49-16 39-16 25z"/>
+<path fill="#7a2f3d" d="M38 29c-6-1-11 1-12 5 2 6 9 6 11 1z"/><path fill="#ee7f94" d="M29 36c2-2 5-2 7 0-2 3-5 3-7 0z"/>
+<path fill="#2b1f1c" d="M44-2C51-20 45-40 28-48c2-4 5-6 9-7-8-3-15-1-20 2C6-61-14-60-27-51c-4-2-9-2-13 0 3 2 4 4 4 7C-47-36-53-22-52-7c-3 2-6 3-9 3 3 4 6 6 10 7 1 11 5 20 12 27 0-3 0-5 1-7 3 7 8 11 14 13-1-5 0-10 2-14C-25 15-22 6-14 5c5 0 7 4 8 9C0 10 4 3 5-5c3 5 6 8 10 10 3-4 5-9 5-14 3 4 7 7 11 9 2-4 3-8 2-12 4 3 8 6 11 10z"/>
+<path fill="#46342e" d="M-42-28C-30-48-8-55 13-49-3-46-20-36-29-14c-6-4-11-9-13-14zM20-43c13 5 20 16 21 29-6-10-12-20-21-29zM-46-4c2 9 5 17 10 24 0-8 1-15 4-21-6 1-10 0-14-3z"/><path fill="#6b5347" d="M-25-41c10-6 20-8 31-6-12 4-20 12-24 21-4-4-7-9-7-15z"/><path fill="none" stroke="#46342e" stroke-width="2" stroke-linecap="round" d="M-8-34C0-27 4-19 5-9M9-37c6 6 10 13 11 23"/>
+<path fill="#ffc3a0" d="M-22 17c0-7 4-10 9-10s8 4 7 10-5 10-9 10-7-4-7-10z"/><path fill="none" stroke="#e39a78" stroke-width="2.200" stroke-linecap="round" d="M-17 15c4-3 7-1 6 4"/><ellipse cx="13" cy="30" rx="7.500" ry="4.200" fill="#ffab98"/>
+<rect x="15" y="-1" width="22" height="22" rx="7" fill="#fff" fill-opacity=".25" stroke="#17110f" stroke-width="2.800"/><path fill="none" stroke="#17110f" stroke-width="2.800" stroke-linecap="round" d="M15 8-10 11"/><rect x="25" y="3.500" width="6" height="13" rx="3" fill="#2b1f1c"/></g>`;
+// Kody's signature, measured from the one written by hand: where the pen was at even moments, one stroke from the K to the tail of the y, and how thick the ink is there.
+// Only what the pen has been over is drawn, so nothing shows ahead of it where the line crosses itself. It is written once, the first time it is seen.
+const strokes='2474 422 36 2489 394 38 2491 357 46 2473 317 61 2430 296 79 2375 316 85 2319 355 83 2256 404 78 2184 465 72 2100 538 64 2008 625 57 1909 722 52 1808 826 49 1706 931 47 1606 1036 46 1505 1142 45 1405 1249 44 1306 1356 43 1208 1465 42 1111 1574 40 1016 1685 37 922 1797 35 831 1911 34 741 2026 33 654 2143 32 570 2262 31 488 2383 30 409 2506 30 334 2630 30 267 2753 32 213 2873 36 177 2988 42 159 3094 53 160 3192 73 210 3267 96 298 3297 100 395 3290 89 495 3252 74 600 3194 61 713 3124 50 829 3043 44 944 2955 40 1056 2862 39 1165 2765 38 1272 2665 37 1376 2563 36 1477 2457 34 1574 2350 33 1666 2242 32 1747 2136 32 1816 2036 32 1864 1938 34 1886 1842 41 1869 1751 56 1792 1701 65 1695 1684 65 1590 1684 64 1474 1702 62 1352 1740 57 1227 1794 51 1100 1859 46 978 1932 44 866 2012 49 771 2096 57 695 2180 65 638 2264 72 624 2356 85 671 2434 104 754 2480 114 855 2499 111 970 2503 100 1096 2491 85 1232 2467 69 1371 2436 58 1513 2400 52 1653 2363 47 1793 2325 45 1930 2288 48 2061 2256 51 2184 2238 58 2297 2240 65 2399 2263 69 2484 2307 69 2536 2382 71 2557 2469 81 2592 2550 96 2663 2600 101 2754 2589 92 2842 2547 84 2927 2485 76 3006 2409 69 3079 2326 62 3136 2239 58 3173 2147 62 3174 2055 68 3123 1978 73 3044 1928 77 2950 1902 81 2850 1892 83 2748 1892 82 2650 1910 88 2563 1948 113 2485 2000 142 2511 2049 135 2611 2056 98 2724 2047 86 2848 2022 82 2981 1988 75 3119 1950 66 3260 1914 57 3401 1879 50 3540 1845 47 3672 1811 49 3792 1783 54 3899 1764 60 3999 1767 63 4044 1838 52 4010 1929 45 3947 2016 42 3876 2107 40 3812 2208 40 3750 2304 43 3694 2390 52 3678 2482 77 3731 2545 92 3818 2506 79 3900 2442 67 3985 2361 57 4075 2264 46 4167 2157 39 4258 2044 34 4347 1928 32 4435 1811 31 4522 1694 31 4607 1575 31 4691 1456 31 4775 1336 32 4859 1216 37 4942 1096 42 5024 976 47 5105 854 52 5183 731 58 5257 606 63 5326 480 68 5392 359 72 5459 243 75 5455 256 75 5388 372 72 5319 492 67 5247 616 62 5176 743 58 5107 872 53 5040 1001 48 4977 1133 43 4919 1267 38 4868 1402 34 4823 1536 35 4788 1665 37 4764 1784 42 4761 1895 53 4787 1994 73 4843 2076 94 4924 2132 103 5022 2163 101 5132 2171 91 5250 2158 80 5376 2128 73 5507 2082 68 5638 2023 66 5767 1956 62 5894 1885 57 6020 1813 51 6144 1744 46 6262 1681 45 6368 1626 50 6466 1583 60 6560 1572 76 6631 1620 77 6639 1706 69 6614 1791 66 6581 1876 69 6562 1966 78 6574 2058 101 6639 2130 119 6738 2167 119 6852 2192 112 6978 2216 101 7108 2244 90 7234 2281 82 7349 2334 77 7448 2405 74 7531 2496 70 7598 2601 63 7652 2719 55 7691 2848 48 7716 2986 42 7727 3129 39 7727 3274 38 7718 3420 37 7703 3565 37 7683 3710 37 7657 3854 37 7625 3996 36 7588 4137 36 7544 4277 36 7494 4414 38 7437 4548 39 7370 4676 42 7294 4795 45 7210 4901 48 7122 4990 51 7031 5059 54 6932 5102 58 6829 5112 67 6729 5094 76 6636 5049 82 6552 4980 82 6479 4892 81 6417 4788 80 6368 4670 78 6333 4541 73 6314 4405 63 6311 4263 53 6323 4119 44 6351 3977 36 6393 3837 32 6448 3702 30 6515 3572 29 6593 3448 29 6679 3331 28 6772 3218 29 6872 3111 29 6976 3009 29 7084 2911 30 7196 2817 30 7311 2726 31 7426 2639 32 7541 2557 32 7655 2479 32 7767 2407 32 7877 2339 32 7984 2275 31 8090 2216 30 8192 2161 28 8291 2110 26 8386 2063 24 8478 2019 21 8564 1980 18 8643 1944 15 8714 1914 13'.split(' ').map(Number);
+const ink=(()=>{const q=[];for(let i=0;i<strokes.length;i+=3)q.push([strokes[i]/10,strokes[i+1]/10,strokes[i+2]/20+2.5]);
+  const between=(a,b,c,d)=>(9*(b+c)-a-d)/16,l=q.flatMap((b,i)=>{const c=q[i+1],a=q[i-1]||b,d=q[i+2]||c;return c?[b,b.map((_,k)=>between(a[k],b[k],c[k],d[k]))]:[b]}),n=x=>+x.toFixed(1);
+  const dot=([x,y,r])=>{r=n(r);return`M${n(x-r)} ${n(y)}a${r} ${r} 0 1 0 ${n(2*r)} 0a${r} ${r} 0 1 0 ${n(-2*r)} 0z`};
+  const to=(a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],h=Math.hypot(x,y);if(!h)return'';const at=(p,k)=>n(p[0]-y/h*p[2]*k)+' '+n(p[1]+x/h*p[2]*k);return`M${at(a,1)}L${at(b,1)} ${at(b,-1)} ${at(a,-1)}z`};
+  const bits=l.slice(1).map((b,i)=>dot(l[i])+to(l[i],b));
+  return f=>{if(!f)return'';const x=Math.min(f,1)*bits.length,i=Math.min(Math.floor(x),bits.length-1),a=l[i],b=a.map((v,k)=>v+(l[i+1][k]-v)*(x-i));return bits.slice(0,i).join('')+dot(a)+to(a,b)+dot(b)}})();
+let wrote=0,writing=false;
+const autograph=()=>`<svg class="sig" id="sig" viewBox="0 0 886 528" role="img" aria-label="Signed, Kody"><defs><linearGradient id="ag" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="886" y2="264"><stop stop-color="#f3f6f8"/><stop offset=".35" stop-color="#c3ccd3"/><stop offset=".6" stop-color="#f7f9fa"/><stop offset="1" stop-color="#bcc6cd"/></linearGradient></defs><path id="ink" fill="url(#ag)"/></svg>`;
+const sign=()=>{if(calm())wrote=1;$('ink')?.setAttribute('d',ink(wrote))};
+const pen=new IntersectionObserver(l=>{if(writing||wrote||!l.some(x=>x.isIntersecting))return;writing=true;pen.disconnect();let was=0;
+  const step=t=>{wrote=Math.min(1,wrote+(was?Math.min(50,t-was):0)/3400);was=t;sign();if(wrote<1)requestAnimationFrame(step);else writing=false};setTimeout(()=>requestAnimationFrame(step),250)},{threshold:.4});
+// The sky follows the visitor's own clock.
+const phase=()=>{const h=new Date().getHours();return h<5||h>=20?'night':h<8?'dawn':h<17?'day':'dusk'};
+// Night pressing: the whole site goes dark when the visitor's device does. The button turns it off or on, and that is remembered until it is pressed back to what the device uses. The sky keeps to the clock.
+const root=document.documentElement,choice={key:'kody-records-lights',v:'',get(){try{return localStorage.getItem(this.key)||''}catch{return this.v}},set(v){this.v=v;try{v?localStorage.setItem(this.key,v):localStorage.removeItem(this.key)}catch{}}};
+const system=matchMedia('(prefers-color-scheme: dark)'),isNight=()=>choice.get()?choice.get()=='1':system.matches;
+function lights(){root.dataset.sun=phase();const on=isNight(),m=document.querySelector('meta[data-night]');root.classList.toggle('night',on);if(m){m.dataset.day??=m.content;m.content=on?m.dataset.night:m.dataset.day}
+  document.querySelectorAll('[data-lights]').forEach(b=>{b.setAttribute('aria-pressed',on);b.lastChild.textContent='Night pressing: '+(on?'on':'off');b.setAttribute('aria-label','Night pressing')})}
+function flick(){const on=!root.classList.contains('night');choice.set(on==system.matches?'':on?'1':'0');document.startViewTransition&&!calm()?document.startViewTransition(lights):lights()}
+const skies={
+day:{sky:['#8cc6e4','#fbd9c0'],far:'#d9a882',near:'#a06a44',tree:['#4a2a1b','#8f7fd6','#b3a6ea'],road:['#3a2015','#5a3220'],note:'#26140c',cabin:'#fbe3dc',light:0},
+dawn:{sky:['#a9c3ee','#ffd0c9'],far:'#dba49c',near:'#9c5f62',tree:['#46261f','#8a78cc','#b7a6e6'],road:['#38201c','#57322c'],note:'#26140c',cabin:'#ffe9dc',light:.3},
+dusk:{sky:['#6d5fb5','#ff9a72'],far:'#b9708a',near:'#7a4152',tree:['#3a1f1c','#6a58ad','#8b79cb'],road:['#33191a','#512a2a'],note:'#26140c',cabin:'#ffdcb8',light:.55},
+night:{sky:['#17153a','#5a4580'],far:'#40345f',near:'#2c2346',tree:['#1d1220','#463a7c','#5c4f98'],road:['#1f1420','#34222f'],note:'#ffe3ee',cabin:'#ffd9a6',light:.9}};
+const stars=[[40,60,2],[96,150,1.6],[150,44,2.4],[214,110,1.6],[262,38,2],[318,86,1.5],[352,30,2.2],[420,60,1.6],[566,52,2],[604,130,2.4],[588,226,1.5],[30,224,2],[292,196,1.6],[392,166,1.8],[70,104,1.4],[520,28,1.5]];
+// The car, its lights and NASA’s speech bubble: on the front page and on the tour poster.
+const beams=k=>`<linearGradient id="d2"><stop stop-color="#fff0c4" stop-opacity="${k.light}"/><stop offset="1" stop-color="#fff0c4" stop-opacity="0"/></linearGradient>${[['d3','#ff4a5e'],['d4','#fff6d8']].map(([i,c])=>`<radialGradient id="${i}"><stop stop-color="${c}" stop-opacity="${k.light}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}`;
+const car=(k,beam='M566 398L640 366V540L560 424z')=>`${k.light?`<path fill="url(#d2)" d="${beam}"/>`:''}
+<g class="car"><path fill="#4a2230" d="M132 372C176 312 226 270 288 266h32c44 2 74 40 118 106z"/><path fill="${k.cabin}" d="M188 366v-46c30-28 60-46 102-48v94zM302 366v-94h18c38 1 62 32 108 94z"/><path fill="#fff" opacity=".45" d="M336 275l18 9-26 82h-13zM366 294l10 10-20 62h-12z"/>
+<path fill="#6d2936" d="M302 372c-5-32-3-46 8-46h12c10 0 14 16 16 46z"/>
+<g transform="translate(350 321) scale(.68)">${kody}</g>
+<ellipse cx="398" cy="352" rx="4.500" ry="17" transform="rotate(-26 398 352)" fill="none" stroke="#26140c" stroke-width="4.500"/><circle cx="394" cy="346" r="6.500" fill="#ffd2ae"/><path fill="none" stroke="#ffd2ae" stroke-width="9" stroke-linecap="round" d="M372 366l20-18"/>
+<path fill="#f28b9d" fill-rule="evenodd" d="M46 470C36 444 35 398 45 372c3-9 9-14 18-17C124 338 184 258 286 254h34c48 1 78 42 126 106 56 0 106 7 130 27 8 8 11 20 12 40l-2 43h-50a52 52 0 0 0-104 0H212a52 52 0 0 0-104 0zM136 364h296C390 308 362 273 320 272h-30C222 275 176 316 136 364z"/>
+<path fill="#1f1512" d="M136 364c14-17 32-34 52-48v48z"/><path fill="#5a4a48" d="M154 358c9-10 18-18 28-26v26z"/><path fill="#1f1512" d="M290 271h12v94h-12z"/>
+<path fill="none" stroke="#efe9e1" stroke-width="3.600" stroke-linejoin="round" d="M133 366h302C392 306 362 271 320 270h-30c-70 3-116 45-157 96z"/>
+<path fill="#ffb9c5" d="M62 366c20-7 50-3 82 4h302c52-3 100 4 124 22-40-12-80-14-124-12H144c-34-2-54-10-82-14z"/><path fill="#ffb9c5" d="M168 300c32-26 72-41 118-42h34c28 1 50 18 70 42-22-21-42-35-70-36h-34c-44 1-82 13-118 36z"/>
+<path fill="#d96a80" d="M212 470c-1-9-3-17-7-24 74 10 160 10 236 0-4 7-8 15-9 24zM46 470c-3-8-5-17-6-26 24 2 48 3 74 2-3 7-6 15-6 24zM536 470c0-9-3-18-7-25 20-1 40-2 59-5 0 10-1 20-2 30z"/><path fill="none" stroke="#d96a80" stroke-width="3" stroke-linecap="round" d="M74 398c120 12 300 12 440-2"/>
+<path fill="none" stroke="#b34c62" stroke-width="2.400" stroke-linecap="round" d="M296 368v84c0 5 3 8 8 8h108c8 0 12-4 14-12 3-24 10-40 10-78M296 368v84c0 5-3 8-8 8h-62c-6-24-20-40-42-48-10-14-14-28-14-42"/><path fill="none" stroke="#fff3e4" stroke-width="5" stroke-linecap="round" d="M314 386h24M204 386h24"/>
+<path fill="#f28b9d" stroke="#b34c62" stroke-width="2" d="M412 366c-1-11 4-16 13-16 8 0 12 7 11 16z"/>
+<path fill="#1f1512" d="M205 470h234v7H205zM536 470h46v7h-46zM52 470h56v7H54z"/>
+<path fill="none" stroke="#b81f3a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M47 430c-2-14-2-30 1-42 3-10 9-14 20-15h22"/><path fill="none" stroke="#ff8b98" stroke-width="3" stroke-linecap="round" d="M47 428c-2-14-1-28 1-39 3-9 9-13 20-14h20"/>
+<path fill="#2b1f1c" d="M577 398c7 8 10 24 9 54h-9c2-20 2-38 0-54z"/><path fill="#fff6d8" d="M530 388c16 1 30 5 40 12l3 8c-14-5-30-9-46-11zM562 412h9c3 14 3 30 1 46h-7c2-16 1-32-3-46z"/>
+${k.light?`<ellipse cx="44" cy="404" rx="46" ry="56" fill="url(#d3)"/><ellipse cx="572" cy="414" rx="46" ry="54" fill="url(#d4)"/>`:''}
+<g class="pet" id="pet" role="button" tabindex="0" aria-label="Say hi to NASA, the brown border collie${dressed()}"><g transform="translate(226 319) rotate(-3) scale(.92)"><g class="tilt">${heads()}</g></g></g><g class="paws" fill="#fff" stroke="#e3d8cf" stroke-width="1.600"><path d="M204 362c0-9 24-9 25 0v8c0 8-25 8-25 0zM236 362c0-9 24-9 25 0v8c0 8-25 8-25 0z"/><path fill="none" stroke-linecap="round" d="M212 369v5M220 369v5M244 369v5M252 369v5"/></g></g>
+${[160,484].map(x=>`<path fill="#1c0e08" d="M${x-52} 470a52 52 0 0 1 104 0z"/><g class="wheel" style="transform-origin:${x}px 471px"><circle cx="${x}" cy="471" r="42" fill="#26140c"/><circle cx="${x}" cy="471" r="32" fill="#8d8580"/><circle cx="${x}" cy="471" r="32" fill="none" stroke="#eee8e0" stroke-width="3"/>${[...Array(10)].map((_,i)=>`<path fill="#eee8e0" d="M${x-2.500} 467 ${x-4.500} 441h9L${x+2.500} 467z" transform="rotate(${i*36} ${x} 471)"/>`).join('')}<circle cx="${x}" cy="471" r="8" fill="#eee8e0"/><circle cx="${x}" cy="471" r="4" fill="#f28b9d"/></g>`).join('')}`;
+// The bubble moves up to make room for a hat.
+const woof=()=>`<g transform="translate(0 ${{xmas:-14,birthday:-34}[occasion()]||0})"><g class="say" id="say"><path fill="#fff" d="M74 172h112a22 22 0 0 1 22 22v18a22 22 0 0 1-22 22h-4l14 28-40-28H74a22 22 0 0 1-22-22v-18a22 22 0 0 1 22-22z"/><text x="130" y="213" text-anchor="middle" ${T} font-size="26" fill="#26140c">Woof!</text></g></g>`;
+const drive=()=>{const now=phase(),k=skies[now],trees=tree.replace('#4a2a1b',k.tree[0]).replace('#8f7fd6',k.tree[1]).replace('#b3a6ea',k.tree[2]);return`<figure class="road${moving?' moving':''}" id="road" data-phase="${now}" data-wear="${occasion()}" style="background:${k.sky[0]}"><svg preserveAspectRatio="xMidYMax meet" viewBox="0 0 640 600" role="group" aria-label="A pink Cadillac CT5 driving ${now=='night'?'under the stars ':now=='dusk'?'at sunset ':now=='dawn'?'at sunrise ':''}past jacaranda trees, with Kody in glasses at the wheel, NASA the brown border collie leaning out of the back window, and music drifting out"><defs><linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${k.sky[0]}"/><stop offset="1" stop-color="${k.sky[1]}"/></linearGradient>${beams(k)}</defs>
+<path fill="url(#d1)" d="M0 0h640v420H0z"/>${now=='night'?`<g fill="#fff">${stars.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g><path fill="#fff0c4" d="M272 62a48 48 0 1 0 34 82 40 40 0 0 1-34-82z"/>`:now=='dusk'?'<circle cx="452" cy="300" r="104" fill="#ffd98f"/>':now=='dawn'?'<circle cx="150" cy="306" r="150" fill="#fff0c4" opacity=".4"/><circle cx="150" cy="306" r="84" fill="#fff0c4"/>':'<circle cx="452" cy="250" r="92" fill="#fff0c4"/>'}
+<g class="far">${twice(640,`<path fill="${k.far}" d="M0 330c90-70 170-60 260-20s230-40 381 20v110H0z"/>`)}</g><g class="near">${twice(640,`<path fill="${k.near}" d="M0 372c120-40 200 0 330-10s200-30 311 10v70H0z"/>`)}</g>
+<g class="trees">${twice(900,trees+`<g transform="translate(640 147) scale(.65)">${trees}</g>`)}</g>
+<path fill="${k.road[0]}" d="M0 420h640v180H0z"/><path fill="${k.road[1]}" d="M0 420h640v12H0z"/><path class="dash" stroke="#ffe3a6" stroke-width="9" stroke-dasharray="64 44" d="M0 556h800"/><ellipse cx="330" cy="511" rx="272" ry="12" fill="#1c0e08"/>
+${car(k)}
+<g transform="translate(24 -8)" fill="${k.note}"><path class="note" d="M372 150v-42h7c1 11 14 13 12 28-3-8-7-9-12-10v26a11 8 0 1 1-7-2z"/><path class="note" style="--d:-1.4s" d="M452 196v-54l46-12v54a14 11 0 1 1-8-10v-26l-30 8v44a14 11 0 1 1-8-4z"/><path class="note" style="--d:-2.8s" d="M548 150V98h8c2 14 18 16 16 36-4-10-10-12-16-13v32a13 10 0 1 1-8-3z"/></g>
+${woof()}</svg><span class="sr" role="status" id="said"></span><a class="rb" href="#music-wall"><svg viewBox="0 0 22 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M1.500 1.500h10.500v10.500H1.500zM16 1.500h4.500V6H16zM16 10h4.500v8.500H16zM1.500 16H12v2.500H1.500z"/></g></svg>The Listening Room</a><button data-road>${moving?'Park':'Drive'}</button></figure>`};
+// The newest public thing, whatever it is. Private B-Sides never count, so Kody sees what visitors see.
+function fresh(){
+  const l=[...got.posts.map(p=>({at:p.at,href:'post-'+p.id,kind:'A-Side',name:p.title,date:p.date,pic:()=>sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))})),
+    ...got.pub.map(p=>({at:p.at,href:'day-'+p.id,kind:'B-Side',name:p.title||cut(bare(p),110)||day(p.date),date:p.date,pic:()=>flexi(p)})),
+    ...albums.flatMap(a=>recordsOf(a.id).map(x=>{const q=photosOf(x);return{at:Math.max(0,...q.map(y=>+y.at||0)),n:q.length,href:'rec-'+x.id,kind:a.name,name:x.title,date:x.date,pic:()=>sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}}).filter(x=>x.n))].sort((a,b)=>(b.at||0)-(a.at||0)),x=l[0];
+  return x?`<section class="latest" aria-label="Latest pressing"><div class="wrap on"><a href="#${esc(x.href)}">${x.pic()}<div><h2>Latest pressing</h2><strong>${esc(x.name)}</strong><span>${[x.kind,x.n?x.n+' photo'+(x.n>1?'s':''):'',x.at?'':day(x.date)].filter(Boolean).join(', ')}</span>${x.at?`<span data-pressed="${+x.at}">${pressed(+x.at)}</span>`:''}</div></a><div class="acts"><a class="btn" href="#crate">Dig in the crate</a><button class="btn" data-pick>NASA picks</button></div></div></section>`:edit&&state=='ok'?'<section class="latest"><div class="wrap"><h2>Latest pressing</h2><p>The next thing you add shows up here. Visitors won’t see this band until then.</p></div></section>':''}
+// Places on the map: a record can carry {name,lat,lng}, chosen by Kody. The map runs from 84° north to 57° south.
+const onMap=(lat,lng)=>[(lng+180)/3.6,(84-lat)/360*1200/4.7];
+const placeOf=x=>{const p=x?.place,a=+p?.lat,b=+p?.lng;return p&&isFinite(a)&&isFinite(b)?{name:String(p.name||''),lat:a,lng:b}:null};
+function world(all){
+  const l=all.map(x=>({x,p:placeOf(x)})).filter(q=>q.p),w=Math.min(1240,innerWidth*.9),pins=[];
+  if(!l.length&&!edit)return'';
+  for(const q of l){const[x,y]=onMap(q.p.lat,q.p.lng),near=pins.find(k=>Math.hypot(k.x-x,(k.y-y)*.47)*w/100<28);near?near.l.push(q):pins.push({x,y,l:[q]})}
+  return`<section class="world"><div class="wrap"><h2>On the map</h2>${l.length?'':'<p style="margin-bottom:14px">Choose a place when you make or edit a record, and it gets a pin here.</p>'}<div class="map"><img src="/world.svg" width="1000" height="470" alt="World map">${pins.map(k=>{const at=`style="left:${k.x}%;top:${k.y}%"`,q=k.l[0];return k.l.length>1?`<button class="pin many" ${at} data-spot="${esc(k.l.map(z=>z.x.id).join(' '))}" aria-pressed="false" aria-label="${k.l.length} records around ${esc(q.p.name)}"><i>${k.l.length}</i></button>`:`<a class="pin" ${at} href="#rec-${esc(q.x.id)}" title="${esc(q.p.name)}" aria-label="${esc(q.p.name)}: ${esc(q.x.title)}"><i></i></a>`}).join('')}</div>
+${l.length?`<ul class="spots">${l.map(q=>`<li data-id="${esc(q.x.id)}"><a href="#rec-${esc(q.x.id)}">${esc(q.x.title.trim().toLowerCase()==q.p.name.toLowerCase()?q.p.name:q.p.name+': '+q.x.title)}</a></li>`).join('')}</ul>`:''}<p class="src">Map: Natural Earth. Place names: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p></div></section>`}
+// The inner sleeve. Kody can edit it in the page; it is kept in tracklists/credits.
+const credits0={rows:[['Executive producer','NASA'],['Vocals','Kody Lu, uninvited'],['Words and photographs','Kody Lu'],['Head of disagreements','NASA']],end:'All rights reserved. All treats reserved for NASA.'};
+const credits=()=>{const x=got.lists.find(l=>l.id=='credits');return Array.isArray(x?.rows)?{rows:x.rows.map(q=>[String(q?.role??''),String(q?.name??'')]),end:String(x.end||'')}:credits0};
+const bio0=`I sing backing vocals for Lady Gaga and Stefanie Sun. Only in the car, and neither of them knows yet.\n\nI studied applied linguistics at the University of Queensland, and I live with a border collie who ignores me in every language. Her name is NASA. She understands perfectly. She just disagrees.`;
+const bio=()=>String(got.lists.find(l=>l.id=='bio')?.txt||'').trim()||bio0;
+// Songs play in Apple's own player. A song is kept as {u,t,a,w}: its Apple Music address, title, artist and Kody's line about it.
+// Only a clean address ever reaches the player: us/song/bad-romance/123 or us/album/the-fame/123?i=456.
+const songPath=s=>{const m=String(s??'').match(/^(?:.*?https?:\/\/(?:embed\.|geo\.)?(?:music|itunes)\.apple\.com\/)?(?:([a-z]{2})\/)?(album|song)\/(?:([^\/?#\s]+)\/)?(?:id)?(\d+)\/?(?:\?([^#\s]*))?/s);if(!m)return null; // the same in worker/src/index.js
+  const i=new URLSearchParams(m[5]||'').get('i'),slug=(m[3]||'-').replace(/[^\w%.~-]/g,'')||'-';if(m[2]=='album'&&!/^\d+$/.test(i||''))return null;
+  return`${m[1]||'us'}/${m[2]}/${slug}/${m[4]}${m[2]=='album'?'?i='+i:''}`};
+const songOf=x=>{const u=songPath(x?.u);return u?{u,t:String(x.t||'Untitled'),a:String(x.a||''),w:String(x.w||'')}:null};
+// One player for the whole site. It sits outside the page, so a song keeps playing while people look around.
+const deck={u:'',from:'',song:null,at:'',on:false,been:false,late:0};
+// What to do next, above Apple's player. deck.at is how far the player has got: load, ready, slow, or none when Apple can't be reached.
+// deck.on means the visitor has pressed something inside it. That is all a page can know: Apple doesn't say whether a song is really playing.
+function hint(){$('d-f').classList.toggle('wait',!deck.on&&['load','slow'].includes(deck.at));$('d-n').textContent=deck.on?'No sound?':{load:'Tuning in…',ready:deck.been?'New song. Press Play again.':'Now press Play below.',slow:'Still tuning in…',none:'Can’t reach Apple Music.'}[deck.at]||'';
+  if(deck.song)$('d-a').href='https://music.apple.com/'+deck.song.u;$('d-w').hidden=deck.on||!/MicroMessenger/i.test(navigator.userAgent)||!['slow','none'].includes(deck.at)}
+function mount(song){const f=document.createElement('iframe'),src='https://embed.music.apple.com/'+song.u+(song.u.includes('?')?'&':'?')+'theme=dark',now=at=>{if($('d-f').firstChild==f){deck.at=at;hint()}};
+  f.title=`${song.t} on Apple Music`;f.allow='autoplay *; encrypted-media *; fullscreen *; clipboard-write';f.setAttribute('sandbox','allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');f.src=src;
+  // A frame reports "loaded" even when it only holds an error page, so ask Apple separately.
+  // Its Play button is drawn a moment after that.
+  f.onload=()=>setTimeout(()=>{if(deck.at!='none')now('ready')},2000);fetch(src,{method:'HEAD',mode:'no-cors'}).catch(()=>now('none'));clearTimeout(deck.late);deck.late=setTimeout(()=>{if(deck.at=='load')now('slow')},8000);
+  Object.assign(deck,{u:song.u,song,at:'load',on:false});$('d-f').replaceChildren(f);hint()}
+// Get Apple's player ready out of sight (see-through, not hidden: browsers put hidden frames to sleep) once someone has looked at a record's song for a second. It takes seconds to load, and then it is there when they tap.
+const onPage=()=>here()||got.posts.find(p=>is(p,where().slice(5)));
+let warming=0;
+function warm(el){clearTimeout(warming);warming=setTimeout(()=>{const net=navigator.connection,song=songOf(onPage()?.song);if(!el.isConnected||!$('deck').hidden||edit||net?.saveData||/2g/.test(net?.effectiveType))return;
+  if(state=='wait'||document.readyState!='complete'||document.hidden)return warm(el);if(!song||deck.u==song.u)return;$('deck').classList.add('warm');$('deck').inert=true;mount(song)},1000)}
+function touched(){if(!$('deck').hidden&&!deck.on&&$('d-f').firstChild&&document.activeElement==$('d-f').firstChild){deck.on=deck.been=true;hint();deckText()}}
+addEventListener('blur',()=>setTimeout(touched));setInterval(touched,700);
+function deckText(){const d=$('deck'),f=d.classList.contains('fold');$('d-t').textContent=!f?deck.from:deck.on?[deck.song.t,deck.song.a].filter(Boolean).join(', '):'No sound? Tap here and press Play';$('d-s').textContent=f?'Open':'Hide';$('d-s').setAttribute('aria-expanded',!f);
+  foot.style.paddingBottom=d.hidden?'':d.offsetHeight+(innerWidth>760?52:32)+'px'}
+const foot=document.querySelector('footer'),fold=on=>{$('deck').classList.toggle('fold',on);deckText()};
+function play(song,from){const d=$('deck');
+  // A new frame for each song: changing the address of an old one would fill the Back button with songs.
+  if(deck.u!=song.u||deck.at=='none'&&!deck.on)mount(song);Object.assign(deck,{song,from});d.hidden=false;d.classList.remove('warm');d.inert=false;fold(false)}
+function eject(){$('deck').hidden=true;$('d-f').replaceChildren();clearTimeout(deck.late);Object.assign(deck,{u:'',song:null,at:'',on:false,been:false});deckText()}
+$('d-x').onclick=eject;$('d-s').onclick=()=>fold(!$('deck').classList.contains('fold'));$('deck').addEventListener('click',e=>{if($('deck').classList.contains('fold')&&!e.target.closest('button')){fold(false);$('deck').focus({preventScroll:true})}});
+const songButton=x=>{const s=songOf(x.song);return s?`<button class="song" data-song><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#f28b9d','','')}</svg><span><strong>${esc(s.t)}</strong>${s.a?`<span>${esc(s.a)}</span>`:''}${s.w?`<span>${esc(s.w)}</span>`:''}</span><b>Open</b></button>`:''};
+
+/* ---------- one record: its back, sharing it, and what comes next ---------- */
+// The back of a sleeve: the date, where (a place on the map, or loc), who came along (with) and one line. Only what Kody filled in is printed.
+const bars=id=>{let x=0,o='';for(let i=0;x<96;i++){const w=1+pickOf(id+i,3);if(i%2==0)o+=`<path d="M${x} 0h${w}v30h-${w}z"/>`;x+=w+(i%2?.6:0)}return`<svg viewBox="0 0 98 30" preserveAspectRatio="none" aria-hidden="true">${o}</svg>`};
+const backRows=x=>[['Recorded',day(x.date)],['Where',placeOf(x)?.name||x.loc],['With',x.with],['Length',got.posts.includes(x)&&runs(x)]].filter(q=>q[1]).map(q=>q.map(String));
+const turning='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M4 11a8 8 0 0 1 14-4.500L20 9M20 3.500V9h-5.500M20 13a8 8 0 0 1-14 4.500L4 15M4 20.500V15h5.500"/></svg>';
+const jacket=(x,img,label,k,cat,n,line,stuck)=>{const t=String(x.line||line||x.title);return`<div class="lp${picked?.h==where()?' pickd':''}"><svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,label,k)}</svg><button class="turnover" data-turn aria-label="Turn the sleeve over"><span><span class="sleeve" style="display:block">${img?`<img alt="" src="/_blob/${esc(img)}">`:art0(x.id)}</span><span class="back"><span><em${t.length>44?' class="long"':''}>${esc(t)}</em>${backRows(x).map(([a,b])=>`<i><span>${a}</span><span>${esc(b)}</span></i>`).join('')}<small><span>Kody Records<br>${esc(cat)}${n?', '+plural(n,'photo'):''}</span>${bars(x.id)}</small></span></span></span><span class="cue">${turning}</span></button><p class="sr" role="status"></p>${stuck}${sticker()}</div>`};
+// Everything in playing order: the four albums, then A-Sides, then B-Sides, so the last one of a kind leads on to the next kind.
+const lineOf=p=>p.title||cut(bare(p),90)||day(p.date);
+const playlist=()=>[...albums.flatMap(a=>recordsOf(a.id).sort(byDate).map(x=>({h:'rec-'+x.id,g:a.name,t:x.title}))),...got.posts.map(p=>({h:'post-'+p.id,g:'A-Sides',t:p.title})),...diary().map(p=>({h:'day-'+p.id,g:'B-Sides',t:lineOf(p)}))];
+const spotIn=(l,h)=>{const[,k,id]=h.match(/^(rec|post|day)-(.+)$/)||[];return k?l.findIndex(q=>q.h.startsWith(k+'-')&&is({id:q.h.slice(k.length+1)},id)):-1};
+function neighbour(n){const h=where();if(h.startsWith('mix-')){const m=mixes().reverse(),i=m.findIndex(q=>q.k==h.slice(4)),q=i<0?null:m[i+n];return q?{h:'mix-'+q.k}:null}
+  const by=monthOf(h);if(by){const m=monthsOf(by[0]).reverse(),i=m.findIndex(q=>q.k==by[1]),q=i<0?null:m[i+n];return q?{h:by[0]+'-'+q.k}:null}
+  const l=playlist(),i=spotIn(l,where());return i<0?null:l[i+n]}
+const nth=()=>{const l=playlist(),q=l[spotIn(l,where())],own=q?l.filter(z=>z.g==q.g):[];return own.length>1?`${own.indexOf(q)+1} of ${own.length}`:''};
+const along=bareTop=>{const l=playlist(),i=spotIn(l,where()),q=l[i],a=l[i-1],z=l[i+1];if(!q||l.length<2)return'';
+  const to=(x,d)=>`<a href="#${esc(x.h)}"${d>0?' class="fwd"':''}><span>${d<0?arrow(-1):''}${x.g==q.g?(d<0?'Previous':'Next'):`<i class="sr">${d<0?'Previous':'Next'}, in</i>${esc(x.g)}`}${d>0?arrow(1):''}</span><strong class="zh">${esc(x.t)}</strong></a>`;
+  return`<nav class="along${bareTop?' bare':''}" aria-label="More records"><div class="wrap">${a?to(a,-1):''}${nth()?`<p${[a,z].some(x=>x&&x.g!=q.g&&x.g.length>9)?' class="far"':''}>${nth()}</p>`:''}${z?to(z,1):`<button class="fwd" data-pick><span>That was the last one</span><strong>Let NASA pick</strong></button>`}</div></nav>`};
+// The foot of an A-Side. It turns over to the B-Side with the same number, going round again when there are fewer of those.
+const otherSide=p=>{const l=[...got.pub].sort((a,b)=>noOf(a)-noOf(b)),q=l[(noOf(p)-1)%l.length];return q?'day-'+q.id:'b-sides'};
+const endOfA=p=>`<button class="fin" data-over="${esc(otherSide(p))}"><span class="rec"><span><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#fff','','Side A','#f28b9d','#d96a80').replace(/font-size="[\d.]+"/,'font-size="25"')}</svg></i><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#a8d5ec','','Side B','#f28b9d','#d96a80').replace(/font-size="[\d.]+"/,'font-size="25"')}</svg></i></span></span><span><strong>End of Side A.</strong><u>Flip it over.</u></span></button>`;
+// The turntable an A-Side is read on. The numbers are the arm's angles: at the rim, how far it swings to the label, and at rest (in the styles).
+const armOf=(len,k)=>{const d=`M${-14*k} 0H${len-9*k}`,tip=`<path d="M${len-13*k} ${-4.500*k}h${15*k}v${9*k}h${-15*k}z"/>`;
+  return`<g class="arm"><g class="drop" opacity=".28"><path fill="none" stroke="#26140c" stroke-width="${4.500*k}" stroke-linecap="round" d="${d}"/>${tip}</g><path fill="none" stroke="#26140c" stroke-width="${6.500*k}" stroke-linecap="round" d="${d}"/><path fill="none" stroke="#f4efe9" stroke-width="${3.600*k}" stroke-linecap="round" d="${d}"/><path stroke="#26140c" stroke-width="${11*k}" d="M${-19*k} 0h${10*k}"/><g fill="#26140c">${tip}</g></g><circle r="${7.500*k}" fill="#26140c"/><circle r="${3*k}" fill="#f6cf9c"/>`};
+const sideA=(x,y,q)=>`<g class="plate">${vinyl(x,y,q,'#fff','','Side A','#f28b9d','#d96a80').replace(/font-size="[\d.]+"/,`font-size="${q/8}"`)}</g>`;
+const spinner=p=>`<div class="spin rest" id="spin" aria-hidden="true"><div class="wrap"><p><strong class="zh" id="s-n">Side A</strong><span id="s-t">Scroll to play</span></p><svg class="thin" viewBox="0 0 164 64">${sideA(66,62,52)}<g transform="translate(152 12)">${armOf(82,.8)}</g></svg>
+<svg class="full" viewBox="0 0 240 200"><rect width="240" height="200" rx="16" fill="#7e4a2c"/><rect x="5" y="5" width="230" height="190" rx="12" fill="#a8653c"/><circle cx="98" cy="102" r="88" fill="#26140c" opacity=".3"/>${sideA(98,100,84)}<circle cx="208" cy="40" r="19" fill="#7e4a2c"/><circle cx="212" cy="172" r="8" fill="#ffe3a6"/><g transform="translate(208 40)">${armOf(104,1)}</g></svg></div></div>`;
+const shareB=p=>p.priv||!(web||window.claude?.desk)?'':'<button class="btn line share" data-share><svg viewBox="0 0 18 22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="M9 14V2M4.500 6L9 1.800 13.500 6M5 10H2v10.500h14V10h-3"/></svg>Share</button>';
+async function share(b){const h=where(),x=h.startsWith('mix-')?{t:mixName(h.slice(4))+', the B-Sides'}:monthOf(h)?{t:mixName(monthOf(h)[1])+', '+monthly[monthOf(h)[0]].name}:playlist()[spotIn(playlist(),h)],link=location.origin+(address(h)||'/');if(!x)return;
+  if(navigator.share)try{return await navigator.share({title:x.t,url:link})}catch(e){if(e?.name=='AbortError')return}
+  const was=b.innerHTML;if(b.t)return;b.style.width=b.getBoundingClientRect().width+'px';try{await navigator.clipboard.writeText(link);b.textContent='Copied'}catch{b.textContent='Try again'}b.t=setTimeout(()=>{b.innerHTML=was;b.style.width='';b.t=0},2000)}
+// NASA picks: any record, A-Side or B-Side but the one that is open, with a note stuck to its sleeve.
+const reasons=['Smelled right.','It was the closest one.','She sat on it first.','She won’t say why.','It fell over when she ran past.','She thought it was food.','You looked at another one, so no.','She buried this one once.'];
+let picked=null,reason=Math.floor(Math.random()*reasons.length);
+function nasaPicks(){const l=playlist().filter(q=>!q.h.includes('-loose-')),i=spotIn(l,where()),pool=l.filter((q,k)=>k!=i),q=pool[Math.floor(Math.random()*pool.length)]||l[0];if(!q)return;
+  reason=(reason+1+Math.floor(Math.random()*(reasons.length-1)))%reasons.length;const h=where(null,q.h);picked={h,why:reasons[reason]};if(h==where())render();else go(q.h,i>=0)}
+const nasaHead=()=>`<svg viewBox="-34 -66 104 104" aria-hidden="true">${pup()}</svg>`;
+const sticker=()=>picked?.h==where()?`<button class="sticker" data-pick>${nasaHead()}<span><span>NASA picks</span><strong>${esc(picked.why)}</strong><u>Pick again</u></span></button>`:'';
+const disk=p=>`<div class="fx${picked?.h==where()?' pickd':''}">${flexi(p)}${sticky(p.priv?pickOf(p.id,9):noOf(p)+3)}${sticker()}</div>`;
+// The label's books, at the foot of every page. Only what visitors can see is counted; the last two never change.
+function books(){const n=got.records.length,ph=got.photos.length+[...got.posts,...got.pub,...got.tour.filter(t=>!t.off)].reduce((k,p)=>k+pics(p).length,0),w=(k,t)=>k?plural(k,t):'';
+  $('so-far').textContent=state=='ok'?[w(n,'record'),w(got.posts.length,'A-Side'),w(got.pub.length,'B-Side'),w(ph,'photo'),hung().length&&w(hung().length,'album')+' worn thin',chartOf('artists').length&&w(chartOf('artists').length,'artist')+' in the carpool','1 dog','0 apologies'].filter(Boolean).map(x=>x.replace(' ','\u00a0')).join(', '):''}
+
+/* ---------- stickers that peel ---------- */
+// Every record wears one: what it says, and what turns up underneath. The four albums and the credits have their own;
+// everything else takes the next one along by its number, so neighbours differ and new records get theirs by themselves.
+const decal=(d,fill,ink,lines,ring='')=>`<path d="${d}" fill="${fill}"/>${ring?`<path d="${d}" fill="none" stroke="${ring}" stroke-width="2.500" transform="scale(.88)"/>`:''}<g fill="${ink}" text-anchor="middle" ${T}>${lines.map(([t,y,z])=>`<text y="${y}" font-size="${z}">${t}</text>`).join('')}</g>`;
+const cuts={round:'M-56 0a56 56 0 1 0 112 0a56 56 0 1 0-112 0z',oval:'M-59 0a59 42 0 1 0 118 0a59 42 0 1 0-118 0z',tag:'M-48-39h96a9 9 0 0 1 9 9v60a9 9 0 0 1-9 9h-96a9 9 0 0 1-9-9v-60a9 9 0 0 1 9-9z',
+  burst:'M'+[...Array(36)].map((_,i)=>{const a=i*Math.PI/18,q=i%2?50:58;return`${(q*Math.cos(a)).toFixed(1)} ${(q*Math.sin(a)).toFixed(1)}`}).join('L')+'z'};
+// How far a shape reaches in a direction: where the peeling starts.
+const reach={round:()=>56,burst:()=>57,oval:(x,y)=>Math.hypot(59*x,42*y),tag:(x,y)=>54*Math.abs(x)+36*Math.abs(y)};
+const pawAt=(x,y,k,a,c)=>`<g fill="${c}" transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path d="M0-2c9 0 17 9 17 17 0 9-9 9-17 6-8 3-17 3-17-6C-17 7-9-2 0-2z"/><ellipse cx="-19" cy="-5" rx="6" ry="8" transform="rotate(-24 -19 -5)"/><ellipse cx="-7" cy="-15" rx="6" ry="8.500"/><ellipse cx="7" cy="-15" rx="6" ry="8.500"/><ellipse cx="19" cy="-5" rx="6" ry="8" transform="rotate(24 19 -5)"/></g>`;
+const quaver=(x,y,k,c)=>`<path fill="${c}" transform="translate(${x} ${y}) scale(${k})" d="M0 0v-42h7c1 11 14 13 12 28-3-8-7-9-12-10V2a11 8 0 1 1-7-2z"/>`;
+const disc0=(x,y,q,l)=>`<g transform="translate(${x} ${y})"><circle r="${q}" fill="#26140c"/><g fill="none" stroke="#5a3d30" stroke-width="1.200"><circle r="${q*.87}"/><circle r="${q*.74}"/><circle r="${q*.61}"/><circle r="${q*.48}"/></g><circle r="${q*.34}" fill="${l}"/><circle r="${q*.05}" fill="#fff"/></g>`;
+const stickers={
+'somewhere-else':['oval',decal(cuts.oval,'#fff6ea','#2f6d96',[['Imported',4,17.5]],'#d9435f'),'Imported','#fff6ea',`<g transform="rotate(-12)" fill="none" stroke="#2f6d96"><circle r="44" stroke-width="4"/><circle r="37" stroke-width="1.600"/><path fill="#fff6ea" stroke-width="3" d="M-53-11H53v22H-53z"/></g><g transform="rotate(-12)" fill="#2f6d96"><text y="6" text-anchor="middle" ${T} font-size="16">ADMITTED</text><path d="M-2-33c3 0 4 3 4 6v5l12 7v4L2-14v5l4 3v3l-8-2-8 2v-3l4-3v-5l-12 3v-4l12-7v-5c0-3 1-6 4-6z" transform="translate(2 -1) scale(.8)"/></g>`,'One dog.|Zero plans.'],
+'in-good-company':['burst',decal(cuts.burst,'#ffe3a6','#26140c',[['2 for 1',5,20.5]],'#d9435f'),'2 for 1','#a8d5ec',`<g transform="translate(-21 -6) scale(.62)">${kody}</g><g transform="translate(17 20) scale(.56)"><path fill="#fff" d="M-24 46H38v40h-62z"/>${nasa}</g>`,'Not sold|separately.'],
+'little-things':['round',decal(cuts.round,'#d9435f','#fff',[['Handle',-14,19],['with',4,16],['care',24,19]],'#fff'),'Handle with care','#fff6ea',`<g fill="none" stroke="#a8653c" stroke-linecap="round"><path stroke-width="7" opacity=".8" d="M-6-38a34 34 0 1 1-24 60"/><path stroke-width="4" opacity=".55" d="M-33 14A34 34 0 0 1-16-34"/><path stroke-width="1.500" opacity=".6" d="M-3-44a40 40 0 1 1-30 67"/></g><g fill="#a8653c"><circle cx="-38" cy="-26" r="4"/><circle cx="-30" cy="-38" r="2.500"/><circle cx="-42" cy="34" r="3"/></g>${pawAt(2,-6,.8,14,'#a8653c')}`,'Whoops.'],
+'planet-nasa':['tag',decal(cuts.tag,'#ffe3a6','#26140c',[['$9.99',13,31]])+`<path fill="#d9435f" d="M-48-39h96a9 9 0 0 1 9 9v10H-57v-10a9 9 0 0 1 9-9z"/><text y="-24.500" text-anchor="middle" font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="12" fill="#fff">Kody Records</text>`,'$9.99','#2f6d96',`<g fill="#fff"><circle cx="-30" cy="-32" r="2"/><circle cx="26" cy="-38" r="2.500"/><circle cx="40" cy="26" r="2"/><circle cx="-8" cy="-22" r="1.500"/></g>${pawAt(-34,26,.42,64,'#f9b4c0')}${pawAt(-12,4,.42,64,'#f9b4c0')}${pawAt(12,18,.42,72,'#f9b4c0')}${pawAt(36,-3,.42,72,'#f9b4c0')}`,'Nobody here|but us records.'],
+credits:['tag',decal(cuts.tag,'#fff','#26140c',[['Not for',-2,22],['sale',22,22]])+'<path fill="#a8d5ec" d="M-48-39h96a9 9 0 0 1 9 9v7H-57v-7a9 9 0 0 1 9-9z"/>','Not for sale','#f9b4c0',`<path fill="none" stroke="#d9435f" stroke-width="13" d="M-64-26Q0 8 64-26"/><circle cy="-5" r="7" fill="none" stroke="#c98518" stroke-width="4"/><circle cy="24" r="25" fill="#e3ab3a"/><circle cy="24" r="21" fill="none" stroke="#b98420" stroke-width="1.800"/><text y="30" text-anchor="middle" ${T} font-size="13.500" fill="#26140c">NASA</text>`,'All of it is hers.'],
+pool:[
+['burst',decal(cuts.burst,'#ffe3a6','#26140c',[['Staff',-5,22],['pick',17,22]],'#a8653c'),'Staff pick','#a8d5ec',pawAt(0,-2,1.7,-10,'#5a3220'),'Signed, the staff.'],
+['round',decal(cuts.round,'#d9435f','#fff',[['Do not',-5,21],['peel',17,21]],'#fff'),'Do not peel','#f28b9d',`<g transform="translate(-24 16) scale(1.320)"><path fill="#fff" d="M-24 46h62v10h-62z"/>${nasa}</g>`,'We talked|about this.'],
+['oval',decal(cuts.oval,'#bfe3cf','#26140c',[['Mint',-3,22],['condition',14,15]],'#26140c'),'Mint condition','#bfe3cf',`${disc0(0,0,44,'#f28b9d')}<path fill="none" stroke="#bfe3cf" stroke-width="3" stroke-linejoin="round" d="M46-20L30-15l-4 8-10 2"/><g transform="translate(26 -14) rotate(38)"><rect x="-20" y="-7.500" width="40" height="15" rx="7.500" fill="#ffd2ae"/><rect x="-7" y="-7.500" width="14" height="15" fill="#f2ab88"/></g><g transform="translate(-20 24) rotate(-30)"><rect x="-20" y="-7.500" width="40" height="15" rx="7.500" fill="#ffd2ae"/><rect x="-7" y="-7.500" width="14" height="15" fill="#f2ab88"/></g>`,'Mostly.'],
+['round',decal(cuts.round,'#5a3220','#fff',[['Contains',-16,16.500],['dog',5,20],['hair',25,20]],'#f6cf9c'),'Contains dog hair','#fff3d9',`<g fill="none" stroke-linecap="round" stroke-width="1.900">${[...Array(46)].map((_,i)=>{const a=i*2.4,q=6+i*.95,x=q*Math.cos(a),y=q*Math.sin(a);return`<path stroke="${['#70442c','#5d3521','#a8653c','#70442c','#d8c3b0'][i%5]}" d="M${x.toFixed(1)} ${y.toFixed(1)}q${(12*Math.cos(a*1.7)).toFixed(1)} ${(12*Math.sin(a*1.7)).toFixed(1)} ${(23*Math.cos(a*1.7+.6)).toFixed(1)} ${(23*Math.sin(a*1.7+.6)).toFixed(1)}"/>`}).join('')}</g>`,'Told you.'],
+['burst',decal(cuts.burst,'#f28b9d','#26140c',[['Free',-16,20],['treat',4,20],['inside',21,16]],'#fff'),'Free treat inside','#a8d5ec',`<g transform="rotate(-24)"><g transform="scale(1.900)"><path fill="#e0a15f" stroke="#a8653c" stroke-width="1.600" stroke-linejoin="round" d="M-12-5a7 7 0 1 0-8 5 7 7 0 1 0 8 5h13l-3-3 4-2-3-2 3-3z"/></g></g><g fill="#c98645"><circle cx="20" cy="4" r="3.500"/><circle cx="31" cy="-9" r="2.500"/><circle cx="28" cy="15" r="2"/><circle cx="40" cy="4" r="3"/><circle cx="16" cy="-14" r="2"/><circle cx="36" cy="-24" r="2.200"/></g>`,'Somebody|got here first.'],
+['oval',decal(cuts.oval,'#2f6d96','#fff',[['As sung',-3,19],['in the car',14,14.500]],'#a8d5ec'),'As sung in the car','#ffd9a6',`<g transform="translate(-14 2) scale(.84)">${kody}</g>${quaver(33,2,.5,'#26140c')}${quaver(43,24,.4,'#26140c')}`,'Windows up.|Still heard it.'],
+['round',decal(cuts.round,'#e3ab3a','#26140c',[['Limited',-15,17.500],['to 1',6,21],['copy',24,17.500]],'#26140c'),'Limited to 1 copy','#f9b4c0',`${disc0(-4,2,45,'#ffe3a6')}<g fill="#f9b4c0"><circle cx="38" cy="-32" r="15"/><circle cx="22" cy="-42" r="12"/><circle cx="46" cy="-14" r="11"/></g><g fill="#26140c"><circle cx="34" cy="-30" r="2.500"/><circle cx="44" cy="-20" r="1.800"/><circle cx="26" cy="-42" r="2"/></g>`,'She ate|the other one.'],
+['tag',decal(cuts.tag,'#f0a832','#26140c',[['Now',-10,18],['$5',25,34]]),'Now $5','#fff6ea',`<g transform="rotate(-9)"><path fill="#f9b4c0" d="M-42-28h84a6 6 0 0 1 6 6v44a6 6 0 0 1-6 6h-84a6 6 0 0 1-6-6v-44a6 6 0 0 1 6-6z"/><text y="-8" text-anchor="middle" ${T} font-size="14" fill="#26140c">Was</text><text y="21" text-anchor="middle" ${T} font-size="28" fill="#26140c">$4</text></g>`,'You saw nothing.'],
+['round',decal(cuts.round,'#8f7fd6','#fff',[['Play it',-5,20],['loud',17,22]],'#fff'),'Play it loud','#ffe3a6',`<g transform="translate(-11 14) scale(.98)"><path fill="#fff" d="M-24 46h62v10h-62z"/>${nasa}<path fill="none" stroke="#d9435f" stroke-width="6" stroke-linecap="round" d="M-8-2C-14-24-6-38 4-41"/><rect x="-18" y="-10" width="20" height="28" rx="9" fill="#d9435f"/><rect x="-13" y="-5" width="10" height="18" rx="5" fill="#a92f48"/></g>`,'She asked|for these.']]};
+const sticky=(k,corner='br')=>{const[cut,skin,says,bg,pic,line]=typeof k=='number'?stickers.pool[((k%9)+9)%9]:stickers[k];
+  return`<button class="peel ${corner}" data-cut="${cut}" data-line="${line.replace('|',' ')}" aria-expanded="false" aria-label="A sticker: ${says}. Peel it off" style="--tilt:${cut=='round'||cut=='burst'?-10:-6}deg"><span class="under" aria-hidden="true"><svg viewBox="-60 -60 120 120"><defs><clipPath id="pk-u"><circle r="55"/></clipPath></defs><circle r="59" fill="#fff"/><circle r="55" fill="${bg}"/><g clip-path="url(#pk-u)">${pic}</g></svg><em>${line.replace('|','<br>')}</em></span>
+<svg class="skin" viewBox="-60 -60 120 120" aria-hidden="true"><defs><clipPath id="pk-a"><path/></clipPath><clipPath id="pk-b"><path/></clipPath><linearGradient id="pk-g" gradientUnits="userSpaceOnUse"><stop stop-color="#bda88b"/><stop offset=".3" stop-color="#fff9ef"/><stop offset="1" stop-color="#e4d6c0"/></linearGradient></defs><g clip-path="url(#pk-a)"><path d="${cuts[cut]}" transform="translate(0 2)" fill="#26140c" opacity=".25"/>${skin}</g><g class="flap"><g class="cast" opacity=".22"><path clip-path="url(#pk-b)" d="${cuts[cut]}" fill="#26140c"/></g><g class="turned"><path clip-path="url(#pk-b)" d="${cuts[cut]}" fill="url(#pk-g)"/></g></g></svg></button><p class="sr" role="status"></p>`};
+// On the album covers it keeps clear of the title and the drawing. NASA waits behind her own.
+const corner={'little-things':'tr'};
+const peek=`<div class="peek" aria-hidden="true"><svg viewBox="-34 -66 104 118"><g transform="rotate(22)"><path fill="#fff" d="M-24 46H38C36 62 24 78 4 92L-34 100z"/>${nasa}</g></svg></div>`;
+const stick=(html,k)=>(k=='planet-nasa'?html.replace('<svg class="cover"',peek+'<svg class="cover"'):html).replace(/<\/div>$/,()=>sticky(k,typeof k=='number'?'br':corner[k]||'bl')+'</div>');
+
+/* ---------- the crate ---------- */
+// Everything anyone has pressed here, the newest at the front, and the big covers at the back so the box is never empty.
+const bag=x=>`<div class="lp"><div class="cover sleeve bag">${x}</div></div>`;
+const sideSleeve=(t,bg)=>`<div class="lp"><div class="cover sleeve"><svg viewBox="0 0 400 400" aria-hidden="true"><path fill="${bg}" d="M0 0h400v400H0z"/>${vinyl(200,218,150,'#fff','Kody Records','','#f28b9d','#d96a80')}<text x="24" y="56" ${T} font-size="40" fill="#26140c">${t}</text></svg></div></div>`;
+const crateList=()=>[...[...albums.flatMap(a=>recordsOf(a.id).filter(x=>!x.loose).map(x=>({h:'rec-'+x.id,date:x.date,at:x.at,c:`${catNo(x)}, ${a.name}`,t:x.title,s:()=>sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}))),
+  ...got.posts.map(p=>({h:'post-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:p.title,s:()=>sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))})),
+  ...got.pub.map(p=>({h:'day-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:lineOf(p),s:()=>bag(flexi(p))}))].sort(byDate),
+  ...mixes().map(m=>({h:'mix-'+m.k,c:`${mixNo(m.k)}, ${plural(m.l.length,'track')}`,t:mixName(m.k),all:1,s:()=>mixSleeve(m)})),...albums.map(a=>({h:a.id,c:a.kd,t:a.name,all:1,s:()=>lp(a)})),{h:'a-sides',c:'The longer ones',t:'A-Sides',all:1,s:()=>sideSleeve('A-Sides','#a8d5ec')},{h:'b-sides',c:'One line each',t:'B-Sides',all:1,s:()=>sideSleeve('B-Sides','#eab07a')}];
+const crateBack='<svg viewBox="0 0 520 452" aria-hidden="true"><path fill="#4a2617" d="M84 138h352v230H84z"/><path fill="#7e4a2c" d="M4 306L84 138v230L4 446zM516 306l-80-168v230l80 78z"/><path fill="#6b3a22" d="M4 372L84 250v10L4 384zM516 372l-80-122v10l80 124z"/><path fill="none" stroke="#c98a5a" stroke-width="9" stroke-linejoin="round" d="M4 306L84 138h352l80 168"/></svg>';
+const crateFront=`<svg class="near" viewBox="0 0 520 452" aria-hidden="true"><path fill="#a8653c" d="M0 302h520v68H0zM0 378h520v74H0z"/><path fill="#c98a5a" d="M0 302h520v9H0zM0 378h520v7H0z"/><path fill="#8f5230" d="M0 311h34v59H0zM486 311h34v59h-34zM0 385h34v67H0zM486 385h34v67h-34z"/><g fill="#e0b48a"><circle cx="17" cy="326" r="4"/><circle cx="17" cy="354" r="4"/><circle cx="17" cy="402" r="4"/><circle cx="17" cy="434" r="4"/><circle cx="503" cy="326" r="4"/><circle cx="503" cy="354" r="4"/><circle cx="503" cy="402" r="4"/><circle cx="503" cy="434" r="4"/></g><rect x="205" y="326" width="110" height="29" rx="14.500" fill="#4a2617"/><text x="260" y="429" text-anchor="middle" ${T} font-size="31" fill="#fff0c4">Kody Records</text></svg>`;
+const dig={pos:0,to:0,l:[],raf:0,n:-1,known:false};
+const digMost=()=>Math.max(0,dig.l.length-1);
+// Where each sleeve stands: behind the front one it steps back into the box; flicked, it tips forward over the edge.
+function stand(){const b=$('bin');if(!b)return;const el=b.querySelectorAll('.box>a'),z=el[0]?.offsetWidth||300;
+  el.forEach((a,i)=>{const d=i-dig.pos,on=d>-1&&d<7.6;a.style.visibility=on?'':'hidden';if(!on)return;a.style.zIndex=1000-i;
+    a.style.transform=d<0?`translateY(${-d*z*.03}px) rotateX(${d*92}deg)`:`translateY(${-d*z*.034}px) translateZ(${-d*z*.15}px)`;a.style.setProperty('--sh',d<0?-d*.3:Math.min(.5,d*.075));a.style.opacity=d>6.6?7.6-d:1});
+  const n=Math.max(0,Math.min(digMost(),Math.round(dig.pos)));if(n!=dig.n){dig.n=n;digText()}}
+function digText(){const q=dig.l[dig.n],c=$('dig-t');if(!q||!c)return;c.innerHTML=links(`<p class="meta">${esc(q.c)}</p><h2 class="zh"><span>${esc(q.t)}</span></h2><a class="btn" href="#${esc(q.h)}" data-pull>${q.all?'Open it':'Pull it out'}</a>`);fit(c.querySelectorAll('h2 span'));$('dig-a').disabled=!dig.n;$('dig-z').disabled=dig.n==digMost();
+  $('bin').querySelectorAll('.box>a').forEach((a,i)=>a.classList.toggle('front',i==dig.n))}
+function digTo(n){dig.to=Math.max(0,Math.min(digMost(),n));cancelAnimationFrame(dig.raf);if(calm()){dig.pos=dig.to;return stand()}let was=performance.now();
+  const step=t=>{const k=1-Math.exp(-Math.min(50,t-was)/95);was=t;dig.pos+=(dig.to-dig.pos)*k;if(Math.abs(dig.to-dig.pos)<.002)dig.pos=dig.to;stand();if(dig.pos!=dig.to&&$('bin'))dig.raf=requestAnimationFrame(step)};dig.raf=requestAnimationFrame(step)}
+function placeCrate(){if(!$('bin')){cancelAnimationFrame(dig.raf);return}dig.n=-1;dig.pos=dig.to=Math.min(Math.round(dig.pos),digMost());stand();
+  if(!dig.known&&!calm()){dig.known=true;setTimeout(()=>{if($('bin')&&dig.pos==0&&!digging){dig.pos=.34;digTo(0)}},700)}} // the front one wobbles once: it moves
+
+/* ---------- the music wall ---------- */
+// Kody's favourite albums, kept in tracklists/wall as {list: [{asset, sm, w, h, t: album, a: artist, line}]}, in the order they hang.
+// Empty frames keep the places that are left.
+const places=25; // for songs
+const sheet=x=>{const y=String(x.y||'').trim().slice(0,40),g=String(x.g||'').trim().slice(0,60),tr=(Array.isArray(x.tr)?x.tr:[]).map(t=>String(t).trim().slice(0,160)).filter(Boolean).slice(0,80);return{...(y?{y}:{}),...(g?{g}:{}),...(tr.length?{tr}:{})}}; // released, genre, songs: what the back of the sleeve says
+const onWall=x=>(Array.isArray(x?.list)?x.list:[]).filter(q=>q?.asset).map(q=>({asset:String(q.asset),...(q.sm?{sm:String(q.sm)}:{}),...(q.xs?{xs:String(q.xs)}:{}),w:+q.w||1,h:+q.h||1,t:String(q.t||''),a:String(q.a||''),line:String(q.line||''),...sheet(q)}));
+const hung=()=>onWall(got.lists.find(l=>l.id=='wall'));
+// The charts beside it, tracklists/artists and tracklists/songs: {list: [{t: name, a: artist of a song, n: plays, asset, sm, w, h}]}, number one first. All but t can be missing.
+// A song has al (album), y (released), g (genre), ms (its length) and by (who wrote it), all from Apple.
+// An artist also has what the back says: from, first (album and year), g (genre), tr (known for) and on (what Kody plays), the last two as lists of songs.
+const aboutOf=x=>{const f=k=>String(x[k]||'').trim().slice(0,120),l=sheet({tr:x.on}).tr;return{...(f('from')?{from:f('from')}:{}),...(f('first')?{first:f('first')}:{}),...sheet({y:x.y,g:x.g,tr:x.tr}),...(l?{on:l}:{}),...(f('al')?{al:f('al')}:{}),...(+x.ms>0?{ms:Math.round(+x.ms)}:{}),...(f('by')?{by:f('by')}:{})}};
+const onChart=x=>(Array.isArray(x?.list)?x.list:[]).filter(q=>q?.t).map(q=>({t:String(q.t),...(q.a?{a:String(q.a)}:{}),...(+q.n>0?{n:Math.round(+q.n)}:{}),...(q.asset?{asset:String(q.asset),...(q.sm?{sm:String(q.sm)}:{}),w:+q.w||1,h:+q.h||1}:{}),...aboutOf(q)}));
+const songsFrom=()=>String(got.lists.find(l=>l.id=='songs')?.from||''); // the playlist the songs follow, read by the server (src/index.js); empty when Kody picks them
+const chartOf=k=>onChart(got.lists.find(l=>l.id==k)),hangs=x=>x.id=='wall'?onWall(x.data):x.id=='artists'||x.id=='songs'?onChart(x.data):null;
+// The three pages together, and what each one is called. The switch at the top keeps the plain words: Albums, Artists, Songs.
+const room='The Listening Room',chartName={wall:'Worn Thin',artists:'The Carpool',songs:'Still Humming'};
+// The frames make a heart: a small one for up to 25 albums, wider ones for up to 40 and 41. The first albums get the big frames, the rest follow row by row. More than that go in rows under it.
+const heart=(rows,big)=>{const cols=rows[0].length,taken=(r,c)=>big.some(([y,x])=>r>=y&&r<y+2&&c>=x&&c<x+2),at=[...big];
+  rows.forEach((l,r)=>[...l].forEach((q,c)=>q=='X'&&!taken(r+1,c+1)&&at.push([r+1,c+1])));
+  return{cols,big:big.length,n:at.length,spot:i=>{const[r,c]=at[i]||[rows.length+2+Math.floor((i-at.length)/cols),(i-at.length)%cols+1],n=i<big.length?2:1;return`${r}/${c}/span ${n}/span ${n}`}}};
+const hearts=[heart(['XX..XX','XXXXXX','XXXXXX','XXXXXX','XXXXXX','.XXXX.','..XX..'],[[1,1],[1,5],[3,3]]),heart(['.XX..XX.','XXXXXXXX','XXXXXXXX','XXXXXXXX','.XXXXXX.','.XXXXXX.','..XXXX..','...XX...'],[[1,2],[1,6]]),heart(['XXX..XXX','XXXXXXXX','XXXXXXXX','XXXXXXXX','XXXXXXXX','.XXXXXX.','..XXXX..','...XX...'],[[1,2],[1,6],[4,4]])];
+const heartFor=n=>hearts.find(h=>n<=h.n)||hearts.at(-1);
+const noCover=big=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff6ea" d="M0 0h100v100H0z"/><g fill="none" stroke="#26140c" stroke-opacity=".2" stroke-width="${big?1:1.8}"><circle cx="50" cy="50" r="34"/>${big?'<circle cx="50" cy="50" r="29"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="19"/>':''}<circle cx="50" cy="50" r="12"/></g><circle cx="50" cy="50" r="${big?1.6:2.4}" fill="#26140c" fill-opacity=".3"/></svg>`;
+const wallFloor=()=>`<div class="floor"><svg viewBox="0 0 300 200" aria-hidden="true"><g transform="rotate(-9 90 196)"><path fill="#2f6d96" d="M34 104h92v92H34z"/><circle cx="80" cy="150" r="30" fill="#a8d5ec"/></g><g transform="rotate(-4 90 196)"><path fill="#ffe3a6" d="M52 100h96v96H52z"/><path fill="#d9435f" d="M52 160c30-26 60-26 96 0v36H52z"/><circle cx="118" cy="128" r="13" fill="#f0a832"/></g><g transform="translate(224 87) scale(.78)">${seated()}</g></svg></div>`;
+
+// All the artists on one record, 1000 wide. The first two share the label, the rest lie round it in rings, the inner ring first; the more there are, the more rings.
+// Every piece is a slice between two radii, with the top of its picture towards the edge.
+function press(n){const cut=[],add=(m,r0,r1,off)=>{for(let k=0;k<m;k++)cut.push({r0,r1,w:2*Math.PI/m,a:off+(k+.5)*2*Math.PI/m})},m=Math.max(0,n-2);
+  if(n)add(Math.min(2,n),0,150,Math.PI/2);if(!m)return cut;
+  const rings=m<11?1:m<41?2:3,from=164,to=rings<2?330:466,gap=11,d=(to-from-gap*(rings-1))/rings,mid=[...Array(rings)].map((_,i)=>from+i*(d+gap)+d/2),all=mid.reduce((x,y)=>x+y);let left=m;
+  mid.forEach((r,i)=>{const k=i==rings-1?left:Math.round(m*r/all);left-=k;add(k,r-d/2,r+d/2,i%2?Math.PI/k:0)});return cut}
+// A slice as it lies at twelve o'clock, before it is turned to its place. The gaps beside it are equally wide all the way out.
+function slice({r0,r1,w}){const g=5,at=(r,a)=>`${(500+r*Math.sin(a)).toFixed(1)} ${(500-r*Math.cos(a)).toFixed(1)}`;if(w>6)return`M500 ${500-r1}a${r1} ${r1} 0 1 1-.1 0z`+(r0?`M500 ${500-r0}a${r0} ${r0} 0 1 0 .1 0z`:'');
+  const o=w/2-Math.asin(g/r1);if(!r0){const y=(500-g).toFixed(1);return`M${at(r1,-o)}A${r1} ${r1} 0 0 1 ${at(r1,o)}L500 ${y}z`}
+  const i=w/2-Math.asin(g/r0);return`M${at(r1,-o)}A${r1} ${r1} 0 0 1 ${at(r1,o)}L${at(r0,i)}A${r0} ${r0} 0 0 0 ${at(r0,-i)}z`}
+// The square its picture fills: middle (measured from the middle of the record) and side.
+const squareOf=({r0,r1,w})=>{const side=w>3?2*r1:Math.max(2*r1*Math.sin(w/2),r1-r0*Math.cos(w/2));return{side,mid:w>6?0:r1-(r1-r0*Math.cos(w/2))/2}};
+function bigRecord(l){const cut=press(l.length),deg=a=>(a*180/Math.PI).toFixed(2),kinds=[...new Set(cut.map(c=>[c.r0,c.r1,c.w].join()))];
+  return`<div class="vinyl"><div class="wheel-a"><svg viewBox="0 0 1000 1000" role="group" aria-label="The artists on the record"><defs>${kinds.map((k,i)=>`<clipPath id="cut-${i}"><path d="${slice(cut.find(c=>[c.r0,c.r1,c.w].join()==k))}"/></clipPath>`).join('')}</defs>
+<g fill="none" stroke="#4a3025" stroke-width="2.5">${[...Array(l.length>2?2:16)].map((_,i)=>`<circle cx="500" cy="500" r="${l.length>2?476+i*10:176+i*20}"/>`).join('')}${l.length>2&&l.length<13?[...Array(7)].map((_,i)=>`<circle cx="500" cy="500" r="${344+i*20}"/>`).join(''):''}</g>${l.length?'':'<circle cx="500" cy="500" r="150" fill="#f28b9d"/>'}
+${cut.map((c,i)=>{const x=l[i],q=squareOf(c),k=kinds.indexOf([c.r0,c.r1,c.w].join()),d=slice(c);return`<g data-star="${i}" role="button" tabindex="0" aria-label="${esc(x.t)}" transform="rotate(${deg(c.a)} 500 500)"><path d="${d}" fill="#4a3025"/>${x.asset?`<g clip-path="url(#cut-${k})"><image href="/_blob/${esc(small(x))}" x="${(500-q.side/2).toFixed(1)}" y="${(500-q.mid-q.side/2).toFixed(1)}" width="${q.side.toFixed(1)}" height="${q.side.toFixed(1)}" preserveAspectRatio="xMidYMid slice"/></g>`:''}<path class="rim" d="${d}"/></g>`}).join('')}
+<g fill="none" stroke="#1b0e08" stroke-opacity=".16" stroke-width="2" pointer-events="none">${[190,216,242,268,294,340,366,392,418,444].map(r=>`<circle cx="500" cy="500" r="${r}"/>`).join('')}</g><circle cx="500" cy="500" r="17" fill="#1b0e08"/><circle cx="500" cy="500" r="9" fill="var(--honey)"/></svg></div></div>`}
+// The songs in the order of the playlist, each with its record. No numbers: the order speaks for itself, and only the first record is bigger.
+const tuneSide=.68; // the cover, as part of its record
+const tight=t=>String(t??'').replace(/ (?=[:：/&])/g,'\u00a0'); // a colon never starts a line
+function tuneList(l){return`<ul class="tunes" style="--r:${Math.ceil((l.length-1)/2)}">${l.map((x,i)=>`<li><button data-tune="${i}"><span class="tdisc"><span><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="99.6" fill="#1b0e08"/><g fill="none" stroke="#5a3b2d" stroke-width="1.6">${[75,81,87,93].map(k=>`<circle cx="100" cy="100" r="${k}"/>`).join('')}</g>${x.asset?'':'<circle cx="100" cy="100" r="68" fill="#f28b9d"/>'}</svg>${x.asset?`<img loading="lazy" alt="" src="/_blob/${esc(small(x))}">`:''}<i class="hub"></i></span></span><span><b>${esc(x.t)}</b>${x.a?`<span>${esc(x.a)}</span>`:''}</span></button></li>`).join('')}</ul>`}
+// How far a record has turned goes by the clock, so it can rest while it is off screen and be in step again when it comes back. Each is a little behind the one above.
+const tuneTurn=14000,tuneAt=i=>performance.now()/tuneTurn+(25-i%25)*.04;
+const tuneAngle=(i,ahead=0)=>still()?0:((frameOf(i)?.firstElementChild.getAnimations()[0]?.effect.getComputedTiming().progress??tuneAt(i))+ahead/tuneTurn)%1*2*Math.PI;
+const tuneEye=new IntersectionObserver(l=>l.forEach(x=>tuneGo(x.target,x.isIntersecting)));
+function tuneGo(li,on){const e=li.querySelector('.tdisc>span'),i=[...li.parentNode.children].indexOf(li);if(!e||i<0)return;if(!on){e.classList.remove('on');return}if(e.classList.contains('on'))return;
+  e.style.animationDelay=`-${Math.round(tuneAt(i)%1*tuneTurn)}ms`;e.classList.add('on')}
+function tunesGo(){tuneEye.disconnect();for(const li of main.querySelectorAll('.tunes>li')){tuneGo(li,true);tuneEye.observe(li)}}
+// The record goes on from where it was when the page is drawn again.
+const oneTurn=60000;let turned=0;
+const wheelTime=()=>{const w=main.querySelector('.wheel-a'),a=w?.getAnimations()[0];return a?(turned=((a.currentTime||0)+(w.late||0))%oneTurn):turned};
+function spinOn(){const w=main.querySelector('.wheel-a');if(!w)return;w.late=turned;w.style.animationDelay=`-${Math.round(turned)}ms`}
+
+const pages={
+trio(){return`<div class="pair-h trio"><div class="wrap"><div role="group" aria-label="Choose a page"><button data-slide="0">Albums</button><button data-slide="1">Artists</button><button data-slide="2">Songs</button></div></div></div><div class="slides pair" id="pair">${[pages.wall(),pages.stars(),pages.chart()].map(p=>`<div>${p.replace(/ (src|href)="(?=\/_blob\/)/g,' data-$1="')}</div>`).join('')}</div>`},
+stars(){const l=chartOf('artists'),wait=!l.length&&state=='wait';
+return`<section class="pressed"><div class="wrap"><h1>${chartName.artists}</h1><p>${l.length?'<span class="ln">Everyone who has sung me home.</span> <span class="ln">Tap a face, they don’t bite.</span>':note()||'Nobody in the car yet.'}</p>${edit?`<div class="acts"><button class="btn" data-hang="artists">${l.length?'Edit the artists':'Add artists'}</button></div>`:''}${wait?'<div class="vinyl"></div>':bigRecord(l)}</div></section>`},
+chart(){const l=chartOf('songs').slice(0,places),live=l.length&&songsFrom();
+return`<section class="chart"><div class="wrap"><h1>${chartName.songs}</h1><p>${l.length?'<span class="ln">'+(live?'It changes when I do.':'I can’t get these out of my head.')+'</span> <span class="ln">Tap one to read the label.</span>':note()||'Nothing stuck in my head yet.'}</p>${edit?`<div class="acts"><button class="btn" data-hang="songs">${l.length?'Edit the songs':'Add songs'}</button></div>`:''}${l.length?tuneList(l):''}</div></section>`},
+wall(){const l=hung(),bare=!l.length,h=heartFor(l.length);shown=[];
+return`<section class="gallery"><div class="wrap"><h1>${chartName.wall}</h1><p>${bare?note()||'The frames are up. The records are still in the post.':'Records that knew me before you did.'}</p>${edit?`<div class="acts"><button class="btn" data-hang>${bare?'Add albums':'Edit the albums'}</button></div>`:''}
+<div class="hang"><ul style="--n:${h.cols}">${bare&&state=='wait'?'':[...l,...Array(Math.max(0,h.n-l.length)).fill({})].map((x,i)=>`<li${i<h.big?' class="big"':''} style="grid-area:${h.spot(i)}"><button class="frame" data-lift="${i}" aria-label="${!x.asset?'An empty frame':esc([x.t,x.a].filter(Boolean).join(', ')||'An album')}">${!x.asset?noCover(i<h.big):`<img${i>9?' loading="lazy"':''} alt="" src="/_blob/${esc(i>=h.big&&x.xs||small(x))}">`}</button></li>`).join('')}</ul></div></div>${wallFloor()}</section>`},
+crate(){if(state=='wait')return`<section class="dig"><div class="dig-h wrap"><h1>The Crate</h1></div><div class="wrap" style="padding:20px var(--g)">${none('')}</div></section>`;dig.l=crateList();
+return`<section class="dig"><div class="dig-h wrap"><h1>The Crate</h1>${playlist().length?'<button class="btn line" data-pick>NASA picks</button>':''}</div><div class="stage" id="bin"><div class="box">${crateBack}${dig.l.map((q,i)=>`<a href="#${esc(q.h)}" data-n="${i}" tabindex="-1" aria-hidden="true" draggable="false">${q.s()}</a>`).join('')}${crateFront}</div></div>
+<div class="dig-c"><button id="dig-a" data-dig="-1" aria-label="Back one sleeve">${chev(-1)}</button><div id="dig-t" aria-live="polite"></div><button id="dig-z" data-dig="1" aria-label="Next sleeve">${chev(1)}</button></div></section>`},
+studio(){
+  const top='<section class="top" style="background:var(--rose)"><div class="wrap"><h1>The studio</h1></div></section><section class="page"><div class="wrap">',end='</div></section>',desk=window.claude?.desk;
+  if(!edit)return top+(state=='wait'?'<p>Dropping the needle…</p>':none('This room is for Kody. NASA has asked for a key too.')+'<a class="btn" href="#home">Back to the records</a>')+end;
+  const row=(n,t,b)=>`<li><div><strong>${n}</strong><span>${t}</span></div>${b}</li>`,n=(l,w)=>l?l+' '+w+(l>1?'s':''):'Nothing yet';
+  return`${top}<h2>Make something new</h2><ul class="shelf">${addSleeve('blog','New A-Side')}${addFlexi}${albums.map(a=>`<li><button data-write="record" data-al="${a.id}">${lp(a)}<strong>${a.name}</strong><span class="meta">New record</span></button></li>`).join('')}</ul>
+<h2>Change what’s here</h2><ul class="desk">${row('Bio','The words next to the car','<button class="btn line" data-bio>Edit</button>')}${albums.map(a=>row(a.name,'Its two lines and its tracks',`<button class="btn line" data-tl="edit" data-al="${a.id}" aria-label="Edit ${a.name}">Edit</button>`)).join('')}${row('NASA on Tour',n(stops().length,'stop'),'<a class="btn line" href="#nasa-on-tour">Open</a>')}${row('Fan Mail',[waiting().length&&waiting().length+' waiting for you',got.letters.length&&got.letters.length+' on the wall'].filter(Boolean).join(', ')||'Nothing yet','<a class="btn line" href="#fan-mail">Open</a>')}${desk?.visits?row('Visitors',log.d?`${log.d.visits.filter(v=>dayOf(v.at)==today()).length} today, ${log.d.n} in all`:'Who came by, and when','<a class="btn line" href="#visitors">Open</a>'):''}${row('Bootlegs',[demos().length&&demos().length+' waiting for you',got.bootlegs.length&&got.bootlegs.length+' pressed'].filter(Boolean).join(', ')||'Nothing yet','<a class="btn line" href="#bootlegs">Open</a>')}${row(room,[n(hung().length,'album'),chartOf('artists').length&&n(chartOf('artists').length,'artist'),chartOf('songs').length&&n(chartOf('songs').length,'song')].filter(Boolean).join(', '),'<a class="btn line" href="#music-wall">Open</a>')}${row('Credits','Who did what','<button class="btn line" data-credits>Edit</button>')}${row('Import','Add a packed file or a backup','<button class="btn line" data-import>Import</button>')}${desk?row('Weekly backup','A key that can read, not change','<button class="btn line" data-desk="key">Copy key</button>'):''}${row('A-Sides',n(got.posts.length,'A-Side'),'<a class="btn line" href="#a-sides">Open</a>')}${row('Genres',esc(genres().map(g=>g.name).join(', '))||'None yet','<button class="btn line" data-genres>Edit</button>')}${row('B-Sides',n(diary().length,'B-Side'),'<a class="btn line" href="#b-sides">Open</a>')}</ul>
+<p style="margin-top:18px">To edit or delete a record, a photo, a tour stop, an A-Side or a B-Side, open it. The buttons are on its page.</p>${desk?'<div class="acts"><button class="btn line" data-desk="backup">Download a backup</button><button class="btn line" data-desk="signout">Sign out</button></div>':''}${end}`},
+visitors(){
+  const top='<section class="top" style="background:var(--rose)"><div class="wrap"><h1>Visitors</h1></div></section><section class="page"><div class="wrap">',end='</div></section>',d=log.d;
+  if(state=='wait'||(edit&&!d&&!log.off))return top+'<p>Dropping the needle…</p>'+end;
+  if(!edit||!d)return top+none(edit?'The log won’t open just now. Try again in a moment.':'This room is for Kody. NASA has asked for a key too.')+end;
+  const l=d.visits,now=today(),week=new Date();week.setHours(0,0,0,0);week.setDate(week.getDate()-6);
+  const best=k=>{const m=new Map();for(const v of l)for(const x of new Set(k(v)))m.set(x,(m.get(x)||0)+1);return[...m].sort((a,b)=>b[1]-a[1]).slice(0,5)};
+  const chart=(t,rows)=>`<div><h2>${t}</h2><dl class="notes">${rows.map(([x,n])=>`<div><dt>${esc(x)}</dt><dd>${n}</dd></div>`).join('')}</dl></div>`;
+  let was='';const days=l.slice(0,log.n).map(v=>{const k=dayOf(v.at),h=k==was?'':`${was?'</ol>':''}<h3>${k==now?'Today':weekday(k)+' '+day(k)}</h3><ol>`,p=v.pages,more=p.length-8;was=k;
+    return`${h}<li><time datetime="${new Date(v.at).toISOString()}">${clockNow(v.at).slice(11)}</time><strong>${esc(cameFrom(v))}</strong><span>On a ${v.on}${v.from?`, from ${esc(v.from)}`:''}</span><p>${esc(p.slice(0,8).join(', '))}${more>0?` and ${more} more`:''}</p></li>`}).join('');
+  return`${top}<dl class="sums">${[['Today',l.filter(v=>dayOf(v.at)==now).length],['Last 7 days',l.filter(v=>v.at>=+week).length],[d.since?`Since ${day(dayOf(d.since)).replace(' '+now.slice(0,4),'')}`:'In all',d.n]].map(([t,n])=>`<div><dt>${t}</dt><dd>${n.toLocaleString('en')}</dd></div>`).join('')}</dl>
+${l.length?`<div class="tops">${chart('Where from',best(v=>[landOf(v)]))}${chart('Most opened',best(v=>v.pages))}</div><div class="log"><h2>Latest visits</h2>${days}</ol>${l.length>log.n?'<div class="acts"><button class="btn line" data-older>Show earlier visits</button></div>':''}</div>`:`<p style="margin-top:34px">${d.n?`Nobody in the last ${d.days} days.`:'Nobody yet. NASA is watching the door.'}</p>`}
+<p style="margin-top:44px">Only you can see this page. Your own visits aren’t counted on a phone or computer where you’ve opened the studio. Places are a guess, and a VPN changes them. No names or IP addresses are kept, and each visit is deleted after ${d.days} days.</p>${end}`},
+credits(){const c=credits();return`<section class="open" style="--c:var(--rose);--t:var(--ink);flex:1"><div class="wrap"><div class="lp">${peek}<svg class="inner cover" viewBox="0 0 392 390" aria-hidden="true"><path fill="#fff" d="M0 0h392v390H0z"/><path fill="none" stroke="#f9b4c0" stroke-width="3" d="M14 14h364v362H14z"/><circle cx="196" cy="195" r="104" fill="#e9dfd8"/><svg x="96" y="95" width="200" height="200" viewBox="0 0 400 400">${vinyl(200,200,200,'#a8d5ec','Credits')}</svg></svg>${sticky('credits')}</div>
+<div><h1>Credits</h1><dl class="notes">${c.rows.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${c.end?`<p style="margin-top:18px">${esc(c.end)}</p>`:''}<div class="acts"><button class="btn line" data-intro>Play the intro</button>${edit?'<button class="btn line" data-credits>Edit credits</button>':''}</div></div></div></section>`},
+home(){const a=albums[cur],d=diary();return`<section class="crate on" id="albums-list" aria-label="Albums" style="--c:${a.c};--t:${a.t}"><h1 class="sr">Kody Records</h1><div class="arrows"><button data-go="-1" aria-label="Previous album">${arrow(-1)}</button><button data-go="1" aria-label="Next album">${arrow(1)}</button></div>
+<div class="belt" id="belt">${albums.map((x,i)=>`<a href="#${x.id}" draggable="false" data-i="${i}" class="${i==cur?'act':''}">${lp(x)}<div class="txt"><p class="cat">${x.kd}${count(x.id)?`, ${count(x.id)} record${count(x.id)>1?'s':''}`:''}</p><h2>${x.name}</h2><p>${esc(x.about)}</p></div></a>`).join('')}</div></section>
+${fresh()}<section class="me" id="about-s">${drive()}<div><div class="signed"><div class="disc"><i></i><img src="${face}" width="480" height="480" alt="Cartoon portrait of Kody: messy dark brown hair, black glasses and a grey T-shirt"></div><span>${autograph()}</span></div><h2>Kody Lu</h2>${bio().split(/\n\s*\n/).map(x=>`<p>${esc(x.trim()).replace(/\n/g,'<br>')}</p>`).join('')}<div class="now"><a class="btn" href="mailto:me@kody.lu">Say hello</a><a class="btn line" href="#planet-nasa">Meet NASA</a></div></div></section>
+<section class="flip" id="flip" data-side="${side}"><div class="wrap"><button class="rec" data-flip aria-label="Flip the record"><span><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#fff','Kody Records','A-Sides','#f28b9d','#d96a80')}</svg></i><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#a8d5ec','Kody Records','B-Sides','#f28b9d','#d96a80')}</svg></i></span></button>
+<div class="sides"><div class="side" data-s="a" ${side=='a'?'':'inert'}><h2>A-Sides</h2>${got.posts.length?`<ul class="rows">${got.posts.slice(0,4).map(p=>`<li><a href="#post-${esc(p.id)}">${sleeveMini(p)}<strong>${esc(p.title)}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:idle('a','The first A-Side isn’t out yet. It’s still warming up.')}${got.posts.length?'<a class="more" href="#a-sides">All A-Sides</a>':''}<div class="acts"><button class="btn line" data-flip>Flip to B-Sides</button></div></div>
+<div class="side" data-s="b" ${side=='b'?'':'inert'}><h2>B-Sides</h2>${d.length?`<ul class="rows">${d.slice(0,4).map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<strong>${esc(p.title||cut(bare(p),60)||day(p.date))}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:idle('b','Nothing on the flip side yet, just crackle.')}${d.length?'<a class="more" href="#b-sides">All B-Sides</a>':''}<div class="acts"><button class="btn line" data-flip>Flip to A-Sides</button></div></div></div></div></section>
+${fans()}
+<section class="contact" id="contact-s" aria-label="Contact"><div class="order"><svg viewBox="0 0 44 32" aria-hidden="true"><g class="halo" fill="none" stroke="#f6e8d6" stroke-width="8" stroke-linecap="round"><circle cx="8" cy="7" r="5"/><circle cx="8" cy="25" r="5"/><path d="M12 10l28 14M12 22L40 8"/></g><g fill="none" stroke="#26140c" stroke-width="3.4" stroke-linecap="round"><circle cx="8" cy="7" r="5"/><circle cx="8" cy="25" r="5"/><path d="M12 10l28 14M12 22L40 8"/></g></svg>
+<div class="o-h"><span>Kody Records</span><span>Contact</span></div><h2>Email me</h2><a class="addr" id="addr" href="mailto:me@kody.lu">me@kody.lu</a><br><button class="btn" data-copy>Copy email</button></div></section>`},
+album(a){if(track!==null&&!trackName(a,track))track=null;const all=recordsOf(a.id).sort(byDate),l=track===null?all:all.filter(x=>String(x.track)===track);
+return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${stick(lp(a),a.id)}<div><p class="cat">${a.kd}</p><h1>${a.name}</h1>${a.en?`<p class="big">${esc(a.en)}</p>`:''}
+<ol class="tracks${edit?' mine':''}">${a.tracks.map((t,i)=>`<li><button data-track="${esc(t.id)}" aria-pressed="${track===t.id}"><i>${i<Math.ceil(a.tracks.length/2)?'A'+(i+1):'B'+(i+1-Math.ceil(a.tracks.length/2))}</i>${esc(t.name)}<span>${all.filter(x=>String(x.track)===t.id).length||''}</span></button></li>`).join('')}${edit?'<li><button data-tl="new"><i>+</i>Add a track</button></li>':''}</ol>${edit?'<div class="acts"><button class="btn line" data-tl="">Edit tracks and text</button></div>':''}</div></div></section>
+<section class="shots"><div class="wrap"><div class="bar"><h2>${track===null?'Records':esc(trackName(a,track))}</h2>${track===null?'':'<button class="btn line" data-track="all">Show all</button>'}</div>
+${l.length?'':none(edit?'Nothing pressed yet. Make a record for a trip, a night or a good week, then fill it with photos.':'Nothing pressed yet. NASA says it’s coming along.')}
+<ul class="shelf">${edit?addSleeve('record','New record'):''}${l.map(x=>{const n=photosOf(x).length;return`<li><a href="#rec-${esc(x.id)}">${sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}<h3 class="zh">${esc(x.title)}</h3>${tag(catNo(x),plural(n,'photo'))}${x.date?`<span class="meta">${day(x.date)}</span>`:''}</a></li>`}).join('')}</ul><nav class="turn" aria-label="More albums"><a href="#${near(a,-1).id}">${arrow(-1)}${near(a,-1).name}</a><a href="#${near(a,1).id}">${near(a,1).name}${arrow(1)}</a></nav></div></section>${a.id=='somewhere-else'?world(all):a.id=='planet-nasa'?tourBand():''}${a.id=='planet-nasa'&&mail?`<section class="fans">${counter('<button class="btn line" data-mail="nasa">Write to NASA</button>')}</section>`:''}`},
+record(id){const x=findRecord(id),a=x&&albums.find(b=>b.id==x.album);if(!a){shown=[];return`<section class="page"><div class="wrap">${none('That record isn’t here. Someone must have borrowed it.')}<a class="btn" data-up href="#home">Back to the albums</a></div></section>`}
+shown=photosOf(x);
+return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${x.loose?stick(sleeved(x.id,coverSm(x),a.l,''),a.kd.at(-1)*2):jacket(x,coverSm(x),a.l,esc((x.date||'').slice(0,4)),catNo(x),shown.length,a.en,sticky(noOf(x)-1+a.kd.at(-1)*2+1))}<div><p class="cat">${catNo(x)}, ${a.name}</p><h1 class="zh">${esc(x.title)}</h1><p class="meta">${[esc(placeOf(x)?.name||''),esc(trackName(a,x.track)||''),day(x.date)].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}${songButton(x)}
+<div class="acts"><a class="btn" data-up href="#${a.id}">Back to the album</a>${shareB(x)}${edit&&!x.loose?`<button class="btn line" data-write="record" data-id="${esc(x.id)}">Edit</button><button class="btn line" data-del="record" data-id="${esc(x.id)}">Delete</button>`:''}</div></div></div></section>
+<section class="shots"><div class="wrap"><div class="bar"><h2>Photos</h2>${edit&&!x.loose?'<button class="btn" data-add>Add photos</button>':''}</div>
+${shown.length?`<div class="grid">${shown.map(thumb).join('')}</div>`:none(edit?'A very quiet record. Give it some photos.':'A very quiet record. No photos yet.')}</div></section>${along()}`},
+tour(){const l=stops(),years=[...new Set(l.map(t=>t.date.slice(0,4)))],off=edit?got.tour.filter(t=>t.off&&homeRecs().some(x=>x.id==t.rec)):[];
+shown=l.filter(t=>!t.x&&pics(t)[0]).map(t=>({...pics(t)[0],cap:[stopName(t),t.body.replace(/\.$/,'')].filter(Boolean).join('. '),date:t.date,stop:t.id}));
+const sum=q=>{const past=q.filter(t=>t.date<=today()),rest=past.filter(t=>!t.x&&!pics(t)[0]).length;return[plural(q.length,'stop'),rest&&plural(rest,'rest day')].filter(Boolean).join(', ')};
+return`<section class="tour">${poster('h1',l.length?`<p class="last">${tourYears(l)}</p>`:'')}<i class="hill"></i></section>
+<section class="dates"><div class="wrap" id="dates" data-v="${tour.view}">${edit?'<div class="acts"><button class="btn" data-stop="">Add a stop</button></div>':''}${l.length?`<div class="tabs" role="group" aria-label="Show the tour as"><button data-tv="list" aria-pressed="${tour.view=='list'}">Dates</button><button data-tv="cal" aria-pressed="${tour.view=='cal'}">Calendar</button></div>
+<div class="legs">${years.map(y=>{const q=l.filter(t=>t.date.slice(0,4)==y);return`<div class="leg"><div class="l-h"><h2>${y}</h2><p>${sum(q)}</p></div><ol>${q.map(stopRow).join('')}</ol></div>`}).join('')}</div><div class="cal" id="cal">${calendar(l)}</div>`:`<div class="legs">${none(edit?'No stops yet. Add the first one, or make a Planet NASA record and it joins the tour by itself.':'No dates yet. NASA is still negotiating the treats.')}</div>`}
+${off.length?`<div class="off"><h2>Off the tour</h2><ul class="desk">${off.map(t=>`<li><strong>${esc(homeRecs().find(x=>x.id==t.rec).title)}</strong><button class="btn line" data-back="${esc(t.id)}">Put back</button></li>`).join('')}</ul></div>`:''}
+<div class="turn"><a data-up href="#planet-nasa">${arrow(-1)}Planet NASA</a></div></div></section>`},
+pair(){return`<div class="pair-h"><div class="wrap"><div role="group" aria-label="Choose a page"><button data-slide="0">Fan Mail</button><button data-slide="1">Bootlegs</button></div></div></div><div class="slides pair" id="pair"><div>${pages.mail()}</div><div>${pages.bootlegs()}</div></div>`},
+month(kind,k){const q=monthly[kind],all=monthsOf(kind),i=all.findIndex(m=>m.k==k),m=all[i],back=`<a class="btn" data-up href="#${q.up}">Back to ${q.name}</a>`;if(!m)return`<section class="page"><div class="wrap">${none('Nothing is up from that month.')}${back}</div></section>`;
+const l=m.l,to=t=>l.filter(x=>x.to==t),both=kind=='mail'&&to('nasa').length&&to('kody').length,show=both&&fan!='all'?to(fan):l,a=all[i+1],z=all[i-1],next=(x,d)=>`<a href="#${kind}-${x.k}"${d>0?' class="fwd"':''}><span>${d<0?arrow(-1):''}${d<0?'Earlier':'Later'}${d>0?arrow(1):''}</span><strong>${mixName(x.k)}</strong></a>`,
+own=x=>edit?`<button class="btn line" data-down="${esc(x.id)}">Take it down</button>${x.was||kind=='mail'&&chinese(x)?reword(x):''}<button class="btn line" data-bin="${esc(x.id)}">Delete</button>`:'';
+return`<section class="open month" style="--c:${q.c};--t:var(--ink)"><div class="wrap on">${stick(mixSleeve(m,kind),+k.slice(5)+5)}<div><p class="cat">${mixNo(k,kind)}, ${plural(l.length,q.one)}</p><h1>${mixName(k)}</h1>${mixing(k)?'<p>More to come. The month isn’t over yet.</p>':''}</div><div class="acts">${back}${shareB({})}</div></div></section>
+<section class="wall"><div class="wrap">${both?`<div class="tabs" role="group" aria-label="Show letters to">${[['all','All'],['kody','To Kody'],['nasa','To NASA']].map(([t,n])=>`<button data-fan="${t}" aria-pressed="${fan==t}">${n}</button>`).join('')}</div>`:''}<ul class="${kind=='mail'?'letters':'pressings'}" data-list="${q.list}">${some(q.list,show,x=>kind=='mail'?postcard(x,'li',own(x)):pressing(x,own(x)))}</div></section>${a||z?`<nav class="along" aria-label="More months"><div class="wrap">${a?next(a,-1):''}${z?next(z,1):''}</div></nav>`:''}`},
+mail(){const l=got.letters,wait=edit?waiting():[];
+return`<section class="hail"><div class="wrap"><div><h1>Fan<br>Mail</h1><p>Write to Kody, or go straight to NASA. She handles the important ones.</p>${mail||state=='wait'?'<div class="acts"><button class="btn" data-mail>Write a letter</button></div>':''}</div>${courier()}</div></section>
+<section class="wall"><div class="wrap">${edit?`<h2>${wait.length?wait.length+' waiting':'Waiting'} for you</h2>${wait.length?`<ul class="letters" data-list="inbox">${some('inbox',wait,x=>postcard(x,'li',`${chinese(x)?`<button class="btn" data-en="${esc(x.id)}">Put it into English</button>`:`<button class="btn" data-ok="${esc(x.id)}">Put it up</button>`}${x.was||chinese(x)?reword(x):''}<button class="btn line" data-bin="${esc(x.id)}">Delete</button>`))}${wait.length>4?'<div class="acts"><button class="btn line" data-bin="all">Delete all that are waiting</button></div>':''}`:'<ul class="letters"></ul><p>The mailbag is empty. New letters land here first, and only you can see them.</p>'}<h2 style="margin-top:52px">On the wall</h2>`:''}
+${l.length?`${monthShelf('mail')}`:none(edit?'Nothing up yet. Letters you say yes to go here.':'No letters up yet. Yours could be the first.')+(mail&&!edit?`<div class="first">${blank}</div>`:'')}</div></section>`},
+bootlegs(){const l=got.bootlegs,wait=edit?demos():[];
+return`<section class="hail boot"><div class="wrap"><div><h1>Bootlegs</h1><p>Draw a record label and give it a name. If Kody says yes, it gets pressed and lives here.</p>${mail||state=='wait'?'<div class="acts"><button class="btn" data-draw>Draw a label</button></div>':''}</div>${scribe()}</div></section>
+<section class="wall"><div class="wrap">${edit?`<h2>${wait.length?wait.length+' waiting':'Waiting'} for you</h2>${wait.length?`<ul class="pressings" data-list="demos">${some('demos',wait,x=>pressing(x,`<button class="btn" data-ok="${esc(x.id)}">Press it</button><button class="btn line" data-bin="${esc(x.id)}">Delete</button>`))}${wait.length>4?'<div class="acts"><button class="btn line" data-bin="demos">Delete all that are waiting</button></div>':''}`:'<p>Nothing on the desk. New labels land here first, and only you can see them.</p>'}<h2 style="margin-top:52px">Pressed</h2>`:''}
+${l.length?`${monthShelf('boot')}`:none(edit?'Nothing pressed yet. Labels you say yes to go here.':'Nothing pressed yet. Yours could be the first.')+(mail&&!edit?`<div class="first">${unpressed()}</div>`:'')}</div></section>`},
+blog(){const used=genres().filter(g=>got.posts.some(p=>idsOf(p).includes(g.id)));if(state=='ok'&&!used.some(g=>g.id==genre))genre=null;const l=genre?got.posts.filter(p=>idsOf(p).includes(genre)):got.posts;
+return`<section class="top" style="background:var(--sky)"><div class="wrap"><h1>A-Sides</h1></div></section><section class="page"><div class="wrap">${got.posts.length?'':idle('a','The first A-Side isn’t out yet. It’s still warming up.',edit)}${used.length&&got.posts.length>1?`<div class="picks" role="group" aria-label="Genres"><button data-genre="" aria-pressed="${!genre}">All</button>${used.map(g=>`<button data-genre="${esc(g.id)}" aria-pressed="${genre==g.id}">${esc(g.name)}<span>${got.posts.filter(p=>idsOf(p).includes(g.id)).length}</span></button>`).join('')}</div>`:''}${edit?'<div class="acts"><button class="btn line" data-genres>Edit genres</button></div>':''}<ul class="shelf">${edit?addSleeve('blog','New A-Side'):''}${l.map(p=>`<li><a href="#post-${esc(p.id)}">${sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))}<h3 class="zh">${esc(p.title)}</h3>${tag(catNo(p),runs(p))}<span class="meta">${day(p.date)}</span>${genresOf(p).length?`<span class="meta">${esc(genresOf(p).map(g=>g.name).join(', '))}</span>`:''}</a></li>`).join('')}</ul></div></section>`},
+post(id){const p=got.posts.find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That A-Side isn’t here. Very limited edition.')}<a class="btn" data-up href="#a-sides">Back to A-Sides</a></div></section>`;
+return`<section class="open" style="--c:var(--sky);--t:var(--ink)"><div class="wrap on">${jacket(p,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)),catNo(p),pics(p).length,'',sticky(noOf(p)+7))}<div><p class="cat">${catNo(p)}, ${runs(p)}</p><h1 class="zh">${esc(p.title)}</h1><p class="meta">${day(p.date)}</p>${genresOf(p).length?`<div class="picks" role="group" aria-label="Genres">${genresOf(p).map(g=>`<a href="#a-sides" data-g="${esc(g.id)}">${esc(g.name)}</a>`).join('')}</div>`:''}${songButton(p)}<div class="acts"><a class="btn" data-up href="#a-sides">Back to A-Sides</a>${shareB(p)}${edit?`<button class="btn line" data-write="blog" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="blog" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section><section class="page read">${spinner(p)}<article><div id="groove">${written(p)}</div>${endOfA(p)}</article></section>${along()}`},
+// The newest twelve are loose on the page. The rest are on their months, so the page stays short. The studio lists them all.
+diary(){const mix=mixes(),mine=edit?got.priv:[],one=mix.length==1&&!edit;return`<section class="top" style="background:var(--caramel)"><div class="wrap"><h1>B-Sides</h1></div></section><section class="page"><div class="wrap">${mix.length||mine.length?'':idle('b',edit?'One line, and a photo if you have one. Each becomes its own record.':'Nothing on the flip side yet, just crackle.',edit)}<ul class="shelf${one?' solo':''}">${edit?addFlexi:''}${mix.map(m=>`<li><a href="#mix-${m.k}">${mixSleeve(m)}<h3>${mixName(m.k)}</h3>${tag(mixNo(m.k),plural(m.l.length,'track'))}${mixing(m.k)?'<span class="meta">Still recording</span>':''}</a></li>`).join('')}</ul>${mine.length?`<h2>Only me</h2><ul class="shelf">${[...mine].sort(byDate).map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<h3 class="zh">${esc(p.title||cut(bare(p),90)||day(p.date))}</h3><span class="meta">${whenShort(p)}</span></a></li>`).join('')}</ul>`:''}</div></section>`},
+mix(k){const l=mixes(),i=l.findIndex(m=>m.k==k),m=l[i];if(!m)return`<section class="page"><div class="wrap">${none('Nothing came out that month. NASA was asleep.')}<a class="btn" data-up href="#b-sides">Back to B-Sides</a></div></section>`;
+const n=m.l.length,half=Math.ceil(n/2),a=l[i+1],z=l[i-1],to=(q,d)=>`<a href="#mix-${q.k}"${d>0?' class="fwd"':''}><span>${d<0?arrow(-1):''}${d<0?'Earlier':'Later'}${d>0?arrow(1):''}</span><strong>${mixName(q.k)}</strong></a>`;
+return`<section class="open mix${n>4?' many':''}" style="--c:var(--caramel);--t:var(--ink)"><div class="wrap on">${stick(mixSleeve(m),+k.slice(5)+3)}<div><p class="cat">${mixNo(k)}, ${plural(n,'track')}</p><h1>${mixName(k)}</h1><p>${mixing(k)?'Still recording. The month isn’t over yet.':`Everything from ${mixName(k).split(' ')[0]}, in the order it came out.`}</p>
+<ol class="rows">${m.l.map((p,j)=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<strong class="zh">${esc(lineOf(p))}</strong><span><b>${j<half?'A'+(j+1):'B'+(j+1-half)}</b>${weekday(p.date).slice(0,3)} ${+p.date.slice(8)}</span></a></li>`).join('')}</ol><div class="acts"><a class="btn" data-up href="#b-sides">Back to B-Sides</a>${shareB({})}</div></div></div></section>${a||z?`<nav class="along bare" aria-label="More months"><div class="wrap">${a?to(a,-1):''}${z?to(z,1):''}</div></nav>`:''}`},
+day(id){const p=diary().find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That B-Side isn’t here. Probably down the back of the crate.')}<a class="btn" data-up href="#b-sides">Back to B-Sides</a></div></section>`;
+const long=p.title||bare(p).length>280,line=p.title||(long?'':bare(p)),more=long?written(p):written({...p,body:pics(p).map(x=>`[photo ${x.n}]`).join('')});
+return`<section class="open" style="--c:var(--caramel);--t:var(--ink)"><div class="wrap on">${disk(p)}<div><p class="cat">${p.priv?'B-Side, only me':catNo(p)}</p><h1 class="zh${line.length>40?' long':''}">${esc(line||day(p.date))}</h1><p class="meta">${line?when(p):hour(p)}</p><div class="acts"><a class="btn" data-up href="#${boxOf(p)}">Back to ${boxOf(p)=='b-sides'?'B-Sides':mixName(p.date.slice(0,7))}</a>${shareB(p)}${edit?`<button class="btn line" data-write="diary" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="diary" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section>${long||shown.length?`<section class="page"><article>${more}</article></section>`:''}${along(!(long||shown.length))}`}};
+
+/* ---------- Fan mail ---------- */
+// Letters and Bootlegs that are up are kept by the month they came in, like B-Sides: /fan-mail/december-2026. A month is on the visitor's own calendar, like the dates on them.
+const monthly={mail:{list:'letters',up:'fan-mail',name:'Fan Mail',one:'letter',no:'F',c:'var(--pink)'},boot:{list:'bootlegs',up:'bootlegs',name:'Bootlegs',one:'label',no:'X',c:'var(--honey)'}};
+const monthOf=h=>h.match(/^(mail|boot)-(\d{4}-\d{2})$/)?.slice(1);
+const monthsOf=kind=>{const q={};for(const x of got[monthly[kind].list])(q[dayOf(+x.at||Date.now()).slice(0,7)]??=[]).push(x);return Object.keys(q).sort().reverse().map(k=>({k,l:q[k]}))};
+const envelope=x=>`<g transform="translate(-190 -124.500) scale(6.550)"><path fill="#26140c" opacity=".2" d="M1.200 1.800h58v38h-58z"/><path fill="#fff" stroke="#26140c" stroke-width="1.100" stroke-linejoin="round" d="M0 0h58v38H0z"/><path fill="none" stroke="#26140c" stroke-width="1.100" stroke-linejoin="round" d="M0 0l29 21L58 0"/><circle cx="29" cy="21" r="6.500" fill="${x.to=='nasa'?'#2f6d96':'#d9435f'}"/><circle cx="29" cy="21" r="1.600" fill="#fff"/></g>`;
+const bootleg=x=>{const c=waxes[(got.bootlegs.length-1-got.bootlegs.indexOf(x))%6],id='bl-'+esc(x.id);return`${vinyl(200,200,200,'#fff3d9','','',c,c=='#26140c'?'#4a3025':'#26140c40')}<clipPath id="${id}"><circle cx="200" cy="200" r="142"/></clipPath><image href="/_label/${esc(x.id)}" x="58" y="58" width="284" height="284" clip-path="url(#${id})"/><circle cx="200" cy="200" r="7" fill="#26140c" stroke="#fffa" stroke-width="3"/>`};
+const monthShelf=kind=>{const l=monthsOf(kind);return`<ul class="shelf${l.length==1&&!edit?' solo':''}">${l.map(m=>`<li><a href="#${kind}-${m.k}">${mixSleeve(m,kind)}<h3>${mixName(m.k)}</h3>${tag(mixNo(m.k,kind),plural(m.l.length,monthly[kind].one))}${mixing(m.k)?'<span class="meta">More to come</span>':''}</a></li>`).join('')}</ul>`};
+// A letter is {to: kody or nasa, name, body, at}. New ones wait in inbox, which only Kody can read; a yes moves the letter to letters, which everyone can.
+// A letter with Chinese in it is put into English by the server, about a minute after it comes in: name and body are the English, and was is {name, body} as they
+// were written. Only the studio gets was. Chinese and no was: not translated yet.
+let fan='all';
+const chinese=x=>!x.was&&/\p{Script=Han}/u.test(`${x.name} ${x.body}`);
+const reword=x=>`<button class="btn line" data-reword="${esc(x.id)}">${x.was?'Edit':'Write it myself'}</button>`;
+const asWritten=(w,all)=>`<div class="was"><b>As it was written</b><span lang="zh">${esc(all?w.body:brief(w.body))}${w.name?'\n'+esc(w.name):''}</span></div>`;
+const waiting=()=>got.inbox.filter(x=>!got.letters.some(y=>y.id==x.id));
+const teeth=[...Array(9)].flatMap((_,i)=>[[i*12.5,0],[i*12.5,120]]).concat([...Array(9)].flatMap((_,i)=>[[0,i*13.333+6.667],[100,i*13.333+6.667]]));
+// Both of them in profile, the way stamps do it.
+const stamp=(to,edge='#fff')=>`<svg class="stamp" viewBox="0 0 100 120" aria-hidden="true"><path fill="${to=='nasa'?'#a8d5ec':'#f28b9d'}" d="M0 0h100v120H0z"/><g fill="${edge}">${teeth.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.700"/>`).join('')}</g><svg x="10" y="10" width="80" height="100" viewBox="0 0 80 100"><path fill="#fff3d9" d="M0 0h80v100H0z"/>${to=='nasa'?`<g transform="translate(25 62) scale(.8)"><path fill="#fff" d="M-24 46h62v10h-62z"/>${nasa}</g>`:`<g transform="translate(39 58) scale(.76)">${kody}</g>`}</svg></svg>`;
+const mark=at=>{const d=new Date(+at||Date.now());return`<svg class="mark" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="43" fill="#fff" fill-opacity=".86"/><g fill="none" stroke="#26140c" stroke-width="1.300"><circle cx="45" cy="45" r="42.500" stroke-width="2.600"/><circle cx="45" cy="45" r="37.500"/><circle cx="45" cy="45" r="33"/></g><g fill="#26140c" text-anchor="middle" font-family="Hanken Grotesk,sans-serif" font-weight="800"><text x="45" y="44" font-size="16.500">${d.getDate()} ${months[d.getMonth()].slice(0,3)}</text><text x="45" y="59" font-size="14">${d.getFullYear()}</text></g></svg>`};
+const dear=to=>`Dear ${to=='nasa'?'NASA':'Kody'},`;
+// Lists grow, pages don't: the newest come first, a few at a time, and a long letter is folded until it is opened.
+const few={letters:6,inbox:6,bootlegs:10,demos:6},seen={...few},opened=new Set();
+const some=(k,l,item)=>`${l.slice(0,seen[k]).map(item).join('')}</ul>${l.length>seen[k]?`<div class="acts"><button class="btn line" data-more="${k}">Show more</button></div>`:''}`;
+// How much of a letter fits before the fold. A Chinese character takes the room of two letters, a line break that of a whole line.
+function brief(t,most=230){let n=0,i=0;for(const c of t){n+=c=='\n'?34:c>'\u2e7f'?2:1;if(n>most)break;i+=c.length}
+  if(t.length-i<40&&n<most*1.25||i>=t.length)return t;const a=t.slice(0,i),w=a.lastIndexOf(' ');return(w>i*.7?a.slice(0,w):a).trimEnd()+'…'}
+const folded=x=>{const b=brief(x.body),on=opened.has(x.id),whole=b==x.body&&(!edit||!x.was||brief(x.was.body)==x.was.body);return`<p class="say">${esc(on?x.body:b)}</p>${whole?'':`<button class="fold" data-fold="${esc(x.id)}" aria-expanded="${on}">${on?'Fold it up':'Read the rest'}</button>`}`};
+const postcard=(x,tag='div',more='')=>`<${tag} class="letter"${x.id?` data-item="${esc(x.id)}" tabindex="-1"`:''}><div><div class="frank">${stamp(x.to)}${mark(x.at)}</div><h3>${dear(x.to)}</h3>${x.id?folded(x):`<p class="say">${esc(x.body)}</p>`}</div><p class="by"><strong>${esc(x.name||'A secret admirer')}</strong></p>${edit&&x.was?asWritten(x.was,opened.has(x.id)):''}${edit&&x.id&&chinese(x)?'<p class="notyet">Not in English yet. The site keeps trying by itself.</p>':''}${more?`<div class="acts">${more}</div>`:''}</${tag}>`;
+const blank='<button class="letter blank" data-mail="nasa" aria-label="Write the first letter"><span class="frank">'+stamp('nasa')+'</span><strong>Dear NASA,</strong><i></i><i></i><i></i><span class="by">Your name here</span></button>';
+// NASA brings the post: the letter sits between her jaws, so it is drawn before her upper lip.
+const letterInMouth='<g transform="translate(24 16) rotate(9) scale(.82)"><path fill="#fff" stroke="#26140c" stroke-width="1.400" stroke-linejoin="round" d="M0 0h58v38H0z"/><path fill="none" stroke="#26140c" stroke-width="1.400" stroke-linejoin="round" d="M0 0l29 21L58 0"/><circle cx="29" cy="21" r="6.500" fill="#d9435f"/><circle cx="29" cy="21" r="1.600" fill="#fff"/></g>';
+const courier=()=>`<svg viewBox="-58 -64 144 124" role="img" aria-label="NASA the border collie with a letter in her mouth${dressed()}"><path fill="#fff" d="M-10 22C-18 32-22 40-24 50L-27 62H40L38.500 48z"/>${pup().replace(/<path fill="none" stroke="#e3d8cf"[^>]*>/,'').replace(/<path class="tongue"[^>]*>/,letterInMouth)}</svg>`;
+
+/* ---------- Bootlegs ---------- */
+// A bootleg is a record label drawn by a visitor: {title, name, at, paper, lines}. No picture is ever sent, only where the pen went:
+// each line is [colour, thickness, x, y, x, y, …] in whole numbers from 0 to 400. The server checks every number and draws the label itself, at /_label/id.
+// New ones wait in demos, which only Kody can read; a yes moves them to bootlegs. inks, papers, nibs and penTo are the same in worker/src/index.js.
+const inks=['#26140c','#ffffff','#d9435f','#f28b9d','#f0a832','#5f8f4e','#2f6d96','#8f7fd6'],inkNames=['Black','White','Red','Pink','Orange','Green','Blue','Purple'];
+const papers=['#fff3d9','#f9b4c0','#a8d5ec','#ffe3a6','#cfe3c0','#26140c'],paperNames=['Cream','Pink','Sky blue','Yellow','Mint','Black'],nibs=[5,12,28];
+const rubber=inks.length; // its lines have the colour of the paper
+const demos=()=>got.demos.filter(x=>!got.bootlegs.some(y=>y.id==x.id));
+const bootNo=x=>{const i=[...got.bootlegs].sort((a,b)=>(a.at||0)-(b.at||0)||(a.id<b.id?-1:1)).indexOf(x);return i<0?'':`KD–X${String(i+1).padStart(2,'0')}`};
+const waxes=['#26140c','#d9435f','#2f6d96','#f28b9d','#5a3220','#8f7fd6'];
+const wax0=(i,inside)=>{const c=waxes[i%6];return`<span><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#fff3d9','','',c,c=='#26140c'?'#4a3025':'#26140c40')}</svg>${inside}</span>`};
+const pressing=(x,more='')=>{const n=got.bootlegs.indexOf(x),i=n<0?demos().indexOf(x):got.bootlegs.length-1-n; // neighbours never share a colour
+  return`<li data-item="${esc(x.id)}" tabindex="-1"><button class="wax" data-wax aria-pressed="false" aria-label="Spin ${esc(x.title)}">${wax0(i,`<img loading="lazy" alt="" src="/_label/${esc(x.id)}">`)}</button><h3 class="zh">${esc(x.title)}</h3><span class="meta">${bootNo(x)?`<b>${bootNo(x)}</b>, `:''}${esc(x.name||'Anonymous')}</span>${x.at?`<span class="meta">${day(dayOf(x.at))}</span>`:''}${more?`<div class="acts">${more}</div>`:''}</li>`};
+const unpressed=()=>`<button class="wax none" data-draw aria-label="Draw your own label"><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#fff3d9','','')}</svg><b>Your label here</b></button>`;
+// NASA at work: the pen is in her mouth, so it is drawn before her upper lip.
+const penInMouth='<g transform="translate(20 17) rotate(3)"><path fill="#d9435f" d="M0-5h46v10H0z"/><path fill="#a92f48" d="M0 1.500h46V5H0z"/><path fill="#fff" d="M30-5h5v10h-5z"/><path fill="#26140c" d="M46-5l10 2.500v5L46 5z"/><path fill="#d9435f" d="M56-2l6 2-6 2z"/></g>';
+const scribe=()=>`<svg viewBox="-50 -66 196 126" role="img" aria-label="NASA the border collie drawing on a record label with a pen in her mouth${dressed()}"><path fill="#fff" d="M-10 22C-18 32-22 40-24 50L-27 62H40L38.500 48z"/>
+<g transform="translate(98 14)"><circle r="46" fill="#26140c"/><g fill="none" stroke="#5a3d30" stroke-width=".9"><circle r="43"/><circle r="40"/><circle r="37"/><circle r="34"/></g><circle r="30.500" fill="#fff3d9"/><circle r="1.800" fill="#26140c"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.600"><path stroke="#2f6d96" d="M-2-22c5-4 11-2 13 2 3 5-2 9-8 9s-9-6-5-11zM12-17c5 0 9 3 9 6"/><path stroke="#d9435f" d="M-15 5c-5-6-13-3-11 3 1 4 6 7 9 9"/><path stroke="#5f8f4e" d="M2 20c3-5 5 3 8-2s5 3 8-3"/></g></g>
+${pup().replace(/<path fill="none" stroke="#e3d8cf"[^>]*>/,'').replace(/<path class="tongue"[^>]*>/,penInMouth)}</svg>`;
+
+/* ---------- Treats ---------- */
+// The number is kept in tracklists/treats. The record behind NASA changes colour as she sells more.
+const discs=[[100,'gold','#e3ab3a','#b98420'],[500,'platinum','#c9d1d8','#98a4ae'],[1000,'diamond','#a8d5ec','#6fb4d8']];
+const most=10,fed={n:0,out:0},ate={key:'kody-records-treats',get n(){try{const[d,n]=(localStorage.getItem(this.key)||'').split(' ');return d==today()?+n||0:0}catch{return this.v||0}},set n(v){this.v=v;try{localStorage.setItem(this.key,today()+' '+v)}catch{}}};
+const treats=()=>Math.max(fed.n,+got.lists.find(l=>l.id=='treats')?.n||0)+fed.out;
+const plate=n=>discs.filter(d=>n>=d[0]).at(-1)||[0,'','#26140c','#4a3025'];
+const tally=n=>{const now=plate(n)[1],next=discs.find(d=>n<d[0]);return state=='wait'?'Dropping the needle…':!n?'Nobody has given her one yet. She has noticed.':`${now?`Certified ${now}. `:''}${next?`${(next[0]-n).toLocaleString('en')} more and she goes ${next[1]}.`:'She would still like another.'}`};
+const number=n=>`<b>${state=='wait'?'–':n.toLocaleString('en')}</b> ${n==1?'treat':'treats'} so far`;
+const bone='<path fill="#e0a15f" stroke="#a8653c" stroke-width="1.600" d="M-12-5a7 7 0 1 0-8 5 7 7 0 1 0 8 5h24a7 7 0 1 0 8-5 7 7 0 1 0-8-5z"/>';
+const counter=(more='')=>{const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most;return`<div class="feed" id="feed"><button class="scene" data-treat tabindex="-1" aria-hidden="true"><svg viewBox="0 0 560 330"><defs><clipPath id="t-top"><path d="M0-40h560v366H0z"/></clipPath></defs><g clip-path="url(#t-top)"><circle id="t-wax" cx="215" cy="196" r="184" fill="${wax}"/><g id="t-cut" fill="none" stroke="${cut}" stroke-width="1.600">${[176,168,160,152].map(q=>`<circle cx="215" cy="196" r="${q}"/>`).join('')}</g><circle cx="215" cy="196" r="143" fill="#fff0c4"/></g>
+<g clip-path="url(#t-top)"><g transform="translate(212 200) scale(2.35)"><path fill="#fff" d="M-23 48h61v8h-61z"/><g class="nod" id="t-nod">${pup()}</g></g></g><path fill="#7e4a2c" d="M-2000 324h5000v8h-5000z"/>
+<g transform="translate(212 200) scale(2.554) translate(-226 -319)" fill="#fff" stroke="#e3d8cf" stroke-width="1.300"><path d="M204 362c0-9 24-9 25 0v8c0 8-25 8-25 0zM236 362c0-9 24-9 25 0v8c0 8-25 8-25 0z"/><path fill="none" stroke-linecap="round" d="M212 369v5M220 369v5M244 369v5M252 369v5"/></g>
+<g transform="translate(410 200)"><path fill="#fff" fill-opacity=".55" d="M8 18h94c8 6 12 14 12 26v66c0 10-4 14-14 14H10c-10 0-14-4-14-14V44c0-12 4-20 12-26z"/>${[[24,108,-8],[62,110,6],[90,100,-62],[36,90,18],[70,88,-14],[18,76,64],[50,70,4],[88,68,24],[34,54,-24],[68,52,10]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${bone}</g>`).join('')}<path fill="none" stroke="#fff" stroke-width="5" d="M8 18h94c8 6 12 14 12 26v66c0 10-4 14-14 14H10c-10 0-14-4-14-14V44c0-12 4-20 12-26z"/><path fill="#fff" d="M14 66h82v32H14z"/><text x="55" y="88" text-anchor="middle" ${T} font-size="18" fill="#26140c">Treats</text>
+<g class="lid" id="t-lid"><path fill="#d9435f" d="M2 2h106a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H2a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z"/><circle cx="55" cy="-6" r="9" fill="#d9435f"/></g></g><g id="t-fly"></g></svg></button>
+<div class="till"><h2 id="t-n">${number(n)}</h2><p id="t-line" role="status">${full?'Ten is plenty. She’ll be hungry again tomorrow.':tally(n)}</p><div class="acts"><button class="btn" id="t-go" data-treat${full?' disabled':''}>${full?'Full for today':'Give NASA a treat'}</button>${more}</div></div></div>`};
+// On the front page: her counter, and next to it the newest letter and the newest Bootleg, side by side. The empty label always stays, for whoever is next.
+const fans=()=>{if(!mail&&state!='wait')return'';const x=got.letters[0],b=got.bootlegs;return`<section class="fans duo">${counter()}<div class="post-in"><div><div class="names"><h2><button data-slide="0">Fan Mail</button></h2><h2><button data-slide="1">Bootlegs</button></h2></div><div class="slides" id="post">
+<div><p>Write to Kody, or go straight to NASA. She handles the important ones.</p>${x?postcard({...x,id:'',body:brief(x.body)}):mail?blank:''}<div class="acts"><button class="btn" data-mail>Write a letter</button><a class="btn line" href="#fan-mail">See all</a></div></div>
+<div><p>Record labels drawn by visitors, and pressed if Kody says yes.</p><ul class="pressings">${b.slice(0,1).map(q=>pressing(q)).join('')}${mail?`<li>${unpressed()}</li>`:''}</ul><div class="acts"><button class="btn" data-draw>Draw a label</button><a class="btn line" href="#bootlegs">See all</a></div></div></div></div></div></section>`};
+
+/* ---------- NASA on Tour ---------- */
+// A stop is {title: where, body: what she did, date, photos: one at most}. Every dated Planet NASA record is a stop by itself.
+// Editing such a stop saves its words under rec (the record's id) and keeps the record's cover; off takes it off the tour.
+const homeRecs=()=>got.records.filter(x=>x.album=='planet-nasa');
+function stops(){const own=got.tour.map(t=>({...t,x:homeRecs().find(q=>q.id==t.rec)})),used=new Set(own.filter(t=>t.x).map(t=>t.rec));
+  return[...own.filter(t=>!t.off),...homeRecs().filter(x=>x.date&&!used.has(x.id)).map(x=>({id:'rec-'+x.id,rec:x.id,x,title:x.title,body:x.body.replace(/\s+/g,' ').trim(),date:x.date,at:Math.max(0,...photosOf(x).map(p=>+p.at||0))}))].filter(t=>t.date).sort(byDate)}
+const tour={view:'list',month:''};
+const moon='<svg viewBox="0 0 60 60" aria-hidden="true"><path fill="currentColor" d="M37 8a23 23 0 1 0 16 33A25 25 0 0 1 37 8z"/></svg>';
+const lockup=`<svg class="l2" viewBox="0 0 600 272" aria-hidden="true"><text x="-7.600" y="148" ${T} font-size="190" textLength="602" lengthAdjust="spacingAndGlyphs">NASA</text><text x="-1.400" y="268" ${T} font-size="135.500" textLength="604" lengthAdjust="spacingAndGlyphs">on Tour</text></svg><svg class="l1" viewBox="0 0 792 82" aria-hidden="true"><text x="-4" y="78" ${T} font-size="100" textLength="797.500" lengthAdjust="spacingAndGlyphs">NASA on Tour</text></svg>`;
+const tourYears=l=>{const y=l.map(t=>t.date.slice(0,4)).sort();return!y.length?'':y[0]==y.at(-1)?y[0]:y[0]+' to '+y.at(-1)};
+// The top of the poster: big type, and the pink car rolling over a small planet.
+// Stars keep to the sides of the car, clear of the words; the outer ones only show on wide screens, and not beside the band's text.
+const dots=l=>l.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+const nightSky=`<g fill="#fff"><g class="wide">${dots([[-330,196,2.6],[-250,330,2],[-196,238,1.8],[-130,392,2.4],[-300,428,1.8]])}</g>${dots([[-66,280,2],[-24,356,2.4],[34,262,2.6],[76,322,1.8],[128,272,2],[498,262,2.2],[548,318,1.8],[596,268,2.6]])}<g class="wide">${dots([[668,342,2],[720,226,2.6],[796,300,1.8],[846,400,2.4],[900,236,2],[960,340,2.6]])}</g></g>`;
+const poster=(tag,more='')=>`<div class="wrap"><div class="bill"><p>Kody Records presents</p><${tag} aria-label="NASA on Tour">${lockup}</${tag}>${more}</div>
+<div class="road moving bus" id="bus"><svg viewBox="20 244 590 270" role="group" aria-label="NASA the brown border collie leaning out of the back of the pink car, with Kody at the wheel"><defs>${beams(skies.night).replace('<stop offset="1"','<stop offset=".4" stop-color="#fff0c4" stop-opacity=".36"/><stop offset=".72" stop-color="#fff0c4" stop-opacity=".1"/><stop offset="1"')}</defs>${nightSky}${car(skies.night,'M566 396L820 330V500L560 426z')}${woof()}</svg><span class="sr" role="status" id="said"></span></div></div>`;
+const shot=(t,i)=>{const p=t.x?photosOf(t.x).length&&{asset:coverSm(t.x)}:pics(t)[0],img=p&&`<img loading="lazy" alt="${esc(p.alt)}" src="/_blob/${esc(small(p))}">`,name=esc(t.title||day(t.date));
+  return t.x?`<a class="shot" href="#rec-${esc(t.x.id)}" aria-label="Open the record ${esc(t.x.title)}">${img||art0(t.x.id)}</a>`:p?`<button class="shot" data-view="${i}" aria-label="View the photo, ${name}">${img}</button>`:t.date>today()?'<span class="shot soon"><span>Coming<br>up</span></span>':`<span class="shot rest">${moon}${t.title?'<span>Rest day</span>':''}</span>`};
+const stopName=t=>t.title||(t.date>today()?'To be announced':'Rest day');
+const stopRow=t=>{const[,m,d]=t.date.split('-'),own=t.x?-1:shown.findIndex(p=>p.stop==t.id);
+  return`<li class="stop" id="stop-${esc(t.id)}"><time datetime="${esc(t.date)}"><b>${+d}</b>${months[m-1].slice(0,3)}</time><div><h3 class="zh">${esc(stopName(t))}</h3><p>${esc(t.body||(t.date>today()?'':'Nothing on record.'))}</p>${edit?`<button class="btn line" data-stop="${esc(t.id)}" aria-label="Edit ${esc(stopName(t))}, ${day(t.date)}">Edit</button>`:''}</div>${shot(t,own)}</li>`};
+// One month at a time, and only months with a stop in them. Each stop is a small record with its photo on it.
+function calendar(l=stops()){const all=[...new Set(l.map(t=>t.date.slice(0,7)))].sort();if(!all.length)return'';const mon=all.includes(tour.month)?tour.month:all.filter(m=>m<=today().slice(0,7)).at(-1)||all[0];
+  const at=all.indexOf(mon),[y,m]=mon.split('-').map(Number),lead=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate();
+  const cell=d=>{const iso=`${mon}-${String(d).padStart(2,'0')}`,q=l.filter(t=>t.date==iso);if(!q.length)return`<td${iso==today()?' class="now-d"':''}>${d}</td>`;
+    const t=q.find(z=>z.x||pics(z)[0])||q[0],p=t.x?coverSm(t.x):small(pics(t)[0]);
+    return`<td><button data-jump="${esc(t.id)}" class="${p||t.x?'':iso>today()?'soon':'rest'}" aria-label="${day(iso)}, ${esc(q.map(stopName).join(' and '))}">${p?`<img alt="" src="/_blob/${esc(p)}">`:t.x?art0(t.x.id):iso>today()?'':moon}<span>${d}</span></button></td>`};
+  const cells=[...Array(lead).fill('<td></td>'),...Array.from({length:n},(_,i)=>cell(i+1))];while(cells.length%7)cells.push('<td></td>');
+  return`<div class="c-h"><button data-month="${all[at-1]||''}" aria-label="Earlier month"${at?'':' disabled'}>${arrow(-1)}</button><h2 aria-live="polite">${months[m-1]}<span>${y}</span></h2><button data-month="${all[at+1]||''}" aria-label="Later month"${at<all.length-1?'':' disabled'}>${arrow(1)}</button></div>
+<table><thead><tr>${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(w=>`<th scope="col" abbr="${w}">${w.slice(0,1)}</th>`).join('')}</tr></thead><tbody>${Array.from({length:cells.length/7},(_,i)=>`<tr>${cells.slice(i*7,i*7+7).join('')}</tr>`).join('')}</tbody></table>`}
+const tourBand=()=>{const l=stops().filter(t=>t.date<=today()),t=l[0];if(!t&&!stops().length&&!edit)return'';return`<section class="tour band">${poster('h2',`${t?`<p class="last">${esc(stopName(t))}, ${day(t.date)}</p>`:''}<a class="btn" href="#nasa-on-tour">See all dates</a>`)}<i class="hill"></i></section>`};
+
+// Opening a record: the sleeve that was tapped grows into its place on the next page, and shrinks back on the way home. Only transform and opacity move.
+let from=null,swiped=false;
+addEventListener('popstate',e=>{swiped=!!e.hasUAVisualTransition}); // the phone already animated a swipe back
+const ease='cubic-bezier(.3,.7,.1,1)',still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const out=l=>{const d=l.querySelector('.disc');return d?new DOMMatrix(getComputedStyle(d).transform).e/(l.offsetWidth*.94)*100:0};
+const fade=(l,ms=360,delay=0,y=0)=>[...l].forEach(x=>x.animate([{opacity:0,...(y?{transform:`translateY(${y}px)`}:{})},{opacity:1,...(y?{transform:'none'}:{})}],{duration:ms,delay,easing:'ease-out',fill:'backwards'}));
+const slip=(l,a,b,ms)=>l.querySelector('.disc')?.animate([{transform:`translateX(${a}%)`},{transform:`translateX(${b}%)`}],{duration:ms,easing:ease});
+main.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"],a[href^="/"]'),l=a?.querySelector('.lp,.flexi');from=l&&(!a.dataset.i||(!dragged&&+a.dataset.i==cur))?{h:where(a),r:l.getBoundingClientRect(),out:l.matches('.lp')?out(l):0,belt:!!a.dataset.i}:null});
+function grow(f,crate,x,top){const l=main.querySelector('.open .lp,.open .flexi'),sec=main.querySelector('.open');if(!l)return;const n=l.getBoundingClientRect(),ms=f.belt?520:460;
+  l.classList.add('fly');if(crate){crate.removeAttribute('id');const b=crate.querySelector('.belt');b.removeAttribute('id');crate.classList.add('ghost');crate.style.top=top+'px';crate.style.width='100%';sec.prepend(crate);b.scrollLeft=x;crate.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'}).finished.then(()=>crate.remove(),()=>{})}
+  else sec.animate([{backgroundColor:getComputedStyle(document.body).backgroundColor},{}],{duration:260});
+  l.querySelectorAll('img').forEach(i=>{i.loading='eager';i.decoding='sync'});
+  const k=f.r.width/n.width;l.style.transformOrigin='0 0';l.animate([{transform:`translate(${f.r.left-n.left}px,${f.r.top-n.top}px) scale(${k})`},{transform:'none'}],{duration:ms,easing:ease}).finished.then(()=>{l.classList.remove('fly');l.style.transformOrigin=''},()=>{});
+  if(l.matches('.lp'))slip(l,f.out,17,ms);
+  fade([...sec.querySelectorAll('.wrap>div:not(.lp,.fx)')],380,110,14);fade([...main.children].filter(q=>q!=sec),380,160)}
+function shrinkHome(l,r,o){const t=$('belt')?.children[cur]?.firstElementChild;if(!t)return;const n=t.getBoundingClientRect(),end=out(t);if(n.bottom<40||n.top>innerHeight)return;
+  l.classList.add('fly','home');Object.assign(l.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});main.append(l);t.style.visibility='hidden';
+  slip(l,o,end,480);l.querySelector('.disc').style.transform=`translateX(${end}%)`;
+  l.animate([{transform:'none'},{transform:`translate(${n.left-r.left}px,${n.top-r.top}px) scale(${n.width/r.width})`}],{duration:480,easing:ease,fill:'forwards'}).finished.finally(()=>{t.style.visibility='';l.remove()});
+  fade([main.querySelector('.crate .head'),...[...$('belt').children].filter((a,i)=>i!=cur)],340,80);$('belt').children[cur].lastElementChild.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:420})}
+let last='',drawn='',rise=false;
+// The frames go up one after another, from the top, and swing on their nail for a moment.
+function hangUp(){if(still())return;[...main.querySelectorAll('.hang li')].map(l=>[l,l.offsetTop,l.offsetLeft]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).forEach(([l],i)=>l.animate([{opacity:0,transform:'translateY(-34px) rotate(-7deg)',easing:'cubic-bezier(.3,.6,.4,1)'},{opacity:1,transform:'translateY(0) rotate(4.5deg)',offset:.42,easing:'ease-in-out'},{transform:'translateY(0) rotate(-2.4deg)',offset:.66,easing:'ease-in-out'},{transform:'translateY(0) rotate(1deg)',offset:.85,easing:'ease-in-out'},{opacity:1,transform:'none'}],{duration:950,delay:80+Math.min(i,24)*55,fill:'backwards'}))}
+const eye=new IntersectionObserver(l=>l.forEach(x=>{const t=x.target,on=x.isIntersecting;t.classList.toggle('away',!on);if(t.matches('.song')){if(on)warm(t);else clearTimeout(warming)}})); // the drive rests while it is off screen
+function render(){
+  const g=where(),h={blog:'a-sides',diary:'b-sides'}[g]||g, a=albums.find(x=>x.id==h), moved=h!=last;
+  let spot=null; // set when this is a page to come back to, not one that was just opened
+  if(own){if(!history.state?.id)history.replaceState({id:newId()},'');const id=history.state.id;if(id!=entry){keep();entry=id;spot=spots[id]?.h==h?spots[id]:null}}
+  if(spot&&!last){({cur,side,fan}=spot);dig.pos=spot.dig;Object.assign(tour,spot.tour);Object.assign(seen,spot.seen)}
+  if(moved&&!spot&&(leaves.includes(h)||monthOf(h))){Object.assign(seen,few);opened.clear()}
+  if(moved){track=spot?spot.track:null;genre=spot?spot.genre||null:h=='a-sides'?want:null}want=null;if(picked&&picked.h!=h)picked=null;
+  const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,home=go&&(h=='home'||h=='albums')&&was>=0;from=null;swiped=false;
+  const crate=f?.belt?main.querySelector('.crate'):null,sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
+  const old=home?main.querySelector('.open .lp'):null,or=old?.getBoundingClientRect(),oo=old?out(old):0;if(was>=0&&!a)cur=was;
+  const html=links(a?pages.album(a):h.startsWith('rec-')?pages.record(h.slice(4)):h.startsWith('day-')?pages.day(h.slice(4)):h=='a-sides'?pages.blog():h.startsWith('post-')?pages.post(h.slice(5)):h.startsWith('mix-')?pages.mix(h.slice(4)):h=='b-sides'?pages.diary():h=='credits'?pages.credits():h=='nasa-on-tour'?pages.tour():leaves.includes(h)?pages.pair():monthOf(h)?pages.month(...monthOf(h)):h=='crate'?pages.crate():walls.includes(h)?pages.trio():h=='studio'?pages.studio():h=='visitors'&&own&&!web?pages.visitors():pages.home());
+  const same=html===drawn;if(!same){wheelTime();main.innerHTML=drawn=html;spinOn();tunesGo();for(const i of['road','bus'])if($(i))eye.observe($(i));const sg=main.querySelector('.song');if(sg)eye.observe(sg);if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker()}
+  document.querySelectorAll('#menu-l a').forEach(n=>[h,h.startsWith('post-')?'a-sides':h.startsWith('day-')||h.startsWith('mix-')?'b-sides':h.startsWith('rec-')?findRecord(h.slice(4))?.album:h=='bootlegs'||monthOf(h)?'fan-mail':walls.includes(h)?'music-wall':h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
+  if(!same){place();fitAll()}
+  lay();bring();
+  if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old&&or.bottom>40){scrollTo(0,spot?.y||0);shrinkHome(old,or,oo)}
+  if(spot)hold=spot.y;else if(moved){hold=null;if(h=='contact'||h=='about')$(h=='contact'?'contact-s':'about-s').scrollIntoView();else if(last)scrollTo(0,0)}
+  last=h;if(hold!==null){scrollTo(0,hold);if(state!='wait')hold=null}
+  {const n=nowOn(h);$('now-b').hidden=!n;$('now-b').lastChild.textContent=n;$('now-b').setAttribute('aria-label',`Now on: ${n}. Open the menu`)}
+  $('back-b').hidden=!parentOf(h)&&!(h=='studio'&&before());document.querySelector('header').classList.toggle('sub',!$('back-b').hidden);
+  if(moved)rise=h=='music-wall'&&!spot;if(rise&&state!='wait'){rise=false;hangUp()}
+  settle(h);books();needle();window.claude?.seen?.();
+  if(moved&&own&&!web&&['studio','visitors'].includes(h))openLog();
+}
+// Which part of the collection this page belongs to, for "Now on" at the top.
+const nowOn=h=>h.startsWith('post-')?'A-Sides':h.startsWith('day-')||h.startsWith('mix-')?'B-Sides':monthOf(h)?monthly[monthOf(h)[0]].name:h.startsWith('rec-')?albums.find(a=>a.id==findRecord(h.slice(4))?.album)?.name||'':albums.find(a=>a.id==h)?.name||{'a-sides':'A-Sides','b-sides':'B-Sides','nasa-on-tour':'NASA on Tour','fan-mail':'Fan Mail',bootlegs:'Bootlegs',crate:'The Crate','music-wall':room,'top-artists':room,'top-songs':room,credits:'Credits'}[h]||'';
+addEventListener('hashchange',render);
+$('hop').onclick=e=>{e.preventDefault();$('main').scrollIntoView();$('main').focus({preventScroll:true})}; // not an address: the part after # is a page here
+if(own){
+  history.scrollRestoration='manual';addEventListener('popstate',()=>{leaving=0;if($('view').open&&!history.state?.photo)$('view').close();if($('al').open&&!history.state?.photo)hangBack();render()});
+  if(web)document.querySelectorAll('header a[href^="#"],footer a[href^="#"]').forEach(a=>a.href=url(where(a)));
+  document.addEventListener('click',e=>{const a=e.target.closest(web?'a[href^="/"]':'a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if('up' in a.dataset)up(where(a));else if(where(a)!=where())visit(a.href,!!a.closest('.along,.shots .turn'))});
+}
+
+/* ---------- pages side by side: Fan Mail and Bootlegs, and the music wall with its two charts ---------- */
+// The addresses of one set open the same page, each at its own side. Going across swaps the address without a new place in the history, so Back still leads out.
+const leaves=['fan-mail','bootlegs'];let post=0,landing=0; // post is the side shown on the front page
+const deckOf=h=>[leaves,walls].find(l=>l.includes(h));
+const slides=()=>$('pair')||$('post');
+const sized=new ResizeObserver(()=>{const b=slides();if(!b)return;if(b.wide!=b.clientWidth){b.wide=b.clientWidth;if(!tow?.on&&!gliding)b.scrollTo({left:sideOf(b)*b.wide,behavior:'instant'})}if(b.id=='pair')tall(b)}); // photos, typefaces and turning the phone change how tall a side is
+// The three pages of The Listening Room hold a hundred pictures. The page on screen gets its own first, and the others follow when those are in, the nearest first.
+// A swipe doesn't wait for that. With a data saver on, the others only come with the swipe.
+let bringing=null;
+const pictures=x=>{const l=[...x.querySelectorAll('[data-src],[data-href]')];for(const e of l)for(const k of['src','href'])if(e.dataset[k]){e.setAttribute(k,e.dataset[k]);delete e.dataset[k]}return l};
+const arrived=l=>Promise.all(l.filter(e=>e.getBoundingClientRect().top<innerHeight*1.5).map(e=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=e.getAttribute('src')||e.getAttribute('href')})));
+async function bring(){const b=$('pair'),me=bringing={};if(!b?.querySelector('[data-src],[data-href]'))return;const i=sideOf(b);
+  for(const x of[...b.children].map((x,k)=>[Math.abs(k-i),x]).sort((p,q)=>p[0]-q[0]).map(q=>q[1])){if(bringing!=me||!b.isConnected)return;await arrived(pictures(x));if(navigator.connection?.saveData)return}}
+const bringAll=()=>{const b=$('pair');if(b){bringing=null;pictures(b)}};
+const sideOf=b=>b.id=='pair'?Math.max(0,deckOf(where())?.indexOf(where())??0):post;
+const across=b=>b.clientWidth?Math.max(0,Math.min(b.children.length-1,b.scrollLeft/b.clientWidth)):0;
+function tall(b){if(b.scrollTop)b.scrollTop=0;const p=across(b),i=Math.floor(p),x=b.children[i],y=b.children[i+1]||x;b.style.height=Math.round(x.offsetHeight*(1-p+i)+y.offsetHeight*(p-i))+'px'}
+function glide(b){const p=across(b),i=Math.round(p);b.parentNode.style.setProperty('--p',p.toFixed(3));if(b.id=='pair')tall(b);
+  main.querySelectorAll('[data-slide]').forEach(x=>{const on=String(+x.dataset.slide==i);if(x.getAttribute('aria-pressed')!=on)x.setAttribute('aria-pressed',on)});return i}
+const wake=(b,i)=>[...b.children].forEach((x,k)=>{x.inert=k!=i});
+function lay(){const b=slides();if(!b)return;if(tow?.on&&b.dataset.on)return;const i=gliding?gliding.to:sideOf(b);if(gliding&&b.dataset.on)return;const late=!!gliding;stay();tow=null;clearTimeout(landing);if(late)landing=setTimeout(docked,140);if(!b.dataset.on){b.dataset.on=1;b.wide=b.clientWidth;for(const z of b.closest('.fans')?[b.closest('.fans')]:[b.previousElementSibling,b])swipeFrom(z);sized.disconnect();for(const x of b.children)sized.observe(x)}
+  if(Math.abs(across(b)-i)>.01)b.scrollTo({left:i*b.clientWidth,behavior:'instant'});wake(b,i);glide(b)}
+// The page does the last stretch itself. Left to the browser, an iPhone could come to rest between two sides, because their heights change on the way.
+let gliding=null;
+const stay=()=>{if(gliding)cancelAnimationFrame(gliding.raf);gliding=null};
+function slideTo(i){const b=slides();if(!b)return;bringAll();stay();clearTimeout(landing);i=Math.max(0,Math.min(b.children.length-1,i));b.style.scrollSnapType='none';const from=b.scrollLeft,way=i*b.clientWidth-from,done=()=>{gliding=null;b.scrollLeft=i*b.clientWidth;glide(b);docked()};
+  if(calm()||Math.abs(way)<1)return done();
+  const ms=Math.min(420,220+Math.abs(way)*.4),g=gliding={to:i,raf:0},t0=performance.now(),step=t=>{if(gliding!=g)return;if(!b.isConnected)return stay();const k=Math.min(1,Math.max(0,(t-t0)/ms));if(k==1)return done();b.scrollLeft=from+way*(1-(1-k)**3);g.raf=requestAnimationFrame(step)};g.raf=requestAnimationFrame(step)}
+function docked(){const b=slides();if(!b||tow?.on||gliding)return;const p=across(b),i=Math.round(p);if(Math.abs(p-i)*b.clientWidth>1.5)return slideTo(i);b.style.scrollSnapType='';wake(b,i);if(b.id=='post'){post=i;return}
+  const l=deckOf(where()),h=l?.[i];if(!h||where()==h)return;
+  const bar=b.previousElementSibling,y=bar.getBoundingClientRect().top+scrollY-(document.querySelector('.ed:not([hidden])')?.offsetHeight||0);
+  history.replaceState(history.state,'',url(h));last=h;hold=null;render();if(scrollY>y)scrollTo({top:y,behavior:'instant'})}
+// A finger moves the sides from anywhere in the block: the sides, the names above them, and on the front page NASA with her treats.
+// One swipe goes one side further, never two, and always ends on a whole one. Up and down is left to the page.
+let tow=null;
+function swipeFrom(zone){
+  zone.addEventListener('touchstart',e=>{const b=slides(),t=e.touches[0],n=main.querySelector('[data-slide]').getBoundingClientRect();
+    if(tow?.on){letGo(0);return}
+    tow=!b||e.touches.length>1||(!b.contains(e.target)&&n.top>innerHeight)?null:{x:t.clientX,y:t.clientY,on:false}},{passive:true});
+  zone.addEventListener('touchmove',e=>{const b=slides();if(!tow||!b)return;const t=e.touches[0];
+    if(!tow.on){const dx=t.clientX-tow.x,dy=t.clientY-tow.y;if(Math.hypot(dx,dy)<6)return;if(Math.abs(dx)<=Math.abs(dy)||!e.cancelable){tow=null;return}
+      const side=gliding?gliding.to:Math.round(across(b));stay();clearTimeout(landing);bringAll();Object.assign(tow,{on:true,x:t.clientX,side,from:b.scrollLeft,at:e.timeStamp,d:0});b.style.scrollSnapType='none'}
+    e.preventDefault();tow.d=t.clientX-tow.x;const w=b.clientWidth;b.scrollLeft=Math.max((tow.side-1)*w,Math.min((tow.side+1)*w,tow.from-tow.d))},{passive:false});
+  zone.addEventListener('touchend',e=>{if(!tow?.on){tow=null;return}const d=tow.d,quick=Math.abs(d)/(e.timeStamp-tow.at||1)>.35;letGo(Math.abs(d)>innerWidth*.18||(quick&&Math.abs(d)>16)?-Math.sign(d):0)});
+  zone.addEventListener('touchcancel',()=>{if(tow?.on)letGo(0);tow=null})}
+const letGo=by=>{const i=tow.side+by;tow=null;slideTo(i)};
+main.addEventListener('scroll',e=>{if(e.target!=slides())return;glide(e.target);if(gliding||tow?.on)return;clearTimeout(landing);landing=setTimeout(docked,140)},true);
+
+// Shows more of one list, or folds one letter, and leaves the rest of the page as it is, so no picture has to load again.
+function redo(k,id){const t=document.createElement('template'),html=links(monthOf(last)?pages.month(...monthOf(last)):pages.pair()),at=q=>q.querySelector(`[data-list=${k}]`);t.innerHTML=html;const a=at(main),z=at(t.content),end=q=>q.nextElementSibling?.querySelector('[data-more]')?q.nextElementSibling:null;
+  if(id)a.querySelector(`[data-item="${id}"]`).replaceWith(z.querySelector(`[data-item="${id}"]`));
+  else{const more=end(z);if(!more)end(a)?.remove();a.append(...[...z.children].slice(a.children.length))}
+  drawn=html}
+
+/* ---------- the needle on an A-Side ---------- */
+// It touches down when the text comes up, follows the reading, and lifts when the last line has been on screen.
+// A text that fits on the screen has nothing to scroll, so it plays by the clock instead, for as long as it takes to read.
+const groove={h:'',t:0,secs:0,timer:0,name:''};
+function needle(){const s=$('spin'),t=$('groove');clearTimeout(groove.timer);if(!s||!t){groove.h='';return}
+  if(groove.h!=last){const p=got.posts.find(x=>is(x,last.slice(5)));if(!p)return;const[m,z]=runs(p).split(':');Object.assign(groove,{h:last,t:0,secs:m*60+ +z,name:p.title})}
+  const b=t.getBoundingClientRect(),v=innerHeight,y=scrollY,end=Math.min(b.bottom+y-v*.86,root.scrollHeight-v),start=Math.max(0,Math.min(b.top+y-v*.62,end));let k;
+  if(end-start>v*.3)k=(y-start)/(end-start);
+  else{if(!groove.t&&b.top<v*.8&&state=='ok')groove.t=Date.now();k=b.bottom<v*.3?1:groove.t?Math.max(.001,(Date.now()-groove.t)/1000/Math.min(60,groove.secs)):0;if(groove.t&&k<1)groove.timer=setTimeout(needle,200)}
+  k=Math.max(0,Math.min(1,k));const over=k>=.995,at=Math.round(k*groove.secs),c=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`,say=over?'End of Side A':k?`${c(at)} of ${c(groove.secs)}`:'Scroll to play',name=k?groove.name:'Side A';
+  if(k&&!over)s.style.setProperty('--p',k.toFixed(4));s.classList.toggle('rest',!k||over);if($('s-t').textContent!=say)$('s-t').textContent=say;if($('s-n').textContent!=name)$('s-n').textContent=name;main.querySelector('.fin')?.classList.toggle('ready',over)}
+addEventListener('scroll',needle,{passive:true});addEventListener('resize',needle);main.addEventListener('load',needle,true); // photos make the text longer as they come in
+
+/* ---------- swiping between records ---------- */
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const middle=i=>{const b=$('belt'),s=b.children[i];return s.offsetLeft-b.offsetLeft+s.offsetWidth/2-b.clientWidth/2};
+const slide=i=>$('belt').scrollTo({left:middle((i+4)%4),behavior:calm()?'instant':'smooth'});
+function place(){placeCrate();const b=$('belt');if(b){b.scrollTo({left:middle(cur),behavior:'instant'});follow()}}
+// Size, record and caption follow the finger instead of switching at the halfway point.
+function follow(){const b=$('belt');if(!b)return;const x=b.scrollLeft,m=albums.map((_,i)=>middle(i)),step=m[1]-m[0]||1,out=innerWidth<=480?27:38;
+  [...b.children].forEach((a,i)=>{const k=Math.max(0,1-Math.abs(m[i]-x)/step),l=a.firstElementChild;l.style.transform=`translateX(${-10*k}%) scale(${.82+.18*k})`;l.firstElementChild.style.transform=`translateX(${3+(out-3)*k}%)`;a.lastElementChild.style.opacity=Math.max(0,2*k-1)})}
+function pick(i){if(i==cur)return;cur=i;const a=albums[i],s=$('albums-list');s.style.setProperty('--c',a.c);s.style.setProperty('--t',a.t);
+  [...$('belt').children].forEach((x,k)=>x.classList.toggle('act',k==i))}
+main.addEventListener('click',e=>{const a=e.target.closest('[data-g]');if(a)want=a.dataset.g}); // before the page it leads to is drawn
+main.addEventListener('scroll',e=>{if(e.target.id!='belt')return;follow();const b=e.target,n=albums.map((_,i)=>Math.abs(middle(i)-b.scrollLeft));pick(n.indexOf(Math.min(...n)))},true);
+let grab=null,dragged=false;
+main.addEventListener('pointerdown',e=>{dragged=false;const b=e.target.closest('.belt');if(b&&e.pointerType=='mouse'&&!e.button)grab={b,x:e.clientX,l:b.scrollLeft,c:cur}});
+addEventListener('pointermove',e=>{if(!grab)return;const d=e.clientX-grab.x;if(Math.abs(d)>6){dragged=true;grab.b.classList.add('drag')}if(dragged)grab.b.scrollLeft=grab.l-d});
+addEventListener('pointerup',e=>{if(!grab)return;const g=grab,d=e.clientX-g.x;grab=null;if(!dragged)return;slide(Math.abs(d)>50&&cur==g.c?Math.max(0,Math.min(3,g.c-Math.sign(d))):cur);setTimeout(()=>g.b.classList.remove('drag'),450)});
+main.addEventListener('click',e=>{const a=e.target.closest('.belt a');if(!a)return;if(dragged||+a.dataset.i!=cur){e.preventDefault();if(!dragged)slide(+a.dataset.i)}});
+// Peeling: the sticker folds over a line. x,y is the way back to the edge it was lifted from, t how far the line is from the middle.
+// This side of the line is still stuck down; the other side is drawn mirrored on top, showing the back of the paper.
+function crease(b,x,y,t){const far=(k,s)=>`${(x*k-y*s).toFixed(1)} ${(y*k+x*s).toFixed(1)}`,q=(i,v)=>b.querySelector(i).setAttribute(...v),m=[1-2*x*x,-2*x*y,-2*x*y,1-2*y*y].map(v=>v.toFixed(4)).join(' ');
+  b.fold={x,y,t};q('#pk-a path',['d',`M${far(t,-200)}L${far(t,200)}L${far(-300,200)}L${far(-300,-200)}z`]);q('#pk-b path',['d',`M${far(t,-200)}L${far(t,200)}L${far(300,200)}L${far(300,-200)}z`]);
+  q('.turned',['transform',`matrix(${m} ${(2*t*x).toFixed(1)} ${(2*t*y).toFixed(1)})`]);q('.cast',['transform',`matrix(${m} ${(2*t*x+1.5).toFixed(1)} ${(2*t*y+4).toFixed(1)})`]);
+  const g=b.querySelector('#pk-g'),e=edgeOf(b,x,y);for(const[k,v]of[['x1',x*t],['y1',y*t],['x2',x*Math.max(e,t+1)],['y2',y*Math.max(e,t+1)]])g.setAttribute(k,v.toFixed(1))}
+const edgeOf=(b,x,y)=>reach[b.dataset.cut](x,y),lift=b=>[b.classList.contains('bl')?.6:-.6,.8]; // the corner that always stands up a little
+const rested=b=>{const[x,y]=lift(b);crease(b,x,y,edgeOf(b,x,y)*.8);b.classList.remove('pull')};
+function settleSticker(){const b=main.querySelector('.peel');if(b)rested(b)}
+function bend(b,x,y,a,z,ms,then){cancelAnimationFrame(b.raf);if(calm())return then();const was=performance.now(),step=n=>{const k=Math.min(1,(n-was)/ms),e=k<.5?2*k*k:1-2*(1-k)*(1-k);if(!b.isConnected)return;crease(b,x,y,a+(z-a)*e);k<1?b.raf=requestAnimationFrame(step):then()};b.raf=requestAnimationFrame(step)}
+const tellSticker=(b,on)=>{b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Stick it back on':b.dataset.says);b.nextElementSibling.textContent=on?'Under the sticker: '+b.dataset.line:''};
+function peelOff(b){const{x,y,t}=b.fold,e=edgeOf(b,x,y);b.dataset.says??=b.getAttribute('aria-label');b.busy=true;b.classList.add('pull');
+  bend(b,x,y,t,-e*.96,120+260*Math.max(0,(t+e)/(2*e)),()=>{crease(b,x,y,300);b.classList.replace('pull','open-s');b.closest('.lp')?.classList.add('out');tellSticker(b,true);b.busy=false;
+    if(!calm())b.querySelector('.skin').animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:420})})}
+function stickBack(b){b.busy=true;b.classList.remove('open-s');b.closest('.lp')?.classList.remove('out');tellSticker(b,false);
+  setTimeout(()=>{const[x,y]=lift(b),e=edgeOf(b,x,y);bend(b,x,y,e,e*.8,160,()=>{rested(b);b.busy=false})},calm()?0:300)}
+let pull=null,pulled=0;
+main.addEventListener('pointerdown',e=>{const b=e.target.closest('.peel');if(!b||e.button||!e.isPrimary||b.busy)return;b.setPointerCapture(e.pointerId);cancelAnimationFrame(b.raf);pull={b,x:e.clientX,y:e.clientY,k:120/b.offsetWidth,off:b.classList.contains('open-s'),far:false}});
+main.addEventListener('pointermove',e=>{const p=pull;if(!p||p.off||!e.isPrimary)return;const b=p.b,mx=(e.clientX-p.x)*p.k,my=(e.clientY-p.y)*p.k,m=Math.hypot(mx,my);if(!p.far&&m<9)return;p.far=true;b.classList.add('pull');
+  // the drawing is tilted, so the finger's way across it is turned back by as much
+  const a=-parseFloat(b.style.getPropertyValue('--tilt'))*Math.PI/180,x=-(mx*Math.cos(a)-my*Math.sin(a))/(m||1),y=-(mx*Math.sin(a)+my*Math.cos(a))/(m||1),z=edgeOf(b,x,y);crease(b,x,y,Math.max(-z*.9,z-m*.72))});
+for(const t of['pointerup','pointercancel'])main.addEventListener(t,e=>{const p=pull;if(!p||!e.isPrimary)return;pull=null;if(!p.far)return;pulled=Date.now();const b=p.b,{x,y,t:at}=b.fold,z=edgeOf(b,x,y);
+  if(at<z*.35&&t=='pointerup')peelOff(b);else bend(b,x,y,at,z,200,()=>rested(b))});
+main.addEventListener('click',e=>{const b=e.target.closest('.peel');if(!b||b.busy||Date.now()-pulled<350)return;b.classList.contains('open-s')?stickBack(b):peelOff(b)});
+let sx=null,sy=0; // on an album or a record, swipe its sleeve for the next one
+main.addEventListener('touchstart',e=>{sx=e.target.closest('.open')&&!e.target.closest('.peel')?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
+main.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],d=t.clientX-sx,a=album();if(Math.abs(d)>60&&Math.abs(d)>2*Math.abs(t.clientY-sy)){const to=a?near(a,d<0?1:-1).id:neighbour(d<0?1:-1)?.h;if(to)go(to,true)}sx=null},{passive:true});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1,...($('bin')?{ArrowUp:-1,ArrowDown:1}:{})}[e.key];if(!n)return;const a=album();if($('bin')){e.preventDefault();return digTo(Math.round(dig.to)+n)}if(neighbour(n))return go(neighbour(n).h,true);if(a)go(near(a,n).id,true);else if($('belt')){e.preventDefault();slide(cur+n)}});
+document.fonts?.ready.then(()=>fitAll());
+addEventListener('resize',()=>{if(aloft)songList(albumAt(aloft.i).tr||[]);fitAll();place();deckText();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
+// Digging: a finger or the mouse pulls sleeves forward, a flick goes through several, and it always settles on one.
+let digging=null,dug=false,rest=0;
+main.addEventListener('pointerdown',e=>{dug=false;if(e.button||!e.isPrimary||!e.target.closest('#bin'))return;cancelAnimationFrame(dig.raf);digging={y:e.clientY,p:dig.pos,from:Math.round(dig.to),z:$('bin').querySelector('.box>a').offsetWidth*.5,v:0,ly:e.clientY,lt:e.timeStamp}});
+addEventListener('pointermove',e=>{const g=digging;if(!g||!e.isPrimary)return;const d=e.clientY-g.y;if(!dug&&Math.abs(d)<7)return;dug=true;$('bin')?.classList.add('drag');
+  const dt=e.timeStamp-g.lt;if(dt>0){g.v=.6*(e.clientY-g.ly)/g.z/dt+.4*g.v;g.ly=e.clientY;g.lt=e.timeStamp}
+  let p=g.p+d/g.z;const m=digMost();if(p<0)p=Math.max(-.3,p*.3);if(p>m)p=Math.min(m+.3,m+(p-m)*.3);dig.pos=p;stand()});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const g=digging;if(!g||!e.isPrimary)return;digging=null;$('bin')?.classList.remove('drag');if(!$('bin'))return;const v=e.timeStamp-g.lt>90?0:g.v;let to=Math.round(dig.pos+v*170);const d=dig.pos-g.from;if(dug&&to==g.from&&Math.abs(d)>.16)to+=Math.sign(d);digTo(dug?to:Math.round(dig.to))});
+main.addEventListener('wheel',e=>{if(!e.target.closest('#bin')||e.ctrlKey)return;const m=digMost(),d=e.deltaY*(e.deltaMode?30:1)/170;if((d<0&&dig.pos<=0)||(d>0&&dig.pos>=m))return;e.preventDefault();cancelAnimationFrame(dig.raf);dig.pos=Math.max(0,Math.min(m,dig.pos+Math.max(-1,Math.min(1,d))));dig.to=Math.round(dig.pos);stand();clearTimeout(rest);rest=setTimeout(()=>digTo(Math.round(dig.pos)),110)},{passive:false});
+main.addEventListener('click',e=>{const a=e.target.closest('.box>a');if(a&&(dug||+a.dataset.n!=dig.n)){e.preventDefault();from=null;if(!dug)digTo(+a.dataset.n);return}
+  if(e.target.closest('[data-pull]')){const l=$('bin').querySelector('.front .lp'),q=dig.l[dig.n];from={h:where(null,q.h),r:l.getBoundingClientRect(),out:0,belt:false}}});
+$('menu-l').innerHTML=links([['home','Home','#f28b9d',''],['about','About','#fff0c4',''],...albums.map(a=>[a.id,a.name,a.h,a.kd]),['crate','The Crate','#f6cf9c',''],['nasa-on-tour','NASA on Tour','#a8d5ec',''],['a-sides','A-Sides','#a8d5ec',''],['b-sides','B-Sides','#f6cf9c',''],['fan-mail','Fan Mail','#f9b4c0',''],['music-wall','The Listening Room','#ffe3a6',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join(''));
+$('menu-b').onclick=$('now-b').onclick=()=>$('menu').showModal();
+$('menu').addEventListener('click',e=>{const a=e.target.closest('#menu-l a');if(!a)return;$('menu').close();if(where(a)==where())last='-',render()});
+
+/* ---------- actions ---------- */
+const album=()=>albums.find(a=>a.id==where());
+let tl=null;
+const cross='<svg viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M3 3l14 14M17 3L3 17"/></svg>',chev=d=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="${d<0?'M3 14l7-8 7 8':'M3 6l7 8 7-8'}"/></svg>`;
+function trackRows(){$('t-rows').innerHTML=tl.rows.map((t,i)=>`<div class="t-row"><input id="t-${i}" data-i="${i}" maxlength="80" aria-label="Track ${i+1}" value="${esc(t.name)}"><button type="button" data-mv="-1" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}>${chev(-1)}</button><button type="button" data-mv="1" data-i="${i}" aria-label="Move down" ${i<tl.rows.length-1?'':'disabled'}>${chev(1)}</button><button type="button" data-mv="0" data-i="${i}" aria-label="Remove track">${cross}</button></div>`).join('')}
+function addTrack(){tl.rows.push({id:'t'+Date.now().toString(36)+tl.rows.length,name:''});trackRows();$('t-'+(tl.rows.length-1)).focus()}
+function openTracks(al,fresh,vals){const a=albums.find(x=>x.id==al);tl={al,rows:(vals?.rows||a.tracks).map(t=>({...t}))};$('t-h').textContent='Edit '+a.name;for(const k of['about','en'])$('t-'+k).value=vals?.[k]??a[k];$('t-err').textContent='';trackRows();$('tl').showModal();if(fresh)addTrack()}
+$('t-rows').oninput=e=>{tl.rows[e.target.dataset.i].name=e.target.value};
+$('t-rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,m=+b.dataset.mv,[t]=tl.rows.splice(i,1);if(m)tl.rows.splice(i+m,0,t);trackRows()};
+$('t-new').onclick=addTrack;
+$('t-rows').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing&&e.target.tagName=='INPUT'){e.preventDefault();addTrack()}};
+$('t-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('t-save').disabled=true;
+  try{await db.doc('tracklists/'+tl.al).set({tracks:tl.rows.map(t=>({id:t.id,name:t.name.trim()})).filter(t=>t.name),about:$('t-about').value.trim(),en:$('t-en').value.trim()});$('tl').close()}catch(x){$('t-err').textContent=why(x)}
+  busy=false;$('t-save').disabled=false};
+// Find a song by name, or by the link Apple Music gives when it is shared.
+let songs=null,catalogue=null;
+function finder(el,done){let mine=0,t=0;el.innerHTML=`<input type="search" autocomplete="off" maxlength="600" aria-label="Find a song" placeholder="Song name, or its Apple Music link"><div class="hits"></div><p class="meta" role="status" style="margin-top:6px"></p>`;
+  const[q,hits,say]=el.children,tell=x=>{say.textContent=x};let found=[];
+  const run=async()=>{const v=q.value.trim(),my=++mine,link=/https?:/.test(v),u=link&&songPath(v);hits.innerHTML='';tell('');if(v.length<2)return;
+    if(link&&!u)return tell('That link isn’t for one song. In Apple Music, hold the song, choose Share Song, then Copy.');
+    tell('Looking…');let l=null;try{l=await songs(u||v)}catch{}if(my!=mine)return;
+    if(u){const f=l?.[0];return done({u,t:f?.t||decodeURIComponent(u.split('/')[2].replace(/%(?![0-9a-f]{2})/gi,'')).replace(/^-$/,'').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase()),a:f?.a||'',w:''})}
+    found=l||[];tell(l?l.length?'':'Nothing found. Try adding the artist, or paste the song’s Apple Music link.':'Search isn’t answering just now. Paste the song’s Apple Music link instead.');
+    hits.innerHTML=found.map((x,i)=>`<button type="button" data-i="${i}"><strong>${esc(x.t)}</strong>${esc([x.a,x.al].filter(Boolean).join(', '))}</button>`).join('')};
+  q.oninput=()=>{clearTimeout(t);mine++;t=setTimeout(run,/https?:/.test(q.value)?0:450)};
+  q.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();hits.firstElementChild?hits.firstElementChild.click():run()}};
+  hits.onclick=e=>{const b=e.target.closest('button');if(b){const{t,a,u}=found[b.dataset.i];done({u,t,a,w:''})}}}
+const songInputs=(s,id,line)=>`<input id="${id}" data-f="t" maxlength="120" aria-label="Song title" placeholder="Song title" value="${esc(s.t)}"><input data-f="a" maxlength="120" aria-label="Artist" placeholder="Artist" value="${esc(s.a)}"><input data-f="w" maxlength="160" aria-label="Your line about it" placeholder="${line}" value="${esc(s.w)}">`;
+const clean=s=>({u:s.u,t:s.t.trim()||'Untitled',a:s.a.trim(),w:s.w.trim()});
+function songField(){const el=$('w-song'),s=editing.song;if(!s)return finder(el,x=>{editing.song=x;songField();el.querySelector('[data-f=w]').focus()});
+  el.innerHTML=`<div class="s-row one">${songInputs(s,'w-st','Your line, like: Played on the drive there')}<button type="button">Remove</button></div>`;
+  el.firstChild.oninput=e=>{s[e.target.dataset.f]=e.target.value};el.querySelector('button').onclick=()=>{editing.song=null;songField();el.querySelector('input').focus()}}
+const moves=(i,n,what)=>`<button type="button" data-mv="-1" aria-label="Move ${what} up" ${i?'':'disabled'}>${chev(-1)}</button><button type="button" data-mv="1" aria-label="Move ${what} down" ${i<n-1?'':'disabled'}>${chev(1)}</button><button type="button" data-mv="0" aria-label="Remove ${what}">${cross}</button>`;
+/* the music wall */
+let mw=null;
+function wallRows(){if(mw.kind!='wall')return rankRows();$('mw-n').textContent=mw.list.length?`They hang in this order, in the shape of a heart. The first ${heartFor(mw.list.length).big==2?'two':'three'} get the big frames.`:'Choose as many covers as you like at once. You can name and move them afterwards.';
+  $('mw-rows').innerHTML=mw.list.map((x,i)=>{const n=`album ${i+1}`;return`<div class="hung" data-i="${i}"><img alt="" src="/_blob/${esc(small(x))}"><input data-f="t" maxlength="120" aria-label="Title of ${n}" placeholder="Album" value="${esc(x.t)}"><input data-f="a" maxlength="120" aria-label="Artist of ${n}" placeholder="Artist" value="${esc(x.a)}"><input data-f="line" maxlength="160" aria-label="Your line about ${n}" placeholder="Why it’s here (optional)" value="${esc(x.line)}"><strong>No. ${i+1}</strong>${moves(i,mw.list.length,n)}<details${mw.open==x.asset?' open':''}><summary>What the back says</summary><div><input data-f="y" maxlength="40" aria-label="Year ${n} came out" placeholder="Year" value="${esc(x.y)}"><input data-f="g" maxlength="60" aria-label="Genre of ${n}" placeholder="Genre" value="${esc(x.g)}"><textarea data-f="tr" maxlength="9000" aria-label="Songs on ${n}, one on each line" placeholder="Songs, one on each line">${esc((x.tr||[]).join('\n'))}</textarea>${catalogue?'<button type="button" class="btn line" data-look>Find these for me</button><p class="meta" role="status" style="grid-column:1/-1"></p>':''}</div></details></div>`}).join('')}
+// The charts use the same form with fewer fields: a name, a song's artist, and how often it was played.
+// While the songs follow a playlist there is nothing to arrange here.
+function followed(){const on=mw.kind=='songs'&&!!mw.from.trim(),at=got.lists.find(l=>l.id=='songs')?.at;$('mw-pl').hidden=mw.kind!='songs'||!window.claude?.desk?.follow;
+  $('mw-rows').hidden=$('mw-find').hidden=on;$('mw-blank').hidden=on||mw.kind=='wall';$('mw-add').parentNode.style.display=on||!assets?'none':'';if(on)$('mw-n').textContent=`The songs come from this playlist, in its order, and are read again four times a day.${at&&mw.from.trim()==songsFrom()?` Last read: ${new Date(at).toLocaleString('en-GB',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}. Save to read it now.`:''} To pick the songs yourself, empty the link.`;return on}
+$('mw-from').oninput=e=>{mw.from=e.target.value;$('mw-err').textContent='';wallRows()};
+function rankRows(){const song=mw.kind=='songs';$('mw-err').textContent='';$('mw-n').textContent=!song?'The first two share the label in the middle. The rest lie round it in this order, from the inside out.':mw.list.length>places?`Only the first ${places} are shown on the page.`:'They are listed in this order, without numbers.';
+  $('mw-rows').innerHTML=mw.list.map((x,i)=>{const n=`number ${i+1}`;return`<div class="hung rank" data-i="${i}">${x.asset?`<img alt="" src="/_blob/${esc(small(x))}">`:'<i></i>'}<input data-f="t" maxlength="120" aria-label="Name of ${n}" placeholder="${song?'Song':'Artist'}" value="${esc(x.t)}">${song?`<input data-f="a" maxlength="120" aria-label="Artist of ${n}" placeholder="Artist" value="${esc(x.a)}"><input data-f="n" inputmode="numeric" maxlength="7" aria-label="Plays of ${n}" placeholder="Plays (optional)" value="${esc(x.n)}">`:''}<strong>No. ${i+1}</strong>${moves(i,mw.list.length,n)}${song?'':`<details${mw.open==x?' open':''}><summary>What the back says</summary><div class="one-col">${[['from','Where they’re from'],['first','First album and its year'],['g','Genre']].map(([f,p])=>`<input data-f="${f}" maxlength="${f=='g'?60:120}" aria-label="${p}, ${n}" placeholder="${p}" value="${esc(x[f])}">`).join('')}${[['tr','Known for: songs, one on each line'],['on','What you play: songs, one on each line']].map(([f,p])=>`<textarea data-f="${f}" maxlength="3000" aria-label="${p}, ${n}" placeholder="${p}">${esc((x[f]||[]).join('\n'))}</textarea>`).join('')}</div></details>`}</div>`}).join('');followed()}
+$('mw-blank').onclick=()=>{if(busy)return;mw.list.push({t:'',a:''});wallRows();$('mw-rows').lastElementChild.querySelector('input').focus()};
+function openWall(v,kind='wall'){const l=kind=='wall'?hung():chartOf(kind);mw={kind,list:(v||l).map(x=>({...x})),was:l,fresh:[],from:kind=='songs'?songsFrom():''};$('mw-from').value=mw.from;$('mw-h').textContent='Edit the '+(kind=='wall'?'albums':kind);$('mw-err').textContent='';$('mw-files').value='';wallRows();albumFinder();followed();$('mw').showModal()}
+// Find an album by name, or by its Apple Music link: the cover and what the back says come with it.
+const backOf=async x=>{let b={};try{b=await catalogue.songs(x.id,x.c)}catch{}const y=b.y||x.y,g=b.g||x.g;return{...(y?{y}:{}),...(g?{g}:{}),...(b.tr?.length?{tr:b.tr}:{})}};
+function albumFinder(){const el=$('mw-find');if(!catalogue||!assets){el.innerHTML='';return}
+  el.innerHTML=`<input type="search" autocomplete="off" maxlength="600" aria-label="Find ${{wall:'an album',artists:'an artist',songs:'a song'}[mw.kind]}" placeholder="${{wall:'Album and artist, or its Apple Music link',artists:'Artist',songs:'Song and artist'}[mw.kind]}"><div class="hits"></div><p class="meta" role="status" style="margin-top:6px">${{wall:'The cover, the year and the songs come with it.',artists:'Their portrait from Apple Music comes with it. What the back says is yours to write.',songs:'The cover comes with it.'}[mw.kind]}</p>`;
+  const[q,hits,say]=el.children,tell=x=>{say.textContent=x};let mine=0,t=0,found=[];
+  const run=async()=>{const v=q.value.trim(),my=++mine;hits.innerHTML='';tell('');if(v.length<2)return;tell('Looking…');let l=null;try{l=mw.kind=='songs'?(await songs(v)).filter(x=>x.art):mw.kind=='artists'?await catalogue.artists(v):await catalogue.find(v)}catch{}if(my!=mine)return;
+    found=l||[];tell(l?l.length?'':mw.kind=='wall'?'Nothing found. Try adding the artist, or paste the album’s Apple Music link.':'Nothing found. Try another spelling, or add it without a picture.':'Search isn’t answering just now. Try again in a moment, or add the cover from your photos.');
+    hits.innerHTML=found.map((x,i)=>`<button type="button" data-i="${i}"><img alt="" src="${esc(catalogue.cover(x.art))}"><span><strong>${esc(mw.kind=='artists'?x.a:x.t)}</strong>${esc((mw.kind=='artists'?[x.t,x.y]:mw.kind=='songs'?[x.a,x.al]:[x.a,x.y,x.n&&plural(x.n,'song')]).filter(Boolean).join(', '))}</span></button>`).join('')};
+  q.oninput=()=>{clearTimeout(t);mine++;t=setTimeout(run,/https?:/.test(q.value)?0:450)};
+  q.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();clearTimeout(t);run()}};
+  hits.onclick=async e=>{const b=e.target.closest('button'),me=mw;if(!b||busy)return;const x=found[b.dataset.i],rank=me.kind!='wall',name=me.kind=='artists'?x.a:x.t;busy=true;$('mw-save').disabled=true;hits.querySelectorAll('button').forEach(k=>k.disabled=true);tell(`Bringing in ${name}…`);
+    try{const[r,more]=await Promise.all([fetch(catalogue.cover(x.art,true)),rank?{}:backOf(x)]);if(!r.ok)throw 0;const p=await shrink(await r.blob()),u=await send(p,!rank);me.fresh.push(...Object.values(u));me.list.push(rank?{...u,w:p.w,h:p.h,t:name,a:me.kind=='songs'?x.a:''}:{...u,w:p.w,h:p.h,t:x.t,a:x.a,line:'',...more});wallRows();q.value='';hits.innerHTML='';tell(`${name} is ${rank?`number ${me.list.length}`:'at the end of the list'}.${rank||more.tr?'':' Its songs didn’t come through, so add them under “What the back says”.'}`)}
+    catch{tell('That cover didn’t come through. Try again.');hits.querySelectorAll('button').forEach(k=>k.disabled=false)}
+    busy=false;$('mw-save').disabled=false}}
+async function lookUp(b){const x=mw.list[b.closest('.hung').dataset.i],say=b.nextElementSibling,v=[x.t,x.a].filter(s=>s.trim()).join(' ');if(!v){say.textContent='Write the album’s name first.';return}
+  b.disabled=true;say.textContent='Looking…';let l=null;try{l=await catalogue.find(v)}catch{}const f=l?.[0],more=f&&await backOf(f);
+  if(!f){b.disabled=false;say.textContent=l?'Nothing found under that name.':'Search isn’t answering just now. Try again in a moment.';return}
+  Object.assign(x,more);if(!x.a.trim())x.a=f.a;mw.open=x.asset;const i=mw.list.indexOf(x);wallRows();const r=$('mw-rows').children[i];if(r){r.querySelector('[role=status]').textContent=`From ${f.t}, ${f.a}. Change anything that’s off.`;r.querySelector('[data-look]').focus()}}
+$('mw-rows').oninput=e=>{const x=mw.list[e.target.closest('.hung').dataset.i],f=e.target.dataset.f;if(f)x[f]=f=='tr'||f=='on'?e.target.value.split('\n'):e.target.value};
+$('mw-rows').onclick=e=>{const k=e.target.closest('[data-look]');if(k)return lookUp(k);const b=e.target.closest('[data-mv]');if(!b||busy)return;const i=+b.closest('.hung').dataset.i,m=+b.dataset.mv,[x]=mw.list.splice(i,1);
+  if(m)mw.list.splice(i+m,0,x);else if(mw.fresh.includes(x.asset)){mw.fresh=mw.fresh.filter(a=>a!=x.asset&&a!=x.sm&&a!=x.xs);drop(x)}
+  wallRows();const l=$('mw-rows').children[m?i+m:Math.min(i,mw.list.length-1)];(l?.querySelector(`[data-mv="${m}"]:not(:disabled)`)||l?.querySelector('[data-mv]:not(:disabled)'))?.focus()};
+$('mw-rows').onkeydown=e=>{if(e.key=='Enter'&&e.target.dataset.f&&e.target.tagName=='INPUT')e.preventDefault()};
+$('mw-files').onchange=async()=>{const fs=[...$('mw-files').files],me=mw,bad=[];if(!fs.length||busy)return;busy=true;$('mw-save').disabled=true;$('mw-err').textContent='';let n=0;
+  for(const f of fs){$('mw-add').textContent=`Uploading ${++n} of ${fs.length}`;let q;try{q=await shrink(f)}catch{bad.push(f.name+' (this browser can’t open it, so save it as a JPG first)');continue}
+    try{const u=await send(q,me.kind=='wall');me.fresh.push(...Object.values(u));me.list.push({...u,w:q.w,h:q.h,t:'',a:'',line:''});wallRows()}catch{bad.push(f.name+' (upload failed)')}}
+  busy=false;$('mw-save').disabled=false;$('mw-add').textContent='Add covers from your photos';$('mw-files').value='';if(bad.length)$('mw-err').textContent='Not uploaded: '+bad.join(', ')};
+$('mw').addEventListener('close',()=>{mw.fresh.splice(0).forEach(drop)}); // cancelled: don't keep covers nobody will see
+$('mw-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('mw-save').disabled=true;const me=mw,kept=new Set(me.list.map(x=>x.asset));
+  if(followed()){$('mw-save').textContent='Reading the playlist';try{await window.claude.desk.follow(me.from.trim());$('mw').close()}catch(x){$('mw-err').textContent=x?.code=='no_playlist'?'That playlist can’t be read. Use the link of a public Apple Music playlist, or try again in a moment.':why(x)}$('mw-save').textContent='Save';busy=false;$('mw-save').disabled=false;return}
+  if(me.kind!='wall'){const i=me.list.findIndex(x=>!x.t.trim());if(i>=0){$('mw-err').textContent=`Number ${i+1} needs a name.`;$('mw-rows').children[i].querySelector('input').focus();busy=false;$('mw-save').disabled=false;return}}
+  try{await db.doc('tracklists/'+me.kind).set({list:me.kind!='wall'?onChart({list:me.list.map(x=>({...x,t:x.t.trim(),a:String(x.a||'').trim(),n:String(x.n??'').replace(/\D/g,'')}))}):me.list.map(({asset,sm,xs,w,h,t,a,line,big,...rest})=>({asset,...(sm?{sm}:{}),...(xs?{xs}:{}),w,h,t:t.trim(),a:a.trim(),line:line.trim(),big,...sheet(rest)}))});me.fresh=[];$('mw').close();me.was.filter(x=>x.asset&&!kept.has(x.asset)).forEach(drop)}catch(x){$('mw-err').textContent=why(x)}
+  busy=false;$('mw-save').disabled=false};
+/* a tour stop */
+let st=null;
+function stopPic(){const p=st.pics[0];$('u-row').innerHTML=p?`<div class="w-ph one"><img alt="" src="/_blob/${esc(small(p))}"><button type="button">Remove photo</button><input maxlength="300" aria-label="Description, not shown on the page" placeholder="What’s in the photo (optional, not shown)" value="${esc(p.alt)}"></div>`:'';$('u-add').textContent='Add a photo';$('u-add').parentNode.style.display=p?'none':''}
+function openStop(id){const t=id?stops().find(x=>x.id==id):null;if(id&&!t)return;st={t,pics:t?pics(t):[],fresh:[]};
+  $('u-h').textContent=t?'Edit this stop':'New stop';$('u-date').value=t?.date||today();$('u-title').value=t?.title||'';$('u-body').value=(t?.body||'').slice(0,200);$('u-err').textContent='';$('u-file').value='';
+  $('u-pw').hidden=!!t?.x||!assets;$('u-rec').hidden=!t?.x;$('u-del').hidden=!t;$('u-del').textContent=t?.x?'Take off the tour':'Delete';stopPic();$('ts').showModal()}
+$('u-row').onclick=e=>{if(!e.target.closest('button')||busy)return;const[x]=st.pics.splice(0,1);if(st.fresh.includes(x.asset)){st.fresh=[];drop(x)}stopPic()};
+$('u-row').oninput=e=>{st.pics[0].alt=e.target.value};
+$('u-file').onchange=async()=>{const f=$('u-file').files[0],me=st;if(!f||busy)return;busy=true;$('u-save').disabled=true;$('u-err').textContent='';$('u-add').textContent='Uploading';let q;
+  try{q=await shrink(f);const u=await send(q);me.fresh=Object.values(u);me.pics=[{...u,w:q.w,h:q.h,cap:'',n:1}]}catch{$('u-err').textContent=q?'That photo didn’t upload. Try again.':'This browser can’t open that photo. Save it as a JPG first.'}
+  busy=false;$('u-save').disabled=false;$('u-file').value='';stopPic()};
+$('ts').addEventListener('close',()=>{st.fresh.splice(0).forEach(drop)});
+const stopKey=t=>got.tour.some(x=>x.id==t?.id)?t.id:'t'+Date.now().toString(36);
+const stopDoc=(o={})=>({title:$('u-title').value.trim(),body:$('u-body').value.replace(/\s+/g,' ').trim(),date:$('u-date').value,at:st.t?.at||Date.now(),...(st.t?.x?{rec:st.t.x.id}:st.pics.length?{photos:st.pics.map(x=>described({...x,cap:''},x.alt))}:{}),...o});
+$('u-form').onsubmit=async e=>{e.preventDefault();if(busy)return;const p=stopDoc(),old=st.t&&!st.t.x?pics(st.t):[];
+  if(!p.date){$('u-err').textContent='Pick a date first.';return}
+  if(!p.title&&!p.body&&!p.photos&&!p.rec){$('u-err').textContent='Add where she was, what she did, or a photo.';return}
+  busy=true;$('u-save').disabled=true;
+  try{await db.doc('tour/'+stopKey(st.t)).set(p);st.fresh=[];$('ts').close();old.filter(x=>x.asset!=p.photos?.[0]?.asset).forEach(drop)}catch(x){$('u-err').textContent=why(x)}
+  busy=false;$('u-save').disabled=false};
+$('u-del').onclick=async()=>{const t=st.t;if(busy||!t)return;
+  if(!t.x)return ask('Delete this stop?',async()=>{await db.doc('tour/'+t.id).delete();$('ts').close();for(const p of pics(t))await drop(p)},pics(t).length?'Its photo will be deleted too. This can’t be undone.':undefined);
+  busy=true;try{const{x,id,...d}=t;await db.doc('tour/'+stopKey(t)).set({title:d.title,body:d.body,date:d.date,at:d.at||Date.now(),rec:x.id,off:true});$('ts').close()}catch(z){$('u-err').textContent=why(z)}busy=false};
+let gn=null;
+function genreRows(){$('g-rows').innerHTML=gn.map((g,i)=>`<div class="t-row"><input id="g-${i}" data-i="${i}" maxlength="40" aria-label="Genre ${i+1}" placeholder="Like Slow songs" value="${esc(g.name)}">${moves(i,gn.length,'genre')}</div>`).join('')}
+function openGenres(v){gn=(v||genres()).map(g=>({...g}));$('g-err').textContent='';genreRows();$('gn').showModal()}
+const newGenre=name=>({id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name}),sameGenre=(l,name)=>l.find(g=>g.name.toLowerCase()==name.toLowerCase());
+$('g-rows').oninput=e=>{gn[e.target.dataset.i].name=e.target.value};
+$('g-rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.parentNode.firstChild.dataset.i,m=+b.dataset.mv,[t]=gn.splice(i,1);if(m)gn.splice(i+m,0,t);genreRows()};
+$('g-new').onclick=()=>{gn.push(newGenre(''));genreRows();$('g-'+(gn.length-1)).focus()};
+$('g-rows').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing&&e.target.tagName=='INPUT'){e.preventDefault();$('g-new').click()}};
+$('g-form').onsubmit=async e=>{e.preventDefault();if(busy)return;const list=gn.map(g=>({id:g.id,name:g.name.trim()})).filter(g=>g.name);
+  if(list.some((g,i)=>sameGenre(list,g.name)!=g)){$('g-err').textContent='Two genres have the same name.';return}
+  busy=true;$('g-save').disabled=true;try{await db.doc('tracklists/genres').set({list});$('gn').close()}catch(x){$('g-err').textContent=why(x)}
+  busy=false;$('g-save').disabled=false};
+// In the A-Side's own form: tick the ones there are, or type a new one. A new one joins the list when the A-Side is saved.
+function genreChips(){$('w-genre').innerHTML=[...genres(),...editing.made].map(g=>`<label><input type="checkbox" value="${esc(g.id)}"${editing.genres.has(g.id)?' checked':''}><span>${esc(g.name)}</span></label>`).join('')}
+$('w-genre').onchange=e=>{editing.genres[e.target.checked?'add':'delete'](e.target.value)};
+function addGenre(){const name=$('w-gn').value.trim().replace(/\s+/g,' ');$('w-gn').value='';if(!name)return;let g=sameGenre([...genres(),...editing.made],name);if(!g)editing.made.push(g=newGenre(name));editing.genres.add(g.id);genreChips()}
+$('w-ga').onclick=()=>{addGenre();$('w-gn').focus()};$('w-gn').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();addGenre()}};
+let cr=null;
+function creditRows(){$('c-rows').innerHTML=cr.map(([a,b],i)=>`<div class="t-row cr"><input id="c-a${i}" data-i="${i}" data-k="0" maxlength="80" aria-label="Role ${i+1}" placeholder="Role" value="${esc(a)}"><input id="c-b${i}" data-i="${i}" data-k="1" maxlength="160" aria-label="Name ${i+1}" placeholder="Who did it" value="${esc(b)}"><button type="button" data-mv="-1" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}>${chev(-1)}</button><button type="button" data-mv="1" data-i="${i}" aria-label="Move down" ${i<cr.length-1?'':'disabled'}>${chev(1)}</button><button type="button" data-mv="0" data-i="${i}" aria-label="Remove credit">${cross}</button></div>`).join('')}
+function openCredits(v){const c=v||credits();cr=c.rows.map(x=>[...x]);$('c-end').value=c.end;$('c-err').textContent='';creditRows();$('cr').showModal()}
+$('c-rows').oninput=e=>{cr[e.target.dataset.i][e.target.dataset.k]=e.target.value};
+$('c-rows').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,m=+b.dataset.mv,[t]=cr.splice(i,1);if(m)cr.splice(i+m,0,t);creditRows()};
+$('c-new').onclick=()=>{cr.push(['','']);creditRows();$('c-a'+(cr.length-1)).focus()};
+$('c-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('c-save').disabled=true;
+  try{await db.doc('tracklists/credits').set({rows:cr.map(([a,b])=>({role:a.trim(),name:b.trim()})).filter(x=>x.role||x.name),end:$('c-end').value.trim()});$('cr').close()}catch(x){$('c-err').textContent=why(x)}
+  busy=false;$('c-save').disabled=false};
+/* import: a .zip with data.json (the same lists as a backup, plus files: photo id -> path) and the photos. It only ever adds. */
+let pack=null,packSeen=[];
+const say0=$('i-say').textContent,plural=(l,w)=>l+' '+w+(l==1?'':'s'),andList=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0]||'';
+function packClear(){pack=null;packSeen.splice(0).forEach(u=>URL.revokeObjectURL(u));$('i-file').value='';$('i-l').innerHTML='';$('i-err').textContent='';$('i-say').textContent=say0;$('i-save').hidden=true;$('i-pick').hidden=false;$('i-x').textContent='Cancel'}
+async function unzip(file){
+  const view=async(a,b)=>new DataView(await file.slice(a,b).arrayBuffer()),from=Math.max(0,file.size-65557),end=await view(from,file.size);
+  let e=end.byteLength-22;while(e>=0&&end.getUint32(e,true)!=0x06054b50)e--;if(e<0)throw 0;
+  const at=end.getUint32(e+16,true),dir=await view(at,at+end.getUint32(e+12,true)),list=new Map(),text=new TextDecoder();
+  for(let o=0;o+46<=dir.byteLength&&dir.getUint32(o,true)==0x02014b50;){const n=dir.getUint16(o+28,true);
+    list.set(text.decode(new Uint8Array(dir.buffer,o+46,n)),{how:dir.getUint16(o+10,true),size:dir.getUint32(o+20,true),at:dir.getUint32(o+42,true)});o+=46+n+dir.getUint16(o+30,true)+dir.getUint16(o+32,true)}
+  return async path=>{const x=list.get(path);if(!x)return null;const h=await view(x.at,x.at+30),a=x.at+30+h.getUint16(26,true)+h.getUint16(28,true),b=file.slice(a,a+x.size);
+    if(x.how==0)return b;if(x.how!=8)throw 0;return new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}}
+$('i-file').onchange=async()=>{const f=$('i-file').files[0];if(!f||busy)return;packClear();$('i-n').textContent=f.name;$('i-say').textContent='Looking inside…';
+  try{
+    const open=await unzip(f),j=JSON.parse(await(await open('data.json')).text()),files=j.files&&typeof j.files=='object'?j.files:{};
+    const have={records:got.records,posts:got.posts,photos:got.photos,diary:got.pub,private:got.priv,tour:got.tour,letters:got.letters,inbox:got.inbox,bootlegs:got.bootlegs,demos:got.demos,tracklists:got.lists},fresh={};let old=0;
+    for(const k in have){fresh[k]=(Array.isArray(j[k])?j[k]:[]).filter(x=>x&&/^[A-Za-z0-9-]{1,64}$/.test(x.id)&&x.data&&typeof x.data=='object'&&(!['records','photos'].includes(k)||albums.some(a=>a.id==x.data.album))).filter(x=>!have[k].some(y=>y.id==x.id)||(old++,false))}
+    if(fresh.private.length&&!uid)throw 0;
+    pack={open,files,fresh};
+    const own=new Map(fresh.records.map(x=>[x.id,fresh.photos.filter(p=>p.data.rec==x.id)])),rest=new Map();
+    for(const p of fresh.photos)if(!own.has(p.data.rec)){const k=p.data.rec||p.data.album;rest.set(k,[...(rest.get(k)||[]),p])}
+    const thumb=async id=>{try{const b=id&&files[id]&&await open(files[id]);if(b){const u=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));packSeen.push(u);return`<img alt="" src="${u}">`}}catch{}return'<i></i>'};
+    const line=async(id,name,...bits)=>`<li>${await thumb(id)}<div><strong>${esc(name)}</strong><span>${esc(bits.filter(Boolean).join(', '))}</span></div></li>`,ph=l=>l?plural(l,'photo'):'',alb=id=>albums.find(a=>a.id==id)?.name||'',rows=[];
+    for(const x of fresh.records)rows.push(await line(x.data.cover||own.get(x.id)[0]?.data.asset,x.data.title||'Untitled',alb(x.data.album),day(x.data.date),ph(own.get(x.id).length)));
+    for(const[k,l]of rest){const t=got.records.find(q=>q.id==k);rows.push(await line(l[0].data.asset,(t?t.title:alb(l[0].data.album))+'',t?'More photos for this record':'Loose photos',ph(l.length)))}
+    for(const[k,w]of[['posts','A-Side'],['diary','B-Side'],['private','B-Side, only me'],['tour','Tour stop'],['letters','Letter'],['inbox','Letter, waiting for you'],['bootlegs','Bootleg'],['demos','Bootleg, waiting for you']])for(const x of fresh[k]){const p={...x.data,body:String(x.data.body??'')},q=pics(p);rows.push(await line(q[0]?.asset,p.title||bare(p).slice(0,90)||w.split(',')[0],w,day(p.date),ph(q.length)))}
+    for(const x of fresh.tracklists)rows.push(await line(hangs(x)?.find(p=>p.asset)?.asset||'',x.id=='bio'?'Bio':x.id=='credits'?'Credits':chartName[x.id]?chartName[x.id]:x.id=='treats'?'NASA’s treats':x.id=='genres'?'Genres':alb(x.id)||x.id,x.id=='treats'?'The number so far':hangs(x)?plural(hangs(x).length,{wall:'album',artists:'artist',songs:'song'}[x.id]):'Your saved text'));
+    $('i-l').innerHTML=rows.join('');const was=old?` ${old==1?'One thing is':old+' things are'} already on the site, so ${old==1?'it stays':'they stay'} as ${old==1?'it is':'they are'}.`:'';
+    $('i-say').textContent=rows.length?'This is what will be added.'+was:'There’s nothing new in this file.'+was;
+    $('i-save').hidden=!rows.length;$('i-save').textContent='Add to the site'
+  }catch{pack=null;$('i-say').textContent=say0;$('i-err').textContent='That file can’t be read. Choose the .zip as it was sent, without unpacking it.'}};
+$('i-form').onsubmit=async e=>{e.preventDefault();if(busy||!pack)return;busy=true;$('i-save').disabled=true;$('i-err').textContent='';$('i-pick').hidden=true;
+  const{open,files,fresh}=pack,all=fresh.photos.length+['posts','diary','private','tour'].reduce((n,k)=>n+fresh[k].reduce((m,x)=>m+pics(x.data).length,0),0)+fresh.tracklists.reduce((n,x)=>n+(hangs(x)||[]).filter(p=>p.asset).length,0),lost=[],covers=new Map();let n=0,done=0;
+  const photo=async(id,wall)=>{$('i-save').textContent=`Adding photo ${++n} of ${all}`;const b=files[id]&&await open(files[id]);if(!b){lost.push(id);return null}
+    const head=new Uint8Array(await b.slice(0,65536).arrayBuffer()),q=await shrink(b),plain=head[0]==255&&head[1]==216&&b.size<9e6&&Math.max(q.w0,q.h0)<=2200&&!new TextDecoder('latin1').decode(head).includes('Exif\0');
+    return{...await send(plain?{...q,blob:new Blob([b],{type:'image/jpeg'})}:q,wall),w:q.w,h:q.h}};
+  try{
+    for(const x of fresh.records){const{cover,...d}=x.data;await db.doc('records/'+x.id).set(d);done++}
+    for(const x of fresh.photos){const u=await photo(x.data.asset);if(!u)continue;const{sm,...d}=x.data;try{await db.doc('photos/'+x.id).set({...d,...u})}catch(z){await drop(u);throw z}done++;covers.set(x.data.asset,u.asset)}
+    for(const x of fresh.records)if(covers.has(x.data.cover))await db.doc('records/'+x.id).set({...x.data,cover:covers.get(x.data.cover)});
+    for(const k of['posts','diary','private','tour'])for(const x of fresh[k]){const mine=[],d={...x.data},l=pics(d);
+      try{for(const p of l){const u=await photo(p.asset);if(u)mine.push(described({cap:p.cap,n:p.n,...u},p.alt))}
+        delete d.photos;if(mine.length)d.photos=mine;await(k=='private'?db.collection('data/users/'+uid).doc(x.id):db.doc(k+'/'+x.id)).set(d);done++}catch(z){for(const u of mine)await drop(u);throw z}}
+    for(const k of['letters','inbox','bootlegs','demos'])for(const x of fresh[k]){await db.doc(k+'/'+x.id).set(x.data);done++}
+    for(const x of fresh.tracklists){const mine=[];
+      try{for(const p of hangs(x)||[]){const{sm,xs,asset,...d}=p,u=asset?await photo(asset,x.id=='wall'):null;if(u||x.id!='wall')mine.push({...d,...u})}
+        await db.doc('tracklists/'+x.id).set(hangs(x)?{list:mine,...(x.id=='songs'&&x.data.from?{from:x.data.from}:{})}:x.data);done++}catch(z){for(const u of mine)await drop(u);throw z}}
+    const f=fresh,sum=[[f.records.length,'record'],[f.posts.length,'A-Side'],[f.diary.length+f.private.length,'B-Side'],[f.tour.length,'tour stop'],[f.letters.length+f.inbox.length,'letter'],[f.bootlegs.length+f.demos.length,'bootleg'],[all-lost.length,'photo'],[f.tracklists.length,'text']].filter(x=>x[0]).map(x=>plural(...x));
+    $('i-say').textContent=`Done. Added ${andList(sum)}.`+(lost.length?` ${plural(lost.length,'photo')} couldn’t be found in the file.`:'');$('i-save').hidden=true;$('i-x').textContent='Close';pack=null
+  }catch(z){$('i-err').textContent=(z?.code=='quota_exceeded'?'Storage is full. ':z?.code=='signed_out'?'You’ve been signed out. Sign in again, then import the same file. ':'It stopped part of the way. Choose the same file again to add the rest. ')+(done?'What was added so far is on the site.':'Nothing was added.');$('i-save').hidden=true;$('i-pick').hidden=false;$('i-file').value='';$('i-n').textContent='None chosen yet';pack=null}
+  busy=false;$('i-save').disabled=false};
+$('b-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('b-save').disabled=true;
+  try{const txt=$('b-txt').value.trim();await db.doc('tracklists/bio').set({txt:txt==bio0?'':txt});$('bio').close()}catch(x){$('b-err').textContent=why(x)}
+  busy=false;$('b-save').disabled=false};
+const here=()=>where().startsWith('rec-')?findRecord(where().slice(4)):null;
+const listOf=kind=>kind=='blog'?got.posts:kind=='record'?got.records:diary();
+const words={blog:['A-Side','Title','Text'],record:['record','Name','Notes (optional)'],diary:['B-Side','Title','One line']};
+let cities=null;const flat=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLowerCase();
+const land=c=>{try{return new Intl.DisplayNames('en',{type:'region'}).of(c)}catch{return c}};
+const loadCities=()=>cities??=fetch('/cities.json').then(r=>r.ok?r.json():Promise.reject()).then(l=>l.map(c=>[...c,flat(c[0])])).catch(()=>{cities=null;return[]});
+function pinDown(){const p=editing.place;$('w-pin').style.display=p?'':'none';if(p){const[x,y]=onMap(p.lat,p.lng);$('w-pin').style.left=x+'%';$('w-pin').style.top=y+'%'}}
+let asked=0;
+async function hits(){const q=flat($('w-place').value.trim()),me=++asked;if(q.length<2){$('w-hits').innerHTML='';return}const l=await loadCities();if(me!=asked)return;
+  $('w-hits').innerHTML=[...l.filter(c=>c[4].startsWith(q)).slice(0,6),...l.filter(c=>!c[4].startsWith(q)&&c[4].includes(' '+q)).slice(0,6)].slice(0,6).map(c=>`<button type="button" data-n="${esc(c[0])}" data-la="${+c[2]}" data-ln="${+c[3]}">${esc(c[0])}, ${esc(land(c[1]))}</button>`).join('')}
+$('w-place').oninput=()=>{if(!editing.place?.hand)editing.place=null;pinDown();hits()};
+$('w-place').onkeydown=e=>{const b=$('w-hits').firstElementChild;if(e.key=='Enter'&&!e.isComposing&&b){e.preventDefault();b.click()}};
+$('w-hits').onclick=e=>{const b=e.target.closest('button');if(!b)return;asked++;$('w-place').value=b.dataset.n;editing.place={lat:+b.dataset.la,lng:+b.dataset.ln};$('w-hits').innerHTML='';pinDown();$('w-place').focus()};
+$('w-map').onclick=e=>{const r=$('w-map').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;asked++;$('w-hits').innerHTML='';editing.place={lat:+(84-y*470*.3).toFixed(2),lng:+(x*360-180).toFixed(2),hand:true};pinDown()};
+const described=({alt,...x},t)=>{const v=String(t||'').trim();return v?{...x,alt:v}:x};
+const extra=['loc','with','line']; // what the back of a sleeve says
+function openWrite(kind,id,vals,al){
+  const p=id?listOf(kind).find(x=>x.id==id):null,w=words[kind],show=(i,on)=>$(i).style.display=on?'':'none';
+  if(id&&!p)return;
+  editing={kind,id:id||null,was:p,album:p?.album||al||album()?.id||null};
+  $('w-h').textContent=(p?'Edit ':'New ')+w[0];$('w-tl').firstChild.data=w[1];$('w-bl').textContent=w[2];
+  $('w-title').required=kind!='diary';show('w-pl',kind=='diary');show('w-kl',kind=='record');
+  show('w-pw',editing.album=='somewhere-else'&&kind=='record');{const q=vals?vals.place:placeOf(p);editing.place=q?{lat:q.lat,lng:q.lng,hand:q.hand}:null;$('w-place').value=vals?vals.placeName||'':q?.name||'';$('w-hits').innerHTML='';pinDown()}
+  if(kind=='record'){const a=albums.find(x=>x.id==editing.album);$('w-track').innerHTML=a.tracks.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');$('w-track').value=vals?.track??p?.track??track??a.tracks[0]?.id??'';if($('w-track').selectedIndex<0)$('w-track').insertAdjacentHTML('afterbegin','<option value="" selected>No track</option>');show('w-kl',a.tracks.length)}
+  const b=kind=='diary';show('w-tl',!b||p?.title);$('w-body').maxLength=b&&(p?.body||'').length<=280?280:100000;$('w-files').multiple=!b;$('w-pt').textContent=b?'Photo (optional)':'Photos';show('w-pm',!b);
+  show('w-ps',kind!='record'&&assets);editing.pics=vals?.pics||pics(p);editing.fresh=vals?.fresh||[];$('w-files').value='';photoRows();
+  show('w-gl',kind=='blog');editing.genres=new Set(vals?.genres||idsOf(p));editing.made=vals?.made||[];$('w-gn').value='';genreChips();
+  show('w-sl',kind!='diary');editing.song=vals?vals.song||null:songOf(p?.song);songField();
+  show('w-back',kind!='diary');show('w-lol',!(kind=='record'&&editing.album=='somewhere-else'));for(const k of extra)$('w-'+k).value=vals?.[k]??p?.[k]??'';$('w-back').open=extra.some(k=>$('w-'+k).value);
+  $('w-body').style.minHeight=kind=='blog'?'':'110px';
+  $('w-title').value=vals?.title??p?.title??'';$('w-date').value=vals?.date??p?.date??today();$('w-body').value=vals?.body??p?.body??'';
+  $('w-priv').value=vals?.priv??(p?.priv?'1':'');$('w-err').textContent='';$('write').showModal();
+}
+const drop=async x=>{for(const id of typeof x=='string'?[x]:[x.asset,x.sm,x.xs])if(id)try{await assets?.delete(id)}catch{}};
+function photoRows(){const b=editing.kind=='diary';$('w-add').textContent=b?'Add a photo':'Add photos';$('w-add').parentNode.style.display=b&&editing.pics.length?'none':'';$('w-rows').innerHTML=editing.pics.map((x,i)=>b?`<div class="w-ph one"><img alt="" src="/_blob/${esc(small(x))}"><button type="button" data-rm="${i}">Remove photo</button><input data-i="${i}" data-f="alt" maxlength="300" aria-label="Description, not shown on the page" placeholder="What’s in the photo (optional, not shown)" value="${esc(x.alt)}"></div>`:`<div class="w-ph"><img alt="" src="/_blob/${esc(small(x))}"><button type="button" data-put="${i}">Place in text</button><button type="button" data-rm="${i}" aria-label="Remove photo ${x.n}">${cross}</button><input data-i="${i}" data-f="cap" id="w-c${i}" maxlength="200" aria-label="Caption for photo ${x.n}" placeholder="Photo ${x.n} caption (optional)" value="${esc(x.cap)}"><input data-i="${i}" data-f="alt" maxlength="300" aria-label="Description of photo ${x.n}, not shown on the page" placeholder="What’s in the photo (optional, not shown)" value="${esc(x.alt)}"></div>`).join('')}
+$('w-rows').oninput=e=>{editing.pics[e.target.dataset.i][e.target.dataset.f]=e.target.value};
+$('w-rows').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const t=$('w-body'),{put,rm}=b.dataset;
+  if(rm){const[x]=editing.pics.splice(+rm,1);t.value=t.value.replaceAll(`[photo ${x.n}]`,'').replace(/\n{3,}/g,'\n\n');if(editing.fresh.includes(x.asset)){editing.fresh=editing.fresh.filter(a=>a!=x.asset&&a!=x.sm);drop(x)}photoRows();return}
+  const tag=`[photo ${editing.pics[put].n}]`;let at=t.selectionStart;const old=t.value.indexOf(tag);if(old>=0){t.value=t.value.replace(tag,'');if(at>old)at=Math.max(old,at-tag.length)}
+  const a=t.value.slice(0,at).trimEnd(),z=t.value.slice(at).trimStart(),head=(a?a+'\n\n':'')+tag;t.value=head+(z?'\n\n'+z:'\n\n');t.focus();t.setSelectionRange(head.length,head.length)};
+$('w-files').onchange=async()=>{const fs=[...$('w-files').files],me=editing;if(!fs.length||busy)return;busy=true;$('w-save').disabled=true;$('w-err').textContent='';const bad=[];let n=0;
+  for(const f of fs){$('w-add').textContent=`Uploading ${++n} of ${fs.length}`;let q;try{q=await shrink(f)}catch{bad.push(f.name+' (this browser can’t open it, so save it as a JPG first)');continue}
+    try{const u=await send(q);me.fresh.push(...Object.values(u));me.pics.push({...u,w:q.w,h:q.h,cap:'',n:Math.max(0,...me.pics.map(x=>x.n))+1});photoRows()}catch{bad.push(f.name+' (upload failed)')}}
+  busy=false;$('w-save').disabled=false;photoRows();$('w-files').value='';if(bad.length)$('w-err').textContent='Not uploaded: '+bad.join(', ')};
+$('write').addEventListener('close',()=>{editing.fresh.splice(0).forEach(drop)}); // cancelled: don't keep photos nobody will see
+/* taking an album off the wall, or an artist off the record: it grows out of its place, the record slides out, and a tap turns it over */
+let aloft=null;
+const held=$('al-held'),onRecord=()=>aloft?.kind=='artists',onTune=()=>aloft?.kind=='songs',frameOf=i=>main.querySelectorAll({artists:'[data-star]',songs:'[data-tune] .tdisc'}[aloft?.kind]||'.hang .frame')[i],albumAt=i=>(onRecord()||onTune()?chartOf(aloft.kind):hung())[i]||{t:'',a:'',line:''};
+function dress(){const x=albumAt(aloft.i),tune=onTune(),who=onRecord()||tune,free=!x.asset,n=aloft.i+1,name=x.t||x.a||(free?'This frame is still free':'Untitled'),pic=free?'':`/_blob/${esc(small(x))}`;
+  const label=free?'<circle cx="200" cy="200" r="74" fill="#f28b9d"/>':`<circle cx="200" cy="200" r="77" fill="#fff6ea"/><clipPath id="al-c"><circle cx="200" cy="200" r="74"/></clipPath><image href="${pic}" x="126" y="126" width="148" height="148" preserveAspectRatio="xMidYMid slice" clip-path="url(#al-c)"/>`;
+  const rows=who?[]:[x.y,x.g,x.tr&&plural(x.tr.length,'song')].filter(Boolean);
+  held.className='';held.innerHTML=`<button class="turnover" data-over><span><span class="al-disc"><svg viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="198" fill="#26140c"/>${[186,172,158,144,130,116,102,90].map(r=>`<circle cx="200" cy="200" r="${r}" fill="none" stroke="#4a3025" stroke-width="1.6"/>`).join('')}<g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="96"><path d="M96 92a150 150 0 0 1 58-35"/><path d="M304 308a150 150 0 0 1-58 35"/></g>${label}<circle cx="200" cy="200" r="7" fill="#fff6ea"/></svg></span><span class="sleeve">${free?noCover(true):`<img alt="" src="${pic}"${x.xs?` style="background:url(/_blob/${esc(x.xs)}) center/cover"`:''}><img alt="" src="/_blob/${esc(x.asset)}">`}<span class="cue">${turning}</span></span><span class="back"><span><em${name.length>26?' class="long"':''}>${esc(name)}</em>${tune?x.a?`<span class="by">${esc(x.a)}</span>`:'':who?'':free?'<span class="by">An album is on its way here.</span>':x.t&&x.a?`<span class="by">${esc(x.a)}</span>`:''}${rows.length?`<span class="rows">${rows.map(r=>`<span>${esc(r)}</span>`).join('')}</span>`:''}${who?`<span class="facts">${factsOf(x).map(([k,v])=>`<span><b>${k}</b><span>${esc(v)}</span></span>`).join('')}</span>`:'<span class="trk"></span>'}<small><span>${who?chartName[aloft.kind]:`${chartName.wall}, No. ${n}`}</span>${bars(x.asset||'free'+n)}</small></span></span></span></button><p class="sr" role="status"></p>`;
+  $('al-n').textContent=who?chartName[aloft.kind]:`${n} of ${aloft.n}`;
+  $('al-cap').innerHTML=who?`<b>${esc(tight(x.t))}</b>${(tune?[x.a]:[x.from,x.g]).filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}`:free?'<b>Still free</b><span>An album is on its way here.</span>':`${x.t||x.a?`<b>${esc(tight(x.t||x.a))}</b>`:''}${x.t&&x.a?`<span>${esc(x.a)}</span>`:''}${x.line?`<i>${esc(x.line)}</i>`:''}`;
+  main.querySelector('.gone')?.classList.remove('gone');frameOf(aloft.i)?.classList.add('gone');said(false);if(!who)return songList(x.tr||[]);
+  const f=held.querySelector('.facts');const tall=()=>f.scrollHeight>f.clientHeight+1;for(let z=parseFloat(getComputedStyle(f).fontSize);z>11.5&&tall();)f.style.fontSize=(z-=.5)+'px';if(tall())f.classList.add('tight');
+  for(const v=factsOf(x).map(q=>q[1]),l=[...x.tr||[]],on=[...x.on||[]];tall()&&l.length+on.length>1;){const k=l.length>=on.length?l:on;if(k.length<2)break;k.pop();const at=k==l?v.indexOf(x.tr.join(', ')):v.length-1;f.children[at].lastChild.textContent=k.join(', ')}
+  const big=held.querySelectorAll('.sleeve img')[1];if(big&&!big.complete){big.style.opacity=0;big.onload=()=>{big.style.opacity='';if(!still())big.animate([{opacity:0},{opacity:1}],{duration:260})}}} // the record shows only the face, the sleeve the whole cover
+const long=ms=>{const s=Math.round(ms/1000);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const songFacts=x=>{const one=/ - Single$/.test(x.al||'');return[['Album',one?'':x.al?.replace(/ - EP$/,' EP')],['Released',[x.y,one&&'as a single'].filter(Boolean).join(', ')],['Genre',x.g],['Length',x.ms&&long(x.ms)],['Written by',x.by],['Played',x.n&&plural(x.n.toLocaleString('en-GB'),'time')]].filter(f=>f[1])};
+const factsOf=x=>onTune()?songFacts(x):[['From',x.from],['First album',x.first],['Genre',x.g],['Known for',x.tr?.join(', ')],['Kody plays',x.on?.join(', ')]].filter(f=>f[1]);
+const said=on=>{const b=held.firstChild,x=albumAt(aloft.i);b.setAttribute('aria-label',on?'Turn it back to the front':'Turn it over to read the back');held.lastChild.textContent=on?(onRecord()||onTune()?[x.t,onTune()&&x.a,...factsOf(x).map(f=>f.join(': '))]:[x.t,x.a,x.y&&'Released '+x.y,x.g,x.tr?.join(', ')]).filter(Boolean).join('. ')||'This frame is still free':''};
+// As many songs as the sleeve has room for, in one column or two, never smaller than 12px.
+function songList(l){const el=held.querySelector('.trk');if(!el)return;el.style.fontSize='';el.classList.toggle('no',!l.length);if(!l.length){el.style.gridTemplateRows='';el.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#26140c" stroke-opacity=".22" stroke-width=".8">${[46,40,34,28,22,13].map(r=>`<circle cx="50" cy="50" r="${r}"/>`).join('')}</g><circle cx="50" cy="50" r="1.6" fill="#26140c" fill-opacity=".4"/></svg>`;return}
+  const cs=getComputedStyle(el),room=el.clientHeight-parseFloat(cs.paddingTop);let z=parseFloat(cs.fontSize),fit=()=>Math.max(1,Math.floor(room/(z*1.45)+.02));
+  while(z>12&&l.length>2*fit())z=Math.max(12,z-.5);
+  const f=fit(),two=l.length>f,all=l.length<=2*f,show=all?l:l.slice(0,2*f-1);el.style.fontSize=z+'px';el.style.gridTemplateRows=`repeat(${two?all?Math.ceil(l.length/2):f:l.length},1.45em)`;
+  el.innerHTML=show.map((t,i)=>`<span><u>${i+1}</u><span>${esc(t)}</span></span>`).join('')+(all?'':`<span class="rest">and ${l.length-show.length} more</span>`)}
+// Where the picture hangs on the wall, seen from where the sleeve is now.
+function toFrame(ahead=0){const f=frameOf(aloft.i);if(!f)return null;const size=()=>held.offsetWidth*(parseFloat(getComputedStyle(held).getPropertyValue('--s'))||1);
+  if(onRecord()){const c=press(aloft.n)[aloft.i],q=squareOf(c),v=main.querySelector('.vinyl').getBoundingClientRect(),n=$('al-s').getBoundingClientRect(),k=v.width/1000,a=(c.a+(still()?0:wheelTime()/oneTurn*2*Math.PI))%(2*Math.PI),t=a>Math.PI?a-2*Math.PI:a;
+    return`translate(${v.left+v.width/2+Math.sin(a)*q.mid*k-n.left-n.width/2}px,${v.top+v.height/2-Math.cos(a)*q.mid*k-n.top-n.height/2}px) rotate(${t}rad) scale(${q.side*k/size()})`}
+  const r=f.getBoundingClientRect(),n=$('al-s').getBoundingClientRect();
+  if(onTune())return`translate(${r.left+r.width/2-n.left-n.width/2}px,${r.top+r.height/2-n.top-n.height/2}px) rotate(${tuneAngle(aloft.i,ahead)}rad) scale(${r.width*tuneSide/size()})`;
+  const b=parseFloat(getComputedStyle(f,'::before').left)||0;
+  return`translate(${r.left+r.width/2-n.left-n.width/2}px,${r.top+r.height/2-n.top-n.height/2}px) scale(${(r.width-2*b)/size()})`}
+function takeDown(i,kind='wall'){if(aloft)return;const who=kind=='artists',tune=kind=='songs',what=who?'artist':tune?'song':'album';aloft={i,kind,n:tune?Math.min(places,chartOf(kind).length):who?chartOf(kind).length:Math.max(heartFor(hung().length).n,hung().length),shut:false};
+  $('al').classList.toggle('who',who||tune);$('al').classList.toggle('tune',tune);$('al').setAttribute('aria-label',who?'Artist':tune?'Song':'Album');$('al-p').setAttribute('aria-label','Previous '+what);$('al-f').setAttribute('aria-label','Next '+what);$('al').querySelector('[data-shut]').setAttribute('aria-label',who?'Put it back on the record':tune?'Put it back with the others':'Hang it back up');if(who)main.querySelector('.wheel-a')?.classList.add('held');
+  if(own)history.pushState({...history.state,photo:1},'');$('al').showModal();dress();held.firstChild.focus({preventScroll:true});
+  const t=toFrame();if(still()||!t){held.classList.add('out');return}
+  held.animate([{transform:t},{transform:'none'}],{duration:560,easing:ease});if(tune)held.querySelector('.sleeve').animate([{clipPath:'circle(50%)'},{clipPath:'circle(72%)'}],{duration:480,easing:ease});$('al-bg').animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});fade([...$('al').querySelectorAll('.al-top,.al-b')],380,260);
+  const me=aloft;setTimeout(()=>{if(aloft==me&&!me.shut)held.classList.add('out')},400)}
+// Closing it looks the same from either side: the sleeve turns with the record lying on its back, and goes home with the cover in front.
+function hangBack(){const me=aloft;if(!me||me.shut)return;me.shut=true;const back=held.classList.contains('over'),all=back?1000:1250,t=toFrame(all),done=()=>{if(aloft==me)$('al').close()};if(still()||!t)return done();
+  const x=new DOMMatrix(getComputedStyle(held).transform),out=held.classList.contains('out'),span=held.querySelector('.turnover>span'),disc=held.querySelector('.al-disc'),late=all-560,fill='forwards';
+  const at=(x,z,r)=>`translateX(${x}) scale(${z}) rotateY(${r}deg)`,s='var(--s)',big=1-.35*(1-(parseFloat(getComputedStyle(held).getPropertyValue('--s'))||1));
+  span.animate(back?[{transform:at('0%',1,180),easing:'ease-in-out'},{transform:at('0%',big,192),offset:.38,easing:'cubic-bezier(.45,.05,.3,1)'},{transform:at('0%',s,360)}]
+    :[{transform:at(out?'calc((var(--s) - 1)*50%)':'0%',s,0),easing:'cubic-bezier(.4,.05,.4,1)'},{transform:at('0%',big,172),offset:.42,easing:'linear'},{transform:at('0%',big,192),offset:.54,easing:'cubic-bezier(.4,.05,.3,1)'},{transform:at('0%',s,360)}],{duration:all,fill});
+  disc.animate(back?[{transform:'translateZ(-14px) scale(.5)',opacity:0},{transform:'translateZ(-14px) scale(1)',opacity:1}]:[{transform:`translateX(${out?53:0}%) translateZ(0px)`},{transform:'translateX(0%) translateZ(-14px)'}],{duration:back?300:260,easing:ease,fill});
+  held.animate([{transform:x.toString()},{transform:t}],{duration:560,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill});$('al').querySelectorAll('.al-top,.al-b').forEach(q=>q.animate([{opacity:1},{opacity:0}],{duration:200,fill}));
+  if(onTune())held.querySelector('.sleeve').animate([{clipPath:'circle(72%)'},{clipPath:'circle(50%)'}],{duration:460,delay:late+80,easing:'ease-in',fill:'both'});
+  $('al-bg').animate([{opacity:1},{opacity:0}],{duration:480,delay:late+40,easing:'ease-in',fill});setTimeout(done,all)}
+function nextAlbum(d,from=0){if(!aloft||aloft.shut||aloft.busy)return;const me=aloft,w=innerWidth,to=()=>{const on=held.contains(document.activeElement);held.getAnimations().forEach(a=>a.cancel());held.style.transform='';me.i=(me.i+d+me.n)%me.n;dress();if(on)held.firstChild.focus({preventScroll:true});if(!onRecord())frameOf(me.i)?.scrollIntoView({block:'nearest',behavior:'instant'})};
+  if(still()){to();held.classList.add('out');return}
+  me.busy=true;held.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${-d*w}px)`}],{duration:220,easing:'ease-in',fill:'forwards'}).finished.then(()=>{me.busy=false;if(aloft!=me||me.shut)return;to();held.animate([{transform:`translateX(${d*w*.8}px)`},{transform:'none'}],{duration:380,easing:ease});setTimeout(()=>{if(aloft==me&&!me.shut)held.classList.add('out')},240)},()=>{me.busy=false})}
+let tug=null,tugged=false;
+$('al').addEventListener('pointerdown',e=>{tugged=false;tug=e.isPrimary&&!e.button&&aloft&&!aloft.busy&&!aloft.shut&&!e.target.closest('.ring')?{x:e.clientX,y:e.clientY,at:e.timeStamp}:null});
+addEventListener('pointermove',e=>{if(!tug||!e.isPrimary)return;const d=e.clientX-tug.x;if(!tugged&&(Math.abs(d)<9||Math.abs(d)<Math.abs(e.clientY-tug.y)))return;tugged=true;held.style.transform=`translateX(${d}px)`});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const p=tug;if(!p||!e.isPrimary)return;tug=null;if(!tugged||!aloft)return;const d=e.clientX-p.x,fast=Math.abs(d)/(e.timeStamp-p.at||1)>.45;
+  if(t=='pointerup'&&(Math.abs(d)>70||(fast&&Math.abs(d)>24)))return nextAlbum(d<0?1:-1,d);held.style.transform='';if(!still())held.animate([{transform:`translateX(${d}px)`},{transform:'none'}],{duration:260,easing:ease})});
+$('al').addEventListener('click',e=>{if(tugged){tugged=false;return}if(e.target.closest('[data-shut]')||!e.target.closest('button,#al-cap'))return hangBack();if(e.target.closest('#al-p'))nextAlbum(-1);else if(e.target.closest('#al-f'))nextAlbum(1);
+  else if(e.target.closest('[data-over]')&&!aloft.busy&&!aloft.shut){const on=held.classList.toggle('over');held.classList.add('out');said(on)}});
+addEventListener('keydown',()=>document.body.classList.add('keys'),true);addEventListener('pointerdown',()=>document.body.classList.remove('keys'),true);
+$('al').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();nextAlbum(n)}});
+$('al').addEventListener('cancel',e=>{e.preventDefault();hangBack()});
+$('al').addEventListener('close',()=>{const i=aloft?.i,back=i==null?null:frameOf(i);main.querySelector('.wheel-a')?.classList.remove('held');aloft=null;tug=null;$('al').getAnimations({subtree:true}).forEach(a=>a.cancel());held.style.transform='';held.innerHTML='';main.querySelector('.gone')?.classList.remove('gone');if(history.state?.photo)history.back();const y=scrollY;render();scrollTo(0,y);if(back?.isConnected)(back.closest('button')||back).focus({preventScroll:true})});
+const starOf=e=>e.target.closest?.('[data-star]');
+main.addEventListener('click',e=>{const g=e.target.closest('[data-tune]');if(g)takeDown(+g.dataset.tune,'songs')});
+main.addEventListener('click',e=>{const g=starOf(e);if(g)takeDown(+g.dataset.star,'artists')});
+main.addEventListener('keydown',e=>{const g=starOf(e);if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();takeDown(+g.dataset.star,'artists')}});
+let strip=[];
+function caption(){const p=strip[at];if(!p)return;{const n=[strip.length>1?`${at+1} of ${strip.length}`:'',day(p.date)].filter(Boolean).join(', ');$('v-cap').innerHTML=(p.cap?`<b>${esc(p.cap)}</b>`:'')+(n?`<span>${n}</span>`:'')}const r=here();$('v-ed').hidden=$('v-del').hidden=!edit||!r;$('v-cov').hidden=!edit||!r||r.loose||coverOf(r)==p.asset;$('v-prev').hidden=$('v-next').hidden=strip.length<2;$('v-prev').setAttribute('aria-disabled',!at);$('v-next').setAttribute('aria-disabled',at==strip.length-1)}
+function openPhoto(i){strip=[...shown];if(!strip[i])return;at=i;$('v-belt').innerHTML=strip.map((p,k)=>`<div${/^[\w-]+$/.test(p.sm||'')?` style="background:url(/_blob/${p.sm}) center/contain no-repeat"`:''}><img ${Math.abs(k-i)>1?'loading="lazy"':''} alt="${esc(sees(p))}" src="/_blob/${esc(p.asset)}"></div>`).join('');caption();if(own)history.pushState({...history.state,photo:1},'');$('view').showModal();$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:'instant'})}
+// A chosen track shows its records right below the list. If they start under the edge of the screen, move up just enough, but keep the track in view.
+function reveal(){const t=main.querySelector('.tracks [aria-pressed=true]'),q=main.querySelector('.shots .shelf .lp')||main.querySelector('.shots p');if(!t||!q)return;
+  const by=Math.min(q.getBoundingClientRect().bottom+24-innerHeight,t.getBoundingClientRect().top-12);if(by>0)scrollBy({top:by,behavior:calm()?'instant':'smooth'})}
+const turn=n=>{const i=Math.max(0,Math.min(strip.length-1,at+n));$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:calm()?'instant':'smooth'})};
+$('v-belt').addEventListener('scroll',()=>{const b=$('v-belt'),i=Math.round(b.scrollLeft/(b.clientWidth||1));if($('view').open&&i!=at&&strip[i]){at=i;caption()}},{passive:true});
+const ask=(t,run,more='This can’t be undone.')=>{asking=run;$('k-p').textContent=more;$('k-h').textContent=t;$('k-h').className='zh';$('k-err').textContent='';$('ask').showModal()};
+const ref=(kind,p)=>kind=='record'?db.doc('records/'+p.id):kind=='blog'?db.doc('posts/'+p.id):p.priv?db.collection('data/users/'+uid).doc(p.id):db.doc('diary/'+p.id);
+const why=e=>e?.code=='signed_out'?'You’ve been signed out. Sign in again in another tab, then save. Your text is still here.':e?.code=='quota_exceeded'?'Storage is full. Delete something and try again.':'That didn’t save. Nothing is lost, so try again.';
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('close' in d){if(!busy)b.closest('dialog').close()}
+  else if(d.go)slide(cur+ +d.go);
+  else if('copy' in d){const say=t=>{b.style.width=b.getBoundingClientRect().width+'px';b.textContent=t;clearTimeout(b.t);b.t=setTimeout(()=>{b.textContent='Copy email';b.style.width=''},2200)};navigator.clipboard.writeText('me@kody.lu').then(()=>say('Copied'),()=>{getSelection().selectAllChildren(main.querySelector('.addr'));say('Selected')})}
+  else if('lights' in d)flick();
+  else if('intro' in d)intro(true);
+  else if('credits' in d)openCredits();
+  else if('genres' in d)openGenres();
+  else if('genre' in d){genre=d.genre||null;const y=scrollY;render();scrollTo(0,y);main.querySelector('.picks [aria-pressed=true]')?.focus({preventScroll:true})}
+  else if('flip' in d){side=side=='a'?'b':'a';$('flip').dataset.side=side;const was=b.closest('.side'),box=$('flip').querySelector('.sides'),h=box.offsetHeight;$('flip').querySelectorAll('.side').forEach(x=>x.inert=x.dataset.s!=side);
+    if(innerWidth<=760){const to=box.offsetHeight,y=box.getBoundingClientRect().top;if(to!=h&&!calm())box.animate([{height:h+'px'},{height:to+'px'}],{duration:450,easing:'ease'});if(y<0)scrollBy({top:y-16,behavior:calm()?'instant':'smooth'})}
+    if(was)$('flip').querySelector(`[data-s=${side}] [data-flip]`).focus({preventScroll:true})}
+  else if('spot' in d){const on=b.getAttribute('aria-pressed')!='true',ids=d.spot.split(' ');main.querySelectorAll('.pin.many').forEach(x=>x.setAttribute('aria-pressed',on&&x==b));main.querySelectorAll('.spots li').forEach(x=>x.hidden=on&&!ids.includes(x.dataset.id))}
+  else if('turn' in d){const l=b.closest('.lp'),on=l.classList.toggle('over'),t=b.querySelector('em');t.style.fontSize='';for(let z=parseFloat(getComputedStyle(t).fontSize);z>12&&t.scrollHeight>t.clientHeight+1;)t.style.fontSize=(z-=.5)+'px';b.setAttribute('aria-label',on?'Turn it back to the front':'Turn the sleeve over');l.querySelector('.sr').textContent=on?[...b.querySelectorAll('.back em,.back i,.back small span')].map(x=>[...x.childNodes].map(y=>y.textContent).join(' ')).join('. '):''}
+  else if('share' in d)share(b);
+  else if(d.over){if(b.classList.contains('go'))return;const at=where();b.classList.add('go');setTimeout(()=>{if(where()==at)go(d.over)},calm()?0:620)}
+  else if('pick' in d)nasaPicks();
+  else if(d.dig)digTo(Math.round(dig.to)+ +d.dig);
+  else if('older' in d){log.n+=30;render()}
+  else if('treat' in d)feed();
+  else if('mail' in d)openLetter(d.mail);
+  else if('draw' in d)openBoard();
+  else if(d.slide)slideTo(+d.slide);
+  else if(d.more){const n=seen[d.more];seen[d.more]+=few[d.more]*2;redo(d.more);main.querySelector(`[data-list=${d.more}]`).children[n]?.focus({preventScroll:true})}
+  else if(d.fold){const k=b.closest('[data-list]').dataset.list,on=opened.delete(d.fold);if(!on)opened.add(d.fold);redo(k,d.fold);const x=main.querySelector(`[data-fold="${d.fold}"]`);x.focus({preventScroll:true});if(on){const q=x.closest('li');if(q.getBoundingClientRect().top<0)q.scrollIntoView({block:'center'})}}
+  else if('wax' in d)b.setAttribute('aria-pressed',b.classList.toggle('on'));
+  else if(d.fan){fan=d.fan;const y=scrollY;render();scrollTo(0,y);main.querySelector(`[data-fan=${fan}]`)?.focus({preventScroll:true})}
+  else if(d.en)toEnglish(b,d.en);
+  else if(d.reword)openEnglish(d.reword);
+  else if(d.ok||d.down)moveLetter(b,d.ok||d.down,!!d.ok);
+  else if(d.bin){const mine=[...got.bootlegs,...got.demos],art=d.bin=='demos'||mine.some(x=>x.id==d.bin),w=art?'label':'letter',l=d.bin=='all'?waiting():d.bin=='demos'?demos():[...got.letters,...got.inbox,...mine].filter(x=>x.id==d.bin);if(l.length)ask(['all','demos'].includes(d.bin)?`Delete all ${l.length} waiting ${w}s?`:`Delete this ${w}?`,async()=>{for(const x of l)for(const k of art?['bootlegs','demos']:['letters','inbox'])if(got[k].some(y=>y.id==x.id))await db.doc(k+'/'+x.id).delete()})}
+  else if('song' in d){const x=onPage(),s=songOf(x?.song);if(s)play(s,x.title)}
+  else if('hang' in d)openWall(null,d.hang||'wall');
+  else if('road' in d){moving=!moving;$('road').classList.toggle('moving',moving);b.textContent=moving?'Park':'Drive'}
+  else if(d.track){track=d.track=='all'||track===d.track?null:d.track;const y=scrollY;render();scrollTo(0,y);if(track!==null)reveal()}
+  else if('bio' in d){$('b-txt').value=bio();$('b-err').textContent='';$('bio').showModal()}
+  else if(d.desk)window.claude.desk[d.desk](b);
+  else if('import' in d){packClear();$('i-n').textContent='None chosen yet';$('im').showModal()}
+  else if('tl' in d)openTracks(d.al||album().id,d.tl=='new');
+  else if('stop' in d)openStop(d.stop);
+  else if(d.tv){tour.view=$('dates').dataset.v=d.tv;main.querySelectorAll('[data-tv]').forEach(x=>x.setAttribute('aria-pressed',x==b))}
+  else if(d.month){const later=b==b.parentNode.lastElementChild;tour.month=d.month;$('cal').innerHTML=links(calendar());const q=$('cal').querySelectorAll('.c-h button');(q[+later].disabled?q[+!later]:q[+later]).focus()}
+  else if(d.jump){tour.view=$('dates').dataset.v='list';main.querySelectorAll('[data-tv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tv=='list'));const x=$('stop-'+d.jump);x.scrollIntoView({block:'center',behavior:calm()?'instant':'smooth'});x.classList.remove('lit');void x.offsetWidth;x.classList.add('lit')}
+  else if(d.back){const t=got.tour.find(x=>x.id==d.back);if(t&&!b.disabled){b.disabled=true;const{id,off,...x}=t;db.doc('tour/'+id).set(x).catch(()=>{b.disabled=false;b.textContent='Try again'})}}
+  else if('add' in d){$('a-form').reset();$('a-al').hidden=false;$('a-n').textContent='None chosen yet';$('a-err').textContent='';$('a-save').textContent='Upload';$('add').showModal()}
+  else if(d.view)openPhoto(+d.view);
+  else if(d.lift)takeDown(+d.lift);
+  else if(d.write)openWrite(d.write,d.id,null,d.al);
+  else if(d.del){const k=d.del,p=listOf(k).find(x=>x.id==d.id);if(!p)return;const l=k=='record'?photosOf(p):pics(p);
+    const to=k=='diary'?boxOf(p,true):'';
+    ask(`Delete this ${words[k][0]}?`,async()=>{if(k=='record')for(const q of l){await db.doc('photos/'+q.id).delete();await drop(q)}await ref(k,p).delete();if(k!='record')for(const q of l)await drop(q);up(k=='record'?p.album:k=='blog'?'a-sides':to)},l.length?`${l.length} photo${l.length>1?'s':''} in it will be deleted too. This can’t be undone.`:undefined)}
+});
+const letterOf=x=>({to:x.to,name:x.name||'',body:x.body,at:x.at,...(x.was?{was:x.was}:{})});
+async function toEnglish(b,id){if(b.disabled)return;b.disabled=true;b.textContent='Translating…';try{await window.claude.desk.english(id)}catch{b.disabled=false;b.textContent='That didn’t work. Try again'}}
+let wording=null;
+function openEnglish(id){const k=['inbox','letters'].find(k=>got[k].some(x=>x.id==id)),x=k&&got[k].find(x=>x.id==id);if(!x)return;wording={k,x};$('e-h').textContent=x.was?'Edit the English':'Write the English';$('e-was').innerHTML=asWritten(x.was||x,true);
+  $('e-body').value=x.was?x.body:'';$('e-name').value=x.was?x.name:'';$('e-err').textContent='';$('en').showModal();$('en').scrollTop=0}
+$('e-form').onsubmit=async e=>{e.preventDefault();if(busy||!wording)return;const{k,x}=wording,body=$('e-body').value.trim(),name=$('e-name').value.trim();if(!body){$('e-err').textContent='The letter is still blank.';$('e-body').focus();return}
+  busy=true;$('e-save').disabled=true;try{await db.doc(k+'/'+x.id).set(letterOf({...x,body,name,was:x.was||{name:x.name||'',body:x.body}}));$('en').close()}catch(z){$('e-err').textContent=why(z)}busy=false;$('e-save').disabled=false};
+// Up on the wall, or back to waiting. The new place is saved before the old one goes, so a letter can't get lost in between.
+async function moveLetter(b,id,up){const[a,z]=[['inbox','letters'],['letters','inbox'],['demos','bootlegs'],['bootlegs','demos']].find(([q],i)=>i%2==!up&&got[q].some(y=>y.id==id))||[],x=a&&got[a].find(q=>q.id==id);if(!x||b.disabled)return;b.disabled=true;
+  try{await db.doc(z+'/'+id).set(x.lines?{title:x.title,name:x.name||'',paper:x.paper,lines:x.lines,at:x.at}:letterOf(x));await db.doc(a+'/'+id).delete()}catch{b.disabled=false;b.textContent='Try again'}}
+$('f-k').insertAdjacentHTML('afterbegin',stamp('kody'));$('f-d').insertAdjacentHTML('afterbegin',stamp('nasa'));
+const toWhom=()=>$('f-form').elements.to.value;
+function openLetter(to){if(to)$('f-form').elements.to.value=to;$('f-dear').textContent=dear(toWhom());$('f-err').textContent='';$('f-form').hidden=false;$('f-sent').hidden=true;$('fm').showModal();$('fm').scrollTop=0}
+$('f-form').addEventListener('change',()=>{$('f-dear').textContent=dear(toWhom())});
+$('f-form').onsubmit=async e=>{e.preventDefault();if(busy)return;const x={to:toWhom(),body:$('f-body').value.trim(),name:$('f-name').value.trim(),web:$('f-web').value};
+  if(!x.body){$('f-err').textContent='The page is still blank.';$('f-body').focus();return}
+  busy=true;$('f-save').disabled=true;$('f-err').textContent='';
+  try{if(!mail)throw 0;await mail.letter(x);$('f-card').innerHTML=postcard({...x,at:Date.now()}).replace('class="letter"','class="letter thump"');$('f-next').textContent=(x.to=='nasa'?'NASA can’t read, so Kody opens it first.':'Kody opens it first.')+' If it’s a yes, it goes up on the wall.';$('f-body').value='';$('f-form').hidden=true;$('f-sent').hidden=false;$('f-sent').focus();$('fm').scrollTop=0}
+  catch(z){$('f-err').textContent={wait:'That’s a lot of letters for one day. Try again tomorrow.',full:'The mailbag is full just now. Try again in a few days.',link:'Letters can’t have links in them. Take the link out, then post it.'}[z?.code]||'That didn’t send. Your letter is still here, so try again.'}
+  busy=false;$('f-save').disabled=false};
+// The board. What has been drawn stays until it is sent, also when the board is closed by mistake.
+const most0={lines:400,points:3000}; // as much as the server takes
+const art1={lines:[],paper:0,ink:0,nib:1,now:null,raf:0},pad=$('pad'),brush=pad.getContext('2d');
+function penTo(c,l){c.beginPath();c.moveTo(l[2],l[3]);const n=l.length;if(n<6)c.lineTo(l[2]+.01,l[3]);else{for(let i=4;i<n-2;i+=2)c.quadraticCurveTo(l[i],l[i+1],(l[i]+l[i+2])/2,(l[i+1]+l[i+3])/2);c.lineTo(l[n-2],l[n-1])}c.stroke()}
+function paint(){art1.raf=0;const c=brush,p=papers[art1.paper];c.setTransform(2,0,0,2,0,0);c.fillStyle=p;c.fillRect(0,0,400,400);c.lineCap=c.lineJoin='round';
+  for(const l of art1.now?[...art1.lines,art1.now]:art1.lines){c.strokeStyle=l[0]==rubber?p:inks[l[0]];c.lineWidth=nibs[l[1]];penTo(c,l)}}
+const repaint=()=>{art1.raf||=requestAnimationFrame(paint)};
+function tools(){const b=(k,v,on,name,inside,cl='')=>`<button type="button" data-${k}="${v}"${cl?` class="${cl}"`:''} aria-pressed="${on}" aria-label="${name}">${inside}</button>`,has=art1.lines.length;
+  $('pens').innerHTML=`<div role="group" aria-label="Pen colour">${inks.map((c,i)=>b('ink',i,art1.ink==i,inkNames[i],`<i style="--k:${c}"></i>`)).join('')}</div>
+<div role="group" aria-label="Pen">${nibs.map((n,i)=>b('nib',i,art1.nib==i,['Thin','Medium','Thick'][i],`<i style="--z:${[8,15,24][i]}px"></i>`,'dot')).join('')}${b('ink',rubber,art1.ink==rubber,'Eraser','Erase','rub')}<button type="button" data-undo${has?'':' disabled'}>Undo</button><button type="button" data-wipe${has?'':' disabled'}>Clear</button></div>
+<div role="group" aria-label="Label colour" style="grid-template-columns:auto"><p>Paper</p>${papers.map((c,i)=>b('paper',i,art1.paper==i,paperNames[i],`<i style="--k:${c}"></i>`)).join('')}</div>`;
+  $('board').classList.toggle('drawn',!!has||!!art1.now);$('board').classList.toggle('dark',art1.paper==5)}
+$('pens').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let k='';
+  if('undo' in d)art1.lines.pop();else if('wipe' in d)art1.lines=[];else for(k of['ink','nib','paper'])if(k in d){art1[k]=+d[k];break}
+  $('d-err').textContent='';tools();paint();$('pens').querySelector(k?`[data-${k}="${d[k]}"]`:'[data-undo]:not(:disabled)')?.focus({preventScroll:true})};
+// Fewer points, the same line: whatever lies within a hair of the straight way is left out.
+function thin(l){const p=[];for(let i=2;i<l.length;i+=2)p.push([l[i],l[i+1]]);const keep=new Set([0,p.length-1]),todo=[[0,p.length-1]];
+  while(todo.length){const[a,z]=todo.pop(),[x,y]=p[a],dx=p[z][0]-x,dy=p[z][1]-y,h=Math.hypot(dx,dy);let far=.8,at=0;for(let i=a+1;i<z;i++){const q=h?Math.abs(dx*(p[i][1]-y)-dy*(p[i][0]-x))/h:Math.hypot(p[i][0]-x,p[i][1]-y);if(q>far){far=q;at=i}}if(at){keep.add(at);todo.push([a,at],[at,z])}}
+  return[l[0],l[1],...p.filter((_,i)=>keep.has(i)).flat()]}
+const spent=()=>art1.lines.reduce((n,l)=>n+(l.length-2)/2,0);
+function mark1(e){const r=pad.getBoundingClientRect(),at=(v,a,w)=>Math.max(0,Math.min(400,Math.round((v-a)/w*400))),l=art1.now;
+  for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const x=at(q.clientX,r.left,r.width),y=at(q.clientY,r.top,r.height),n=l.length;if(n<4||Math.hypot(x-l[n-2],y-l[n-1])>=2)l.push(x,y)}repaint()}
+pad.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||busy)return;e.preventDefault();if(document.activeElement?.matches('#d-form input'))document.activeElement.blur();
+  if(art1.lines.length>=most0.lines||spent()>=most0.points){$('d-err').textContent='That’s all the ink there is. Undo something, or send it as it is.';return}
+  try{pad.setPointerCapture(e.pointerId)}catch{}art1.now=[art1.ink,art1.nib];mark1(e);$('board').classList.add('drawn')});
+pad.addEventListener('pointermove',e=>{if(art1.now&&e.isPrimary&&art1.now.length<4000)mark1(e)});
+for(const t of['pointerup','pointercancel'])pad.addEventListener(t,e=>{if(!art1.now||!e.isPrimary)return;const l=thin(art1.now);art1.now=null;if(spent()+(l.length-2)/2>most0.points)$('d-err').textContent='That’s all the ink there is. Undo something, or send it as it is.';else art1.lines.push(l);tools();repaint()});
+pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); // the finger draws, the page stays where it is
+function openBoard(){$('d-err').textContent='';$('d-form').hidden=false;$('d-sent').hidden=true;tools();paint();$('dw').showModal();$('dw').scrollTop=0}
+$('d-form').oninput=()=>{$('d-err').textContent=''};
+$('d-form').onsubmit=async e=>{e.preventDefault();if(busy)return;const x={title:$('d-title').value.trim(),name:$('d-name').value.trim(),web:$('d-web').value,paper:art1.paper,lines:art1.lines};
+  if(!x.lines.some(l=>l[0]!=rubber)){$('d-err').textContent='The label is still blank.';return}
+  if(!x.title){$('d-err').textContent='Every record needs a name.';$('d-title').focus();return}
+  busy=true;$('d-save').disabled=true;$('d-err').textContent='';
+  try{if(!mail)throw 0;await mail.label(x);paint();const c=document.createElement('canvas');c.width=c.height=800;c.getContext('2d').drawImage(pad,0,0);$('d-disc').innerHTML=`<div class="wax on">${wax0(1,'')}</div>`;$('d-disc').querySelector('span').append(c);
+    $('d-next').textContent=`“${x.title}” is on Kody’s desk. If it’s a yes, it gets pressed and goes up on this page.`;art1.lines=[];$('d-title').value='';$('d-form').hidden=true;$('d-sent').hidden=false;$('d-sent').focus();$('dw').scrollTop=0}
+  catch(z){$('d-err').textContent={wait:'That’s a lot of records for one day. Try again tomorrow.',full:'The pressing plant is full just now. Try again in a few days.',link:'Names can’t have links in them. Take the link out, then send it.'}[z?.code]||'That didn’t send. Your drawing is still here, so try again.'}
+  busy=false;$('d-save').disabled=false};
+// One tap, one treat. The number moves at once and is put right by the answer.
+const bites=['Crunch.','Gone. Did you even throw it?','That was a small one.','She says it’s her first today.','Crunch. Still hungry.','She has stopped listening to Kody.'];let bite=0,calmDown=0;
+function tellTill(line){const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most;if(!$('feed'))return;$('t-n').innerHTML=number(n);$('t-wax').setAttribute('fill',wax);$('t-cut').setAttribute('stroke',cut);
+  const g=$('t-go'),rest=()=>{if($('t-line'))$('t-line').textContent=ate.n>=most?'Ten is plenty. She’ll be hungry again tomorrow.':tally(treats())};g.disabled=full;g.textContent=full?'Full for today':'Give NASA a treat';
+  clearTimeout(calmDown);if(line){$('t-line').textContent=line;calmDown=setTimeout(rest,2400)}else rest()}
+// One bite's worth of crunch; k makes the later ones a little lower.
+function crunch(k=0,wait=0){try{mic??=new AudioContext();mic.resume();const t=mic.currentTime+.01+wait,b=mic.createBuffer(1,mic.sampleRate*.07,mic.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()<.16?Math.random()*2-1:0)*(1-i/c.length);
+  const n=mic.createBufferSource(),f=mic.createBiquadFilter(),g=mic.createGain();n.buffer=b;f.type='bandpass';f.frequency.value=1900-k*350;f.Q.value=.8;g.gain.value=.55;n.connect(f).connect(g).connect(mic.destination);n.start(t)}catch{}}
+// How NASA eats. Nothing here plays a fixed clip: every part of her is a spring that is pulled to where it should be now, so a tap in the middle of a mouthful bends the movement instead of restarting it.
+// Her skull is stiff, her neck is not: points of the fur below the jaw follow the head less and less, down to the counter, where she stays put. All numbers are in her own drawing's units.
+const points=d=>{const l=[];let x=0,y=0,u=0,v=0;for(const[,c,a]of d.matchAll(/([a-z])([^a-z]*)/gi)){const C=c.toUpperCase(),n=(a.match(/-?\d*\.?\d+/g)||[]).map(Number),k=C=='C'?6:2;if(C=='Z'){l.push(['Z']);x=u;y=v;continue}
+  for(let i=0;i<n.length;i+=k){const q=[];for(let j=0;j<k;j+=2)q.push([n[i+j]+(c!=C?x:0),n[i+j+1]+(c!=C?y:0)]);[x,y]=q.at(-1);if(C=='M'&&!i)[u,v]=[x,y];l.push([C=='M'&&i?'L':C,...q])}}return l};
+const traced=(l,f)=>l.map(([c,...q])=>c+q.map(p=>f(...p).map(n=>n.toFixed(2)).join(' ')).join(' ')).join('');
+const mix=(a,b,k)=>a+(b-a)*k,soft=k=>(k=Math.max(0,Math.min(1,k)),k*k*(3-2*k));
+const spring=(x,w,z)=>({x,v:0,to:x,w,z}); // where it is, its speed, where it is going, how quick, how much it wobbles
+const nasaIs={turn:spring(0,15,.8),px:spring(0,15,.85),py:spring(0,15,.85),jaw:spring(1,34,.85),tongue:spring(1,20,.75),gx:spring(0,26,1),gy:spring(0,26,1),shut:spring(0,34,1),perk:spring(0,16,.6),earA:spring(0,24,.32),earB:spring(0,20,.32),ruff:spring(0,13,.4),lid:spring(0,20,.6)};
+const jawShut=[[15,15],[25,14],[38,12.5],[47,9.500],[45.500,16],[38,23.500],[27,24.500],[18,25],[14,22],[15,15]],jawOpen=[[16,19],[25,25],[35,26],[44,22],[42,29],[35,33],[28,33],[20,33],[16,28],[16,19]];
+const lap=[[32,22],[35,19],[42,19],[44,21],[46,30],[45,39],[39,40],[32,41],[30,31],[32,22]],lapIn=[[27,16],[30,14.500],[38,13],[41,13.500],[41,15],[39,17],[35,18],[31,19],[28,18],[27,16]];
+const flight=.56,meal={left:0,air:null,full:null,rest:9,crumbs:[],rig:null,on:0,t:0,said:[]};
+const spin=(x,y)=>{const a=nasaIs.turn.x*Math.PI/180,c=Math.cos(a),q=Math.sin(a);return[2+(x-2)*c-(y-32)*q+nasaIs.px.x,32+(x-2)*q+(y-32)*c+nasaIs.py.x]};
+// Take the drawing apart once: what moves with the skull goes in two groups, with the treat between them, behind her lips.
+function rigUp(){const dog=$('t-nod')?.querySelector('.dog');if(!dog)return null;if(meal.rig?.dog==dog)return meal.rig;
+  const svg=(n,o={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in o)e.setAttribute(k,o[k]);return e},extra=dog.querySelector('.hat'),scarf=dog.querySelector('.scarf');
+  const[earB,chest,line,fur,shade,mouth,jaw,tongue,muzzle,lip,nose,shine,eye,iris,pupil,glint,brow,earA]=[...dog.children].filter(x=>x!=extra&&x!=scarf);
+  const r={dog,earB,mouth,jaw,tongue,iris,pupil,glint,brow,earA,hat:extra,scarf,back:svg('g'),bone:svg('g'),front:svg('g'),blink:svg('path',{fill:'#6a4029'}),lash:svg('path',{fill:'none',stroke:'#3f2316','stroke-width':1.4,'stroke-linecap':'round'}),lick:svg('path',{fill:'#f0859a'}),crumbs:svg('g',{transform:'translate(212 200) scale(2.35)',fill:'#c98645'}),lid:$('t-lid')};
+  r.soft=[chest,line,fur,shade].map(e=>[e,points(e.getAttribute('d'))]);
+  mouth.before(r.back,r.bone,r.front);r.back.append(mouth);r.front.append(jaw,tongue,muzzle,lip,nose,shine,eye,iris,pupil,glint,r.blink,r.lash,brow,...(extra?[extra]:[]),earA,r.lick);r.bone.innerHTML=`<g transform="scale(.53)">${bone}</g>`;$('t-fly').replaceChildren(r.crumbs);meal.crumbs=[];
+  return meal.rig=r}
+const mouthAt=()=>spin(51,14);
+function eat(dt){const n=nasaIs,m=meal,q=n.turn,hurry=m.left||m.air?1.7+Math.min(1,m.left/3)*.9:1;m.t+=dt;
+  // the jar: open while something is coming out, and one treat in the air at a time
+  n.lid.to=m.left||(m.air&&m.air.s<.5)?74:0;
+  if(m.left&&!m.air&&n.lid.x>52&&m.t>.3&&(!m.full||m.full.c+flight*hurry>1.3)){m.left--;m.air={s:0}}
+  let look=[70,0],pose='rest';const f=m.full;
+  if(m.air){const a=m.air;a.s=Math.min(1,a.s+dt/flight);const k=a.s,[ex,ey]=spin(59,13),y0=12,h=-27,u=Math.sqrt(y0-h),g=u+Math.sqrt(12-h),z=k*g-u;
+    a.x=mix(107,ex,k**1.35);a.y=h+z*z+(ey-12)*k*k;a.r=mix(78,q.x-192,k);look=[a.x,a.y];pose=(1-k)*flight<.25?'open':'track';
+    if(k==1){m.air=null;m.full={c:0,bit:0,go:[]};q.v+=70;n.py.v+=14;n.jaw.to=.32;bitten(0)}}
+  else if(m.left){look=[107,6];pose='wait'}
+  if(f&&pose!='open'){const was=f.c;f.c+=dt*hurry;for(const[i,b]of[.3,.6].entries())if(was<b&&f.c>=b){q.v+=46;bitten(i+1)}
+    if(f.c<1.2)pose='chew';else if(f.c<1.56)pose=m.air||m.left?pose:'gulp';else if(!m.air&&!m.left){if(f.c<2.150)pose='lick';else{m.full=null;m.rest=0}}else m.full=null}
+  m.rest+=dt;if(pose=='rest'&&m.rest<.7)look=[107,8]; // a glance at the jar, in case there is more
+  const[ex,ey]=spin(15,-5),dx=look[0]-ex,dy=look[1]-ey,far=Math.hypot(dx,dy)||1,up=Math.atan2(dy,dx)*180/Math.PI,c=f?.c||0,set=(turn,px,py,jaw,tongue,shut,perk)=>Object.entries({turn,px,py,jaw,tongue,shut,perk}).forEach(([k,v])=>n[k].to=v);
+  if(pose=='rest')set(0,0,0,1,1,0,0);
+  if(pose=='wait')set(5,3,0,0,0,0,9);
+  if(pose=='track')set(Math.max(-17,up*.6),3,-1,.12,0,0,10);
+  if(pose=='open')set(-19,5,-1,2.1,0,0,5);
+  if(pose=='chew'){const big=c<.6;set(2+(big?-3*Math.sin(Math.PI*c/.3)**2:0),1,0,big?.34+.62*Math.sin(Math.PI*c/.3)**2:.06+.34*Math.sin(Math.PI*c/.2)**2,0,c<.16?.8:.1,-3)}
+  if(pose=='gulp')set(-9,1,-2,0,0,.95,-5);
+  if(pose=='lick')set(-2,0,0,.42,0,0,3);
+  const gaze=pose=='rest'&&m.rest>.7||pose=='gulp'?0:pose=='chew'&&!m.air?.35:1,tilt=q.x*Math.PI/180,gx=dx/far*1.500*gaze,gy=dy/far*1.500*gaze;n.gx.to=gx*Math.cos(tilt)+gy*Math.sin(tilt);n.gy.to=gy*Math.cos(tilt)-gx*Math.sin(tilt);
+  // ears and ruff are dragged along by the head
+  n.earA.to=n.perk.x-q.v*.07;n.earB.to=n.perk.x*.8-q.v*.06;n.ruff.to=-q.v*.035-n.px.v*.03;
+  for(const k in n){const o=n[k];o.v+=(o.w*o.w*(o.to-o.x)-2*o.z*o.w*o.v)*dt;o.x+=o.v*dt}
+  for(const b of m.crumbs){b.age+=dt;if(b.y<b.floor){b.v+=330*dt;b.x+=b.vx*dt;b.y=Math.min(b.floor,b.y+b.v*dt)}}m.crumbs=m.crumbs.filter(b=>b.age<1.1);
+  return pose=='rest'&&!m.full&&m.rest>1&&!m.crumbs.length&&Object.values(n).every(o=>Math.abs(o.v)<.02&&Math.abs(o.x-o.to)<.01)}
+function bitten(i){crunch(i);const[x,y]=mouthAt();if(i)for(let k=0;k<3;k++)meal.crumbs.push({x:x+k*3,y:y+6,vx:(k-1)*9+Math.random()*8,v:-Math.random()*9,floor:49+k%2*2,r:.8+(k+i)%3*.35,age:0});if(!i){const t=meal.said.shift();if(t?.line)tellTill(t.line)}}
+function show(r){const n=nasaIs,m=meal,j=Math.max(0,n.jaw.x),wide=Math.max(0,j-1)*20,base=`translate(${n.px.x.toFixed(2)} ${n.py.x.toFixed(2)}) rotate(${n.turn.x.toFixed(2)} 2 32)`,put=(e,t)=>e.setAttribute('transform',t),path=l=>`M${l[0].map(v=>v.toFixed(2)).join(' ')}C${l.slice(1).map(p=>p.map(v=>v.toFixed(2)).join(' ')).join(' ')}z`;
+  const c=m.full?.c??9,gulp=c>1.2&&c<1.62?Math.sin(Math.PI*(c-1.2)/.42):0,at=mix(22,46,(c-1.2)/.42);
+  for(const[e,l]of r.soft)e.setAttribute('d',traced(l,(x,y)=>{const w=1-soft((y-18)/32),[a,b]=spin(x,y),s=4*w*(1-w);return[mix(x,a,w)+s*n.ruff.x+(x>4?gulp*2.600*Math.exp(-(((y-at)/8)**2)):0),mix(y,b,w)+s*Math.abs(n.ruff.x)*.2]}));
+  put(r.back,base);put(r.front,base);put(r.earB,`${base} rotate(${n.earB.x.toFixed(2)} 5 -20)`);put(r.earA,`rotate(${n.earA.x.toFixed(2)} -8 -20)`);if(r.scarf)put(r.scarf,`rotate(${(n.turn.x*.1).toFixed(2)} 4 48)`);if(r.hat)put(r.hat,`rotate(${(n.earA.x*.22).toFixed(2)} 12 -28)`);
+  // the lower jaw changes from shut to its usual smile, and past that it swings on its hinge
+  const o=Math.min(1,j),t=wide*Math.PI/180,hinge=([x,y])=>[17+(x-17)*Math.cos(t)-(y-18)*Math.sin(t),18+(x-17)*Math.sin(t)+(y-18)*Math.cos(t)],low=jawShut.map((p,i)=>hinge([mix(p[0],jawOpen[i][0],o),mix(p[1],jawOpen[i][1],o)]));
+  r.jaw.setAttribute('d',path(low));const tip=low[3],k=Math.max(0,n.tongue.x),flat=lapIn.map(([x,y])=>hinge([x,y+14*o-7]));
+  const run=(...l)=>l.map(p=>p.map(v=>v.toFixed(2)).join(' ')).join(' '),dn=([x,y])=>[x,y+1];r.mouth.setAttribute('d',`M16 15C28 19 39 16 50 10C${run([mix(50,tip[0]+5,.4),mix(10,tip[1],.55)],[tip[0]+3,tip[1]-2.5],tip)}C${run(...[low[2],low[1],low[0]].map(dn))}z`);
+  r.tongue.setAttribute('d',path(lap.map((p,i)=>[mix(flat[i][0],p[0],k),mix(flat[i][1],p[1]+(j-1)*4*k,k)])));
+  const gx=n.gx.x,gy=n.gy.x;put(r.iris,`translate(${(gx*.75).toFixed(2)} ${(gy*.75).toFixed(2)})`);for(const e of[r.pupil,r.glint])put(e,`translate(${(gx*1.150).toFixed(2)} ${(gy*1.150).toFixed(2)})`);put(r.brow,`translate(0 ${(-n.perk.x*.13+n.shut.x*1.500).toFixed(2)})`);
+  // her lid is an arch that comes down over the eye and ends as a smile
+  const l=Math.max(0,Math.min(1,n.shut.x)),edge=((-6+10*l)*4/3-5).toFixed(2);r.blink.setAttribute('d',l<.04?'':`M8.6-5A6.4 6 0 0 1 21.4-5C21.4 ${edge} 8.6 ${edge} 8.6-5z`);r.lash.setAttribute('d',l<.04?'':`M8.8-5C8.8 ${edge} 21.2 ${edge} 21.2-5`);
+  const lk=c>1.56&&c<2.150&&!m.air?Math.sin(Math.PI*(c-1.56)/.59):0;r.lick.setAttribute('d',lk<.03?'':`M41 14.500C44 ${mix(15,19,lk).toFixed(2)} ${mix(48,57,lk).toFixed(2)} ${mix(14,18,lk).toFixed(2)} ${mix(49,61,lk).toFixed(2)} ${mix(12,5,lk).toFixed(2)}C${mix(50,62.500,lk).toFixed(2)} ${mix(10,-1,lk).toFixed(2)} ${mix(49,57,lk).toFixed(2)} ${mix(9,-1.500,lk).toFixed(2)} ${mix(48,55.500,lk).toFixed(2)} ${mix(10,4,lk).toFixed(2)}C${mix(47,54,lk).toFixed(2)} ${mix(11,9,lk).toFixed(2)} 48 11.500 41 14.500z`);
+  const a=m.air,held=m.full&&c<.62;r.bone.style.display=a||held?'':'none';
+  if(a)put(r.bone,`translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${a.r.toFixed(2)})`);
+  else if(held){const[x,y]=spin(mix(59,52,soft(c/.12))-19*(soft((c-.24)/.1)*.45+soft((c-.52)/.1)*.55),mix(12,14,c/.6));put(r.bone,`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(n.turn.x-12).toFixed(2)})`)}
+  put(r.lid,`rotate(${n.lid.x.toFixed(2)} 111 20)`);
+  r.crumbs.innerHTML=m.crumbs.map(b=>`<circle cx="${b.x.toFixed(2)}" cy="${b.y.toFixed(2)}" r="${b.r}" opacity="${Math.min(1,(1.100-b.age)*3).toFixed(2)}"/>`).join('')}
+function dine(now){const r=rigUp();if(!r){Object.assign(meal,{on:0,left:0,air:null,full:null,said:[]});return}
+  let dt=Math.min(.05,Math.max(0,(now-meal.at)/1000)),done=false;meal.at=now;for(const h=dt/Math.ceil(dt*240||1);dt>1e-6;dt-=h)done=eat(h);show(r);if(done)meal.on=0;else requestAnimationFrame(dine)}
+// The sound has to be allowed by the tap itself, or an iPhone stays silent.
+function toss(line){if(calm()){for(let k=0;k<3;k++)crunch(k,k*.17);tellTill(line);return}try{mic??=new AudioContext();mic.resume()}catch{}
+  const t={line};meal.left++;meal.said.push(t);if(!meal.on){meal.on=1;meal.t=0;requestAnimationFrame(now=>{meal.at=now;dine(now)})}return t}
+async function feed(){if(!mail||state=='wait'||ate.n>=most)return;ate.n++;fed.out++;const was=plate(treats()-1)[1],now=plate(treats())[1],up=now!=was;tellTill(up?`She just went ${now}!`:'');const t=toss(up?'':bites[bite++%bites.length]);
+  try{const r=await mail.treat();fed.out--;fed.n=Math.max(fed.n,+r.n||0);if($('t-n'))$('t-n').innerHTML=number(treats())}
+  catch(z){fed.out--;if(t)t.line='';if(z?.code=='full'){ate.n=most;tellTill()}else{ate.n=Math.max(0,ate.n-1);tellTill('That one rolled under the sofa. Try again.')}}}
+// Tap NASA and she looks round at you, barks and gives her opinion. Tap again and she turns her back on you, and nothing brings her round until she is left alone for a bit.
+let mic=null,hush=0,says=0;
+function bark(){try{mic??=new AudioContext();mic.resume();const t=mic.currentTime+.02,out=mic.createGain(),f=mic.createBiquadFilter();f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(1250,t);f.frequency.exponentialRampToValueAtTime(520,t+.17);
+  out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.5,t+.018);out.gain.exponentialRampToValueAtTime(.0001,t+.2);f.connect(out).connect(mic.destination);
+  const o=mic.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(470,t+.035);o.frequency.exponentialRampToValueAtTime(170,t+.19);o.connect(f);o.start(t);o.stop(t+.21);
+  const b=mic.createBuffer(1,mic.sampleRate*.2,mic.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.45;const n=mic.createBufferSource();n.buffer=b;n.connect(f);n.start(t)}catch{}}
+const snubs=['Hmph.','No.','Busy.','Still no.','Ask Kody.'];let snubbed=0,alone=0;
+function pose(to){const c=$('pet')?.classList;if(!c)return;c.remove('look','away');clearTimeout(alone);if(to){c.add(to);alone=setTimeout(pose,to=='look'?7000:4500)}}
+function hey(say){const no=$('pet').classList.contains('away'),l=[wear[occasion()]?.[1],'Woof!','Treat?','Walk?'].filter(Boolean),w=say||(no?snubs[snubbed++%snubs.length]:l[says++%l.length]);$('say').querySelector('text').textContent=w;$('said').textContent=(no?'NASA looks away: ':'NASA says: ')+w;const c=$('pet').classList;c.remove('hey');void $('pet').getBoundingClientRect();c.add('hey');$('say').classList.add('on');if(!no)bark();clearTimeout(hush);hush=setTimeout(()=>{$('pet')?.classList.remove('hey');$('say')?.classList.remove('on')},1700)}
+// Five quick taps and she is out of the window.
+let taps=0,tapped=0,loose=false;
+const paw=(x,y,c,o)=>`<g class="leg${o?' o':''}" style="transform-origin:${x}px ${y}px"><path fill="${c}" d="M${x-11} ${y-8}h23c2 16-1 30-4 42l9 7c3 4 1 8-3 8h-15c-4 0-6-3-6-7 1-16-1-34-4-50z"/></g>`;
+const runner=()=>`<svg viewBox="-205 -75 270 215" aria-hidden="true"><g class="bod">${paw(-92,72,'#4a2918',1)}${paw(-2,74,'#e3d8cf')}<g class="tail"><path fill="#70442c" d="M-106 34c-18-16-44-20-66-8-10 6-18 6-26 2 4 14 18 20 32 18 18 0 36 8 54 14z"/></g>
+<path fill="#70442c" d="M14 24C-20 16-70 16-104 26c-24 8-28 38-12 52 28 10 84 10 120 2 22-8 32-28 28-46z"/><path fill="#5d3521" d="M-104 26c-24 8-28 38-12 52 14 5 34 7 54 8-14-16-20-42-42-60z"/><path fill="#fff" d="M-14 28c-8 22 0 48 20 54 24-6 36-24 32-42zM-60 86c20 1 44-1 62-5-20-8-42-6-62 5z"/>${paw(-108,70,'#70442c')}${paw(14,74,'#fff',1)}${pup()}</g></svg>`;
+async function escape(){const road=$('road')||$('bus'),from=$('pet')?.querySelector('.side-on').getBoundingClientRect();if(!from||loose)return;pose();hey('Zoomies!');if(calm())return;loose=true;road.classList.add('empty');
+  const el=document.createElement('div'),W=Math.min(260,innerWidth*.46),H=W*215/270,floor=innerHeight-H-6;el.id='run';el.style.width=W+'px';el.innerHTML=runner();document.body.append(el);
+  const at=(x,y,k=1)=>({transform:`translate(${x}px,${y}px) scale(${k})`}),go=(f,ms,easing='linear')=>el.animate(f,{duration:ms,easing,fill:'forwards'}).finished,small=Math.min(1,from.height*2.1/H);
+  try{const x=from.left-W*.3,y=from.bottom-H;await go([at(x,y,small),{...at(x+W*.35,Math.min(y,floor)-90,(1+small)/2),offset:.45},at(x+W*.8,floor)],650,'ease-in-out');
+    await go([at(x+W*.8,floor),at(innerWidth+30,floor)],Math.max(500,(innerWidth-x)*1.1));
+    const back=$('pet')?.querySelector('.side-on').getBoundingClientRect(),seen=back&&back.bottom>0&&back.top<innerHeight;
+    if(seen){const u=Math.max(-W*.4,back.left-W);await go([at(-W-30,floor),at(u,floor)],Math.max(350,(u+W)*1.1));await go([at(u,floor),{...at(back.left-W*.55,back.top-H-10,(1+small)/2),offset:.6},at(back.left-W*.3,back.bottom-H,small)],650,'ease-in-out')}
+    else await go([at(-W-30,floor),at(innerWidth+30,floor)],Math.max(900,innerWidth*1.1))}catch{}
+  el.remove();loose=false;($('road')||$('bus'))?.classList.remove('empty');if($('pet'))hey('Again?')}
+const pat=()=>{if(loose)return;const t=Date.now();taps=t-tapped<1200?taps+1:1;tapped=t;if(taps==5){taps=0;return escape()}const c=$('pet').classList;pose(c.contains('look')||c.contains('away')?'away':'look');hey()};
+main.addEventListener('click',e=>{if(e.target.closest('.pet'))pat()});
+main.addEventListener('keydown',e=>{if(e.target.id=='pet'&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)pat()}});
+const sky=()=>{const f=$('road');if(f&&!loose&&(f.dataset.phase!=phase()||f.dataset.wear!=occasion())&&!f.contains(document.activeElement)){f.outerHTML=drive();eye.observe($('road'))}};
+const tick=()=>{lights();sky();const t=main.querySelector('[data-pressed]');if(t)t.textContent=pressed(+t.dataset.pressed)};lights();system.addEventListener?.('change',lights);setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+$('a-files').onchange=()=>{const n=$('a-files').files.length;$('a-n').textContent=n?n+(n>1?' photos':' photo'):'None chosen yet';$('a-al').hidden=n>1};
+$('v-prev').onclick=()=>turn(-1);$('v-next').onclick=()=>turn(1);
+$('v-cov').onclick=async()=>{const{id,...x}=here();$('v-cov').disabled=true;try{await db.doc('records/'+id).set({...x,cover:strip[at].asset});$('v-cov').hidden=true}catch{$('v-cap').textContent='That didn’t save. Try again.'}$('v-cov').disabled=false};
+$('v-ed').onclick=()=>{const p=strip[at];$('p-cap').value=p.cap||'';$('p-alt').value=p.alt||'';$('p-date').value=p.date||'';$('p-err').textContent='';$('pc').showModal()};
+$('p-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('p-save').disabled=true;const i=at,{id,body,...x}=strip[i],q=described({...x,cap:$('p-cap').value.trim(),date:$('p-date').value},$('p-alt').value);
+  try{await db.doc('photos/'+id).set(q);strip[i]={...q,id};$('pc').close();caption()}catch(y){$('p-err').textContent=why(y)}
+  busy=false;$('p-save').disabled=false};
+$('v-del').onclick=()=>{const p=strip[at];ask('Delete this photo?',async()=>{await db.doc('photos/'+p.id).delete();$('view').close();await drop(p)})};
+$('view').addEventListener('close',()=>{if(history.state?.photo)history.back();const y=scrollY;render();scrollTo(0,y)}); // show changes made while a photo was open
+$('view').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();turn(n)}});
+for(const i of['write','ts','add','ask','tl','mw','cr','gn','bio','pc','im','fm','dw'])$(i).addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+$('k-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{await asking();$('ask').close()}catch(x){$('k-err').textContent='That didn’t delete. Try again.'}busy=false};
+$('w-form').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;const{kind,id,was}=editing;
+  const priv=kind=='diary'&&!!$('w-priv').value;
+  if(priv&&!uid){$('w-err').textContent='Private B-Sides can’t be saved just now. Reload and try again.';return}
+  const p={title:$('w-title').value.trim(),date:$('w-date').value,body:$('w-body').value.trim(),at:was?.at||Date.now()};
+  if(kind=='record'){p.album=editing.album;p.track=$('w-track').value;if(p.album=='somewhere-else'){const name=$('w-place').value.trim(),q=editing.place;if(!name!=!q){$('w-err').textContent=q?'Give the place on the map a name.':'Choose the city from the list, or tap the map to place it.';return}if(q)p.place={name,lat:q.lat,lng:q.lng}}if(was?.cover)p.cover=was.cover}
+  else if(editing.pics.length)p.photos=editing.pics.map(x=>described({...x,cap:x.cap.trim()},x.alt));
+  if(kind=='diary'){const l=was?localOf(was):clockNow();if(l)p.local=l}
+  if(editing.song&&kind!='diary')p.song=clean(editing.song);
+  if(kind!='diary')for(const k of extra){const v=$('w-'+k).value.trim();if(v&&!(k=='loc'&&p.place))p[k]=v}
+  if(kind=='blog'){addGenre();const g=[...genres(),...editing.made].map(x=>x.id).filter(x=>editing.genres.has(x));if(g.length)p.genres=g}
+  if((!p.body&&!p.photos&&kind!='record')||(kind!='diary'&&!p.title)||!p.date){const it=words[kind][0];$('w-err').textContent=!p.date?'Pick a date first.':kind!='diary'&&!p.title?`Every ${it} needs a ${kind=='record'?'name':'title'}.`:'It’s silent. Write something or add a photo.';return}
+  busy=true;$('w-save').disabled=true;
+  try{const made=kind=='blog'?editing.made.filter(g=>editing.genres.has(g.id)&&!genres().some(x=>x.id==g.id)):[];if(made.length)await db.doc('tracklists/genres').set({list:[...genres(),...made]});
+    const key={id:id||'k'+Date.now().toString(36),priv};await ref(kind,key).set(p);if(was&&kind=='diary'&&!!was.priv!=priv)await ref(kind,was).delete();const kept=new Set(editing.pics.map(x=>x.asset)),gone=kind=='record'?[]:pics(was).filter(x=>!kept.has(x.asset));editing.fresh=[];$('write').close();gone.forEach(drop);$('w-form').reset();go({blog:'post-',record:'rec-',diary:'day-'}[kind]+key.id)}
+  catch(x){$('w-err').textContent=why(x)}
+  busy=false;$('w-save').disabled=false};
+async function shrink(f){ // re-encoding also drops EXIF location
+  const im=await createImageBitmap(f),k=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas'),w0=im.width,h0=im.height;
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);im.close();
+  const jpg=(cv,q)=>new Promise(r=>cv.toBlob(r,'image/jpeg',q)),blob=await jpg(c,.86);if(!blob)throw 0;
+  const z=Math.min(1,900/Math.max(c.width,c.height)),t=document.createElement('canvas');t.width=Math.round(c.width*z);t.height=Math.round(c.height*z);const y=t.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,0,0,t.width,t.height);
+  return{blob,mini:z<1?await jpg(t,.8):null,w:c.width,h:c.height,w0,h0}}
+async function send(s,wall){const u={asset:(await assets.upload(s.blob)).id};if(s.mini)try{u.sm=(await assets.upload(s.mini)).id;if(wall)u.xs=(await assets.upload(await tiny(s.mini))).id}catch{}return u}
+// For the small frames on the music wall, which are about 40 pixels wide on a phone.
+async function tiny(b){const im=await createImageBitmap(b),k=Math.min(1,240/Math.min(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);im.close();return new Promise((r,no)=>c.toBlob(q=>q?r(q):no(),'image/jpeg',.82))}
+$('a-form').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;const x=here(),fs=[...$('a-files').files],date=$('a-date').value,cap=$('a-cap').value.trim(),alt=fs.length>1?'':$('a-alt').value;
+  if(!assets){$('a-err').textContent='Uploads aren’t available just now. Reload and try again.';return}
+  if(!fs.length){$('a-err').textContent='Choose at least one photo.';return}
+  busy=true;$('a-save').disabled=true;const bad=[];let n=0;
+  for(const f of fs){$('a-save').textContent=`Uploading ${++n} of ${fs.length}`;
+    let s;try{s=await shrink(f)}catch{bad.push(f.name+' (this browser can’t open it, so save it as a JPG first)');continue}
+    let u;try{u=await send(s);await db.collection('photos').add(described({album:x.album,rec:x.id,...u,w:s.w,h:s.h,cap,date,at:Date.now()},alt))}catch(x){bad.push(f.name+' (upload failed)');if(u)await drop(u)}}
+  busy=false;$('a-save').disabled=false;$('a-save').textContent='Upload';
+  if(bad.length){$('a-files').value='';$('a-n').textContent='None chosen yet';$('a-err').textContent='Not uploaded: '+bad.join(', ')}else $('add').close()};
+
+/* keep an unfinished draft when the page updates */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>$('write').open?{kind:editing.kind,id:editing.id,v:{title:$('w-title').value,date:$('w-date').value,body:$('w-body').value,priv:$('w-priv').value,track:$('w-track').value,pics:editing.pics,fresh:editing.fresh,place:editing.place,song:editing.song,genres:[...editing.genres],made:editing.made,placeName:$('w-place').value,...Object.fromEntries(extra.map(k=>[k,$('w-'+k).value]))},al:editing.album}:$('tl').open?{kind:'tl',al:tl.al,v:{rows:tl.rows,about:$('t-about').value,en:$('t-en').value}}:$('mw').open?{kind:'mw',v:mw.list,al:mw.kind}:$('gn').open?{kind:'gn',v:gn}:$('cr').open?{kind:'cr',v:{rows:cr,end:$('c-end').value}}:$('bio').open?{kind:'bio',v:$('b-txt').value}:{});
+let resume=null;const back=d=>{resume=d?.kind?d:null};
+hot?.ready?hot.ready(back):back(hot?.data);
+
+function intro(again){
+  const el=$('intro'),key='kody-records-intro';let seen=false;try{seen=!!localStorage.getItem(key);localStorage.setItem(key,'1')}catch{}
+  if(calm()||(!again&&(seen||where()!='home'||window.claude?.hot?.data)))return;
+  el.classList.remove('on','off');el.hidden=false;let t=0,over=false;
+  const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',end,true);el.classList.add('off');setTimeout(()=>{el.hidden=true;el.classList.remove('on','off')},520)};
+  el.onclick=end;addEventListener('keydown',end,true);
+  Promise.race([document.fonts?.load?.('40px "Bowlby One"').catch(()=>{}),new Promise(r=>setTimeout(r,700))]).then(()=>{if(!over){el.classList.add('on');t=setTimeout(end,1950)}});
+}
+render();intro();
+(async()=>{
+  const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;
+  const slow=setTimeout(()=>{if(state=='wait'){state='slow';render()}},10000);
+  const[d,u]=await Promise.all([use('db'),use('user')]);
+  if(!d){clearTimeout(slow);state='off';render();return}
+  db=d;mail=await use('mail');edit=!!(await u?.canEdit?.());uid=await u?.id?.()??null;if(edit){assets=await use('assets');songs=await use('songs');catalogue=await use('albums');/* the deployed site has /admin instead */if(window.claude.desk)$('hop').insertAdjacentHTML('afterend','<div class="ed" role="region" aria-label="Editing"><div class="wrap"><strong>Editing</strong><a href="#studio">Studio</a><button class="btn" data-desk="done">Done</button></div></div>');else $('menu-l').insertAdjacentHTML('beforeend','<li><a href="#studio" style="--h:#a8d5ec">Studio<span>Only you</span></a></li>')}
+  const need=new Set(['lists','records','posts','photos','pub','tour',...(mail?['letters','bootlegs']:[]),...(mail&&edit?['inbox','demos']:[]),...(edit&&uid?['priv']:[])]);
+  const sub=(k,q)=>q.onSnapshot(s=>{got[k]=s.docs.map(x=>({...x.data(),id:x.id,...(k=='priv'?{priv:true}:{})})).map(p=>({...p,body:String(p.body??''),date:String(p.date??'')})).sort(byDate);
+    if(k=='lists')for(const a of albums){const x=got.lists.find(l=>l.id==a.id);Object.assign(a,a.first,x&&Array.isArray(x.tracks)?{tracks:x.tracks.map(t=>({id:String(t.id),name:String(t.name)})),about:x.about||'',en:x.en||''}:{})}
+    if(!s.metadata.fromCache){need.delete(k);if(!need.size){clearTimeout(slow);state='ok'}}
+    if(!$('al').open&&(!$('view').open||k=='photos')){render()}
+    if(resume&&!need.size){const r=resume;resume=null;if(edit)r.kind=='tl'?openTracks(r.al,false,r.v):r.kind=='mw'?openWall(r.v,r.al):r.kind=='cr'?openCredits(r.v):r.kind=='gn'?openGenres(r.v):r.kind=='bio'?($('b-txt').value=r.v,$('bio').showModal()):openWrite(r.kind,r.id,r.v,r.al)}},()=>{clearTimeout(slow);state='slow';render()});
+  sub('lists',db.collection('tracklists'));sub('records',db.collection('records'));sub('posts',db.collection('posts'));sub('photos',db.collection('photos'));sub('pub',db.collection('diary'));sub('tour',db.collection('tour'));if(mail)for(const k of['letters','bootlegs'])sub(k,db.collection(k));if(mail&&edit)for(const k of['inbox','demos'])sub(k,db.collection(k));if(edit&&uid)sub('priv',db.collection('data/users/'+uid));
+  render();
+})();
+}
