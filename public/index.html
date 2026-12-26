@@ -358,10 +358,10 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .gallery{background:var(--pink);flex:1;display:flex;flex-direction:column;padding:clamp(24px,4vw,52px) var(--g) 0;overflow:hidden}.gallery>.wrap{max-width:1080px}
 .gallery h1{font-size:clamp(38px,8vw,84px);line-height:1}.gallery h1+p{font-size:19px;margin-top:8px}.gallery .acts{margin-top:18px}
 .hang{container-type:inline-size;max-width:660px;margin:clamp(26px,3.4vw,40px) auto clamp(58px,10vw,96px)}
-.hang ul{--gap:clamp(5px,1.5cqw,10px);list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:calc((100cqw - 5*var(--gap))/6);gap:var(--gap)}
+.hang ul{--gap:clamp(5px,1.5cqw,10px);list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:calc((100cqw - (var(--n) - 1)*var(--gap))/var(--n));gap:var(--gap)}
 @media(max-width:599px){.hang{margin-inline:-8px}}
 @media(min-width:900px){.gallery>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);grid-template-rows:auto auto auto 1fr;column-gap:48px;width:100%}.gallery>.wrap>*{grid-column:1}.gallery .hang{grid-area:1/2/5/3;width:100%;margin-top:0}}
-.hang li{position:relative;--b:clamp(3px,.9cqw,6px)}.hang .big{--b:clamp(5px,1.5cqw,10px)}
+.hang li{position:relative;--b:clamp(2px,.62cqw,6px)}.hang .big{--b:clamp(5px,1.5cqw,10px)}
 .frame{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:#26140c;box-shadow:calc(var(--sx)*.5) calc(var(--sy)*.5) 0 var(--sc);color:#26140c}.night .frame{box-shadow:calc(var(--sx)*.5) calc(var(--sy)*.5) 0 var(--sc),0 0 0 1px #ffffff24}button.frame{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .25s}
 button.frame{transform-origin:50% 0}button.frame:active{transform:scale(.97)}@media(hover:hover){button.frame:hover{transform:rotate(-2deg)}li:nth-child(even)>button.frame:hover{transform:rotate(2deg)}}
 .hang li{transform-origin:50% 0}.hang ul:empty{min-height:60vh}.frame::before{content:"";position:absolute;inset:var(--b);background:#f1e2cd}.night .frame::before{background:#cdbba6}.frame.gone>:is(img,svg){visibility:hidden}
@@ -1038,9 +1038,9 @@ function placeCrate(){if(!$('bin')){cancelAnimationFrame(dig.raf);return}dig.n=-
   if(!dig.known&&!calm()){dig.known=true;setTimeout(()=>{if($('bin')&&dig.pos==0&&!digging){dig.pos=.34;digTo(0)}},700)}} // the front one wobbles once: it moves
 
 /* ---------- the music wall ---------- */
-// Kody's favourite albums, kept in tracklists/wall as {list: [{asset, sm, w, h, t: album, a: artist, line, big}]}, in the order they hang.
+// Kody's favourite albums, kept in tracklists/wall as {list: [{asset, sm, w, h, t: album, a: artist, line}]}, in the order they hang.
 // Empty frames keep the places that are left.
-const places=25; // frames on the wall while there are fewer albums than that
+const places=25; // on each chart
 const sheet=x=>{const y=String(x.y||'').trim().slice(0,40),g=String(x.g||'').trim().slice(0,60),tr=(Array.isArray(x.tr)?x.tr:[]).map(t=>String(t).trim().slice(0,160)).filter(Boolean).slice(0,80);return{...(y?{y}:{}),...(g?{g}:{}),...(tr.length?{tr}:{})}}; // released, genre, songs: what the back of the sleeve says
 const onWall=x=>(Array.isArray(x?.list)?x.list:[]).filter(q=>q?.asset).map(q=>({asset:String(q.asset),...(q.sm?{sm:String(q.sm)}:{}),w:+q.w||1,h:+q.h||1,t:String(q.t||''),a:String(q.a||''),line:String(q.line||''),...sheet(q)}));
 const hung=()=>onWall(got.lists.find(l=>l.id=='wall'));
@@ -1048,10 +1048,12 @@ const hung=()=>onWall(got.lists.find(l=>l.id=='wall'));
 const onChart=x=>(Array.isArray(x?.list)?x.list:[]).filter(q=>q?.t).map(q=>({t:String(q.t),...(q.a?{a:String(q.a)}:{}),...(+q.n>0?{n:Math.round(+q.n)}:{}),...(q.asset?{asset:String(q.asset),...(q.sm?{sm:String(q.sm)}:{}),w:+q.w||1,h:+q.h||1}:{})}));
 const chartOf=k=>onChart(got.lists.find(l=>l.id==k)),hangs=x=>x.id=='wall'?onWall(x.data):x.id=='artists'||x.id=='songs'?onChart(x.data):null;
 const chartName={wall:'Music Wall',artists:'Top Artists',songs:'Top Songs'};
-// 25 frames in the shape of a heart, six across: the first three are big, one in each lobe and one in the middle, and the rest follow row by row. More than 25 go in rows under it.
-const heart=(()=>{const big=[[1,1],[1,5],[3,3]],taken=(r,c)=>big.some(([y,x])=>r>=y&&r<y+2&&c>=x&&c<x+2),rest=[];
-  ['XX..XX','XXXXXX','XXXXXX','XXXXXX','XXXXXX','.XXXX.','..XX..'].forEach((l,r)=>[...l].forEach((q,c)=>q=='X'&&!taken(r+1,c+1)&&rest.push([r+1,c+1])));return[...big,...rest]})();
-const spot=i=>{const[r,c]=heart[i]||[9+Math.floor((i-places)/6),(i-places)%6+1],n=i<3?2:1;return`${r}/${c}/span ${n}/span ${n}`};
+// The frames make a heart: a small one for up to 25 albums, a wider one for up to 40. The first albums get the big frames, the rest follow row by row. More than 40 go in rows under it.
+const heart=(rows,big)=>{const cols=rows[0].length,taken=(r,c)=>big.some(([y,x])=>r>=y&&r<y+2&&c>=x&&c<x+2),at=[...big];
+  rows.forEach((l,r)=>[...l].forEach((q,c)=>q=='X'&&!taken(r+1,c+1)&&at.push([r+1,c+1])));
+  return{cols,big:big.length,n:at.length,spot:i=>{const[r,c]=at[i]||[rows.length+2+Math.floor((i-at.length)/cols),(i-at.length)%cols+1],n=i<big.length?2:1;return`${r}/${c}/span ${n}/span ${n}`}}};
+const hearts=[heart(['XX..XX','XXXXXX','XXXXXX','XXXXXX','XXXXXX','.XXXX.','..XX..'],[[1,1],[1,5],[3,3]]),heart(['.XX..XX.','XXXXXXXX','XXXXXXXX','XXXXXXXX','.XXXXXX.','.XXXXXX.','..XXXX..','...XX...'],[[1,2],[1,6]])];
+const heartFor=n=>hearts.find(h=>n<=h.n)||hearts[1];
 const noCover=big=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff6ea" d="M0 0h100v100H0z"/><g fill="none" stroke="#26140c" stroke-opacity=".2" stroke-width="${big?1:1.8}"><circle cx="50" cy="50" r="34"/>${big?'<circle cx="50" cy="50" r="29"/><circle cx="50" cy="50" r="24"/><circle cx="50" cy="50" r="19"/>':''}<circle cx="50" cy="50" r="12"/></g><circle cx="50" cy="50" r="${big?1.6:2.4}" fill="#26140c" fill-opacity=".3"/></svg>`;
 const wallFloor=()=>`<div class="floor"><svg viewBox="0 0 300 200" aria-hidden="true"><g transform="rotate(-9 90 196)"><path fill="#2f6d96" d="M34 104h92v92H34z"/><circle cx="80" cy="150" r="30" fill="#a8d5ec"/></g><g transform="rotate(-4 90 196)"><path fill="#ffe3a6" d="M52 100h96v96H52z"/><path fill="#d9435f" d="M52 160c30-26 60-26 96 0v36H52z"/><circle cx="118" cy="128" r="13" fill="#f0a832"/></g><g transform="translate(224 87) scale(.78)">${seated()}</g></svg></div>`;
 
@@ -1060,9 +1062,9 @@ trio(){return`<div class="pair-h trio"><div class="wrap"><div role="group" aria-
 chart(k){const l=chartOf(k),disc=x=>k=='artists'?`<span class="disc-p">${pic(x)}</span>`:`<span class="single">${pic(x)}</span>`,pic=x=>x?.asset?`<img loading="lazy" alt="" src="/_blob/${esc(small(x))}">`:'<i></i>';
 return`<section class="chart ${k}"><div class="wrap"><h1>${chartName[k]}</h1><p>${l.length?`The ${k} I play the most.`:note()||`Twenty-five places. The ${k} are still being counted.`}</p>${edit?`<div class="acts"><button class="btn" data-hang="${k}">${l.length?'Edit the chart':'Add '+k}</button></div>`:''}
 <ol>${!l.length&&state=='wait'?'':[...Array(places)].map((_,i)=>{const x=l[i],c=[i?'':'one',x?'':'free'].filter(Boolean).join(' ');return`<li${c?` class="${c}"`:''}><b>${i+1}</b>${disc(x)}<div>${x?`<h2>${esc(x.t)}</h2>${x.a?`<p>${esc(x.a)}</p>`:''}`:`<span class="blank"></span>${k=='songs'?'<span class="blank"></span>':''}<span class="sr">Still free</span>`}</div>${x?.n?`<span>${plural(x.n.toLocaleString('en-GB'),'play')}</span>`:''}</li>`}).join('')}</ol></div></section>`},
-wall(){const l=hung(),bare=!l.length;shown=[];
+wall(){const l=hung(),bare=!l.length,h=heartFor(l.length);shown=[];
 return`<section class="gallery"><div class="wrap"><h1>Music Wall</h1><p>${bare?note()||'The frames are up. The albums are on their way.':'My favourite albums.'}</p>${edit?`<div class="acts"><button class="btn" data-hang>${bare?'Add albums':'Edit the wall'}</button></div>`:''}
-<div class="hang"><ul>${bare&&state=='wait'?'':[...l,...Array(Math.max(0,places-l.length)).fill({})].map((x,i)=>`<li${i<3?' class="big"':''} style="grid-area:${spot(i)}"><button class="frame" data-lift="${i}" aria-label="${!x.asset?'An empty frame':esc([x.t,x.a].filter(Boolean).join(', ')||'An album')}">${!x.asset?noCover(i<3):`<img${i>9?' loading="lazy"':''} alt="" src="/_blob/${esc(small(x))}">`}</button></li>`).join('')}</ul></div></div>${wallFloor()}</section>`},
+<div class="hang"><ul style="--n:${h.cols}">${bare&&state=='wait'?'':[...l,...Array(Math.max(0,h.n-l.length)).fill({})].map((x,i)=>`<li${i<h.big?' class="big"':''} style="grid-area:${h.spot(i)}"><button class="frame" data-lift="${i}" aria-label="${!x.asset?'An empty frame':esc([x.t,x.a].filter(Boolean).join(', ')||'An album')}">${!x.asset?noCover(i<h.big):`<img${i>9?' loading="lazy"':''} alt="" src="/_blob/${esc(small(x))}">`}</button></li>`).join('')}</ul></div></div>${wallFloor()}</section>`},
 crate(){if(state=='wait')return`<section class="dig"><div class="dig-h wrap"><h1>The Crate</h1></div><div class="wrap" style="padding:20px var(--g)">${none('')}</div></section>`;dig.l=crateList();
 return`<section class="dig"><div class="dig-h wrap"><h1>The Crate</h1>${playlist().length?'<button class="btn line" data-pick>NASA picks</button>':''}</div><div class="stage" id="bin"><div class="box">${crateBack}${dig.l.map((q,i)=>`<a href="#${esc(q.h)}" data-n="${i}" tabindex="-1" aria-hidden="true" draggable="false">${q.s()}</a>`).join('')}${crateFront}</div></div>
 <div class="dig-c"><button id="dig-a" data-dig="-1" aria-label="Back one sleeve">${chev(-1)}</button><div id="dig-t" aria-live="polite"></div><button id="dig-z" data-dig="1" aria-label="Next sleeve">${chev(1)}</button></div></section>`},
@@ -1463,7 +1465,7 @@ function songField(){const el=$('w-song'),s=editing.song;if(!s)return finder(el,
 const moves=(i,n,what)=>`<button type="button" data-mv="-1" aria-label="Move ${what} up" ${i?'':'disabled'}>${chev(-1)}</button><button type="button" data-mv="1" aria-label="Move ${what} down" ${i<n-1?'':'disabled'}>${chev(1)}</button><button type="button" data-mv="0" aria-label="Remove ${what}">${cross}</button>`;
 /* the music wall */
 let mw=null;
-function wallRows(){if(mw.kind!='wall')return rankRows();$('mw-n').textContent=mw.list.length?'They hang in this order, in the shape of a heart. The first three get the big frames.':'Choose as many covers as you like at once. You can name and move them afterwards.';
+function wallRows(){if(mw.kind!='wall')return rankRows();$('mw-n').textContent=mw.list.length?`They hang in this order, in the shape of a heart. The first ${heartFor(mw.list.length).big==2?'two':'three'} get the big frames.`:'Choose as many covers as you like at once. You can name and move them afterwards.';
   $('mw-rows').innerHTML=mw.list.map((x,i)=>{const n=`album ${i+1}`;return`<div class="hung" data-i="${i}"><img alt="" src="/_blob/${esc(small(x))}"><input data-f="t" maxlength="120" aria-label="Title of ${n}" placeholder="Album" value="${esc(x.t)}"><input data-f="a" maxlength="120" aria-label="Artist of ${n}" placeholder="Artist" value="${esc(x.a)}"><input data-f="line" maxlength="160" aria-label="Your line about ${n}" placeholder="Why it’s on the wall (optional)" value="${esc(x.line)}"><strong>No. ${i+1}</strong>${moves(i,mw.list.length,n)}<details${mw.open==x.asset?' open':''}><summary>What the back says</summary><div><input data-f="y" maxlength="40" aria-label="Year ${n} came out" placeholder="Year" value="${esc(x.y)}"><input data-f="g" maxlength="60" aria-label="Genre of ${n}" placeholder="Genre" value="${esc(x.g)}"><textarea data-f="tr" maxlength="9000" aria-label="Songs on ${n}, one on each line" placeholder="Songs, one on each line">${esc((x.tr||[]).join('\n'))}</textarea>${catalogue?'<button type="button" class="btn line" data-look>Find these for me</button><p class="meta" role="status" style="grid-column:1/-1"></p>':''}</div></details></div>`}).join('')}
 // The charts use the same form with fewer fields: a name, a song's artist, and how often it was played.
 function rankRows(){const song=mw.kind=='songs';$('mw-err').textContent='';$('mw-n').textContent=mw.list.length>places?`Only the first ${places} are shown on the page.`:'Number one comes first.';
@@ -1670,7 +1672,7 @@ function songList(l){const el=held.querySelector('.trk');el.style.fontSize='';el
 // Where the picture hangs on the wall, seen from where the sleeve is now.
 function toFrame(){const f=frameOf(aloft.i);if(!f)return null;const r=f.getBoundingClientRect(),b=parseFloat(getComputedStyle(f,'::before').left)||0,n=$('al-s').getBoundingClientRect(),w=held.offsetWidth;
   return`translate(${r.left+r.width/2-n.left-n.width/2}px,${r.top+r.height/2-n.top-n.height/2}px) scale(${(r.width-2*b)/(w*(parseFloat(getComputedStyle(held).getPropertyValue('--s'))||1))})`}
-function takeDown(i){if(aloft)return;aloft={i,n:Math.max(places,hung().length),shut:false};if(own)history.pushState({...history.state,photo:1},'');$('al').showModal();dress();held.firstChild.focus({preventScroll:true});
+function takeDown(i){if(aloft)return;aloft={i,n:Math.max(heartFor(hung().length).n,hung().length),shut:false};if(own)history.pushState({...history.state,photo:1},'');$('al').showModal();dress();held.firstChild.focus({preventScroll:true});
   const t=toFrame();if(still()||!t){held.classList.add('out');return}
   held.animate([{transform:t},{transform:'none'}],{duration:560,easing:ease});$('al-bg').animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});fade([...$('al').querySelectorAll('.al-top,.al-b')],380,260);
   const me=aloft;setTimeout(()=>{if(aloft==me&&!me.shut)held.classList.add('out')},400)}
