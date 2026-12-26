@@ -6,20 +6,15 @@
 // Apart from that, the site writes down each visit for the owner: see "the visitors' log".
 
 import { DurableObject } from 'cloudflare:workers';
-import { filed, follow as keepUp, homeless, shelf, shelve } from './shelf.js';
+import { filed, follow as keepUp, shelf, shelve } from './shelf.js';
 
 const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox', 'bootlegs', 'demos'];
 const HIDDEN = "('private', 'inbox', 'demos')"; // lists that only the owner may read
 const FOREIGN = "('inbox', 'letters', 'demos', 'bootlegs', 'diary', 'records', 'posts', 'photos', 'tour')"; // lists whose Chinese is put into English
-const VISITORS = ['inbox', 'letters', 'demos', 'bootlegs']; // those that visitors wrote
 const PAGES = ['records', 'posts', 'photos', 'tour']; // those of them that keep their English piece by piece, see `pieces`
 const DAY = 86400, STAY = 30 * DAY;
 const KEPT = 90; // days a visit stays in the visitors' log
 const QUIET = 10 * 60e3, AGAIN = [2, 5, 15, 60]; // between two emails about letters, in milliseconds; and when one couldn't be sent, the minutes before each new try
-// Claude, who puts the Chinese into English, is told when something new came in: these are the least minutes between two calls, longer for what visitors send, since each
-// call uses some of the owner's Claude plan; the most calls in a day; and the minutes before each new call when something is still waiting.
-const GAP = { owner: 3, visitor: 15 }, CALLS = 40, REMIND = [15, 60, 360, 1440];
-const PASS = 3 * 3600e3; // how long the pass in a call works
 const enc = new TextEncoder();
 
 const json = (body, status = 200, headers = {}) =>
@@ -65,7 +60,7 @@ export class Store extends DurableObject {
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS files (id TEXT NOT NULL, part INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (id, part))');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS visits (id TEXT PRIMARY KEY, at INTEGER NOT NULL, data TEXT NOT NULL, pages TEXT NOT NULL)');
     ctx.storage.sql.exec('CREATE INDEX IF NOT EXISTS visits_at ON visits (at)');
-    if (ctx.storage.kv.get('call') && this.todo()) ctx.waitUntil(this.wake(Date.now())); // so nothing can be left waiting, however it got here
+    for (const k of ['call', 'called', 'pass', 'chinese']) ctx.storage.kv.delete(k); // from when the site could call Claude, or did the translating
   }
   rows(sql, ...values) { return this.ctx.storage.sql.exec(sql, ...values).toArray(); }
   // How often one network may do something in a day. Turned-away requests write nothing, and old rows, addresses included, go after a day.
@@ -90,7 +85,6 @@ export class Store extends DurableObject {
     const { kv } = this.ctx.storage;
     kv.put('site', site);
     await this.wake(this.mailDue());
-    await this.english(data, 'inbox');
     return '';
   }
   mailDue() { return Math.max(Date.now(), (this.ctx.storage.kv.get('mailed')?.on || 0) + QUIET); }
@@ -98,60 +92,16 @@ export class Store extends DurableObject {
     const set = await this.ctx.storage.getAlarm();
     if (set === null || set > at) await this.ctx.storage.setAlarm(at);
   }
-  // Call this after something was saved: what is in Chinese waits for its English, the photo of a B-Side for its place in an album, and Claude hears about it, if the owner has set that up (`wake` below).
-  async english(data, list) {
-    const { kv } = this.ctx.storage;
-    if (!(lacking(list, data) || (list === 'diary' && homeless(data))) || !kv.get('call')) return;
-    const now = Date.now(), c = kv.get('called') || {}, at = Math.max(now + 20e3, (c.on || 0) + GAP[VISITORS.includes(list) ? 'visitor' : 'owner'] * 60e3); // what is saved in one go is told in one go
-    kv.put('called', { ...c, n: 0, next: c.next > now ? Math.min(c.next, at) : at });
-    await this.wake(kv.get('called').next);
-  }
   async alarm() {
-    for (const at of [await this.notify(), await this.tell()]) if (at) await this.wake(at);
+    const at = await this.notify();
+    if (at) await this.wake(at);
   }
-  todo() { return this.untranslated().length + shelf(this, forVisitors).waiting.length; } // how much there is for Claude to do
-  // Tells Claude that something waits for its English, or a photo for its album. Returns when to do that again, in case it is still waiting then.
-  async tell() {
-    const { kv } = this.ctx.storage, to = kv.get('call'), c = kv.get('called') || {}, now = Date.now(), day = Math.floor(now / 864e5);
-    if (!to || !this.todo()) return 0;
-    if (c.next > now) return c.next;
-    const today = c.day === day ? c.today : 0, n = (c.n || 0) + 1;
-    let next = now + (REMIND[n - 1] || REMIND.at(-1)) * 60e3, why = '';
-    if (today >= CALLS) next = (day + 1) * 864e5;
-    else try { await callClaude(to, this.pass()); } catch (e) { why = String(e.message || e).slice(0, 300); console.error('Claude wasn’t told:', why); }
-    kv.put('called', { n, on: now, next, day, today: today + 1, why });
-    return next;
-  }
-  // The pass goes with a call and lets Claude see what waits and give it its English (`fill`). It can't change or read anything else, and stops working by itself.
-  pass() {
-    const { kv } = this.ctx.storage, was = kv.get('pass');
-    if (was?.until > Date.now() + PASS / 2) return was.key;
-    const key = hex(crypto.getRandomValues(new Uint8Array(32)));
-    kv.put('pass', { key, until: Date.now() + PASS });
-    return key;
-  }
-  passes(key) { const p = this.ctx.storage.kv.get('pass'); return !!p && p.until > Date.now() && same(p.key, key); }
-  // Where to call Claude, given by the owner: the address and the token of a scheduled task. They are tried first, are never sent back out, and aren't in backups.
-  async setCall(to) {
-    const { kv } = this.ctx.storage;
-    if (!to) { for (const k of ['call', 'called', 'pass']) kv.delete(k); return ''; }
-    try { await callClaude(to, this.pass()); } catch (e) { return String(e.message || e).slice(0, 300); }
-    kv.put('call', to);
-    kv.put('called', { n: 1, on: Date.now(), next: Date.now() + REMIND[0] * 60e3, day: Math.floor(Date.now() / 864e5), today: 1, why: '' });
-    if (this.todo()) await this.wake(kv.get('called').next);
-    return '';
-  }
-  // How long the English usually takes, as the pages say it. Without a call that works, Claude looks once an hour.
-  usually() { const { kv } = this.ctx.storage; return kv.get('call') && !kv.get('called')?.why ? 'a few minutes' : 'about an hour'; }
-  calling() { return { usually: this.usually(), called: !!this.ctx.storage.kv.get('call') }; }
   // Everything that has no English yet, for whoever writes it. `has` is the English that is there already, so that the rest can sound the same.
   waiting() {
-    const { kv } = this.ctx.storage, c = kv.get('called');
-    const l = this.untranslated().map(({ list, id, data }) => {
+    return { waiting: this.untranslated().map(({ list, id, data }) => {
       const x = JSON.parse(data), rec = x.rec && this.rows("SELECT data FROM docs WHERE list = 'records' AND id = ?", x.rec)[0];
       return { id, list, ...(x.to ? { to: x.to } : {}), ...(rec ? { record: JSON.parse(rec.data).title } : {}), ...(x.eng?.length ? { has: x.eng.map(e => e.slice(0, 2)) } : {}), pieces: wanting(list, x) };
-    });
-    return { waiting: l, call: kv.get('call') ? { on: c?.on || 0, next: c?.next || 0, today: c?.today || 0, why: c?.why || '' } : null };
+    }) };
   }
   // Gives something its English, as pairs: [the Chinese, the English]. It only fills in what has none yet. English that is there, the owner's or not, and the Chinese stay as
   // they are, and a pair whose Chinese was changed in the meantime does nothing. Returns how many fitted, and what still waits.
@@ -181,7 +131,6 @@ export class Store extends DurableObject {
       }
       const now = { ...data, eng };
       if (JSON.stringify(now) !== JSON.stringify(data)) this.rows('UPDATE docs SET data = ? WHERE list = ? AND id = ?', JSON.stringify(now), list, at);
-      await this.english(now, list);
     }
     return this.page(id);
   }
@@ -236,7 +185,6 @@ export class Store extends DurableObject {
     if (this.rows("SELECT count(*) AS n FROM docs WHERE list = 'demos'")[0].n >= 100) return 'full';
     if (!this.allow('label:' + net, 5)) return 'wait';
     this.rows("INSERT INTO docs (list, id, data) VALUES ('demos', ?, ?)", crypto.randomUUID(), JSON.stringify(data));
-    await this.english(data, 'demos');
     return '';
   }
   // B-Sides with a photo and the albums, see shelf.js. One call is one transaction.
@@ -288,7 +236,7 @@ async function letter(req, env) {
 }
 // ---------- from Chinese into English ----------
 // The site is in English, but letters and the names under them may be in Chinese, and so may anything the owner writes. The site doesn't translate: it keeps what is in
-// Chinese away from visitors until it has its English, and Claude writes that, see `tell`, `waiting` and `fill` in the store. `body` stays what was written and `en` is the
+// Chinese away from visitors until it has its English, and Claude writes that, see `waiting` and `fill` in the store. `body` stays what was written and `en` is the
 // English, which is what everyone reads. `name` is the name in English and `signed` the one that was written. Visitors are only ever sent the English; the owner gets both.
 // `own` means that the owner wrote that English, so it stays whatever happens to the Chinese. "Only me" B-Sides stay as they are.
 const HAN = /\p{Script=Han}/u;
@@ -337,16 +285,6 @@ function keepEnglish({ eng, ...x }, was) {
   const kept = pieces(x).map(p => all.find(e => e[0] === p.zh)).filter(Boolean);
   return kept.length ? { ...x, eng: kept } : x;
 }
-// Whether a request carries the pass that went with a call to Claude (`pass` in the store).
-async function mayFill(req, env) {
-  const key = req.headers.get('x-pass') || '';
-  return /^[0-9a-f]{64}$/.test(key) && ready(env) && await store(env).passes(key);
-}
-async function callClaude({ url, token }, pass) {
-  const r = await fetch(url, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01', 'content-type': 'application/json' }, body: JSON.stringify({ text: `pass: ${pass}` }), signal: AbortSignal.timeout(20e3) });
-  if (!r.ok) throw new Error(`Claude answered ${r.status}`);
-}
-const CALL = /^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/[\w-]+\/fire$/;
 // The official English name of a song, an album or a singer: the one on Apple Music in Australia, where Kody listens. '' when it is in Chinese there, or isn't there: then it
 // stays in Chinese. Claude asks for these through /api/english.
 async function officialName(kind, zh, who) {
@@ -474,7 +412,7 @@ async function api(req, env, url) {
     // Only the editing page asks for the owner's view. The site itself gets what every visitor gets, whoever is signed in.
     const mine = url.searchParams.has('edit') && (owner || await mayRead(req, env));
     const found = await rows(env, `SELECT list, id, data FROM docs${mine ? '' : ' WHERE list NOT IN ' + HIDDEN}`);
-    const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [], letters: [], bootlegs: [], ...(mine ? { inbox: [], demos: [], ...await store(env).calling() } : {}) }, gone = new Set(); // still waiting for English
+    const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [], letters: [], bootlegs: [], ...(mine ? { inbox: [], demos: [] } : {}) }, gone = new Set(); // still waiting for English
     for (const r of found) {
       let data = JSON.parse(r.data);
       if (!mine && ['letters', 'bootlegs', 'diary'].includes(r.list)) data = forVisitors(data);
@@ -489,10 +427,10 @@ async function api(req, env, url) {
   if (path === 'backup-key' && !write) return owner ? json({ key: await backupKey(env) }) : json({ error: 'signed_out' }, 401);
   if (path === 'visits' && !write) return owner || await mayRead(req, env) ? json(await store(env).log()) : json({ error: 'signed_out' }, 401);
   if (path === 'mail' && !write) return owner || await mayRead(req, env) ? json(await store(env).mail()) : json({ error: 'signed_out' }, 401);
-  // For whoever writes the English, which is Claude: with the pass from a call, or signed in as the owner. GET /api/english lists what waits, the backup key may read that too.
-  // GET /api/english?song=…&by=… (or album, or artist) gives an official name. PUT /api/english/<id> with [[the Chinese, the English], …] fills in what has none yet.
+  // For whoever writes the English, which is Claude. GET /api/english lists what waits, the backup key may read that too.
+  // GET /api/english?song=…&by=… (or album, or artist) gives an official name. PUT /api/english/<id>, signed in as the owner, with [[the Chinese, the English], …] fills in what has none yet.
   if (path === 'english' && !write || path.startsWith('english/') && req.method === 'PUT') {
-    if (!(owner || await mayFill(req, env)) && (write || !await mayRead(req, env))) return json({ error: 'signed_out' }, 401);
+    if (!owner && (write || !await mayRead(req, env))) return json({ error: 'signed_out' }, 401);
     if (write) {
       const l = await req.json().catch(() => null), id = path.slice(8);
       if (!Array.isArray(l) || !l.length || l.length > 500 || !l.every(e => Array.isArray(e) && e.length === 2 && e.every(t => typeof t === 'string' && t.trim() && t.length < 20000))) return json({ error: 'bad_data' }, 400);
@@ -512,10 +450,10 @@ async function api(req, env, url) {
   }
   if (path === 'songs' && !write) return owner || await mayRead(req, env) ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
   // B-Sides whose photo has no place in an album yet, and the tracks there are.
-  if (path === 'shelf' && !write) return owner || await mayFill(req, env) || await mayRead(req, env) ? json(await store(env).shelf()) : json({ error: 'signed_out' }, 401);
+  if (path === 'shelf' && !write) return owner || await mayRead(req, env) ? json(await store(env).shelf()) : json({ error: 'signed_out' }, 401);
   if (!write) return json({ error: 'not_found' }, 404);
   const spot = path.match(/^shelf\/([A-Za-z0-9-]{1,63})$/);
-  if (spot && req.method === 'POST' && (owner || await mayFill(req, env))) {
+  if (spot && req.method === 'POST' && owner) {
     const want = await req.json().catch(() => null);
     const x = want && typeof want === 'object' ? await store(env).shelve(spot[1], want) : { error: 'bad_data' };
     return json(x, x.error ? { not_found: 404, filed: 409 }[x.error] || 400 : 200);
@@ -538,13 +476,6 @@ async function api(req, env, url) {
   let m = path.match(/^photo\/([0-9a-f-]{36})$/);
   if (m && req.method === 'DELETE') { await rows(env, 'DELETE FROM files WHERE id = ?', m[1]); return json({ ok: true }); }
 
-  // Where to call Claude. An empty body forgets it.
-  if (path === 'call' && req.method === 'PUT') {
-    const x = await req.json().catch(() => null), to = x && { url: String(x.url || '').trim(), token: String(x.token || '').trim() };
-    if (to && (!CALL.test(to.url) || !/^[\x21-\x7e]{20,500}$/.test(to.token))) return json({ error: 'bad_data' }, 400);
-    const why = await store(env).setCall(to);
-    return why ? json({ error: 'no_answer', why }, 502) : json({ ok: true, usually: await store(env).usually() });
-  }
   // The owner's own English for the pieces of a page.
   m = path.match(/^english\/([A-Za-z0-9-]{1,64})$/);
   if (m && req.method === 'POST') {
@@ -573,8 +504,7 @@ async function api(req, env, url) {
       }
       await rows(env, 'INSERT INTO docs (list, id, data) VALUES (?, ?, ?) ON CONFLICT (list, id) DO UPDATE SET data = excluded.data', m[1], m[2], JSON.stringify(data));
       if (filed(side)) await store(env).keepUp(m[2], m[1], side);
-      if (FOREIGN.includes(`'${m[1]}'`)) await store(env).english(data, m[1]);
-      return json({ ok: true, data, usually: await store(env).usually() });
+      return json({ ok: true, data });
     }
   }
   return json({ error: 'not_found' }, 404);

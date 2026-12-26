@@ -583,12 +583,6 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <label id="e-n">From<p id="e-by"></p><input id="e-name" maxlength="80" autocomplete="off" placeholder="Leave this empty and Claude writes it"></label><p class="err" id="e-err" role="alert"></p>
 <div class="acts" style="margin:0"><button class="btn" id="e-save">Save</button><button type="button" class="btn line" data-close>Cancel</button></div></form></dialog>
 
-<dialog id="cc" aria-labelledby="cc-h"><form id="cc-form"><h2 id="cc-h">Calling Claude</h2>
-<p class="meta">With these two, the site tells Claude as soon as something new needs its English, instead of waiting for the next look.</p>
-<label>Fire URL<input id="cc-u" type="url" autocomplete="off" required placeholder="https://api.anthropic.com/…/fire"></label>
-<label>Token<input id="cc-t" type="password" autocomplete="off" required></label><p class="meta">The site tries them out before it keeps them. The token can only start that one task.</p><p class="err" id="cc-err" role="alert"></p>
-<div class="acts" style="margin:0"><button class="btn" id="cc-save">Save</button><button type="button" class="btn line" data-close>Cancel</button></div></form></dialog>
-
 <dialog id="fm" aria-labelledby="f-h"><form id="f-form"><h2 id="f-h">Write a letter</h2>
 <fieldset class="to"><legend>Who is it for?</legend><label id="f-k"><input type="radio" name="to" value="kody" checked>Kody</label><label id="f-d"><input type="radio" name="to" value="nasa">NASA</label></fieldset>
 <label><span id="f-dear">Dear Kody,</span><textarea id="f-body" maxlength="500"></textarea></label>

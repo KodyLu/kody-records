@@ -55,8 +55,8 @@ export function shelve(s, id, want, told) {
     const pic = copy(s, p), at = Date.now();
     if (!pic) return { error: 'no_photo' };
     if (!on) { on = { id: 't' + at.toString(36), name: track }; put(s, 'tracklists', album, { ...doc(s, 'tracklists', album), tracks: [...l, on] }); }
-    put(s, 'records', 's' + id, asItIs(line(x, told), { title, date: x.date, at, album, track: String(on.id), ...(place ? { place } : {}) }));
-    put(s, 'photos', 'p' + id, { album, rec: 's' + id, ...pic, cap: '', ...(alt ? { alt } : {}), date: x.date, at });
+    put(s, 'records', 's' + id, asItIs(line(x, told), { title, date: x.date, at: x.at || at, album, track: String(on.id), ...(place ? { place } : {}) }));
+    put(s, 'photos', 'p' + id, { album, rec: 's' + id, ...pic, cap: '', ...(alt ? { alt } : {}), date: x.date, at: x.at || at });
   }
   put(s, 'diary', id, { ...x, filed: line(x, told) });
   return { ok: true, record: 's' + id };

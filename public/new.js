@@ -111,10 +111,10 @@ $('w').onsubmit = async e => {
     const en = $('el').hidden ? '' : $('en').value.trim();
     if (en && chinese(body)) Object.assign(doc, { en }, now.list ? {} : { own: true }); // typed before it was ever saved: it is Kody's own
     if (p) doc.photos = [{ asset: p.asset, ...(p.sm ? { sm: p.sm } : {}), w: p.w, h: p.h, cap: '', n: 1 }];
-    const { data, usually } = await call(`doc/${list}/${now.id}`, 'PUT', JSON.stringify(doc));
+    const { data } = await call(`doc/${list}/${now.id}`, 'PUT', JSON.stringify(doc));
     // Moved between Everyone and Only me: it must not stay in the first place as well.
     if (now.list && now.list !== list) await call(`doc/${now.list}/${now.id}`, 'DELETE');
-    Object.assign(now, { list, date: doc.date, at: doc.at, local, en: data?.en || '', usually }); keep.set(null);
+    Object.assign(now, { list, date: doc.date, at: doc.at, local, en: data?.en || '' }); keep.set(null);
     for (const x of now.old?.splice(0) || []) for (const id of [x.asset, x.sm]) if (id) call('photo/' + id, 'DELETE').catch(() => {});
     record($('d-disc'), '');
     sent(body, list === 'private' ? 'mine' : !now.en && chinese(body) ? 'soon' : 'out');
@@ -129,7 +129,7 @@ function sent(body, how) {
   const en = how === 'out' && now.en;
   $('d-h').textContent = { mine: 'Kept for you.', out: 'It’s out.', soon: 'Saved. Not out yet.' }[how];
   $('d-t').textContent = en || body; $('d-was').textContent = en ? body : ''; $('d-was').hidden = !en;
-  $('d-n').textContent = how === 'soon' ? `Claude puts it into English, usually within ${now.usually || 'about an hour'}. Then it goes out by itself, so you can close this.` : '';
+  $('d-n').textContent = how === 'soon' ? 'Claude puts it into English, usually within 8 hours. Then it goes out by itself, with the time you posted it. You can close this.' : '';
   $('d-n').hidden = how !== 'soon';
   $('go').hidden = how !== 'soon'; $('go').onclick = () => { write(); $('en').focus(); };
   $('see').hidden = how !== 'out'; $('see').href = '/b-sides/' + now.id.slice(-6);
