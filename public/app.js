@@ -1157,6 +1157,10 @@ $('w-files').onchange=async()=>{const fs=[...$('w-files').files],me=editing;if(!
 $('write').addEventListener('close',()=>{editing.fresh.splice(0).forEach(drop)}); // cancelled: don't keep photos nobody will see
 /* taking an album off the wall, or an artist off the record: it grows out of its place, the record slides out, and a tap turns it over */
 let aloft=null;
+// An artist's sleeve between a square and the slice it is cut to on the record: two outlines with equally many points. `rim` is how far the shape lies inside the sleeve, in per cent (the disc is a little smaller).
+function cutting(c,rim=0){const g=5,m=24,{r0,r1,w}=c,q=squareOf(c),o=w/2-Math.asin(g/r1),i=r0?w/2-Math.asin(g/r0):0,x0=500-q.side/2,y0=500-q.mid-q.side/2,at=(r,a)=>[(500+r*Math.sin(a)-x0)/q.side*100,(500-r*Math.cos(a)-y0)/q.side*100],all=[...Array(m+1).keys()].map(k=>k/m),
+  draw=l=>`polygon(${l.map(p=>p.map(v=>((v-rim)/(100-2*rim)*100).toFixed(2)+'%').join(' ')).join(',')})`;
+  return{piece:draw([...all.map(k=>at(r1,o*(2*k-1))),...all.map(k=>r0?at(r0,i*(1-2*k)):at(g,0))]),square:draw([...all.map(k=>[k*100,0]),...all.map(k=>[100-k*100,100])])}}
 const held=$('al-held'),onRecord=()=>aloft?.kind=='artists',onTune=()=>aloft?.kind=='songs',frameOf=i=>main.querySelectorAll({artists:'[data-star]',songs:'[data-tune] .tdisc'}[aloft?.kind]||'.hang .frame')[i],albumAt=i=>(onRecord()||onTune()?chartOf(aloft.kind):hung())[i]||{t:'',a:'',line:''};
 function dress(){const x=albumAt(aloft.i),tune=onTune(),who=onRecord()||tune,free=!x.asset,n=aloft.i+1,name=x.t||x.a||(free?'This frame is still free':'Untitled'),pic=free?'':`/_blob/${esc(small(x))}`;
   const label=free?'<circle cx="200" cy="200" r="74" fill="#f28b9d"/>':`<circle cx="200" cy="200" r="77" fill="#fff6ea"/><clipPath id="al-c"><circle cx="200" cy="200" r="74"/></clipPath><image href="${pic}" x="126" y="126" width="148" height="148" preserveAspectRatio="xMidYMid slice" clip-path="url(#al-c)"/>`;
@@ -1190,7 +1194,9 @@ function takeDown(i,kind='wall'){if(aloft)return;const who=kind=='artists',tune=
   $('al').classList.toggle('who',who||tune);$('al').classList.toggle('tune',tune);$('al').setAttribute('aria-label',who?'Artist':tune?'Song':'Album');$('al-p').setAttribute('aria-label','Previous '+what);$('al-f').setAttribute('aria-label','Next '+what);$('al').querySelector('[data-shut]').setAttribute('aria-label',who?'Put it back on the record':tune?'Put it back with the others':'Hang it back up');if(who)main.querySelector('.wheel-a')?.classList.add('held');
   if(own)history.pushState({...history.state,photo:1},'');$('al').showModal();dress();held.firstChild.focus({preventScroll:true});
   const t=toFrame();if(still()||!t){held.classList.add('out');return}
-  held.animate([{transform:t},{transform:'none'}],{duration:560,easing:ease});if(tune)held.querySelector('.sleeve').animate([{clipPath:'circle(50%)'},{clipPath:'circle(72%)'}],{duration:480,easing:ease});$('al-bg').animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});fade([...$('al').querySelectorAll('.al-top,.al-b')],380,260);
+  held.animate([{transform:t},{transform:'none'}],{duration:560,easing:ease});if(tune)held.querySelector('.sleeve').animate([{clipPath:'circle(50%)'},{clipPath:'circle(72%)'}],{duration:480,easing:ease});
+  if(who){const c=press(aloft.n)[i];for(const[q,rim]of[['.sleeve',0],['.al-disc',3]]){const{piece,square}=cutting(c,rim);held.querySelector(q).animate([{clipPath:piece},{clipPath:square}],{duration:400,easing:ease})}fade(held.querySelectorAll('.sleeve img+img,.cue'),260,120)}
+  $('al-bg').animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});fade([...$('al').querySelectorAll('.al-top,.al-b')],380,260);
   const me=aloft;setTimeout(()=>{if(aloft==me&&!me.shut)held.classList.add('out')},400)}
 // Closing it looks the same from either side: the sleeve turns with the record lying on its back, and goes home with the cover in front.
 function hangBack(){const me=aloft;if(!me||me.shut)return;me.shut=true;const back=held.classList.contains('over'),all=back?1000:1250,t=toFrame(all),done=()=>{if(aloft==me)$('al').close()};if(still()||!t)return done();
@@ -1201,6 +1207,9 @@ function hangBack(){const me=aloft;if(!me||me.shut)return;me.shut=true;const bac
   disc.animate(back?[{transform:'translateZ(-14px) scale(.5)',opacity:0},{transform:'translateZ(-14px) scale(1)',opacity:1}]:[{transform:`translateX(${out?53:0}%) translateZ(0px)`},{transform:'translateX(0%) translateZ(-14px)'}],{duration:back?300:260,easing:ease,fill});
   held.animate([{transform:x.toString()},{transform:t}],{duration:560,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill});$('al').querySelectorAll('.al-top,.al-b').forEach(q=>q.animate([{opacity:1},{opacity:0}],{duration:200,fill}));
   if(onTune())held.querySelector('.sleeve').animate([{clipPath:'circle(72%)'},{clipPath:'circle(50%)'}],{duration:460,delay:late+80,easing:'ease-in',fill:'both'});
+  // An artist goes home as the slice it is on the record, cut the same way, and that slice is there again just before it lands: no square in between, and nothing left to change at the end.
+  if(onRecord()){const c=press(me.n)[me.i];for(const[q,rim]of[['.sleeve',0],['.back',0],['.al-disc',3]]){const{piece,square}=cutting(c,rim);held.querySelector(q).animate([{clipPath:square},{clipPath:piece}],{duration:300,delay:late,easing:'ease-in-out',fill:'both'})}
+    held.querySelectorAll('.sleeve img+img,.cue').forEach(q=>q.animate([{opacity:1},{opacity:0}],{duration:160,delay:late,fill}));setTimeout(()=>{if(aloft==me)frameOf(me.i)?.classList.remove('gone')},all-120)}
   $('al-bg').animate([{opacity:1},{opacity:0}],{duration:480,delay:late+40,easing:'ease-in',fill});setTimeout(done,all)}
 function nextAlbum(d,from=0){if(!aloft||aloft.shut||aloft.busy)return;const me=aloft,w=innerWidth,to=()=>{const on=held.contains(document.activeElement);held.getAnimations().forEach(a=>a.cancel());held.style.transform='';me.i=(me.i+d+me.n)%me.n;dress();if(on)held.firstChild.focus({preventScroll:true});if(!onRecord())frameOf(me.i)?.scrollIntoView({block:'nearest',behavior:'instant'})};
   if(still()){to();held.classList.add('out');return}
