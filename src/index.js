@@ -388,6 +388,11 @@ async function api(req, env, url) {
     try { return json({ model: m, text: await ask(env, m, q('as') === 'name' ? NAME : LETTER(q('to')), q('q').slice(0, 500), ['low', 'medium', 'high'].find(x => x === q('effort')), used), tokens: [used.prompt_tokens, used.completion_tokens], ms: Date.now() - from }); }
     catch (e) { return json({ error: 'no_english', model: m, why: String(e.message || e).slice(0, 300), ms: Date.now() - from }, 502); }
   }
+  if (/^(albums|cover)(\/|$)/.test(path) && !write) {
+    if (!owner) return json({ error: 'signed_out' }, 401);
+    const q = k => url.searchParams.get(k) || '', id = (path.match(/^albums\/(\d{1,15})$/) || [])[1];
+    return path === 'cover' ? artwork(q('u'), !!q('big')) : id ? albumSongs(id, q('c')) : albums(q('q'));
+  }
   if (path === 'songs' && !write) return owner ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
   if (!write) return json({ error: 'not_found' }, 404);
   if (!owner) return json({ error: 'signed_out' }, 401);
@@ -419,8 +424,8 @@ async function api(req, env, url) {
   return json({ error: 'not_found' }, 404);
 }
 
-// ---------- finding songs ----------
-// For the studio only: Apple's public song search, asked from here so the page itself talks to nobody but Apple's player.
+// ---------- finding songs and albums ----------
+// For the studio only: Apple's public music search, asked from here so the page itself talks to nobody but Apple's player.
 function songPath(s) { // the same in the page
   const m = String(s ?? '').match(/^(?:.*?https?:\/\/(?:embed\.|geo\.)?(?:music|itunes)\.apple\.com\/)?(?:([a-z]{2})\/)?(album|song)\/(?:([^\/?#\s]+)\/)?(?:id)?(\d+)\/?(?:\?([^#\s]*))?/s);
   if (!m) return null;
@@ -428,17 +433,45 @@ function songPath(s) { // the same in the page
   if (m[2] === 'album' && !/^\d+$/.test(i || '')) return null;
   return `${m[1] || 'us'}/${m[2]}/${slug}/${m[4]}${m[2] === 'album' ? '?i=' + i : ''}`;
 }
+async function apple(ask) {
+  const get = () => fetch('https://itunes.apple.com/' + ask, { signal: AbortSignal.timeout(6000), cf: { cacheTtlByStatus: { '200-299': 86400, '300-599': 0 }, cacheEverything: true } });
+  let r = await get();
+  if (!r.ok) { await new Promise(go => setTimeout(go, 700)); r = await get(); } // Apple turns some searches away and answers the next
+  if (!r.ok) throw new Error('Apple answered ' + r.status);
+  return (await r.json()).results || [];
+}
 async function songs(q) {
   const u = songPath(q), id = u && (u.match(/\?i=(\d+)$/) || u.match(/(\d+)$/))[1];
   const ask = u ? 'lookup?' + new URLSearchParams({ id, country: u.slice(0, 2) }) : 'search?' + new URLSearchParams({ term: q.slice(0, 120), country: 'au', media: 'music', entity: 'song', limit: '8' });
   try {
-    const get = () => fetch('https://itunes.apple.com/' + ask, { signal: AbortSignal.timeout(6000), cf: { cacheTtlByStatus: { '200-299': 86400, '300-599': 0 }, cacheEverything: true } });
-    let r = await get();
-    if (!r.ok) { await new Promise(go => setTimeout(go, 700)); r = await get(); } // Apple turns some searches away and answers the next
-    if (!r.ok) throw new Error('Apple answered ' + r.status);
-    const found = (await r.json()).results || [];
+    const found = await apple(ask);
     return json(found.filter(x => x.kind === 'song').map(x => ({ u: songPath(x.trackViewUrl), t: x.trackName, a: x.artistName, al: x.collectionName })).filter(x => x.u));
   } catch (e) { console.error(e); return json({ error: 'no_search' }, 502); }
+}
+
+// Albums for the music wall. c is the country's shop an album was found in, art the address of its cover at Apple.
+const ART_AT = /^https:\/\/is\d+-ssl\.mzstatic\.com\/image\/thumb\/[\w./-]+\/100x100bb\.jpg$/;
+async function albums(q) {
+  const link = q.match(/https?:\/\/(?:geo\.)?(?:music|itunes)\.apple\.com\/(?:([a-z]{2})\/)?album\/(?:[^\/?#\s]+\/)?(?:id)?(\d+)/), c = link ? link[1] || 'us' : 'au';
+  const ask = link ? 'lookup?' + new URLSearchParams({ id: link[2], country: c }) : 'search?' + new URLSearchParams({ term: q.slice(0, 120), country: c, media: 'music', entity: 'album', limit: '8' });
+  try {
+    const found = await apple(ask);
+    return json(found.filter(x => x.collectionType === 'Album' && ART_AT.test(x.artworkUrl100)).map(x => ({ id: x.collectionId, c, t: x.collectionName, a: x.artistName, y: String(x.releaseDate || '').slice(0, 4), g: x.primaryGenreName || '', n: x.trackCount || 0, art: x.artworkUrl100 })));
+  } catch (e) { console.error(e); return json({ error: 'no_search' }, 502); }
+}
+async function albumSongs(id, c) {
+  try {
+    const found = await apple('lookup?' + new URLSearchParams({ id, entity: 'song', country: /^[a-z]{2}$/.test(c) ? c : 'au', limit: '200' }));
+    return json(found.filter(x => x.kind === 'song').sort((a, b) => a.discNumber - b.discNumber || a.trackNumber - b.trackNumber).map(x => x.trackName));
+  } catch (e) { console.error(e); return json({ error: 'no_search' }, 502); }
+}
+async function artwork(u, big) {
+  if (!ART_AT.test(u)) return json({ error: 'not_found' }, 404);
+  try {
+    const r = await fetch(u.replace(/100x100bb\.jpg$/, big ? '1200x1200bb.jpg' : '160x160bb.jpg'), { signal: AbortSignal.timeout(9000) });
+    if (!r.ok || !/^image\/jpeg/.test(r.headers.get('content-type') || '')) throw new Error('Apple answered ' + r.status);
+    return new Response(r.body, { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': 'private, max-age=3600' } });
+  } catch (e) { console.error(e); return json({ error: 'no_cover' }, 502); }
 }
 
 // A photo is public once something public uses it. Any other photo, such as one in a private diary entry, is only for the owner.

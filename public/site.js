@@ -54,6 +54,7 @@
     // The things a visitor can send. Kept apart from db, which only the owner can write to.
     mail: { letter: x => call('letter', 'POST', JSON.stringify(x)), label: x => call('label', 'POST', JSON.stringify(x)), treat: () => call('treat', 'POST') },
     songs: q => call('songs?q=' + encodeURIComponent(q)),
+    albums: { find: q => call('albums?q=' + encodeURIComponent(q)), songs: (id, c) => call(`albums/${id}?c=${c}`), cover: (u, big) => '/api/cover?u=' + encodeURIComponent(u) + (big ? '&big=1' : '') },
     assets: { upload: blob => call('photo', 'POST', blob), delete: id => call('photo/' + id, 'DELETE') },
   };
   // paths: visitors get real addresses (/planet-nasa/…); the studio keeps everything on /admin, after a #.
@@ -139,7 +140,7 @@
       if (fed) z.add('Treats.txt', `NASA has had ${+fed.n || 0} treats.\n`);
       const wall = rows('tracklists').find(x => x.id === 'wall');
       if (wall) {
-        z.add('Music Wall.txt', (wall.list || []).map(q => [q.t, q.a, q.line].filter(Boolean).join(', ')).join('\n') + '\n');
+        z.add('Music Wall.txt', (wall.list || []).map(q => [[q.t, q.a, q.line].filter(Boolean).join(', '), [q.y, q.g].filter(Boolean).join(', '), ...(q.tr || []).map((t, i) => `  ${i + 1}. ${t}`)].filter(Boolean).join('\n')).join('\n\n') + '\n');
         for (const q of wall.list || []) jobs.push([`Music Wall/${safe([q.t, q.a].filter(Boolean).join(', ') || 'album')}.jpg`, q.asset]);
       }
       j.files = {}; // photo id -> its place in the .zip, so Import can put it all back
