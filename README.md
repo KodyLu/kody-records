@@ -31,7 +31,7 @@ A B-Side with a photo that everyone can read also gets a place in one of the fou
 
 Inside an album, and inside each of its tracks, the records stand under their months, such as "December 2026", the newest first. The months come from the records' own dates; what has no date goes last (`byMonth` in `public/app.js`).
 
-The photo is still one photo. The line at the foot of the pages counts it once, as the B-Side, and the crate, "Latest pressing", the arrows and "NASA picks" show it once, as the record in the album (`copied` and `inAlbum` in `public/app.js`, by the ids). When Kody adds photos to that record or deletes the B-Side, the record counts for itself.
+The photo is still one photo. The line at the foot of the pages counts it once, as the B-Side, and the crate, the arrows and "NASA picks" show it once, as the record in the album (`copied` and `inAlbum` in `public/app.js`, by the ids). When Kody adds photos to that record or deletes the B-Side, the record counts for itself.
 
 A record can move to another album: "Edit", then "Album". Its photos go with it, and its number changes, because numbers count within an album.
 
@@ -61,7 +61,7 @@ Night pressing turns the whole site dark when the visitor's phone or computer is
 
 The sleeves throw their shadow away from the sun or moon on the front page: long and rosy to the right at sunrise, short by day, long and violet to the left at dusk, blue at night. Like the sky they follow the clock, whether the page is light or dark. The four are at the top of the styles in `public/index.html`, as `--sx`, `--sy` and `--sc`.
 
-"Latest pressing" says how long ago the thing was added to the site, in the visitor's own days, such as "Pressed 2 days ago". The date Kody gave it is on its own page.
+"Latest pressing" on the front page is the newest A-Side or B-Side that everyone can read, never something from the albums (`fresh` in `public/app.js`). Until there is one, only its two buttons are there. It says how long ago the thing was added to the site, in the visitor's own days, such as "Pressed 2 days ago". The date Kody gave it is on its own page.
 
 Kody's signature, next to the portrait on the front page, is traced from the real one. It writes itself in one stroke the first time it is seen, and only what the pen has been over is drawn; for visitors who ask for less motion it is simply there. `strokes` in `public/app.js` holds where the pen was at even moments and how thick the ink is there, and `ink` draws it.
 
