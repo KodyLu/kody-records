@@ -48,6 +48,8 @@ Contact is a slip to cut out, with Kody's email address on it. The address opens
 
 The line at the foot of every page counts what visitors can see. The Listening Room's albums and artists are in it, in words that keep them apart from Kody's own records. Private B-Sides, letters and Bootlegs aren't in it. The dog and the apologies never change.
 
+On the Home Screen, iPhone takes one icon per site and gives no way to add a dark one. In its dark look it can swap a flat background for near-black by itself, so both icons are drawn to read well either way: the record has a cream rim and light grooves, and no shadow. The pictures in `public/open` are what iPhones and iPads show while the site opens, one for each screen size, in the brown of the header for light and dark alike. A new iPhone with another screen size needs its own, or it opens on a plain screen. The iPhone keeps the icon and the picture from the day the site was added, so a new one shows only after removing it from the Home Screen and adding it again.
+
 Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
 
 The first Tab on any page brings up "Skip to content", which goes past the header. It stays out of sight otherwise.
