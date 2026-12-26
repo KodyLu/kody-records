@@ -534,8 +534,8 @@ const wallFloor=()=>`<div class="floor"><svg viewBox="0 0 300 200" aria-hidden="
 // All the artists on one record, 1000 wide. The first three share the label, the rest lie round it in rings, the inner ring first; the more there are, the more rings.
 // Every piece is a slice between two radii, with the top of its picture towards the edge.
 function press(n){const cut=[],add=(m,r0,r1,off)=>{for(let k=0;k<m;k++)cut.push({r0,r1,w:2*Math.PI/m,a:off+(k+.5)*2*Math.PI/m})},core=Math.min(3,n),m=n-core;
-  if(n)add(core,0,150,core<3?Math.PI/2:-Math.PI/3);if(!m)return cut;
-  const rings=m<11?1:m<41?2:3,from=164,to=rings<2?330:466,gap=11,d=(to-from-gap*(rings-1))/rings,mid=[...Array(rings)].map((_,i)=>from+i*(d+gap)+d/2),all=mid.reduce((x,y)=>x+y);let left=m;
+  if(n)add(core,0,180,core<3?Math.PI/2:-Math.PI/3);if(!m)return cut;
+  const rings=m<11?1:m<41?2:3,from=194,to=rings<2?350:466,gap=11,d=(to-from-gap*(rings-1))/rings,mid=[...Array(rings)].map((_,i)=>from+i*(d+gap)+d/2),all=mid.reduce((x,y)=>x+y);let left=m;
   mid.forEach((r,i)=>{const k=i==rings-1?left:Math.round(m*r/all);left-=k;add(k,r-d/2,r+d/2,i%2?Math.PI/k:0)});return cut}
 // A slice as it lies at twelve o'clock, before it is turned to its place. The gaps beside it are equally wide all the way out.
 function slice({r0,r1,w}){const g=5,at=(r,a)=>`${(500+r*Math.sin(a)).toFixed(1)} ${(500-r*Math.cos(a)).toFixed(1)}`;if(w>6)return`M500 ${500-r1}a${r1} ${r1} 0 1 1-.1 0z`+(r0?`M500 ${500-r0}a${r0} ${r0} 0 1 0 .1 0z`:'');
@@ -545,9 +545,9 @@ function slice({r0,r1,w}){const g=5,at=(r,a)=>`${(500+r*Math.sin(a)).toFixed(1)}
 const squareOf=({r0,r1,w})=>{const side=w>3?2*r1:Math.max(2*r1*Math.sin(w/2),r1-r0*Math.cos(w/2));return{side,mid:w>6?0:r1-(r1-r0*Math.cos(w/2))/2}};
 function bigRecord(l){const cut=press(l.length),deg=a=>(a*180/Math.PI).toFixed(2),kinds=[...new Set(cut.map(c=>[c.r0,c.r1,c.w].join()))];
   return`<div class="vinyl"><div class="wheel-a"><svg viewBox="0 0 1000 1000" role="group" aria-label="The artists on the record"><defs>${kinds.map((k,i)=>`<clipPath id="cut-${i}"><path d="${slice(cut.find(c=>[c.r0,c.r1,c.w].join()==k))}"/></clipPath>`).join('')}</defs>
-<g fill="none" stroke="#4a3025" stroke-width="2.5">${[...Array(l.length>2?2:16)].map((_,i)=>`<circle cx="500" cy="500" r="${l.length>2?476+i*10:176+i*20}"/>`).join('')}${l.length>2&&l.length<13?[...Array(7)].map((_,i)=>`<circle cx="500" cy="500" r="${344+i*20}"/>`).join(''):''}</g>${l.length?'':'<circle cx="500" cy="500" r="150" fill="#f28b9d"/>'}
+<g fill="none" stroke="#4a3025" stroke-width="2.5">${[...Array(l.length>2?2:16)].map((_,i)=>`<circle cx="500" cy="500" r="${l.length>2?476+i*10:176+i*20}"/>`).join('')}${l.length>2&&l.length<13?[...Array(7)].map((_,i)=>`<circle cx="500" cy="500" r="${362+i*17}"/>`).join(''):''}</g>${l.length?'':'<circle cx="500" cy="500" r="150" fill="#f28b9d"/>'}
 ${cut.map((c,i)=>{const x=l[i],q=squareOf(c),k=kinds.indexOf([c.r0,c.r1,c.w].join()),d=slice(c);return`<g data-star="${i}" role="button" tabindex="0" aria-label="${esc(x.t)}" transform="rotate(${deg(c.a)} 500 500)"><path d="${d}" fill="#4a3025"/>${x.asset?`<g clip-path="url(#cut-${k})"><image href="/_blob/${esc(small(x))}" x="${(500-q.side/2).toFixed(1)}" y="${(500-q.mid-q.side/2).toFixed(1)}" width="${q.side.toFixed(1)}" height="${q.side.toFixed(1)}" preserveAspectRatio="xMidYMid slice"/></g>`:''}<path class="rim" d="${d}"/></g>`}).join('')}
-<g fill="none" stroke="#1b0e08" stroke-opacity=".16" stroke-width="2" pointer-events="none">${[190,216,242,268,294,340,366,392,418,444].map(r=>`<circle cx="500" cy="500" r="${r}"/>`).join('')}</g><circle cx="500" cy="500" r="17" fill="#1b0e08"/><circle cx="500" cy="500" r="9" fill="var(--honey)"/></svg></div></div>`}
+<g fill="none" stroke="#1b0e08" stroke-opacity=".16" stroke-width="2" pointer-events="none">${[214,238,262,286,310,354,380,406,432].map(r=>`<circle cx="500" cy="500" r="${r}"/>`).join('')}</g><circle cx="500" cy="500" r="17" fill="#1b0e08"/><circle cx="500" cy="500" r="9" fill="var(--honey)"/></svg></div></div>`}
 // The songs in the order of the playlist, each with its record. No numbers: the order speaks for itself, and only the first record is bigger.
 const tuneSide=.68; // the cover, as part of its record
 const tight=t=>String(t??'').replace(/ (?=[:：/&])/g,'\u00a0'); // a colon never starts a line

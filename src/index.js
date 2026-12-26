@@ -669,13 +669,15 @@ async function applePage(path) {
 const lookFor = q => applePage('au/search?' + new URLSearchParams({ term: q.slice(0, 120) }));
 const itemsOf = (parts, kind, ends) => parts.filter(x => x.itemKind === kind && String(x.id).endsWith(ends)).flatMap(x => x.items || []);
 const named = l => (l || []).map(x => x.title).filter(Boolean).join(', ');
+// Apple calls her Yanzi Sun, Kody calls her Stefanie Sun. Every other name and title stays as Apple writes it, in Chinese too.
+const herName = a => String(a || '').replace(/\bYanzi Sun\b|[孙孫]燕姿/gi, 'Stefanie Sun');
 const shopIn = u => String(u || '').match(/com\/([a-z]{2})\//)?.[1] || 'au';
 const artOf = x => { const u = String(x.artwork?.dictionary?.url || '').replace(/\{w\}x\{h\}[a-z]{2}\.(?:\{f\}|jpg)$/, '100x100bb.jpg'); return ART_AT.test(u) ? { art: u } : {}; };
 const idOf = x => x.contentDescriptor?.identifiers?.storeAdamID;
 async function songsAtApple(q) {
   const u = songPath(q), id = u && (u.match(/\?i=(\d+)$/) || u.match(/(\d+)$/))[1];
-  if (u) return (await applePage(`${u.slice(0, 2)}/song/${id}`)).filter(x => x.itemKind === 'songDetailHeader').flatMap(x => x.items || []).map(x => ({ u: songPath(x.contentDescriptor?.url), t: x.title, a: x.artists, al: x.album, ...artOf(x) })).filter(x => x.u && x.t);
-  return itemsOf(await lookFor(q), 'trackLockup', '- song').slice(0, 8).map(x => ({ u: songPath(x.contentDescriptor?.url), t: x.title, a: named(x.subtitleLinks), ...artOf(x) })).filter(x => x.u && x.t);
+  if (u) return (await applePage(`${u.slice(0, 2)}/song/${id}`)).filter(x => x.itemKind === 'songDetailHeader').flatMap(x => x.items || []).map(x => ({ u: songPath(x.contentDescriptor?.url), t: x.title, a: herName(x.artists), al: x.album, ...artOf(x) })).filter(x => x.u && x.t);
+  return itemsOf(await lookFor(q), 'trackLockup', '- song').slice(0, 8).map(x => ({ u: songPath(x.contentDescriptor?.url), t: x.title, a: herName(named(x.subtitleLinks)), ...artOf(x) })).filter(x => x.u && x.t);
 }
 async function songs(q) {
   try { return json(await songsAtApple(q)); } catch (e) { console.error(e); }
@@ -683,7 +685,7 @@ async function songs(q) {
   const ask = u ? 'lookup?' + new URLSearchParams({ id, country: u.slice(0, 2) }) : 'search?' + new URLSearchParams({ term: q.slice(0, 120), country: 'au', media: 'music', entity: 'song', limit: '8' });
   try {
     const found = await apple(ask);
-    return json(found.filter(x => x.kind === 'song').map(x => ({ u: songPath(x.trackViewUrl), t: x.trackName, a: x.artistName, al: x.collectionName, ...(ART_AT.test(x.artworkUrl100) ? { art: x.artworkUrl100 } : {}) })).filter(x => x.u));
+    return json(found.filter(x => x.kind === 'song').map(x => ({ u: songPath(x.trackViewUrl), t: x.trackName, a: herName(x.artistName), al: x.collectionName, ...(ART_AT.test(x.artworkUrl100) ? { art: x.artworkUrl100 } : {}) })).filter(x => x.u));
   } catch (e) { console.error(e); return json({ error: 'no_search' }, 502); }
 }
 
@@ -691,15 +693,15 @@ async function songs(q) {
 const ART_AT = /^https:\/\/is\d+-ssl\.mzstatic\.com\/image\/thumb\/[\w./-]+\/100x100bb\.jpg$/;
 const headOf = parts => { // the top of an album's page
   const x = parts.find(x => x.itemKind === 'containerDetailHeaderLockup')?.items?.[0], m = String(x?.quaternaryTitle || '').match(/^(?:(.*?)\s*·\s*)?(\d{4})$/);
-  return x && { t: x.title, a: named(x.subtitleLinks), y: m?.[2] || '', g: m?.[1] || '', n: x.trackCount || 0, ...artOf(x) };
+  return x && { t: x.title, a: herName(named(x.subtitleLinks)), y: m?.[2] || '', g: m?.[1] || '', n: x.trackCount || 0, ...artOf(x) };
 };
 async function albumsAtApple(link, c, q) {
   if (link) { const x = headOf(await applePage(`${c}/album/${link}`)); return x?.art ? [{ id: +link, c, ...x }] : []; }
-  return itemsOf(await lookFor(q), 'squareLockup', '- album').slice(0, 8).map(x => ({ id: +idOf(x), c: shopIn(x.contentDescriptor?.url), t: named(x.titleLinks), a: named(x.subtitleLinks), y: '', g: '', n: x.trackCount || 0, ...artOf(x) })).filter(x => x.id && x.t && x.art);
+  return itemsOf(await lookFor(q), 'squareLockup', '- album').slice(0, 8).map(x => ({ id: +idOf(x), c: shopIn(x.contentDescriptor?.url), t: named(x.titleLinks), a: herName(named(x.subtitleLinks)), y: '', g: '', n: x.trackCount || 0, ...artOf(x) })).filter(x => x.id && x.t && x.art);
 }
 // Artists with the portrait Apple Music shows for them.
 async function artists(q) {
-  try { return json(itemsOf(await lookFor(q), 'bubbleLockup', '- artist').slice(0, 8).map(x => ({ id: +idOf(x), t: '', a: x.title, ...artOf(x) })).filter(x => x.id && x.a && x.art)); }
+  try { return json(itemsOf(await lookFor(q), 'bubbleLockup', '- artist').slice(0, 8).map(x => ({ id: +idOf(x), t: '', a: herName(x.title), ...artOf(x) })).filter(x => x.id && x.a && x.art)); }
   catch (e) { console.error(e); return json({ error: 'no_search' }, 502); }
 }
 async function albums(q) {
@@ -708,7 +710,7 @@ async function albums(q) {
   const ask = link ? 'lookup?' + new URLSearchParams({ id: link[2], country: c }) : 'search?' + new URLSearchParams({ term: q.slice(0, 120), country: c, media: 'music', entity: 'album', limit: '8' });
   try {
     const found = await apple(ask);
-    return json(found.filter(x => x.collectionType === 'Album' && ART_AT.test(x.artworkUrl100)).map(x => ({ id: x.collectionId, c, t: x.collectionName, a: x.artistName, y: String(x.releaseDate || '').slice(0, 4), g: x.primaryGenreName || '', n: x.trackCount || 0, art: x.artworkUrl100 })));
+    return json(found.filter(x => x.collectionType === 'Album' && ART_AT.test(x.artworkUrl100)).map(x => ({ id: x.collectionId, c, t: x.collectionName, a: herName(x.artistName), y: String(x.releaseDate || '').slice(0, 4), g: x.primaryGenreName || '', n: x.trackCount || 0, art: x.artworkUrl100 })));
   } catch (e) { console.error(e); return json({ error: 'no_search' }, 502); }
 }
 // What the back of an album says: year, genre and its songs in order.
@@ -748,7 +750,7 @@ function sectionsIn(html) {
 }
 function songsIn(html) {
   return (sectionsIn(html) || []).filter(x => x.itemKind === 'trackLockup').flatMap(x => x.items || []).map(x => {
-    let t = tidy(x.title).trim(), a = tidy(x.artistName).trim();
+    let t = tidy(x.title).trim().replace(/\bYanzi Sun\b/g, 'Stefanie Sun'), a = herName(tidy(x.artistName).trim());
     if (t.length > 60) t = t.replace(/\s*[(\[]feat\.[^)\]]*[)\]]/i, ''); // some songs name forty guests
     if (a.length > 70) { const l = a.split(', '); if (l.length > 3) a = l.slice(0, 3).join(', ') + ' and more'; }
     const u = x.artwork?.dictionary?.url, id = String(x.contentDescriptor?.identifiers?.storeAdamID || ''), al = tidy(x.tertiaryLinks?.[0]?.title).trim(), ms = Math.round(+x.duration) || 0;
