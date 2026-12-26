@@ -492,7 +492,7 @@ const ALBUMS = {
   'in-good-company': ['In Good Company', 'The people who make anywhere feel like home.'],
 };
 // Chat apps keep a picture by its address, so a new drawing needs a new number here.
-const ART = '?v=4';
+const ART = '?v=5';
 const HOME = { title: 'Kody Records', text: 'One human, one dog, zero apologies.', path: '/', img: '/thumb.jpg' + ART, w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a pink car' };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const day = s => { const [y, m, d] = String(s || '').split('-'); return d ? `${+d} ${MONTHS[m - 1]} ${y}` : ''; };
@@ -522,9 +522,9 @@ async function preview(env, path) {
     if (a === 'fan-mail') return { title: 'Fan Mail', text: 'Write to Kody, or go straight to NASA.', path: '/fan-mail', ...sleeve(a, 'NASA the border collie carrying a letter in her mouth') };
     if (a === 'bootlegs') return { title: 'Bootlegs', text: 'Draw a record label. If Kody says yes, it gets pressed.', path: '/bootlegs', ...sleeve(a, 'NASA the border collie drawing on a record label with a pen in her mouth') };
     if (a === 'crate') return { title: 'The Crate', text: 'Every record in one box. Flick through until something looks right.', path: '/crate', ...sleeve(a, 'A wooden crate full of records') };
-    if (a === 'music-wall') return { title: 'Music Wall', text: 'My favourite albums.', path: '/music-wall', ...sleeve(a, 'Record sleeves scattered among fallen leaves, with NASA the border collie sitting beside them') };
-    if (a === 'top-artists') return { title: 'Top Artists', text: 'The twenty-five I play the most.', path: '/top-artists', ...sleeve('music-wall', 'Record sleeves scattered among fallen leaves, with NASA the border collie sitting beside them') };
-    if (a === 'top-songs') return { title: 'Top Songs', text: 'The twenty-five I play the most.', path: '/top-songs', ...sleeve('music-wall', 'Record sleeves scattered among fallen leaves, with NASA the border collie sitting beside them') };
+    if (a === 'music-wall') return { title: 'Music Wall', text: 'My favourite albums.', path: '/music-wall', ...sleeve(a, 'A pile of record sleeves and a few fallen leaves, with NASA the border collie sitting beside it') };
+    if (a === 'top-artists') return { title: 'Top Artists', text: 'The twenty-five I play the most.', path: '/top-artists', ...sleeve('music-wall', 'A pile of record sleeves and a few fallen leaves, with NASA the border collie sitting beside it') };
+    if (a === 'top-songs') return { title: 'Top Songs', text: 'The twenty-five I play the most.', path: '/top-songs', ...sleeve('music-wall', 'A pile of record sleeves and a few fallen leaves, with NASA the border collie sitting beside it') };
     if (a === 'credits') return { ...HOME, title: 'Credits', text: 'Who did what on this record.', path: '/credits' };
     return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
