@@ -576,9 +576,9 @@ async function preview(env, path) {
     if (a === 'fan-mail') return { title: 'Fan Mail', text: 'Write to Kody, or go straight to NASA.', path: '/fan-mail', ...sleeve(a, 'NASA the border collie carrying a letter in her mouth') };
     if (a === 'bootlegs') return { title: 'Bootlegs', text: 'Draw a record label. If Kody says yes, it gets pressed.', path: '/bootlegs', ...sleeve(a, 'NASA the border collie drawing on a record label with a pen in her mouth') };
     if (a === 'crate') return { title: 'The Crate', text: 'Every record in one box. Flick through until something looks right.', path: '/crate', ...sleeve(a, 'A wooden crate full of records') };
-    if (a === 'music-wall') return { title: 'Music Wall', text: 'My favourite albums.', path: '/music-wall', ...sleeve(a, 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
-    if (a === 'top-artists') return { title: 'Top Artists', text: 'The ones I play the most, all on one record.', path: '/top-artists', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
-    if (a === 'top-songs') return { title: 'Top Songs', text: 'What’s on heavy rotation right now.', path: '/top-songs', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
+    if (a === 'music-wall') return { title: 'The Listening Room', text: 'Records that knew me before you did.', path: '/music-wall', ...sleeve(a, 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
+    if (a === 'top-artists') return { title: 'The Carpool', text: 'Everyone who has sung me home.', path: '/top-artists', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
+    if (a === 'top-songs') return { title: 'Still Humming', text: 'It changes when I do.', path: '/top-songs', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'credits') return { ...HOME, title: 'Credits', text: 'Who did what on this record.', path: '/credits' };
     return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
