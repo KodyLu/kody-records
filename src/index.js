@@ -483,7 +483,9 @@ async function artwork(u, big) {
 // ---------- the songs chart follows a playlist ----------
 // tracklists/songs keeps the address of a public Apple Music playlist in `from`. The site reads it a few times a day (triggers in wrangler.jsonc) and whenever the
 // owner asks in the studio. Apple has no open service for this, so the songs come from the data inside the playlist's own page. If the page can't be read or looks
-// different one day, the last list stays up. `at` is when it was last read, `art` where a cover came from, so only new covers are fetched.
+// different one day, the last list stays up. `at` is when it was last read, `id` the song at Apple and `art` where its cover came from, so only new songs are looked up.
+// A song has two pictures, `sm` for the page and `asset` for when it is opened, and what the back of its sleeve says: al (album), y (year), g (genre), ms (length), by (writers).
+// A visit to this code may fetch fifty things at most, so the big pictures of many new songs come in over two readings. Until then the small one stands in.
 const PLAYLIST = /^https:\/\/music\.apple\.com\/[a-z]{2}\/playlist\/(?:[^\/?#\s]+\/)?pl\.[\w.-]{5,80}/;
 const COVER = /^https:\/\/is\d+-ssl\.mzstatic\.com\/image\/thumb\/[\w.\/%-]+\/\{w\}x\{h\}[a-z]{2}\.\{f\}$/;
 function songsIn(html) {
@@ -493,8 +495,11 @@ function songsIn(html) {
     let t = tidy(x.title).trim(), a = tidy(x.artistName).trim();
     if (t.length > 60) t = t.replace(/\s*[(\[]feat\.[^)\]]*[)\]]/i, ''); // some songs name forty guests
     if (a.length > 70) { const l = a.split(', '); if (l.length > 3) a = l.slice(0, 3).join(', ') + ' and more'; }
-    const u = x.artwork?.dictionary?.url;
-    return { t: clip(t, 120), a: clip(a, 120), ...(COVER.test(u) ? { art: u } : {}) };
+    const u = x.artwork?.dictionary?.url, id = String(x.contentDescriptor?.identifiers?.storeAdamID || ''), al = tidy(x.tertiaryLinks?.[0]?.title).trim(), ms = Math.round(+x.duration) || 0;
+    let by = tidy(x.composer).trim();
+    const pens = by.split(/, | & /);
+    if (pens.length > 4) by = pens.slice(0, 3).join(', ') + ' and more';
+    return { t: clip(t, 120), a: clip(a, 120), ...(/^\d{1,20}$/.test(id) ? { id } : {}), ...(al ? { al: clip(al.length > 90 ? al.replace(/\s*[(\[]feat\.[^)\]]*[)\]]/i, '') : al, 120) } : {}), ...(ms > 0 && ms < 36e5 ? { ms } : {}), ...(by ? { by: clip(by, 120) } : {}), ...(COVER.test(u) ? { art: u } : {}) };
   }).filter(x => x.t).slice(0, 25);
 }
 async function follow(env, link) {
@@ -505,24 +510,38 @@ async function follow(env, link) {
   if (!r.ok) throw new Error('Apple answered ' + r.status);
   const found = songsIn(await r.text());
   if (!found.length) throw new Error('No songs on the page');
-  const old = Array.isArray(was.list) ? was.list : [], made = [];
-  const list = await Promise.all(found.map(async ({ art, ...x }, i) => {
-    if (!art) return x;
-    const px = i ? 240 : 640, u = art.replace('{w}x{h}', `${px}x${px}`).replace('{f}', 'jpg'), have = old.find(q => q.art === u && q.asset);
-    if (have) return { ...x, asset: have.asset, w: px, h: px, art: u };
+  const old = Array.isArray(was.list) ? was.list : [], made = [], facts = new Map(old.filter(q => q.id && q.y).map(q => [q.id, { y: q.y, ...(q.g ? { g: q.g } : {}) }]));
+  // The playlist doesn't say when a song came out or what kind it is. The catalogue does, all in one answer. Without it those two lines stay away until the next reading.
+  const ask = found.filter(x => x.id && !facts.has(x.id)).map(x => x.id);
+  if (ask.length) try {
+    const shop = from.match(/com\/([a-z]{2})\//)[1];
+    for (const x of await apple('lookup?' + new URLSearchParams({ id: ask.join(), country: shop }))) {
+      const y = String(x.releaseDate || '').slice(0, 4), g = clip(tidy(x.primaryGenreName), 60);
+      if (/^\d{4}$/.test(y)) facts.set(String(x.trackId), { y, ...(g ? { g } : {}) });
+    }
+  } catch (e) { console.error('No years or genres', e); }
+  const get = async (art, px) => {
     try {
-      const p = await fetch(u, { signal: AbortSignal.timeout(9000) }), file = p.ok ? await p.arrayBuffer() : null, top = new Uint8Array(file?.slice(0, 2) || 0);
+      const p = await fetch(art.replace('{w}x{h}', `${px}x${px}`).replace('{f}', 'jpg'), { signal: AbortSignal.timeout(9000) }), file = p.ok ? await p.arrayBuffer() : null, top = new Uint8Array(file?.slice(0, 2) || 0);
       if (!file || file.byteLength > 2e6 || top[0] !== 0xff || top[1] !== 0xd8) throw new Error('Apple answered ' + p.status);
       const id = crypto.randomUUID();
       await store(env).save(id, file);
       made.push(id);
-      return { ...x, asset: id, w: px, h: px, art: u };
-    } catch (e) { console.error('No cover for ' + x.t, e); return x; } // it is asked for again next time
+      return id;
+    } catch (e) { console.error('No cover', e); return null; } // it is asked for again next time
+  };
+  let big = 18;
+  const list = await Promise.all(found.map(async ({ art, ...x }) => {
+    const y = { ...x, ...facts.get(x.id) };
+    if (!art) return y;
+    const have = old.find(q => q.art === art && q.sm), whole = have && have.asset !== have.sm ? have.asset : null, more = !whole && big-- > 0;
+    const [sm, l] = await Promise.all([have ? have.sm : get(art, 300), more ? get(art, 800) : whole]);
+    return sm || l ? { ...y, asset: l || sm, sm: sm || l, w: 800, h: 800, art } : y;
   }));
   // Fetching takes a few seconds. If the owner changed the chart meanwhile, that wins.
   const away = async ids => { for (const id of ids) await rows(env, 'DELETE FROM files WHERE id = ?', id); };
   if (await read() !== text) { await away(made); return null; }
-  const data = { from, at: Date.now(), list }, kept = new Set(list.map(x => x.asset));
+  const data = { from, at: Date.now(), list }, kept = new Set(list.flatMap(x => [x.asset, x.sm]));
   await rows(env, "INSERT INTO docs (list, id, data) VALUES ('tracklists', 'songs', ?) ON CONFLICT (list, id) DO UPDATE SET data = excluded.data", JSON.stringify(data));
   await away([...new Set(old.flatMap(x => [x.asset, x.sm]))].filter(id => id && !kept.has(id)));
   return data;
