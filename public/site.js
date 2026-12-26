@@ -65,15 +65,14 @@
   window.claude.desk = {
     done: () => { location.href = '/' + (location.hash === '#studio' ? '' : location.hash); },
     visits: () => call('visits'),
-    // Puts something into English now, instead of waiting for the site's next try. With pairs, [the Chinese, the English], it saves the owner's own English.
+    // Saves the owner's own English for the pieces of a page, as pairs: [the Chinese, the English].
     english: async (id, pairs) => {
-      const { data, docs } = await call('english/' + id, 'POST', pairs && JSON.stringify(pairs));
-      if (docs) {
-        for (const k of new Set(docs.map(d => d.list))) { all[k] = all[k].map(x => { const d = docs.find(d => d.list === k && d.id === x.id); return d ? { id: x.id, data: d.data } : x; }); tell(k); }
-        return;
-      }
-      for (const k of ['inbox', 'letters', 'diary']) if (all[k].some(x => x.id === id)) { all[k] = all[k].flatMap(x => x.id !== id ? [x] : data ? [{ id, data }] : []); tell(k); }
+      const { docs } = await call('english/' + id, 'POST', JSON.stringify(pairs));
+      for (const k of new Set(docs.map(d => d.list))) { all[k] = all[k].map(x => { const d = docs.find(d => d.list === k && d.id === x.id); return d ? { id: x.id, data: d.data } : x; }); tell(k); }
     },
+    // How long the English of something in Chinese usually takes, and whether Claude is told about it straight away. call: sets that up.
+    usually: '', called: false,
+    call: async (url, token) => { const { usually } = await call('call', 'PUT', JSON.stringify({ url, token })); Object.assign(window.claude.desk, { usually, called: true }); },
     // Has the songs chart follow a playlist, and reads it now.
     follow: async from => { const { data } = await call('songs/follow', 'POST', JSON.stringify({ from })); all.tracklists = [...all.tracklists.filter(x => x.id !== 'songs'), { id: 'songs', data }]; tell('tracklists'); },
     backup: b => { if (!b.busy) backup(b); },
@@ -91,6 +90,8 @@
     },
     signout: async () => { await call('logout', 'POST').catch(() => {}); location.href = '/'; },
   };
+
+  load.then(j => Object.assign(window.claude.desk, { usually: j.usually, called: j.called }), () => {});
 
   // ---------- backup: every photo at full size, every text as a .txt file, and data.json with the lot ----------
   const table = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });

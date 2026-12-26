@@ -509,7 +509,7 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <label id="w-kl">Track<select id="w-track"></select></label><label id="w-pl">Who can read it<select id="w-priv"><option value="">Anyone who can open the site</option><option value="1">Only me</option></select></label></div>
 <div id="w-pw"><label>Place on the map (optional)<input id="w-place" maxlength="80" autocomplete="off" placeholder="Start typing a city"></label><div id="w-hits"></div><div class="map" id="w-map"><img src="/world.svg" width="1000" height="470" alt="World map"><span class="pin" id="w-pin"><i></i></span></div><p class="meta" style="margin-top:8px">Not in the list? Type its name, then tap the map. City list from GeoNames.</p></div>
 <label><span id="w-bl">Text</span><textarea id="w-body"></textarea></label>
-<label id="w-el">In English<textarea id="w-en" maxlength="1000" style="min-height:110px" placeholder="Leave this empty and the site translates it"></textarea></label><p class="meta" id="w-zh" style="margin-top:-8px">Chinese is fine: it goes up in English.</p>
+<label id="w-el">In English<textarea id="w-en" maxlength="1000" style="min-height:110px" placeholder="Leave this empty and Claude writes it"></textarea></label><p class="meta" id="w-zh" style="margin-top:-8px">Chinese is fine: it goes up in English.</p>
 <div id="w-ps"><p id="w-pt" style="font-weight:700;margin-bottom:6px">Photos</p><div id="w-rows"></div><label class="file"><span class="btn line" id="w-add">Add photos</span><input id="w-files" type="file" accept="image/*" multiple aria-label="Add photos"></label><p class="meta" id="w-pm" style="margin-top:8px">The first photo becomes the cover. Photos you don’t place in the text appear below it. Location data is removed.</p></div>
 <fieldset class="sg" id="w-gl"><legend>Genre (optional)</legend><div id="w-genre"></div><div class="g-add"><input id="w-gn" maxlength="40" autocomplete="off" aria-label="New genre" placeholder="Or a new one"><button type="button" class="btn line" id="w-ga">Add</button></div></fieldset>
 <fieldset class="sg" id="w-sl"><legend>Song (optional)</legend><div id="w-song"></div></fieldset>
@@ -577,9 +577,15 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 
 <dialog id="en" aria-labelledby="e-h"><form id="e-form"><h2 id="e-h">Edit the English</h2>
 <div id="e-l"></div>
-<label id="e-b">The letter<p id="e-was"></p><textarea id="e-body" maxlength="3000" placeholder="Leave this empty and the site translates it" style="min-height:190px;line-height:1.55"></textarea></label>
-<label id="e-n">From<p id="e-by"></p><input id="e-name" maxlength="80" autocomplete="off" placeholder="Leave this empty and the site translates it"></label><p class="err" id="e-err" role="alert"></p>
+<label id="e-b">The letter<p id="e-was"></p><textarea id="e-body" maxlength="3000" placeholder="Leave this empty and Claude writes it" style="min-height:190px;line-height:1.55"></textarea></label>
+<label id="e-n">From<p id="e-by"></p><input id="e-name" maxlength="80" autocomplete="off" placeholder="Leave this empty and Claude writes it"></label><p class="err" id="e-err" role="alert"></p>
 <div class="acts" style="margin:0"><button class="btn" id="e-save">Save</button><button type="button" class="btn line" data-close>Cancel</button></div></form></dialog>
+
+<dialog id="cc" aria-labelledby="cc-h"><form id="cc-form"><h2 id="cc-h">Calling Claude</h2>
+<p class="meta">With these two, the site tells Claude as soon as something new needs its English, instead of waiting for the next look.</p>
+<label>Fire URL<input id="cc-u" type="url" autocomplete="off" required placeholder="https://api.anthropic.com/…/fire"></label>
+<label>Token<input id="cc-t" type="password" autocomplete="off" required></label><p class="meta">The site tries them out before it keeps them. The token can only start that one task.</p><p class="err" id="cc-err" role="alert"></p>
+<div class="acts" style="margin:0"><button class="btn" id="cc-save">Save</button><button type="button" class="btn line" data-close>Cancel</button></div></form></dialog>
 
 <dialog id="fm" aria-labelledby="f-h"><form id="f-form"><h2 id="f-h">Write a letter</h2>
 <fieldset class="to"><legend>Who is it for?</legend><label id="f-k"><input type="radio" name="to" value="kody" checked>Kody</label><label id="f-d"><input type="radio" name="to" value="nasa">NASA</label></fieldset>

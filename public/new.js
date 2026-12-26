@@ -17,13 +17,13 @@ let now, busy = false, left = 0; // now: { id, pic, list, date, at, local, en, o
 function start(draft = {}) {
   if (now?.pic?.url) URL.revokeObjectURL(now.pic.url);
   now = { id: draft.id || newId(), pic: null };
-  $('t').value = draft.text || '';
+  $('t').value = draft.text || ''; $('en').value = draft.en || '';
   document.querySelector('[name=who][value=diary]').checked = true;
   write();
 }
 function write() {
   $('h').textContent = now.list ? 'Edit B-Side' : 'New B-Side'; $('post').textContent = now.list ? 'Save' : 'Post'; $('out').hidden = !!now.list; $('err').textContent = '';
-  $('el').hidden = !now.en; $('en').value = now.en || '';
+  if (now.list) $('en').value = now.en || '';
   show('w'); typed(); draw();
 }
 // What goes out to everyone in Chinese goes out in English. "Only me" stays as it is.
@@ -31,10 +31,10 @@ const chinese = t => /\p{Script=Han}/u.test(t), forAll = () => document.querySel
 const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; };
 function typed() {
   const t = $('t'), n = 280 - t.value.length;
+  $('el').hidden = !forAll() || !(now.en || chinese(t.value));
   grow(t); grow($('en'));
-  $('zh').hidden = !!now.en || !forAll() || !chinese(t.value);
   $('n').textContent = n <= 60 ? n + ' left' : '';
-  if (!now.list) keep.set(t.value ? { id: now.id, text: t.value } : null);
+  if (!now.list) keep.set(t.value ? { id: now.id, text: t.value, en: $('en').value } : null);
 }
 $('t').oninput = $('en').oninput = () => { $('err').textContent = ''; typed(); };
 for (const x of document.querySelectorAll('[name=who]')) x.onchange = typed;
@@ -108,38 +108,32 @@ $('w').onsubmit = async e => {
     if (p && !p.asset) p.asset = (await call('photo', 'POST', p.blob)).id;
     if (p?.mini && !p.sm) try { p.sm = (await call('photo', 'POST', p.mini)).id; } catch {}
     const local = now.local || stamp(), doc = { title: '', date: now.date || local.slice(0, 10), body, at: now.at || Date.now(), local };
-    if (now.en && $('en').value.trim()) doc.en = $('en').value.trim();
+    const en = $('el').hidden ? '' : $('en').value.trim();
+    if (en && chinese(body)) Object.assign(doc, { en }, now.list ? {} : { own: true }); // typed before it was ever saved: it is Kody's own
     if (p) doc.photos = [{ asset: p.asset, ...(p.sm ? { sm: p.sm } : {}), w: p.w, h: p.h, cap: '', n: 1 }];
-    const { data } = await call(`doc/${list}/${now.id}`, 'PUT', JSON.stringify(doc));
+    const { data, usually } = await call(`doc/${list}/${now.id}`, 'PUT', JSON.stringify(doc));
     // Moved between Everyone and Only me: it must not stay in the first place as well.
     if (now.list && now.list !== list) await call(`doc/${now.list}/${now.id}`, 'DELETE');
-    Object.assign(now, { list, date: doc.date, at: doc.at, local, en: data?.en || '' }); keep.set(null);
+    Object.assign(now, { list, date: doc.date, at: doc.at, local, en: data?.en || '', usually }); keep.set(null);
     for (const x of now.old?.splice(0) || []) for (const id of [x.asset, x.sm]) if (id) call('photo/' + id, 'DELETE').catch(() => {});
     record($('d-disc'), '');
-    if (list === 'diary' && !now.en && chinese(body)) putOut(body); else sent(body, list === 'private' ? 'mine' : 'out');
+    sent(body, list === 'private' ? 'mine' : !now.en && chinese(body) ? 'soon' : 'out');
   } catch (x) {
     if (x?.code === 'signed_out') { $('e').textContent = 'You’ve been signed out. Sign in and press Post again. Everything is still here.'; show('f'); }
     else $('err').textContent = 'That didn’t send. Everything is still here, so try again.';
   }
   lock(false);
 };
-// How it went. A line in Chinese is saved at once, but only goes out when it is in English: that isn't called out before it is.
+// How it went. A line in Chinese is saved at once, but only goes out when it has its English: Claude writes that, unless Kody already did.
 function sent(body, how) {
   const en = how === 'out' && now.en;
-  $('d-h').textContent = { mine: 'Kept for you.', out: 'It’s out.', soon: 'Almost out.', late: 'Saved, but not out yet.' }[how];
+  $('d-h').textContent = { mine: 'Kept for you.', out: 'It’s out.', soon: 'Saved. Not out yet.' }[how];
   $('d-t').textContent = en || body; $('d-was').textContent = en ? body : ''; $('d-was').hidden = !en;
-  $('d-n').textContent = { soon: 'Putting it into English takes about half a minute. You can close this: it goes out by itself.', late: 'It couldn’t be put into English just now. The site keeps trying, and it goes out by itself when that works.' }[how] || '';
-  $('d-n').hidden = !$('d-n').textContent;
-  $('go').hidden = how !== 'late'; $('go').onclick = () => putOut(body);
+  $('d-n').textContent = how === 'soon' ? `Claude puts it into English, usually within ${now.usually || 'about an hour'}. Then it goes out by itself, so you can close this.` : '';
+  $('d-n').hidden = how !== 'soon';
+  $('go').hidden = how !== 'soon'; $('go').onclick = () => { write(); $('en').focus(); };
   $('see').hidden = how !== 'out'; $('see').href = '/b-sides/' + now.id.slice(-6);
   show('done'); $('d-h').focus();
-}
-async function putOut(body) {
-  const mine = now, here = () => now === mine && !$('done').hidden; // another one may have been started meanwhile
-  sent(body, 'soon');
-  // A phone that goes to sleep drops the first request. By the second the site has usually finished.
-  for (let i = 0; i < 2 && !mine.en; i++) try { mine.en = (await call('english/' + mine.id, 'POST', undefined, 150)).data?.en || ''; } catch (x) { if (x?.code) break; }
-  if (here()) sent(body, mine.en ? 'out' : 'late');
 }
 $('again').onclick = () => { start(); $('t').focus(); };
 $('fix').onclick = write;

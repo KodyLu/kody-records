@@ -86,14 +86,14 @@ fieldset{margin:0;padding:0;border:0;min-width:0}legend{padding:0 0 6px;font-wei
 <form id="w" hidden>
 <div class="bar"><h1 id="h">New B-Side</h1><button class="btn" id="post">Post</button></div>
 <textarea id="t" rows="1" maxlength="280" aria-label="One line" placeholder="One line. No pressure."></textarea>
-<div class="under"><p id="err" class="err" role="alert"></p><p id="zh" hidden>Goes out in English.</p><span id="n"></span></div>
-<label id="el" hidden>In English<textarea id="en" rows="1" maxlength="1000" placeholder="Leave this empty and the site translates it"></textarea></label>
+<div class="under"><p id="err" class="err" role="alert"></p><span id="n"></span></div>
+<label id="el" hidden>In English<textarea id="en" rows="1" maxlength="1000" placeholder="Leave this empty and Claude writes it"></textarea></label>
 <div class="mid"><button type="button" class="disc" id="disc"></button><div class="acts"><button type="button" class="plain" id="rm" hidden>Remove photo</button></div></div>
 <fieldset><legend>Who can see it</legend><div class="who"><label><input type="radio" name="who" value="diary" checked><span>Everyone</span></label><label><input type="radio" name="who" value="private"><span>Only me</span></label></div></fieldset>
 <button type="button" class="plain" id="out">Sign out</button>
 <input type="file" id="file" accept="image/*" hidden>
 </form>
 
-<section id="done" hidden><div class="disc" id="d-disc"></div><h1 id="d-h" tabindex="-1"></h1><p id="d-t"></p><p id="d-was" lang="zh" hidden></p><p id="d-n" role="status" hidden></p><div class="all"><button class="btn" id="go" hidden>Try now</button><a class="btn" id="see" target="_blank" rel="noopener">See it on the site</a><button class="btn line" id="again">Write another</button><button class="plain" id="fix">Change this one</button></div></section>
+<section id="done" hidden><div class="disc" id="d-disc"></div><h1 id="d-h" tabindex="-1"></h1><p id="d-t"></p><p id="d-was" lang="zh" hidden></p><p id="d-n" role="status" hidden></p><div class="all"><button class="btn" id="go" hidden>Write the English myself</button><a class="btn" id="see" target="_blank" rel="noopener">See it on the site</a><button class="btn line" id="again">Write another</button><button class="plain" id="fix">Change this one</button></div></section>
 <p id="off" hidden style="padding-top:40vh;text-align:center"><strong>Can’t connect just now.</strong><br><button class="plain" id="retry">Try again</button></p>
 <script src="/new.js"></script><script src="/login.js"></script></body></html>
