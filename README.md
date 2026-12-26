@@ -49,7 +49,7 @@ An A-Side ends with "End of Side A. Flip it over.", which opens the B-Side with 
 
 Every opened record wears a small sticker that peels off, by a tap or a pull, with something underneath, and sticks back on. The four albums and the credits have their own. Records, A-Sides and B-Sides take turns through the nine in `pool`, by number, so new ones get theirs by themselves. Words and drawings are all in `stickers` in `public/app.js`.
 
-Whatever is posted with a photo, a record, an A-Side, a B-Side or a tour stop, looks the same everywhere: a black record with the photo as its big label. Without a photo, a record or an A-Side is a sleeve with drawn art, and a B-Side a coloured record. `pdisc`, `flexi` and `black` in `public/app.js` draw them, and `/new` has its own copy in `public/new.js`. The photos inside a record are still shown whole.
+Whatever is posted with a photo, a record, an A-Side, a B-Side or a tour stop, looks the same everywhere: a black record with the photo as its big label. Without a photo, a record or an A-Side is a sleeve with drawn art, and a B-Side a coloured record. `pdisc`, `flexi` and `black` in `public/app.js` draw them, and `/new` has its own copy in `public/new.js`. The photos inside a record are still shown whole. On its own page the big record turns slowly, photo and all; it rests while its back is showing, and for visitors who ask for less motion.
 
 A B-Side also says the weekday and the time it was posted, such as "Friday 25 December 2026, 23:40". That is the time on the clock where it was written, kept with it as `local`, so visitors everywhere read the same. If its date is changed to another day, the time is left out.
 
