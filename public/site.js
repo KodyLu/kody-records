@@ -137,8 +137,11 @@
       if (c) z.add('Credits.txt', (c.rows || []).map(x => `${x.role}: ${x.name}`).join('\n') + `\n\n${c.end || ''}\n`);
       const fed = rows('tracklists').find(x => x.id === 'treats');
       if (fed) z.add('Treats.txt', `NASA has had ${+fed.n || 0} treats.\n`);
-      const air = rows('tracklists').find(x => x.id === 'radio');
-      if (air) z.add('Car radio.txt', (air.stations || []).map(s => [s.name, ...(s.songs || []).map(q => `  ${[q.t, q.a, q.w].filter(Boolean).join(', ')}\n  https://music.apple.com/${q.u}`)].join('\n')).join('\n\n') + '\n');
+      const wall = rows('tracklists').find(x => x.id === 'wall');
+      if (wall) {
+        z.add('Music Wall.txt', (wall.list || []).map(q => [q.t, q.a, q.line].filter(Boolean).join(', ')).join('\n') + '\n');
+        for (const q of wall.list || []) jobs.push([`Music Wall/${safe([q.t, q.a].filter(Boolean).join(', ') || 'album')}.jpg`, q.asset]);
+      }
       j.files = {}; // photo id -> its place in the .zip, so Import can put it all back
       const lost = []; let n = 0;
       for (const [path, id] of jobs) {

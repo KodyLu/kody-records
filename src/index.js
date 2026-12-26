@@ -489,8 +489,9 @@ async function preview(env, path) {
     if (a === 'fan-mail') return { title: 'Fan Mail', text: 'Write to Kody, or go straight to NASA.', path: '/fan-mail', ...sleeve(a, 'NASA the border collie carrying a letter in her mouth') };
     if (a === 'bootlegs') return { title: 'Bootlegs', text: 'Draw a record label. If Kody says yes, it gets pressed.', path: '/bootlegs', ...sleeve(a, 'NASA the border collie drawing on a record label with a pen in her mouth') };
     if (a === 'crate') return { title: 'The Crate', text: 'Every record in one box. Flick through until something looks right.', path: '/crate', ...sleeve(a, 'A wooden crate full of records') };
+    if (a === 'music-wall') return { title: 'Music Wall', text: 'My favourite albums.', path: '/music-wall', ...sleeve(a, 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'credits') return { ...HOME, title: 'Credits', text: 'Who did what on this record.', path: '/credits' };
-    return ['', 'home', 'about', 'albums', 'radio', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
+    return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
   const gone = { ...HOME, missing: true };
   // A month of B-Sides, /b-sides/december-2026: made from their dates, as in the page.
@@ -569,6 +570,8 @@ export default {
         page.headers.set('cache-control', 'no-store'); page.headers.delete('etag'); page.headers.set('x-robots-tag', 'noindex');
         return page;
       }
+      // The car radio made room for the music wall.
+      if (url.pathname === '/radio' && read) return Response.redirect(url.origin + '/music-wall', 301);
       const found = read && await page(req, env, url);
       if (found) return found;
       // A mistyped page address goes home.
