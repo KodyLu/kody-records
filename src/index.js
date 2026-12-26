@@ -388,12 +388,12 @@ async function api(req, env, url) {
     try { return json({ model: m, text: await ask(env, m, q('as') === 'name' ? NAME : LETTER(q('to')), q('q').slice(0, 500), ['low', 'medium', 'high'].find(x => x === q('effort')), used), tokens: [used.prompt_tokens, used.completion_tokens], ms: Date.now() - from }); }
     catch (e) { return json({ error: 'no_english', model: m, why: String(e.message || e).slice(0, 300), ms: Date.now() - from }, 502); }
   }
-  if (/^(albums|cover)(\/|$)/.test(path) && !write) {
-    if (!owner) return json({ error: 'signed_out' }, 401);
+  if (/^(albums|artists|cover)(\/|$)/.test(path) && !write) {
+    if (!owner && !await mayRead(req, env)) return json({ error: 'signed_out' }, 401);
     const q = k => url.searchParams.get(k) || '', id = (path.match(/^albums\/(\d{1,15})$/) || [])[1];
-    return path === 'cover' ? artwork(q('u'), !!q('big')) : id ? albumSongs(id, q('c')) : albums(q('q'));
+    return path === 'cover' ? artwork(q('u'), !!q('big')) : id ? albumSongs(id, q('c')) : path === 'artists' ? artists(q('q')) : albums(q('q'));
   }
-  if (path === 'songs' && !write) return owner ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
+  if (path === 'songs' && !write) return owner || await mayRead(req, env) ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
   if (!write) return json({ error: 'not_found' }, 404);
   if (!owner) return json({ error: 'signed_out' }, 401);
 
@@ -431,7 +431,9 @@ async function api(req, env, url) {
 }
 
 // ---------- finding songs and albums ----------
-// For the studio only: Apple's public music search, asked from here so the page itself talks to nobody but Apple's player.
+// For the studio only: Apple Music's own pages, asked from here so the page itself talks to nobody but Apple's player.
+// The songs, albums and artists come from the data inside those pages, as the songs chart does further down. Apple's older open search (itunes.apple.com) turns
+// this site away more often than not, so it is only asked when a page can't be read.
 function songPath(s) { // the same in the page
   const m = String(s ?? '').match(/^(?:.*?https?:\/\/(?:embed\.|geo\.)?(?:music|itunes)\.apple\.com\/)?(?:([a-z]{2})\/)?(album|song)\/(?:([^\/?#\s]+)\/)?(?:id)?(\d+)\/?(?:\?([^#\s]*))?/s);
   if (!m) return null;
@@ -446,7 +448,26 @@ async function apple(ask) {
   if (!r.ok) throw new Error('Apple answered ' + r.status);
   return (await r.json()).results || [];
 }
+async function applePage(path) {
+  const r = await fetch('https://music.apple.com/' + path, { headers: { 'user-agent': 'Mozilla/5.0', 'accept-language': 'en' }, signal: AbortSignal.timeout(9000) });
+  if (!r.ok) throw new Error('Apple Music answered ' + r.status);
+  const parts = sectionsIn(await r.text());
+  if (!parts) throw new Error('Nothing to read on the page');
+  return parts;
+}
+const lookFor = q => applePage('au/search?' + new URLSearchParams({ term: q.slice(0, 120) }));
+const itemsOf = (parts, kind, ends) => parts.filter(x => x.itemKind === kind && String(x.id).endsWith(ends)).flatMap(x => x.items || []);
+const named = l => (l || []).map(x => x.title).filter(Boolean).join(', ');
+const shopIn = u => String(u || '').match(/com\/([a-z]{2})\//)?.[1] || 'au';
+const artOf = x => { const u = String(x.artwork?.dictionary?.url || '').replace(/\{w\}x\{h\}[a-z]{2}\.(?:\{f\}|jpg)$/, '100x100bb.jpg'); return ART_AT.test(u) ? { art: u } : {}; };
+const idOf = x => x.contentDescriptor?.identifiers?.storeAdamID;
+async function songsAtApple(q) {
+  const u = songPath(q), id = u && (u.match(/\?i=(\d+)$/) || u.match(/(\d+)$/))[1];
+  if (u) return (await applePage(`${u.slice(0, 2)}/song/${id}`)).filter(x => x.itemKind === 'songDetailHeader').flatMap(x => x.items || []).map(x => ({ u: songPath(x.contentDescriptor?.url), t: x.title, a: x.artists, al: x.album, ...artOf(x) })).filter(x => x.u && x.t);
+  return itemsOf(await lookFor(q), 'trackLockup', '- song').slice(0, 8).map(x => ({ u: songPath(x.contentDescriptor?.url), t: x.title, a: named(x.subtitleLinks), ...artOf(x) })).filter(x => x.u && x.t);
+}
 async function songs(q) {
+  try { return json(await songsAtApple(q)); } catch (e) { console.error(e); }
   const u = songPath(q), id = u && (u.match(/\?i=(\d+)$/) || u.match(/(\d+)$/))[1];
   const ask = u ? 'lookup?' + new URLSearchParams({ id, country: u.slice(0, 2) }) : 'search?' + new URLSearchParams({ term: q.slice(0, 120), country: 'au', media: 'music', entity: 'song', limit: '8' });
   try {
@@ -457,18 +478,38 @@ async function songs(q) {
 
 // Albums for the music wall. c is the country's shop an album was found in, art the address of its cover at Apple.
 const ART_AT = /^https:\/\/is\d+-ssl\.mzstatic\.com\/image\/thumb\/[\w./-]+\/100x100bb\.jpg$/;
+const headOf = parts => { // the top of an album's page
+  const x = parts.find(x => x.itemKind === 'containerDetailHeaderLockup')?.items?.[0], m = String(x?.quaternaryTitle || '').match(/^(?:(.*?)\s*·\s*)?(\d{4})$/);
+  return x && { t: x.title, a: named(x.subtitleLinks), y: m?.[2] || '', g: m?.[1] || '', n: x.trackCount || 0, ...artOf(x) };
+};
+async function albumsAtApple(link, c, q) {
+  if (link) { const x = headOf(await applePage(`${c}/album/${link}`)); return x?.art ? [{ id: +link, c, ...x }] : []; }
+  return itemsOf(await lookFor(q), 'squareLockup', '- album').slice(0, 8).map(x => ({ id: +idOf(x), c: shopIn(x.contentDescriptor?.url), t: named(x.titleLinks), a: named(x.subtitleLinks), y: '', g: '', n: x.trackCount || 0, ...artOf(x) })).filter(x => x.id && x.t && x.art);
+}
+// Artists with the portrait Apple Music shows for them.
+async function artists(q) {
+  try { return json(itemsOf(await lookFor(q), 'bubbleLockup', '- artist').slice(0, 8).map(x => ({ id: +idOf(x), t: '', a: x.title, ...artOf(x) })).filter(x => x.id && x.a && x.art)); }
+  catch (e) { console.error(e); return json({ error: 'no_search' }, 502); }
+}
 async function albums(q) {
   const link = q.match(/https?:\/\/(?:geo\.)?(?:music|itunes)\.apple\.com\/(?:([a-z]{2})\/)?album\/(?:[^\/?#\s]+\/)?(?:id)?(\d+)/), c = link ? link[1] || 'us' : 'au';
+  try { return json(await albumsAtApple(link?.[2], c, q)); } catch (e) { console.error(e); }
   const ask = link ? 'lookup?' + new URLSearchParams({ id: link[2], country: c }) : 'search?' + new URLSearchParams({ term: q.slice(0, 120), country: c, media: 'music', entity: 'album', limit: '8' });
   try {
     const found = await apple(ask);
     return json(found.filter(x => x.collectionType === 'Album' && ART_AT.test(x.artworkUrl100)).map(x => ({ id: x.collectionId, c, t: x.collectionName, a: x.artistName, y: String(x.releaseDate || '').slice(0, 4), g: x.primaryGenreName || '', n: x.trackCount || 0, art: x.artworkUrl100 })));
   } catch (e) { console.error(e); return json({ error: 'no_search' }, 502); }
 }
+// What the back of an album says: year, genre and its songs in order.
 async function albumSongs(id, c) {
   try {
+    const parts = await applePage(`${/^[a-z]{2}$/.test(c) ? c : 'au'}/album/${id}`), { y, g } = headOf(parts) || {};
+    const tr = parts.filter(x => x.itemKind === 'trackLockup' && String(x.id).startsWith('track-list')).flatMap(x => x.items || []).sort((a, b) => a.discNumber - b.discNumber || a.trackNumber - b.trackNumber).map(x => x.title).filter(Boolean);
+    if (tr.length) return json({ y, g, tr });
+  } catch (e) { console.error(e); }
+  try {
     const found = await apple('lookup?' + new URLSearchParams({ id, entity: 'song', country: /^[a-z]{2}$/.test(c) ? c : 'au', limit: '200' }));
-    return json(found.filter(x => x.kind === 'song').sort((a, b) => a.discNumber - b.discNumber || a.trackNumber - b.trackNumber).map(x => x.trackName));
+    return json({ tr: found.filter(x => x.kind === 'song').sort((a, b) => a.discNumber - b.discNumber || a.trackNumber - b.trackNumber).map(x => x.trackName) });
   } catch (e) { console.error(e); return json({ error: 'no_search' }, 502); }
 }
 async function artwork(u, big) {
@@ -488,10 +529,14 @@ async function artwork(u, big) {
 // A visit to this code may fetch fifty things at most, so when many songs are new, their years and big pictures come in over a few readings. Until then the small picture stands in.
 const PLAYLIST = /^https:\/\/music\.apple\.com\/[a-z]{2}\/playlist\/(?:[^\/?#\s]+\/)?pl\.[\w.-]{5,80}/;
 const COVER = /^https:\/\/is\d+-ssl\.mzstatic\.com\/image\/thumb\/[\w.\/%-]+\/\{w\}x\{h\}[a-z]{2}\.\{f\}$/;
+function sectionsIn(html) {
+  const at = html.indexOf('id="serialized-server-data"'), from = html.indexOf('>', at) + 1, to = html.indexOf('</script>', from);
+  if (at < 0 || to < 0) return null;
+  const j = JSON.parse(html.slice(from, to));
+  return (Array.isArray(j) ? j : j?.data || []).flatMap(x => x?.data?.sections || []);
+}
 function songsIn(html) {
-  const raw = html.match(/<script[^>]*id="serialized-server-data"[^>]*>([^]*?)<\/script>/)?.[1], j = JSON.parse(raw || 'null');
-  const sections = (Array.isArray(j) ? j : j?.data || []).flatMap(x => x?.data?.sections || []);
-  return sections.filter(x => x.itemKind === 'trackLockup').flatMap(x => x.items || []).map(x => {
+  return (sectionsIn(html) || []).filter(x => x.itemKind === 'trackLockup').flatMap(x => x.items || []).map(x => {
     let t = tidy(x.title).trim(), a = tidy(x.artistName).trim();
     if (t.length > 60) t = t.replace(/\s*[(\[]feat\.[^)\]]*[)\]]/i, ''); // some songs name forty guests
     if (a.length > 70) { const l = a.split(', '); if (l.length > 3) a = l.slice(0, 3).join(', ') + ' and more'; }
