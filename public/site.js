@@ -65,6 +65,11 @@
   window.claude.desk = {
     done: () => { location.href = '/' + (location.hash === '#studio' ? '' : location.hash); },
     visits: () => call('visits'),
+    // Puts a letter into English now, instead of waiting for the site's next try.
+    english: async id => {
+      const { data } = await call('english/' + id, 'POST');
+      for (const k of ['inbox', 'letters']) if (all[k].some(x => x.id === id)) { all[k] = all[k].flatMap(x => x.id !== id ? [x] : data ? [{ id, data }] : []); tell(k); }
+    },
     // Has the songs chart follow a playlist, and reads it now.
     follow: async from => { const { data } = await call('songs/follow', 'POST', JSON.stringify({ from })); all.tracklists = [...all.tracklists.filter(x => x.id !== 'songs'), { id: 'songs', data }]; tell('tracklists'); },
     backup: b => { if (!b.busy) backup(b); },
@@ -123,7 +128,7 @@
       for (const [k, dir] of [['posts', 'A-Sides'], ['diary', 'B-Sides'], ['private', 'B-Sides, only me'], ['tour', 'NASA on Tour'], ['letters', 'Fan Mail'], ['inbox', 'Fan Mail, waiting']]) for (let p of rows(k)) {
         if (dir.startsWith('Fan Mail')) p = { ...p, title: `To ${p.to === 'nasa' ? 'NASA' : 'Kody'}, from ${p.name || 'a secret admirer'}`, date: new Date(+p.at || 0).toISOString().slice(0, 10) };
         const name = `${dir}/${safe([p.date, p.title || p.body].filter(Boolean).join(' '))}`;
-        z.add(name + '.txt', page(p) + (p.signed ? `\nSigned: ${p.signed}\n` : ''));
+        z.add(name + '.txt', page(p.en ? { ...p, body: p.en } : p) + (p.en ? `\nAs it was written:\n${p.body}\n` : '') + (p.signed ? `\nSigned: ${p.signed}\n` : ''));
         for (const q of p.photos || []) jobs.push([`${name}, photo ${q.n}.jpg`, q.asset]);
       }
       for (const [k, dir] of [['bootlegs', 'Bootlegs'], ['demos', 'Bootlegs, waiting']]) for (const x of rows(k)) {
