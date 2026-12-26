@@ -65,9 +65,13 @@
   window.claude.desk = {
     done: () => { location.href = '/' + (location.hash === '#studio' ? '' : location.hash); },
     visits: () => call('visits'),
-    // Puts a letter or a B-Side into English now, instead of waiting for the site's next try.
-    english: async id => {
-      const { data } = await call('english/' + id, 'POST');
+    // Puts something into English now, instead of waiting for the site's next try. With pairs, [the Chinese, the English], it saves the owner's own English.
+    english: async (id, pairs) => {
+      const { data, docs } = await call('english/' + id, 'POST', pairs && JSON.stringify(pairs));
+      if (docs) {
+        for (const k of new Set(docs.map(d => d.list))) { all[k] = all[k].map(x => { const d = docs.find(d => d.list === k && d.id === x.id); return d ? { id: x.id, data: d.data } : x; }); tell(k); }
+        return;
+      }
       for (const k of ['inbox', 'letters', 'diary']) if (all[k].some(x => x.id === id)) { all[k] = all[k].flatMap(x => x.id !== id ? [x] : data ? [{ id, data }] : []); tell(k); }
     },
     // Has the songs chart follow a playlist, and reads it now.
@@ -121,14 +125,15 @@
       const kinds = (rows('tracklists').find(x => x.id === 'genres') || {}).list || [{ id: 'slow', name: 'Slow songs' }, { id: 'dog', name: 'Dog problems' }]; // the starters, as in the page
       const genre = p => (p.genres || []).map(g => (kinds.find(x => x.id === g) || {}).name).filter(Boolean).join(', ');
       const page = (p, more = []) => [p.title, p.date, (p.place && p.place.name) || p.loc, p.with && `With: ${p.with}`, genre(p) && `Genre: ${genre(p)}`, ...more, p.song && p.song.t && `Song: ${[p.song.t, p.song.a, p.song.w].filter(Boolean).join(', ')}`, p.line && `On the back: ${p.line}`, '', p.body].filter(x => x !== undefined && x !== null && x !== false).join('\n') + '\n';
+      const english = p => p.eng && p.eng.length ? `\nIn English:\n${p.eng.map(e => e[1]).join('\n\n')}\n` : ''; // what is above it is as it was typed
       const recs = new Map(rows('records').map(x => [x.id, x]));
       const folder = x => `Albums/${safe(x.album)}/${safe([x.date, x.title].filter(Boolean).join(' '))} (${x.id.slice(-4)})`;
-      for (const x of recs.values()) z.add(folder(x) + '/about.txt', page(x));
+      for (const x of recs.values()) z.add(folder(x) + '/about.txt', page(x) + english(x));
       for (const p of rows('photos')) jobs.push([(recs.has(p.rec) ? folder(recs.get(p.rec)) : `Albums/${safe(p.album)}/Loose photos`) + `/${safe([p.date, p.cap].filter(Boolean).join(' ') || 'photo')}.jpg`, p.asset]);
       for (const [k, dir] of [['posts', 'A-Sides'], ['diary', 'B-Sides'], ['private', 'B-Sides, only me'], ['tour', 'NASA on Tour'], ['letters', 'Fan Mail'], ['inbox', 'Fan Mail, waiting']]) for (let p of rows(k)) {
         if (dir.startsWith('Fan Mail')) p = { ...p, title: `To ${p.to === 'nasa' ? 'NASA' : 'Kody'}, from ${p.name || 'a secret admirer'}`, date: new Date(+p.at || 0).toISOString().slice(0, 10) };
         const name = `${dir}/${safe([p.date, p.title || p.body].filter(Boolean).join(' '))}`;
-        z.add(name + '.txt', page(p.en ? { ...p, body: p.en } : p) + (p.en ? `\nAs it was written:\n${p.body}\n` : '') + (p.signed ? `\nSigned: ${p.signed}\n` : ''));
+        z.add(name + '.txt', page(p.en ? { ...p, body: p.en } : p) + (p.en ? `\nAs it was written:\n${p.body}\n` : '') + (p.signed ? `\nSigned: ${p.signed}\n` : '') + english(p));
         for (const q of p.photos || []) jobs.push([`${name}, photo ${q.n}.jpg`, q.asset]);
       }
       for (const [k, dir] of [['bootlegs', 'Bootlegs'], ['demos', 'Bootlegs, waiting']]) for (const x of rows(k)) {
