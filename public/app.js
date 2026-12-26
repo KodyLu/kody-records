@@ -375,40 +375,6 @@ const credits0={rows:[['Executive producer','NASA'],['Vocals','Kody Lu, uninvite
 const credits=()=>{const x=got.lists.find(l=>l.id=='credits');return Array.isArray(x?.rows)?{rows:x.rows.map(q=>[String(q?.role??''),String(q?.name??'')]),end:String(x.end||'')}:credits0};
 const bio0=`I sing backing vocals for Lady Gaga and Stefanie Sun. Only in the car, and neither of them knows yet.\n\nI studied applied linguistics at the University of Queensland, and I live with a border collie who ignores me in every language. Her name is NASA. She understands perfectly. She just disagrees.`;
 const bio=()=>String(got.lists.find(l=>l.id=='bio')?.txt||'').trim()||bio0;
-// Songs play in Apple's own player. A song is kept as {u,t,a,w}: its Apple Music address, title, artist and Kody's line about it.
-// Only a clean address ever reaches the player: us/song/bad-romance/123 or us/album/the-fame/123?i=456.
-const songPath=s=>{const m=String(s??'').match(/^(?:.*?https?:\/\/(?:embed\.|geo\.)?(?:music|itunes)\.apple\.com\/)?(?:([a-z]{2})\/)?(album|song)\/(?:([^\/?#\s]+)\/)?(?:id)?(\d+)\/?(?:\?([^#\s]*))?/s);if(!m)return null; // the same in worker/src/index.js
-  const i=new URLSearchParams(m[5]||'').get('i'),slug=(m[3]||'-').replace(/[^\w%.~-]/g,'')||'-';if(m[2]=='album'&&!/^\d+$/.test(i||''))return null;
-  return`${m[1]||'us'}/${m[2]}/${slug}/${m[4]}${m[2]=='album'?'?i='+i:''}`};
-const songOf=x=>{const u=songPath(x?.u);return u?{u,t:String(x.t||'Untitled'),a:String(x.a||''),w:String(x.w||'')}:null};
-// One player for the whole site. It sits outside the page, so a song keeps playing while people look around.
-const deck={u:'',from:'',song:null,at:'',on:false,been:false,late:0};
-// What to do next, above Apple's player. deck.at is how far the player has got: load, ready, slow, or none when Apple can't be reached.
-// deck.on means the visitor has pressed something inside it. That is all a page can know: Apple doesn't say whether a song is really playing.
-function hint(){$('d-f').classList.toggle('wait',!deck.on&&['load','slow'].includes(deck.at));$('d-n').textContent=deck.on?'No sound?':{load:'Tuning in…',ready:deck.been?'New song. Press Play again.':'Now press Play below.',slow:'Still tuning in…',none:'Can’t reach Apple Music.'}[deck.at]||'';
-  if(deck.song)$('d-a').href='https://music.apple.com/'+deck.song.u;$('d-w').hidden=deck.on||!/MicroMessenger/i.test(navigator.userAgent)||!['slow','none'].includes(deck.at)}
-function mount(song){const f=document.createElement('iframe'),src='https://embed.music.apple.com/'+song.u+(song.u.includes('?')?'&':'?')+'theme=dark',now=at=>{if($('d-f').firstChild==f){deck.at=at;hint()}};
-  f.title=`${song.t} on Apple Music`;f.allow='autoplay *; encrypted-media *; fullscreen *; clipboard-write';f.setAttribute('sandbox','allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation');f.src=src;
-  // A frame reports "loaded" even when it only holds an error page, so ask Apple separately.
-  // Its Play button is drawn a moment after that.
-  f.onload=()=>setTimeout(()=>{if(deck.at!='none')now('ready')},2000);fetch(src,{method:'HEAD',mode:'no-cors'}).catch(()=>now('none'));clearTimeout(deck.late);deck.late=setTimeout(()=>{if(deck.at=='load')now('slow')},8000);
-  Object.assign(deck,{u:song.u,song,at:'load',on:false});$('d-f').replaceChildren(f);hint()}
-// Get Apple's player ready out of sight (see-through, not hidden: browsers put hidden frames to sleep) once someone has looked at a record's song for a second. It takes seconds to load, and then it is there when they tap.
-const onPage=()=>here()||got.posts.find(p=>is(p,where().slice(5)));
-let warming=0;
-function warm(el){clearTimeout(warming);warming=setTimeout(()=>{const net=navigator.connection,song=songOf(onPage()?.song);if(!el.isConnected||!$('deck').hidden||edit||net?.saveData||/2g/.test(net?.effectiveType))return;
-  if(state=='wait'||document.readyState!='complete'||document.hidden)return warm(el);if(!song||deck.u==song.u)return;$('deck').classList.add('warm');$('deck').inert=true;mount(song)},1000)}
-function touched(){if(!$('deck').hidden&&!deck.on&&$('d-f').firstChild&&document.activeElement==$('d-f').firstChild){deck.on=deck.been=true;hint();deckText()}}
-addEventListener('blur',()=>setTimeout(touched));setInterval(touched,700);
-function deckText(){const d=$('deck'),f=d.classList.contains('fold');$('d-t').textContent=!f?deck.from:deck.on?[deck.song.t,deck.song.a].filter(Boolean).join(', '):'No sound? Tap here and press Play';$('d-s').textContent=f?'Open':'Hide';$('d-s').setAttribute('aria-expanded',!f);
-  foot.style.paddingBottom=d.hidden?'':d.offsetHeight+(innerWidth>760?52:32)+'px'}
-const foot=document.querySelector('footer'),fold=on=>{$('deck').classList.toggle('fold',on);deckText()};
-function play(song,from){const d=$('deck');
-  // A new frame for each song: changing the address of an old one would fill the Back button with songs.
-  if(deck.u!=song.u||deck.at=='none'&&!deck.on)mount(song);Object.assign(deck,{song,from});d.hidden=false;d.classList.remove('warm');d.inert=false;fold(false)}
-function eject(){$('deck').hidden=true;$('d-f').replaceChildren();clearTimeout(deck.late);Object.assign(deck,{u:'',song:null,at:'',on:false,been:false});deckText()}
-$('d-x').onclick=eject;$('d-s').onclick=()=>fold(!$('deck').classList.contains('fold'));$('deck').addEventListener('click',e=>{if($('deck').classList.contains('fold')&&!e.target.closest('button')){fold(false);$('deck').focus({preventScroll:true})}});
-const songButton=x=>{const s=songOf(x.song);return s?`<button class="song" data-song><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#f28b9d','','')}</svg><span><strong>${esc(s.t)}</strong>${s.a?`<span>${esc(s.a)}</span>`:''}${s.w?`<span>${esc(s.w)}</span>`:''}</span><b>Open</b></button>`:''};
 
 /* ---------- one record: its back, sharing it, and what comes next ---------- */
 // The back of a sleeve: the date, where (a place on the map, or loc), who came along (with) and one line. Only what Kody filled in is printed.
@@ -420,7 +386,7 @@ const jacket=(x,img,label,k,cat,n,line,stuck)=>{const t=String(x.line||line||x.t
 // Claude writes the English of what is in Chinese (README.md), and looks every 8 hours.
 const waits=p=>edit&&!p.priv&&!p.en&&han(p.body); // a B-Side that visitors can't see yet, since it isn't in English
 // Records, A-Sides, tour stops and captions are typed in Chinese or English, and visitors read them in English. `eng` holds the English piece by piece (README.md). The studio shows them as typed.
-const pieces=x=>[...new Map([['title',x.title],...String(x.body??'').split(/\s*\[photo \d+\]\s*|\n\s*\n/).map(t=>['text',t.trim()]),['line',x.line],['place',x.loc],['place',x.place?.name],['with',x.with],['song',x.song?.w],...[x,...(Array.isArray(x.photos)?x.photos:[])].flatMap(q=>[['cap',q?.cap],['alt',q?.alt]])].filter(([,t])=>typeof t=='string'&&han(t)).map(([what,zh])=>[zh,{what,zh}])).values()];
+const pieces=x=>[...new Map([['title',x.title],...String(x.body??'').split(/\s*\[photo \d+\]\s*|\n\s*\n/).map(t=>['text',t.trim()]),['line',x.line],['place',x.loc],['place',x.place?.name],['with',x.with],...[x,...(Array.isArray(x.photos)?x.photos:[])].flatMap(q=>[['cap',q?.cap],['alt',q?.alt]])].filter(([,t])=>typeof t=='string'&&han(t)).map(([what,zh])=>[zh,{what,zh}])).values()];
 const inEng=(x,zh)=>(x.eng||[]).find(e=>e[0]==zh)?.[1]||'',untold=x=>pieces(x).filter(q=>!inEng(x,q.zh));
 const parts=x=>[x,...(got.records.includes(x)?photosOf(x):[])],muted=x=>edit&&untold(x).some(q=>['title','text'].includes(q.what)); // muted: visitors can't see it yet
 const engNote=x=>{if(!edit||x.loose)return'';const all=parts(x),wait=all.some(q=>untold(q).length);return wait?`<p class="notyet">${muted(x)?`Saved, but only you can see it so far. Claude puts it into English, usually within 8 hours, and then it’s out.`:`Some of it isn’t in English yet, so visitors don’t see that part. Claude does it, usually within 8 hours.`}</p>`:all.some(q=>pieces(q).length)?'<p class="notyet">Visitors read this in English.</p>':''};
@@ -629,7 +595,7 @@ ${l.length?'':none(edit?'Nothing pressed yet. Make a record for a trip, a night 
 ${byMonth(l,a)}<nav class="turn" aria-label="More albums"><a href="#${near(a,-1).id}">${arrow(-1)}${near(a,-1).name}</a><a href="#${near(a,1).id}">${near(a,1).name}${arrow(1)}</a></nav></div></section>${a.id=='somewhere-else'?world(all):a.id=='planet-nasa'?tourBand():''}${a.id=='planet-nasa'&&mail?`<section class="fans">${counter('<button class="btn line" data-mail="nasa">Write to NASA</button>')}</section>`:''}`},
 record(id){const x=findRecord(id),a=x&&albums.find(b=>b.id==x.album);if(!a){shown=[];return`<section class="page"><div class="wrap">${none('That record isn’t here. Someone must have borrowed it.')}<a class="btn" data-up href="#home">Back to the albums</a></div></section>`}
 shown=photosOf(x);
-return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${x.loose?stick(sleeved(x.id,coverSm(x),a.l,''),a.kd.at(-1)*2):jacket(x,coverSm(x),a.l,esc((x.date||'').slice(0,4)),catNo(x),shown.length,a.en,sticky(noOf(x)-1+a.kd.at(-1)*2+1))}<div><p class="cat">${catNo(x)}, ${a.name}</p><h1 class="zh">${esc(x.title)}</h1><p class="meta">${[esc(placeOf(x)?.name||''),esc(trackName(a,x.track)||''),day(x.date)].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}${songButton(x)}${engNote(x)}
+return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${x.loose?stick(sleeved(x.id,coverSm(x),a.l,''),a.kd.at(-1)*2):jacket(x,coverSm(x),a.l,esc((x.date||'').slice(0,4)),catNo(x),shown.length,a.en,sticky(noOf(x)-1+a.kd.at(-1)*2+1))}<div><p class="cat">${catNo(x)}, ${a.name}</p><h1 class="zh">${esc(x.title)}</h1><p class="meta">${[esc(placeOf(x)?.name||''),esc(trackName(a,x.track)||''),day(x.date)].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}${engNote(x)}
 <div class="acts"><a class="btn" data-up href="#${a.id}">Back to the album</a>${muted(x)?'':shareB(x)}${engButtons(x)}${edit&&!x.loose?`<button class="btn line" data-write="record" data-id="${esc(x.id)}">Edit</button><button class="btn line" data-del="record" data-id="${esc(x.id)}">Delete</button>`:''}</div></div></div></section>
 <section class="shots"><div class="wrap"><div class="bar"><h2>Photos</h2>${edit&&!x.loose?'<button class="btn" data-add>Add photos</button>':''}</div>
 ${shown.length?`<div class="grid">${shown.map(thumb).join('')}</div>`:none(edit?'A very quiet record. Give it some photos.':'A very quiet record. No photos yet.')}</div></section>${along()}`},
@@ -658,7 +624,7 @@ ${l.length?`${monthShelf('boot')}`:none(edit?'Nothing pressed yet. Labels you sa
 blog(){const used=genres().filter(g=>got.posts.some(p=>idsOf(p).includes(g.id)));if(state=='ok'&&!used.some(g=>g.id==genre))genre=null;const l=genre?got.posts.filter(p=>idsOf(p).includes(genre)):got.posts;
 return`<section class="top" style="background:var(--sky)"><div class="wrap"><h1>A-Sides</h1></div></section><section class="page"><div class="wrap">${got.posts.length?'':idle('a','The first A-Side isn’t out yet. It’s still warming up.',edit)}${used.length&&got.posts.length>1?`<div class="picks" role="group" aria-label="Genres"><button data-genre="" aria-pressed="${!genre}">All</button>${used.map(g=>`<button data-genre="${esc(g.id)}" aria-pressed="${genre==g.id}">${esc(g.name)}<span>${got.posts.filter(p=>idsOf(p).includes(g.id)).length}</span></button>`).join('')}</div>`:''}${edit?'<div class="acts"><button class="btn line" data-genres>Edit genres</button></div>':''}<ul class="shelf">${edit?addSleeve('blog','New A-Side'):''}${l.map(p=>`<li><a href="#post-${esc(p.id)}">${sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))}<h3 class="zh">${esc(p.title)}</h3>${tag(catNo(p),runs(p))}<span class="meta">${day(p.date)}</span>${genresOf(p).length?`<span class="meta">${esc(genresOf(p).map(g=>g.name).join(', '))}</span>`:''}</a></li>`).join('')}</ul></div></section>`},
 post(id){const p=got.posts.find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That A-Side isn’t here. Very limited edition.')}<a class="btn" data-up href="#a-sides">Back to A-Sides</a></div></section>`;
-return`<section class="open" style="--c:var(--sky);--t:var(--ink)"><div class="wrap on">${jacket(p,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)),catNo(p),pics(p).length,'',sticky(noOf(p)+7))}<div><p class="cat">${catNo(p)}, ${runs(p)}</p><h1 class="zh">${esc(p.title)}</h1><p class="meta">${day(p.date)}</p>${genresOf(p).length?`<div class="picks" role="group" aria-label="Genres">${genresOf(p).map(g=>`<a href="#a-sides" data-g="${esc(g.id)}">${esc(g.name)}</a>`).join('')}</div>`:''}${songButton(p)}${engNote(p)}<div class="acts"><a class="btn" data-up href="#a-sides">Back to A-Sides</a>${muted(p)?'':shareB(p)}${engButtons(p)}${edit?`<button class="btn line" data-write="blog" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="blog" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section><section class="page read">${spinner(p)}<article><div id="groove">${written(p)}</div>${endOfA(p)}</article></section>${along()}`},
+return`<section class="open" style="--c:var(--sky);--t:var(--ink)"><div class="wrap on">${jacket(p,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)),catNo(p),pics(p).length,'',sticky(noOf(p)+7))}<div><p class="cat">${catNo(p)}, ${runs(p)}</p><h1 class="zh">${esc(p.title)}</h1><p class="meta">${day(p.date)}</p>${genresOf(p).length?`<div class="picks" role="group" aria-label="Genres">${genresOf(p).map(g=>`<a href="#a-sides" data-g="${esc(g.id)}">${esc(g.name)}</a>`).join('')}</div>`:''}${engNote(p)}<div class="acts"><a class="btn" data-up href="#a-sides">Back to A-Sides</a>${muted(p)?'':shareB(p)}${engButtons(p)}${edit?`<button class="btn line" data-write="blog" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="blog" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section><section class="page read">${spinner(p)}<article><div id="groove">${written(p)}</div>${endOfA(p)}</article></section>${along()}`},
 // The newest twelve are loose on the page. The rest are on their months, so the page stays short. The studio lists them all.
 diary(){const mix=mixes(),mine=edit?got.priv:[],one=mix.length==1&&!edit;return`<section class="top" style="background:var(--caramel)"><div class="wrap"><h1>B-Sides</h1></div></section><section class="page"><div class="wrap">${mix.length||mine.length?'':idle('b',edit?'One line, and a photo if you have one. Each becomes its own record.':'Nothing on the flip side yet, just crackle.',edit)}<ul class="shelf${one?' solo':''}">${edit?addFlexi:''}${mix.map(m=>`<li><a href="#mix-${m.k}">${mixSleeve(m)}<h3>${mixName(m.k)}</h3>${tag(mixNo(m.k),plural(m.l.length,'track'))}${mixing(m.k)?'<span class="meta">Still recording</span>':''}</a></li>`).join('')}</ul>${mine.length?`<h2>Only me</h2><ul class="shelf">${[...mine].sort(byDate).map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<h3 class="zh">${esc(p.title||cut(bare(p),90)||day(p.date))}</h3><span class="meta">${whenShort(p)}</span></a></li>`).join('')}</ul>`:''}</div></section>`},
 mix(k){const l=mixes(),i=l.findIndex(m=>m.k==k),m=l[i];if(!m)return`<section class="page"><div class="wrap">${none('Nothing came out that month. NASA was asleep.')}<a class="btn" data-up href="#b-sides">Back to B-Sides</a></div></section>`;
@@ -815,7 +781,7 @@ async function hangUp(){if(still())return;const l=[...main.querySelectorAll('.ha
   for(const[i,x]of l.entries()){await Promise.race([ready[i],enough]);const now=performance.now(),at=Math.max(next,now);next=at+step;x.style.opacity='';x.animate(swing,{duration:950,delay:at-now,fill:'backwards'})}}
 // In The Listening Room a picture that takes its time comes in softly.
 main.addEventListener('load',e=>{const m=e.target;if(m.matches?.('#pair :is(img,image)')&&!still())m.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'})},true);
-const eye=new IntersectionObserver(l=>l.forEach(x=>{const t=x.target,on=x.isIntersecting;t.classList.toggle('away',!on);if(t.matches('.song')){if(on)warm(t);else clearTimeout(warming)}})); // the drive rests while it is off screen
+const eye=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('away',!x.isIntersecting))); // the drive rests while it is off screen
 function render(){award();
   const g=where(),h={blog:'a-sides',diary:'b-sides'}[g]||g, a=albums.find(x=>x.id==h), moved=h!=last;
   let spot=null; // set when this is a page to come back to, not one that was just opened
@@ -827,7 +793,7 @@ function render(){award();
   const crate=f?.belt?main.querySelector('.crate'):null,sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
   const old=home?main.querySelector('.open .lp'):null,or=old?.getBoundingClientRect(),oo=old?out(old):0;if(was>=0&&!a)cur=was;
   const html=links(a?pages.album(a):h.startsWith('rec-')?pages.record(h.slice(4)):h.startsWith('day-')?pages.day(h.slice(4)):h=='a-sides'?pages.blog():h.startsWith('post-')?pages.post(h.slice(5)):h.startsWith('mix-')?pages.mix(h.slice(4)):h=='b-sides'?pages.diary():h=='credits'?pages.credits():h=='nasa-on-tour'?pages.tour():leaves.includes(h)?pages.pair():monthOf(h)?pages.month(...monthOf(h)):h=='crate'?pages.crate():walls.includes(h)?pages.trio():h=='studio'?pages.studio():h=='visitors'&&own&&!web?pages.visitors():pages.home());
-  const same=html===drawn;if(!same){wheelTime();main.innerHTML=drawn=html;spinOn();tunesGo();for(const i of['road','bus'])if($(i))eye.observe($(i));const sg=main.querySelector('.song');if(sg)eye.observe(sg);if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker()}
+  const same=html===drawn;if(!same){wheelTime();main.innerHTML=drawn=html;spinOn();tunesGo();for(const i of['road','bus'])if($(i))eye.observe($(i));if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker()}
   document.querySelectorAll('#menu-l a').forEach(n=>[h,h.startsWith('post-')?'a-sides':h.startsWith('day-')||h.startsWith('mix-')?'b-sides':h.startsWith('rec-')?findRecord(h.slice(4))?.album:monthOf(h)?monthly[monthOf(h)[0]].up:walls.includes(h)?'music-wall':h=='albums'?'home':h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
   if(!same){place();fitAll()}
   lay();bring();
@@ -963,7 +929,7 @@ main.addEventListener('touchstart',e=>{sx=e.target.closest('.open')&&!e.target.c
 main.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],d=t.clientX-sx,a=album();if(Math.abs(d)>60&&Math.abs(d)>2*Math.abs(t.clientY-sy)){const to=a?near(a,d<0?1:-1).id:neighbour(d<0?1:-1)?.h;if(to)go(to,true)}sx=null},{passive:true});
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1,...($('bin')?{ArrowUp:-1,ArrowDown:1}:{})}[e.key];if(!n)return;const a=album();if($('bin')){e.preventDefault();return digTo(Math.round(dig.to)+n)}if(neighbour(n))return go(neighbour(n).h,true);if(a)go(near(a,n).id,true);else if($('belt')){e.preventDefault();slide(cur+n)}});
 document.fonts?.ready.then(()=>fitAll());
-addEventListener('resize',()=>{if(aloft)songList(albumAt(aloft.i).tr||[]);fitAll();place();deckText();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
+addEventListener('resize',()=>{if(aloft)songList(albumAt(aloft.i).tr||[]);fitAll();place();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
 // Digging: a finger or the mouse pulls sleeves forward, a flick goes through several, and it always settles on one.
 let digging=null,dug=false,rest=0;
 main.addEventListener('pointerdown',e=>{dug=false;if(e.button||!e.isPrimary||!e.target.closest('#bin'))return;cancelAnimationFrame(dig.raf);digging={y:e.clientY,p:dig.pos,from:Math.round(dig.to),z:$('bin').querySelector('.box>a').offsetWidth*.5,v:0,ly:e.clientY,lt:e.timeStamp}});
@@ -992,24 +958,7 @@ $('t-rows').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing&&e.target.tagName=='
 $('t-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('t-save').disabled=true;
   try{await db.doc('tracklists/'+tl.al).set({tracks:tl.rows.map(t=>({id:t.id,name:t.name.trim()})).filter(t=>t.name),about:$('t-about').value.trim(),en:$('t-en').value.trim()});$('tl').close()}catch(x){$('t-err').textContent=why(x)}
   busy=false;$('t-save').disabled=false};
-// Find a song by name, or by the link Apple Music gives when it is shared.
 let songs=null,catalogue=null;
-function finder(el,done){let mine=0,t=0;el.innerHTML=`<input type="search" autocomplete="off" maxlength="600" aria-label="Find a song" placeholder="Song name, or its Apple Music link"><div class="hits"></div><p class="meta" role="status" style="margin-top:6px"></p>`;
-  const[q,hits,say]=el.children,tell=x=>{say.textContent=x};let found=[];
-  const run=async()=>{const v=q.value.trim(),my=++mine,link=/https?:/.test(v),u=link&&songPath(v);hits.innerHTML='';tell('');if(v.length<2)return;
-    if(link&&!u)return tell('That link isn’t for one song. In Apple Music, hold the song, choose Share Song, then Copy.');
-    tell('Looking…');let l=null;try{l=await songs(u||v)}catch{}if(my!=mine)return;
-    if(u){const f=l?.[0];return done({u,t:f?.t||decodeURIComponent(u.split('/')[2].replace(/%(?![0-9a-f]{2})/gi,'')).replace(/^-$/,'').replace(/-/g,' ').replace(/^./,c=>c.toUpperCase()),a:f?.a||'',w:''})}
-    found=l||[];tell(l?l.length?'':'Nothing found. Try adding the artist, or paste the song’s Apple Music link.':'Search isn’t answering just now. Paste the song’s Apple Music link instead.');
-    hits.innerHTML=found.map((x,i)=>`<button type="button" data-i="${i}"><strong>${esc(x.t)}</strong>${esc([x.a,x.al].filter(Boolean).join(', '))}</button>`).join('')};
-  q.oninput=()=>{clearTimeout(t);mine++;t=setTimeout(run,/https?:/.test(q.value)?0:450)};
-  q.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();hits.firstElementChild?hits.firstElementChild.click():run()}};
-  hits.onclick=e=>{const b=e.target.closest('button');if(b){const{t,a,u}=found[b.dataset.i];done({u,t,a,w:''})}}}
-const songInputs=(s,id,line)=>`<input id="${id}" data-f="t" maxlength="120" aria-label="Song title" placeholder="Song title" value="${esc(s.t)}"><input data-f="a" maxlength="120" aria-label="Artist" placeholder="Artist" value="${esc(s.a)}"><input data-f="w" maxlength="160" aria-label="Your line about it" placeholder="${line}" value="${esc(s.w)}">`;
-const clean=s=>({u:s.u,t:s.t.trim()||'Untitled',a:s.a.trim(),w:s.w.trim()});
-function songField(){const el=$('w-song'),s=editing.song;if(!s)return finder(el,x=>{editing.song=x;songField();el.querySelector('[data-f=w]').focus()});
-  el.innerHTML=`<div class="s-row one">${songInputs(s,'w-st','Your line, like: Played on the drive there')}<button type="button">Remove</button></div>`;
-  el.firstChild.oninput=e=>{s[e.target.dataset.f]=e.target.value};el.querySelector('button').onclick=()=>{editing.song=null;songField();el.querySelector('input').focus()}}
 const moves=(i,n,what)=>`<button type="button" data-mv="-1" aria-label="Move ${what} up" ${i?'':'disabled'}>${chev(-1)}</button><button type="button" data-mv="1" aria-label="Move ${what} down" ${i<n-1?'':'disabled'}>${chev(1)}</button><button type="button" data-mv="0" aria-label="Remove ${what}">${cross}</button>`;
 /* the music wall */
 let mw=null;
@@ -1196,7 +1145,6 @@ function openWrite(kind,id,vals,al){
   const b=kind=='diary';show('w-tl',!b||p?.title);$('w-body').maxLength=b&&(p?.zh??p?.body??'').length<=280?280:100000;$('w-files').multiple=!b;$('w-pt').textContent=b?'Photo (optional)':'Photos';show('w-pm',!b);
   show('w-ps',kind!='record'&&assets);editing.pics=vals?.pics||pics(p);editing.fresh=vals?.fresh||[];$('w-files').value='';photoRows();
   show('w-gl',kind=='blog');editing.genres=new Set(vals?.genres||idsOf(p));editing.made=vals?.made||[];$('w-gn').value='';genreChips();
-  show('w-sl',kind!='diary');editing.song=vals?vals.song||null:songOf(p?.song);songField();
   show('w-back',kind!='diary');for(const k of extra)$('w-'+k).value=vals?.[k]??p?.[k]??'';$('w-back').open=extra.some(k=>$('w-'+k).value);
   $('w-body').style.minHeight=kind=='blog'?'':'110px';
   $('w-title').value=vals?.title??p?.title??'';$('w-date').value=vals?.date??p?.date??today();$('w-body').value=vals?.body??p?.zh??p?.body??'';$('w-en').value=vals?.en??p?.en??'';
@@ -1332,7 +1280,6 @@ document.addEventListener('click',e=>{
   else if(d.reword)openEnglish(d.reword);
   else if(d.ok||d.down)moveLetter(b,d.ok||d.down,!!d.ok);
   else if(d.bin){const mine=[...got.bootlegs,...got.demos],art=d.bin=='demos'||mine.some(x=>x.id==d.bin),w=art?'label':'letter',l=d.bin=='all'?waiting():d.bin=='demos'?demos():[...got.letters,...got.inbox,...mine].filter(x=>x.id==d.bin);if(l.length)ask(['all','demos'].includes(d.bin)?`Delete all ${l.length} waiting ${w}s?`:`Delete this ${w}?`,async()=>{for(const x of l)for(const k of art?['bootlegs','demos']:['letters','inbox'])if(got[k].some(y=>y.id==x.id))await db.doc(k+'/'+x.id).delete()})}
-  else if('song' in d){const x=onPage(),s=songOf(x?.song);if(s)play(s,x.title)}
   else if('hang' in d)openWall(null,d.hang||'wall');
   else if('road' in d){moving=!moving;$('road').classList.toggle('moving',moving);b.textContent=moving?'Park':'Drive'}
   else if(d.track){track=d.track=='all'||track===d.track?null:d.track;const y=scrollY;render();scrollTo(0,y);if(track!==null)reveal()}
@@ -1356,7 +1303,7 @@ document.addEventListener('click',e=>{
 // What is stored of a letter or a label.
 const kept=x=>({...(x.lines?{title:x.title,paper:x.paper,lines:x.lines}:{to:x.to,body:x.body,...(x.en?{en:x.en}:{})}),name:x.name||'',at:x.at,...(x.signed?{signed:x.signed}:{})});
 let wording=null;
-const called={title:'Title',text:'Text',line:'One line on the back',place:'Place',with:'With',song:'About the song',cap:'Caption',alt:'What’s in the photo'};
+const called={title:'Title',text:'Text',line:'One line on the back',place:'Place',with:'With',cap:'Caption',alt:'What’s in the photo'};
 function openEnglish(id){const pg=[...got.records,...got.posts,...got.tour].find(x=>x.id==id);$('e-l').innerHTML='';
   if(pg){const l=[...new Map(parts(pg).flatMap(x=>pieces(x).map(q=>[q.zh,{...q,en:inEng(x,q.zh)}]))).values()];wording={id,l};$('e-b').hidden=$('e-n').hidden=true;
     $('e-l').innerHTML=l.map((q,i)=>`<label>${called[q.what]}<p lang="zh">${esc(q.zh)}</p><textarea data-i="${i}" maxlength="20000" rows="${q.what=='text'?4:2}" placeholder="Leave this empty and Claude writes it">${esc(q.en)}</textarea></label>`).join('');$('e-err').textContent='';$('en').showModal();$('en').scrollTop=0;return}
@@ -1548,7 +1495,6 @@ $('w-form').onsubmit=async e=>{
   if(kind=='record'){p.album=editing.album;p.track=$('w-track').value;if(p.album=='somewhere-else'){const name=$('w-place').value.trim(),q=editing.place;if(!name!=!q){$('w-err').textContent=q?'Give the place on the map a name.':'Choose the city from the list, or tap the map to place it.';return}if(q)p.place={name,lat:q.lat,lng:q.lng}}if(was?.cover)p.cover=was.cover}
   else if(editing.pics.length)p.photos=editing.pics.map(x=>described({...x,cap:x.cap.trim()},x.alt));
   if(kind=='diary'){const l=was?localOf(was):clockNow();if(l)p.local=l;const en=$('w-en').value.trim();if(en&&han(p.body)){p.en=en;if(!was||was.own)p.own=true}}
-  if(editing.song&&kind!='diary')p.song=clean(editing.song);
   if(kind!='diary')for(const k of extra){const v=$('w-'+k).value.trim();if(v&&!(k=='loc'&&p.place))p[k]=v}
   if(kind=='blog'){addGenre();const g=[...genres(),...editing.made].map(x=>x.id).filter(x=>editing.genres.has(x));if(g.length)p.genres=g}
   if((!p.body&&!p.photos&&kind!='record')||(kind!='diary'&&!p.title)||!p.date){const it=words[kind][0];$('w-err').textContent=!p.date?'Pick a date first.':kind!='diary'&&!p.title?`Every ${it} needs a ${kind=='record'?'name':'title'}.`:'It’s silent. Write something or add a photo.';return}
@@ -1579,7 +1525,7 @@ $('a-form').onsubmit=async e=>{
 
 /* keep an unfinished draft when the page updates */
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>$('write').open?{kind:editing.kind,id:editing.id,v:{title:$('w-title').value,date:$('w-date').value,body:$('w-body').value,en:$('w-en').value,priv:$('w-priv').value,track:$('w-track').value,pics:editing.pics,fresh:editing.fresh,place:editing.place,song:editing.song,genres:[...editing.genres],made:editing.made,placeName:$('w-place').value,...Object.fromEntries(extra.map(k=>[k,$('w-'+k).value]))},al:editing.album}:$('tl').open?{kind:'tl',al:tl.al,v:{rows:tl.rows,about:$('t-about').value,en:$('t-en').value}}:$('mw').open?{kind:'mw',v:mw.list,al:mw.kind}:$('gn').open?{kind:'gn',v:gn}:$('cr').open?{kind:'cr',v:{rows:cr,end:$('c-end').value}}:$('bio').open?{kind:'bio',v:$('b-txt').value}:{});
+hot?.snapshot?.(()=>$('write').open?{kind:editing.kind,id:editing.id,v:{title:$('w-title').value,date:$('w-date').value,body:$('w-body').value,en:$('w-en').value,priv:$('w-priv').value,track:$('w-track').value,pics:editing.pics,fresh:editing.fresh,place:editing.place,genres:[...editing.genres],made:editing.made,placeName:$('w-place').value,...Object.fromEntries(extra.map(k=>[k,$('w-'+k).value]))},al:editing.album}:$('tl').open?{kind:'tl',al:tl.al,v:{rows:tl.rows,about:$('t-about').value,en:$('t-en').value}}:$('mw').open?{kind:'mw',v:mw.list,al:mw.kind}:$('gn').open?{kind:'gn',v:gn}:$('cr').open?{kind:'cr',v:{rows:cr,end:$('c-end').value}}:$('bio').open?{kind:'bio',v:$('b-txt').value}:{});
 let resume=null;const back=d=>{resume=d?.kind?d:null};
 hot?.ready?hot.ready(back):back(hot?.data);
 

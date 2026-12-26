@@ -258,7 +258,7 @@ function settle({ en, own, ...x }, was) {
 // third item, 1, where the owner wrote the English. A story goes paragraph by paragraph. So changing one thing leaves the English of everything else alone.
 const chunks = body => String(body ?? '').split(/(\s*\[photo \d+\]\s*|\n\s*\n)/); // every other one is what stands between two paragraphs
 const pieces = x => {
-  const l = [['title', x.title], ...chunks(x.body).filter((_, i) => i % 2 === 0).map(t => ['text', t.trim()]), ['back of the sleeve', x.line], ['place', x.loc], ['place', x.place?.name], ['with whom', x.with], ['about a song', x.song?.w],
+  const l = [['title', x.title], ...chunks(x.body).filter((_, i) => i % 2 === 0).map(t => ['text', t.trim()]), ['back of the sleeve', x.line], ['place', x.loc], ['place', x.place?.name], ['with whom', x.with],
     ...[x, ...(Array.isArray(x.photos) ? x.photos : [])].flatMap(p => [['caption', p?.cap], ['description of a photo', p?.alt]])];
   return [...new Map(l.filter(([, t]) => typeof t === 'string' && HAN.test(t)).map(([what, zh]) => [zh, { what, zh }])).values()];
 };
@@ -275,7 +275,6 @@ function inItsEnglish({ eng, ...x }) {
   for (const k of ['title', 'line', 'loc', 'with']) if (k in x) out[k] = say(x[k]);
   if (x.body) out.body = told.join('');
   if (x.place) out.place = { ...x.place, name: say(x.place.name) };
-  if (x.song) out.song = { ...x.song, w: say(x.song.w) };
   if (Array.isArray(x.photos)) out.photos = x.photos.map(photo);
   return out;
 }
@@ -511,10 +510,10 @@ async function api(req, env, url) {
 }
 
 // ---------- finding songs and albums ----------
-// For the studio only: Apple Music's own pages, asked from here so the page itself talks to nobody but Apple's player.
+// For the studio only: Apple Music's own pages, asked from here so the page itself talks to nobody but this site.
 // The songs, albums and artists come from the data inside those pages, as the songs chart does further down. Apple's older open search (itunes.apple.com) turns
 // this site away more often than not, so it is only asked when a page can't be read.
-function songPath(s) { // the same in the page
+function songPath(s) { // the clean address of one song, from a link or from Apple's own data
   const m = String(s ?? '').match(/^(?:.*?https?:\/\/(?:embed\.|geo\.)?(?:music|itunes)\.apple\.com\/)?(?:([a-z]{2})\/)?(album|song)\/(?:([^\/?#\s]+)\/)?(?:id)?(\d+)\/?(?:\?([^#\s]*))?/s);
   if (!m) return null;
   const i = new URLSearchParams(m[5] || '').get('i'), slug = (m[3] || '-').replace(/[^\w%.~-]/g, '') || '-';
