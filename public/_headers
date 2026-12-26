@@ -2,6 +2,6 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QgqlPJ5QlrPTZP5I8EtAx7OPBwDQLxhxpLEvqRZYAns=' 'sha256-y297eb72feSPMk+jvRYISjClBsLNlvy1y1J5AFKB/Tw='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://embed.music.apple.com; img-src 'self' data: blob:; frame-src https://embed.music.apple.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QgqlPJ5QlrPTZP5I8EtAx7OPBwDQLxhxpLEvqRZYAns=' 'sha256-m2T4CNGZ5pbf40Msnb1sfAnpf+/4Qaj+rEww3hsusw8='; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://embed.music.apple.com; img-src 'self' data: blob:; frame-src https://embed.music.apple.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
