@@ -425,7 +425,7 @@ body:not(.keys) :is(.frame,[data-star]):focus-visible{outline:0}body:not(.keys) 
 /* the artists beside the wall, pressed into one record that keeps turning */
 .pressed{background:var(--honey);flex:1;padding:clamp(22px,3vw,40px) var(--g) clamp(48px,7vw,88px);overflow:hidden}.pressed>.wrap{max-width:1080px;width:100%}
 .pressed h1{font-size:clamp(38px,8vw,84px);line-height:1}.pressed h1+p{font-size:19px;margin-top:8px;text-wrap:balance}.pressed .acts{margin-top:18px}
-.vinyl{position:relative;aspect-ratio:1;max-width:640px;margin:clamp(24px,3.4vw,40px) auto 0;border-radius:50%;background:#1b0e08;box-shadow:var(--sx) var(--sy) 0 var(--sc)}.night .vinyl{box-shadow:var(--sx) var(--sy) 0 var(--sc),0 0 0 1.5px #7d5744}
+.vinyl{position:relative;aspect-ratio:1;max-width:640px;margin:clamp(24px,3.4vw,40px) auto 0;border-radius:50%;background:#1b0e08}.night .vinyl{box-shadow:0 0 0 1.5px #7d5744}
 .vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 20deg,#fff0 0 4%,#ffffff2b 11%,#fff0 18% 54%,#ffffff2b 61%,#fff0 68%)}
 .wheel-a{position:absolute;inset:0;animation:spin 60s linear infinite;will-change:transform}.wheel-a.held{animation-play-state:paused}.wheel-a svg{display:block;width:100%;height:100%;border-radius:50%;user-select:none;-webkit-user-select:none}
 .wheel-a [data-star]{cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent}.wheel-a .gone image{visibility:hidden}.wheel-a .rim{fill:none;stroke:#fff6ea;stroke-width:0}.wheel-a [data-star]:focus-visible .rim{stroke-width:9}@media(hover:hover){.wheel-a [data-star]:hover .rim{stroke-width:7}}
