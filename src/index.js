@@ -713,7 +713,7 @@ const ALBUMS = {
   'in-good-company': ['Pillow Fort', 'The people who make anywhere feel like home.'],
 };
 // Chat apps keep a picture by its address, so a new drawing needs a new number here.
-const ART = '?v=11';
+const ART = '?v=12';
 const HOME = { title: 'Kody Records', text: 'One human, one dog, zero apologies.', path: '/', img: '/thumb.jpg' + ART, w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a pink car' };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const day = s => { const [y, m, d] = String(s || '').split('-'); return d ? `${+d} ${MONTHS[m - 1]} ${y}` : ''; };
