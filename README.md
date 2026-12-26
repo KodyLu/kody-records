@@ -27,7 +27,7 @@ The backup key can read the list and the names.
 
 A B-Side with a photo that everyone can read also gets a place in one of the four albums. Claude looks at the photo and the line, picks the album and the track, or adds a track when none fits, and gives it a title. It is called the way it is for the English. What goes into the album is a record of its own with its own copy of the photo, so the B-Side stays as it is and deleting one never breaks the other. Each B-Side is filed once: move, rewrite or delete its record and it stays that way. A new photo or a new line on the B-Side goes to the record too, unless the record says something else by now. Switching the B-Side to "Only me" takes its photo out of the album. In the data, `filed` on the B-Side holds the line the record got.
 
-`GET /api/shelf` lists the ones that wait and the tracks of each album, and `POST /api/shelf/<id>` files one, with `{album, track, title, alt}`, `add: true` for a new track, and `place` for Somewhere Else. The signed-in owner can do both, the backup key can read the list. All of it is in `src/shelf.js`.
+`GET /api/shelf` lists the ones that wait and the tracks of each album, and `POST /api/shelf/<id>` files one, with `{album, track, title, alt}`, `add: true` for a new track, and `place` for Cloud Nine (`somewhere-else`). The signed-in owner can do both, the backup key can read the list. All of it is in `src/shelf.js`.
 
 Inside an album, and inside each of its tracks, the records stand under their months, such as "December 2026", the newest first. The months come from the records' own dates; what has no date goes last (`byMonth` in `public/app.js`).
 
@@ -79,7 +79,7 @@ The opening, with the needle coming down on the record, plays once in a browser.
 
 On the Home Screen, iPhone takes one icon per site and gives no way to add a dark one. In its dark look it can swap a flat background for near-black by itself, so both icons are drawn to read well either way: the record has a cream rim and light grooves, and no shadow. The pictures in `public/open` are what iPhones and iPads show while the site opens, one for each screen size, in the brown of the header for light and dark alike. A new iPhone with another screen size needs its own, or it opens on a plain screen. The iPhone keeps the icon and the picture from the day the site was added, so a new one shows only after removing it from the Home Screen and adding it again.
 
-Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
+Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. An album's address comes from its name (`ALBUMS` in `src/index.js` and `albums` in the page, which must match). Its id, such as `little-things`, stays as it was first named, because everything in it is filed under that, and an address with the id leads on to the new one. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
 
 The first Tab on any page brings up "Skip to content", which goes past the header. It stays out of sight otherwise.
 

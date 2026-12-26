@@ -705,20 +705,23 @@ async function photo(req, env, ctx, id) {
 
 // ---------- link previews ----------
 // Apps that show a preview read only the page's head and run no scripts, so each address gets its own title, text and picture here.
+// An album is filed under its id for good. Its address comes from its name, as in the page, and addresses with the id or an earlier name lead there.
 const ALBUMS = {
-  'somewhere-else': ['Somewhere Else', 'Places I’ve been, and places I’m still thinking about.'],
+  'somewhere-else': ['Cloud Nine', 'Places I’ve been, and places I’m still thinking about.'],
   'planet-nasa': ['Planet NASA', 'Her world. I just pay the bills.'],
-  'little-things': ['Little Things', 'Nothing extraordinary. Just things I want to remember.'],
-  'in-good-company': ['In Good Company', 'The people who make anywhere feel like home.'],
+  'little-things': ['Sunny Side', 'Nothing extraordinary. Just things I want to remember.'],
+  'in-good-company': ['Pillow Fort', 'The people who make anywhere feel like home.'],
 };
 // Chat apps keep a picture by its address, so a new drawing needs a new number here.
-const ART = '?v=9';
+const ART = '?v=10';
 const HOME = { title: 'Kody Records', text: 'One human, one dog, zero apologies.', path: '/', img: '/thumb.jpg' + ART, w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a pink car' };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const day = s => { const [y, m, d] = String(s || '').split('-'); return d ? `${+d} ${MONTHS[m - 1]} ${y}` : ''; };
 const clip = (t, n) => { const l = [...String(t || '').replace(/\s+/g, ' ').trim()]; return l.length > n ? l.slice(0, n).join('').replace(/\s\S{0,15}$/, '') + '…' : l.join(''); };
 const words = p => String(p.body || '').replace(/\s*\[photo \d+\]\s*/g, ' ').trim();
 const slug = t => String(t || '').normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50).replace(/^-|-$/g, ''); // the same in the page
+const roadTo = id => slug(ALBUMS[id][0]);
+const albumAt = s => Object.keys(ALBUMS).find(id => roadTo(id) === s) || (Object.hasOwn(ALBUMS, s) ? s : null);
 const sleeve = (id, alt) => ({ img: `/cards/${id}.jpg${ART}`, w: 1200, h: 630, alt });
 // The small copy (900 pixels at most) keeps the picture under the size WhatsApp accepts.
 function cover(x, title) {
@@ -729,12 +732,12 @@ function cover(x, title) {
 // What one address shows when it is shared. null: no such page. missing: the page exists, but the record is gone.
 // Private B-Sides are never looked up, so their addresses say nothing.
 async function preview(env, path) {
-  const [a, b, more] = path.slice(1).split('/'), album = Object.hasOwn(ALBUMS, a) && ALBUMS[a];
+  const [first, b, more] = path.slice(1).split('/'), a = albumAt(first) || first, album = Object.hasOwn(ALBUMS, a) && ALBUMS[a];
   if (more !== undefined) return null;
   if (!b) {
     if (album) {
       const mine = (await rows(env, "SELECT data FROM docs WHERE list = 'tracklists' AND id = ?", a))[0];
-      return { title: album[0], text: (mine && JSON.parse(mine.data).en) || album[1], path: '/' + a, ...sleeve(a, album[0] + ' album cover') };
+      return { title: album[0], text: (mine && JSON.parse(mine.data).en) || album[1], path: '/' + roadTo(a), ...sleeve(a, album[0] + ' album cover') };
     }
     if (a === 'a-sides') return { title: 'A-Sides', text: 'The longer ones. Best played loud.', path: '/a-sides', ...sleeve(a, 'A pink record labelled A-Sides') };
     if (a === 'b-sides') return { title: 'B-Sides', text: 'One line each, sometimes with a photo.', path: '/b-sides', ...sleeve(a, 'A pink record labelled B-Sides') };
@@ -766,7 +769,7 @@ async function preview(env, path) {
   if (album && b === 'loose-photos') {
     const l = await rows(env, `SELECT data FROM docs p WHERE list = 'photos' AND json_extract(data, '$.album') = ?
       AND NOT EXISTS (SELECT 1 FROM docs r WHERE r.list = 'records' AND r.id = json_extract(p.data, '$.rec')) ORDER BY json_extract(data, '$.at') LIMIT 1`, a);
-    return l.length ? { title: 'Loose photos', text: album[0], path, ...cover(inItsEnglish(JSON.parse(l[0].data)), album[0]) } : gone;
+    return l.length ? { title: 'Loose photos', text: album[0], path: `/${roadTo(a)}/loose-photos`, ...cover(inItsEnglish(JSON.parse(l[0].data)), album[0]) } : gone;
   }
   const list = album ? 'records' : { 'a-sides': 'posts', 'b-sides': 'diary' }[a];
   if (!list) return null;
@@ -778,7 +781,7 @@ async function preview(env, path) {
     const home = Object.hasOwn(ALBUMS, p.album) ? p.album : a, name = ALBUMS[home][0];
     const l = (await rows(env, "SELECT data FROM docs WHERE list = 'photos' AND json_extract(data, '$.rec') = ? ORDER BY json_extract(data, '$.at')", found.id)).map(x => inItsEnglish(JSON.parse(x.data)));
     const pic = l.find(x => x.asset === p.cover) || l[0];
-    return { title: p.title || name, text: clip(p.body, 160) || [name, p.place?.name, day(p.date)].filter(Boolean).join(', '), path: at(home, p.title), ...(pic ? cover(pic, p.title) : sleeve(home, name + ' album cover')) };
+    return { title: p.title || name, text: clip(p.body, 160) || [name, p.place?.name, day(p.date)].filter(Boolean).join(', '), path: at(roadTo(home), p.title), ...(pic ? cover(pic, p.title) : sleeve(home, name + ' album cover')) };
   }
   const pic = Array.isArray(p.photos) && p.photos.find(x => x?.asset), line = words(p);
   if (list === 'posts') return { title: p.title || 'A-Side', text: clip(line, 160) || `A-Side, ${day(p.date)}`, path: at(a, p.title), ...(pic ? cover(pic, p.title) : sleeve(a, 'A pink record labelled A-Sides')) };
@@ -833,6 +836,9 @@ export default {
       }
       // The car radio made room for the music wall.
       if (url.pathname === '/radio' && read) return Response.redirect(url.origin + '/music-wall', 301);
+      // An album's address changes with its name. Links people already have lead on to the new one. Not for good (302), because a name can also change back.
+      const [, was, rest] = url.pathname.match(/^\/([a-z-]+)(\/.*)?$/) || [], id = was && albumAt(was);
+      if (id && read && was !== roadTo(id)) return new Response(null, { status: 302, headers: { location: url.origin + '/' + roadTo(id) + (rest || '') + url.search, 'cache-control': 'no-store' } });
       const found = read && await page(req, env, url);
       if (found) return found;
       // A mistyped page address goes home.

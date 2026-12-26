@@ -36,10 +36,10 @@ ${both(`<circle cx="-44" cy="-16" r="10" fill="#26140c"/>`)}<circle cx="-40.500"
 <path fill="#fff6ea" transform="translate(200 232) scale(.5)" d="M0 92C-34 62-112 14-112-44-112-82-86-104-56-104-32-104-12-92 0-70 12-92 32-104 56-104 86-104 112-82 112-44 112 14 34 62 0 92z"/><circle cx="200" cy="226" r="5" fill="#d9435f"/>`};
 
 const albums=[
-{id:'somewhere-else',kd:'KD–001',name:'Somewhere Else',about:'On faraway places',en:'Places I’ve been, and places I’m still thinking about.',c:'var(--sky)',t:'var(--ink)',h:'#a8d5ec',l:'#6fb4d8',tracks:['Travel','Cities','Landscapes','Life in Australia','Streets around the world']},
+{id:'somewhere-else',kd:'KD–001',name:'Cloud Nine',about:'On faraway places',en:'Places I’ve been, and places I’m still thinking about.',c:'var(--sky)',t:'var(--ink)',h:'#a8d5ec',l:'#6fb4d8',tracks:['Travel','Cities','Landscapes','Life in Australia','Streets around the world']},
 {id:'planet-nasa',kd:'KD–002',name:'Planet NASA',about:'A planet of NASA’s own',en:'Her world. I just pay the bills.',c:'var(--choc)',t:'#ffffff',h:'#f9b4c0',l:'#f9b4c0',tracks:['Puppy days','Growing up','Now']},
-{id:'little-things',kd:'KD–003',name:'Little Things',about:'On the small details of life',en:'Nothing extraordinary. Just things I want to remember.',c:'var(--pink)',t:'var(--ink)',h:'#f9b4c0',l:'#f7a3b2',tracks:['Coffee','Dinners','Light through the window','Favourite objects','Concerts','Everyday snaps']},
-{id:'in-good-company',kd:'KD–004',name:'In Good Company',about:'On people and companionship',en:'The people who make anywhere feel like home.',c:'var(--caramel)',t:'var(--ink)',h:'#eab07a',l:'#f6cf9c',tracks:['Me','Friends','Family','Get-togethers','Moments worth remembering']}];
+{id:'little-things',kd:'KD–003',name:'Sunny Side',about:'On the small details of life',en:'Nothing extraordinary. Just things I want to remember.',c:'var(--pink)',t:'var(--ink)',h:'#f9b4c0',l:'#f7a3b2',tracks:['Coffee','Dinners','Light through the window','Favourite objects','Concerts','Everyday snaps']},
+{id:'in-good-company',kd:'KD–004',name:'Pillow Fort',about:'On people and companionship',en:'The people who make anywhere feel like home.',c:'var(--caramel)',t:'var(--ink)',h:'#eab07a',l:'#f6cf9c',tracks:['Me','Friends','Family','Get-togethers','Moments worth remembering']}];
 // Track names and album text can be edited in the page; what is above is the starting point.
 for(const a of albums){a.tracks=a.tracks.map((name,i)=>({id:String(i),name}));a.first={tracks:a.tracks,about:a.about,en:a.en}}
 const trackName=(a,id)=>a.tracks.find(t=>t.id===String(id))?.name;
@@ -119,19 +119,21 @@ const note=()=>state=='wait'?'Dropping the needle…':state=='slow'?'The needle�
 // The last six characters find the record, so a new title never breaks an old link. In the studio and in the Claude preview the same pages are #rec-….
 const web=!!window.claude?.paths,tail=id=>String(id).slice(-6),is=(x,id)=>x.id==id||(web&&id.length==6&&tail(x.id)==id);
 const slug=t=>String(t||'').normalize('NFKD').replace(/[\u0300-\u036f'’]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,50).replace(/^-|-$/g,''); // the same in worker/src/index.js
+// An album keeps its id for good, since everything in it is filed under that. Its address comes from its name, and the id still opens it, so a new name breaks no link.
+const roadTo=a=>slug(a.name),albumBy=s=>albums.find(a=>roadTo(a)==s)||albums.find(a=>a.id==s);
 // Which page a link or the address bar points to: home, planet-nasa, rec-…, post-…, day-…
 function where(u=location,full=''){
   if(full)return web?full.replace(/^(rec|post|day)-(?!loose-).*(.{6})$/,'$1-$2'):full;
   if(!web||u.hash.length>1){const h=u.hash.slice(1)||'home';return web?h.replace(/^(rec|post|day)-(?!loose-).*(.{6})$/,'$1-$2'):h}
-  const[a,b]=u.pathname.slice(1).split('/');
+  const[p,b]=u.pathname.slice(1).split('/'),a=albumBy(p)?.id||p;
   return!b?a||'home':a=='b-sides'&&mixAt(b)?'mix-'+mixAt(b):leaves.includes(a)&&mixAt(b)?(a=='bootlegs'?'boot-':'mail-')+mixAt(b):b=='loose-photos'?'rec-loose-'+a:({'a-sides':'post-','b-sides':'day-'}[a]||'rec-')+tail(b)}
 const url=h=>web?address(h):'#'+h;
 function address(h){ // the public one, also from the studio
   if(h.startsWith('mix-')){const k=h.slice(4);return mixes().some(m=>m.k==k)?'/b-sides/'+mixName(k).toLowerCase().replace(' ','-'):null}
   const by=monthOf(h);if(by)return monthsOf(by[0]).some(m=>m.k==by[1])?`/${monthly[by[0]].up}/${mixName(by[1]).toLowerCase().replace(' ','-')}`:null;
-  const[,k,id]=h.match(/^(rec|post|day)-(.+)$/)||[];if(!k)return h=='home'?'/':'/'+h;
+  const[,k,id]=h.match(/^(rec|post|day)-(.+)$/)||[];if(!k){const a=albums.find(q=>q.id==h);return h=='home'?'/':'/'+(a?roadTo(a):h)}
   const x=k=='rec'?findRecord(id):(k=='post'?got.posts:got.pub).find(p=>is(p,id));if(!x)return null;
-  return`/${k=='rec'?x.album:k=='post'?'a-sides':'b-sides'}/${x.loose?'loose-photos':[slug(x.title||(k=='day'?bare(x):'')),tail(x.id)].filter(Boolean).join('-')}`}
+  return`/${k=='rec'?roadTo(albums.find(a=>a.id==x.album)||albums[0]):k=='post'?'a-sides':'b-sides'}/${x.loose?'loose-photos':[slug(x.title||(k=='day'?bare(x):'')),tail(x.id)].filter(Boolean).join('-')}`}
 const links=s=>web?s.replace(/href="#([^"]+)"/g,(m,h)=>`href="${url(h)||'/'}"`):s;
 function go(h,swap){if(own)visit(url(h)||'/',swap||where(null,h)==where());else location.hash=h}
 
@@ -1106,7 +1108,7 @@ const described=({alt,...x},t)=>{const v=String(t||'').trim();return v?{...x,alt
 function english(){const b=editing.kind=='diary'&&!$('w-priv').value,p=editing.was,on=b&&(!!p?.en||han($('w-body').value));$('w-el').style.display=on?'':'none';$('w-zh').style.display=b&&!on?'':'none';$('w-bl').textContent=on?'As you wrote it':words[editing.kind][2]}
 $('w-priv').onchange=english;$('w-body').addEventListener('input',()=>{if(editing.kind=='diary')english()});
 const extra=['loc','with','line']; // what the back of a sleeve says
-// What the form asks depends on the album: its tracks, and a spot on the map for Somewhere Else. A record that is there already can move to another album.
+// What the form asks depends on the album: its tracks, and a spot on the map for Cloud Nine. A record that is there already can move to another album.
 function albumRows(want){const show=(i,on)=>$(i).style.display=on?'':'none',rec=editing.kind=='record',a=albums.find(x=>x.id==editing.album),map=rec&&a.id=='somewhere-else';
   show('w-al',rec&&editing.id);show('w-kl',rec&&a.tracks.length);show('w-pw',map);show('w-lol',!map);if(!rec)return;
   $('w-album').innerHTML=albums.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');$('w-album').value=a.id;
