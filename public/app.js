@@ -196,6 +196,11 @@ b:()=>`<svg viewBox="11 0 326 226" role="img" aria-label="NASA the border collie
 const idle=(k,t,plain)=>note()||plain?none(t):`<figure class="idle">${idles[k]()}<figcaption>${t}</figcaption></figure>`;
 const photosOf=rec=>got.photos.filter(p=>p.rec==rec.id||(rec.loose&&p.album==rec.album&&!got.records.some(x=>x.id==p.rec))).sort((a,b)=>(a.at||0)-(b.at||0));
 const recordsOf=id=>{const l=got.records.filter(x=>x.album==id),z={id:'loose-'+id,loose:true,album:id,title:'Loose photos',date:'',body:''};return photosOf(z).length?[...l,z]:l};
+// The photo of a B-Side is in an album as well (shelf.js on the server puts it there, under the B-Side's own id with an s or a p in front). It is one photo, so it is counted
+// once, as the B-Side, and lists that hold everything show it once, as the record in the album. Such a record counts for itself when Kody adds photos to it or deletes the B-Side.
+const flipOf=(id,c)=>id[0]==c?got.pub.find(p=>p.id==id.slice(1)):null;
+const samePhoto=p=>!!pics(flipOf(p.id,'p')).length,copied=x=>!!flipOf(x.id,'s')&&photosOf(x).every(samePhoto);
+const inAlbum=p=>!!pics(p).length&&got.photos.some(q=>q.id=='p'+p.id&&got.records.some(x=>x.id==q.rec));
 const findRecord=id=>got.records.find(x=>is(x,id))||albums.map(a=>recordsOf(a.id).find(x=>x.id==id)).find(Boolean);
 // Each photo is kept twice: full size, and a small copy (sm) for grids and covers.
 const small=x=>x?.sm||x?.asset;
@@ -350,8 +355,8 @@ ${woof()}</svg><span class="sr" role="status" id="said"></span><a class="rb" hre
 // The newest public thing, whatever it is. Private B-Sides never count, so Kody sees what visitors see.
 function fresh(){
   const l=[...got.posts.map(p=>({at:p.at,href:'post-'+p.id,kind:'A-Side',name:p.title,date:p.date,pic:()=>sleeved(p.id,small(pics(p)[0]),'#fff',esc((p.date||'').slice(0,4)))})),
-    ...got.pub.map(p=>({at:p.at,href:'day-'+p.id,kind:'B-Side',name:p.title||cut(bare(p),110)||day(p.date),date:p.date,pic:()=>flexi(p)})),
-    ...albums.flatMap(a=>recordsOf(a.id).map(x=>{const q=photosOf(x);return{at:Math.max(0,...q.map(y=>+y.at||0)),n:q.length,href:'rec-'+x.id,kind:a.name,name:x.title,date:x.date,pic:()=>sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}}).filter(x=>x.n))].sort((a,b)=>(b.at||0)-(a.at||0)),x=l[0];
+    ...got.pub.filter(p=>!inAlbum(p)).map(p=>({at:p.at,href:'day-'+p.id,kind:'B-Side',name:p.title||cut(bare(p),110)||day(p.date),date:p.date,pic:()=>flexi(p)})),
+    ...albums.flatMap(a=>recordsOf(a.id).map(x=>{const q=photosOf(x);return{at:copied(x)?flipOf(x.id,'s').at:Math.max(0,...q.map(y=>+y.at||0)),n:q.length,href:'rec-'+x.id,kind:a.name,name:x.title,date:x.date,pic:()=>sleeved(x.id,coverSm(x),a.l,esc((x.date||'').slice(0,4)))}}).filter(x=>x.n))].sort((a,b)=>(b.at||0)-(a.at||0)),x=l[0];
   return x?`<section class="latest" aria-label="Latest pressing"><div class="wrap on"><a href="#${esc(x.href)}">${x.pic()}<div><h2>Latest pressing</h2><strong>${esc(x.name)}</strong><span>${[x.kind,x.n?x.n+' photo'+(x.n>1?'s':''):'',x.at?'':day(x.date)].filter(Boolean).join(', ')}</span>${x.at?`<span data-pressed="${+x.at}">${pressed(+x.at)}</span>`:''}</div></a><div class="acts"><a class="btn" href="#crate">Dig in the crate</a><button class="btn" data-pick>NASA picks</button></div></div></section>`:edit&&state=='ok'?'<section class="latest"><div class="wrap"><h2>Latest pressing</h2><p>The next thing you add shows up here. Visitors won’t see this band until then.</p></div></section>':''}
 // Places on the map: a record can carry {name,lat,lng}, chosen by Kody. The map runs from 84° north to 57° south.
 const onMap=(lat,lng)=>[(lng+180)/3.6,(84-lat)/360*1200/4.7];
@@ -418,7 +423,8 @@ const parts=x=>[x,...(got.records.includes(x)?photosOf(x):[])],muted=x=>edit&&un
 const engNote=x=>{if(!edit||x.loose)return'';const all=parts(x),wait=all.some(q=>untold(q).length);return wait?`<p class="notyet">${muted(x)?`Saved, but only you can see it so far. Claude puts it into English, usually within ${usually()}, and then it’s out.`:`Some of it isn’t in English yet, so visitors don’t see that part. Claude does it, usually within ${usually()}.`}</p>`:all.some(q=>pieces(q).length)?'<p class="notyet">Visitors read this in English.</p>':''};
 const engButtons=x=>{if(!edit||x.loose)return'';const all=parts(x);return all.some(q=>pieces(q).length)?`<button class="btn line" data-reword="${esc(x.id)}">${all.some(q=>untold(q).length)?'Write the English myself':'Edit the English'}</button>`:''};
 const lineOf=p=>p.title||cut(bare(p),90)||day(p.date);
-const playlist=()=>[...albums.flatMap(a=>recordsOf(a.id).sort(byDate).map(x=>({h:'rec-'+x.id,g:a.name,t:x.title}))),...got.posts.map(p=>({h:'post-'+p.id,g:'A-Sides',t:p.title})),...diary().map(p=>({h:'day-'+p.id,g:'B-Sides',t:lineOf(p)}))];
+// What the arrows and NASA go through, each photo once. From a B-Side the arrows go to every other B-Side, also those that are in an album.
+const playlist=()=>{const on=where().startsWith('day-');return[...albums.flatMap(a=>recordsOf(a.id).filter(x=>x.loose||!on||!copied(x)).sort(byDate).map(x=>({h:'rec-'+x.id,g:a.name,t:x.title}))),...got.posts.map(p=>({h:'post-'+p.id,g:'A-Sides',t:p.title})),...diary().filter(p=>on||!inAlbum(p)).map(p=>({h:'day-'+p.id,g:'B-Sides',t:lineOf(p)}))]};
 const spotIn=(l,h)=>{const[,k,id]=h.match(/^(rec|post|day)-(.+)$/)||[];return k?l.findIndex(q=>q.h.startsWith(k+'-')&&is({id:q.h.slice(k.length+1)},id)):-1};
 function neighbour(n){const h=where();if(h.startsWith('mix-')){const m=mixes().reverse(),i=m.findIndex(q=>q.k==h.slice(4)),q=i<0?null:m[i+n];return q?{h:'mix-'+q.k}:null}
   const by=monthOf(h);if(by){const m=monthsOf(by[0]).reverse(),i=m.findIndex(q=>q.k==by[1]),q=i<0?null:m[i+n];return q?{h:by[0]+'-'+q.k}:null}
@@ -449,7 +455,7 @@ const nasaHead=()=>`<svg viewBox="-34 -66 104 104" aria-hidden="true">${pup()}</
 const sticker=()=>picked?.h==where()?`<button class="sticker" data-pick>${nasaHead()}<span><span>NASA picks</span><strong>${esc(picked.why)}</strong><u>Pick again</u></span></button>`:'';
 const disk=p=>`<div class="fx${picked?.h==where()?' pickd':''}"><span class="plays">${flexi(p)}</span>${sticky(p.priv?pickOf(p.id,9):noOf(p)+3)}${sticker()}</div>`;
 // The label's books, at the foot of every page. Only what visitors can see is counted; the last two never change.
-function books(){const n=got.records.length,ph=got.photos.length+[...got.posts,...got.pub,...got.tour.filter(t=>!t.off)].reduce((k,p)=>k+pics(p).length,0),w=(k,t)=>k?plural(k,t):'';
+function books(){const n=got.records.filter(x=>!copied(x)).length,ph=got.photos.filter(p=>!samePhoto(p)).length+[...got.posts,...got.pub,...got.tour.filter(t=>!t.off)].reduce((k,p)=>k+pics(p).length,0),w=(k,t)=>k?plural(k,t):'';
   $('so-far').textContent=state=='ok'?[w(n,'record'),w(got.posts.length,'A-Side'),w(got.pub.length,'B-Side'),w(ph,'photo'),hung().length&&w(hung().length,'album')+' worn thin',chartOf('artists').length&&w(chartOf('artists').length,'artist')+' in the carpool','1 dog','0 apologies'].filter(Boolean).map(x=>x.replace(' ','\u00a0')).join(', '):''}
 
 /* ---------- stickers that peel ---------- */
@@ -494,8 +500,8 @@ const sideSleeve=(t,bg)=>`<div class="lp"><div class="cover sleeve"><svg viewBox
 const boxed=(id,img,l,date)=>img?bag(pdisc(img)):sleeved(id,"",l,esc((date||"").slice(0,4)));
 const crateList=()=>[...[...albums.flatMap(a=>recordsOf(a.id).filter(x=>!x.loose).map(x=>({h:'rec-'+x.id,date:x.date,at:x.at,c:`${catNo(x)}, ${a.name}`,t:x.title,s:()=>boxed(x.id,coverSm(x),a.l,x.date)}))),
   ...got.posts.map(p=>({h:'post-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:p.title,s:()=>boxed(p.id,small(pics(p)[0]),'#fff',p.date)})),
-  ...got.pub.map(p=>({h:'day-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:lineOf(p),s:()=>bag(flexi(p))}))].sort(byDate),
-  ...mixes().map(m=>({h:'mix-'+m.k,c:`${mixNo(m.k)}, ${plural(m.l.length,'track')}`,t:mixName(m.k),all:1,s:()=>mixSleeve(m)})),...albums.map(a=>({h:a.id,c:a.kd,t:a.name,all:1,s:()=>lp(a)})),{h:'a-sides',c:'The longer ones',t:'A-Sides',all:1,s:()=>sideSleeve('A-Sides','#a8d5ec')},{h:'b-sides',c:'One line each',t:'B-Sides',all:1,s:()=>sideSleeve('B-Sides','#eab07a')}];
+  ...got.pub.filter(p=>!inAlbum(p)).map(p=>({h:'day-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:lineOf(p),s:()=>bag(flexi(p))}))].sort(byDate),
+  ...albums.map(a=>({h:a.id,c:a.kd,t:a.name,all:1,s:()=>lp(a)})),{h:'a-sides',c:'The longer ones',t:'A-Sides',all:1,s:()=>sideSleeve('A-Sides','#a8d5ec')},{h:'b-sides',c:'One line each',t:'B-Sides',all:1,s:()=>sideSleeve('B-Sides','#eab07a')}];
 const crateBack='<svg viewBox="0 0 520 452" aria-hidden="true"><path fill="#4a2617" d="M84 138h352v230H84z"/><path fill="#7e4a2c" d="M4 306L84 138v230L4 446zM516 306l-80-168v230l80 78z"/><path fill="#6b3a22" d="M4 372L84 250v10L4 384zM516 372l-80-122v10l80 124z"/><path fill="none" stroke="#c98a5a" stroke-width="9" stroke-linejoin="round" d="M4 306L84 138h352l80 168"/></svg>';
 const crateFront=`<svg class="near" viewBox="0 0 520 452" aria-hidden="true"><path fill="#a8653c" d="M0 302h520v68H0zM0 378h520v74H0z"/><path fill="#c98a5a" d="M0 302h520v9H0zM0 378h520v7H0z"/><path fill="#8f5230" d="M0 311h34v59H0zM486 311h34v59h-34zM0 385h34v67H0zM486 385h34v67h-34z"/><g fill="#e0b48a"><circle cx="17" cy="326" r="4"/><circle cx="17" cy="354" r="4"/><circle cx="17" cy="402" r="4"/><circle cx="17" cy="434" r="4"/><circle cx="503" cy="326" r="4"/><circle cx="503" cy="354" r="4"/><circle cx="503" cy="402" r="4"/><circle cx="503" cy="434" r="4"/></g><rect x="205" y="326" width="110" height="29" rx="14.500" fill="#4a2617"/><text x="260" y="429" text-anchor="middle" ${T} font-size="31" fill="#fff0c4">Kody Records</text></svg>`;
 const dig={pos:0,to:0,l:[],raf:0,n:-1,known:false};

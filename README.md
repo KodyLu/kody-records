@@ -33,9 +33,11 @@ A B-Side with a photo that everyone can read also gets a place in one of the fou
 
 Inside an album, and inside each of its tracks, the records stand under their months, such as "December 2026", the newest first. The months come from the records' own dates; what has no date goes last (`byMonth` in `public/app.js`).
 
+The photo is still one photo. The line at the foot of the pages counts it once, as the B-Side, and the crate, "Latest pressing", the arrows and "NASA picks" show it once, as the record in the album (`copied` and `inAlbum` in `public/app.js`, by the ids). When Kody adds photos to that record or deletes the B-Side, the record counts for itself.
+
 A record can move to another album: "Edit", then "Album". Its photos go with it, and its number changes, because numbers count within an album.
 
-The Crate (`/crate`) holds everything in one box, newest at the front, with the album covers at the back. Drag a sleeve down, scroll, or use the arrow keys to flick through, and tap the front one to open it. "NASA picks" opens something at random and sticks her reason to the sleeve; the reasons are in `reasons` in `public/app.js`.
+The Crate (`/crate`) holds everything in one box, newest at the front, with the covers of the four albums, A-Sides and B-Sides at the back. The months of B-Sides aren't in it, because their B-Sides are. Drag a sleeve down, scroll, or use the arrow keys to flick through, and tap the front one to open it. "NASA picks" opens something at random and sticks her reason to the sleeve; the reasons are in `reasons` in `public/app.js`.
 
 Any photo can have a description of what is in it, up to 300 characters. It never shows on the page: screen readers read it out, search engines use it, and it goes with the picture when a link is shared. Without one, the caption is used. Fill it in under "Edit" on an album photo, or next to the photo when you write an A-Side, a B-Side or a tour stop. Backups and Import keep it.
 
