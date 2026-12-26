@@ -605,12 +605,21 @@ async function follow(env, link) {
 
 // A photo is public once something public uses it. Any other photo, such as one in a private diary entry, is only for the owner.
 // Letters and labels come from visitors, so what they say never counts.
-async function photo(req, env, id) {
-  const open = (await rows(env, "SELECT 1 FROM docs WHERE list NOT IN ('private', 'inbox', 'letters', 'bootlegs', 'demos') AND instr(data, ?) LIMIT 1", id)).length > 0;
-  // What is under an id never changes: a new picture gets a new one. So browsers may keep it.
-  const parts = open || await mayRead(req, env) ? await rows(env, 'SELECT data FROM files WHERE id = ? ORDER BY part', id) : [];
+async function photo(req, env, ctx, id) {
+  // The covers in The Listening Room are the same for everybody, so Cloudflare keeps a copy near the visitor. Only those: a photo of Kody's can be taken back.
+  const near = new Request(new URL('/_blob/' + id, req.url)), kept = await caches.default.match(near);
+  if (kept) return kept;
+  // One question to the store for both the rule and the picture. Two would double the wait for visitors far away from it.
+  const used = "EXISTS (SELECT 1 FROM docs WHERE list NOT IN ('private', 'inbox', 'letters', 'bootlegs', 'demos') AND instr(data, ?1))";
+  const cover = "EXISTS (SELECT 1 FROM docs WHERE list = 'tracklists' AND id IN ('wall', 'artists', 'songs') AND instr(data, ?1))";
+  let parts = await rows(env, `SELECT data, ${cover} AS cover FROM files WHERE id = ?1 AND ${used} ORDER BY part`, id);
+  const open = parts.length > 0;
+  if (!open && await mayRead(req, env)) parts = await rows(env, 'SELECT data FROM files WHERE id = ? ORDER BY part', id);
   if (!parts.length) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
-  return new Response(new Blob(parts.map(x => x.data)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=31536000, immutable' : 'private, no-store' } });
+  // What is under an id never changes: a new picture gets a new one. So browsers may keep it.
+  const out = new Response(new Blob(parts.map(x => x.data)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=31536000, immutable' : 'private, no-store' } });
+  if (open && parts[0].cover) ctx.waitUntil(caches.default.put(near, out.clone()));
+  return out;
 }
 
 // ---------- link previews ----------
@@ -724,12 +733,12 @@ export default {
     try { const d = await follow(env); console.log(d ? `The songs chart has ${d.list.length} songs` : 'The songs chart follows no playlist'); }
     catch (e) { console.error('The songs chart stays as it was:', e); }
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), read = req.method === 'GET' || req.method === 'HEAD';
     try {
       if (url.pathname.startsWith('/api/')) return await api(req, env, url);
       const m = url.pathname.match(/^\/_blob\/([0-9a-f-]{36})$/);
-      if (m && read) return await photo(req, env, m[1]);
+      if (m && read) return await photo(req, env, ctx, m[1]);
       const q = url.pathname.match(/^\/_label\/([A-Za-z0-9-]{1,64})$/);
       if (q && read) return await labelPicture(req, env, q[1]);
       // The one address where the site can be edited: the same page, for the signed-in owner only.

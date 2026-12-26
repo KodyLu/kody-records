@@ -87,6 +87,6 @@ Run it locally: copy `.dev.vars.example` to `.dev.vars`, set a password, then `n
 
 The map outline is from Natural Earth (public domain). The city list is from [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), cut down to larger places.
 
-`public/app.js` is the page's own script, kept apart from `public/index.html` so browsers can keep it between visits. Photos never change under their address, so browsers keep those for a year.
+`public/app.js` is the page's own script, kept apart from `public/index.html` so browsers can keep it between visits. Photos never change under their address, so browsers keep those for a year. Cloudflare also keeps the covers of The Listening Room near the visitors, but never Kody's own photos, so a photo that is made private or deleted is gone from the server at once.
 
 The two typefaces are served from `public/fonts` (SIL Open Font License, included there), so no page waits for Google's servers.
