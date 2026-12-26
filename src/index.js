@@ -341,7 +341,7 @@ function unnumbered(t, zh, names) {
   const l = t.split(/^\s*\[(\d+)\][^\S\n]*/m).slice(1), out = [];
   for (let i = 0; i < l.length; i += 2) out[l[i] - 1] = l[i + 1].replace(/^\((?:title|text|back of the sleeve|place|with whom|about a song|caption|description of a photo)\)\s*/, '').trim();
   if (out.length !== zh.length || l.length !== zh.length * 2 || Array.from(out).some((x, i) => !x || leftIn(x, zh[i].zh, names) > x.length / 5)) throw new Error('The pieces came back in disorder');
-  return out;
+  return out.map((x, i) => x === `“${zh[i].zh}”` ? zh[i].zh : x); // a record that is called after a song
 }
 const MODELS = ['@cf/qwen/qwen3.8-27b', '@cf/openai/gpt-oss-120b', '@cf/google/gemma-4-26b-a4b-it']; // the best at Chinese first, the others for when it doesn't answer well
 const LETTER = to => `You translate letters into English for the personal website of someone called Kody. This one was written by a visitor, often a friend, to ${to === 'nasa' ? 'Kody’s dog NASA, a female border collie' : 'Kody'}.
