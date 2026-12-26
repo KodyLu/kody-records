@@ -5,6 +5,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const T='font-family="Bowlby One,Impact,sans-serif"';
 
 /* ---------- Sleeve art ---------- */
+// NASA sitting, for the page that has nothing on it yet
+const collie=`<g transform="translate(212 88)"><path fill="#70442c" d="M26 70c30 8 52-10 50-40-8 4-14 12-20 16-10 6-22 4-34 0z"/>
+<path fill="#70442c" d="M-36 74c-8-34 2-72 24-80h24c24 8 34 46 26 80z"/><path fill="#55301e" d="M20 0c14 18 20 46 18 74H24z"/><path fill="#fff" d="M-26-8h52l4 14-6 2 3 13-7 2 1 13-5 4v34h-14l-2-24-2 24h-14V44l-6-6 2-10-7-4 3-12-6-4z"/><path fill="none" stroke="#dcecf5" stroke-width="2.500" stroke-linecap="round" d="M-10 14l3 9M4 12l2 10M-2 30l1 9"/>
+<path fill="#70442c" d="M-8-55L-44-80c-3 18 2 36 16 50z"/><path fill="#a8747a" d="M-20-55l-18-15c0 11 3 20 9 28z"/><g transform="scale(-1 1)"><path fill="#70442c" d="M-8-55L-44-80c-3 18 2 36 16 50z"/><path fill="#a8747a" d="M-20-55l-18-15c0 11 3 20 9 28z"/></g><path fill="#70442c" d="M0-62c17 0 26 9 29 23l11 14-7 1 5 13-10-1-1 10-10-2c-10 6-24 6-34 0l-10 2-1-10-10 1 5-13-7-1 11-14c3-14 12-23 29-23z"/><path fill="#fff" d="M-4-62h8c-2 9-1 15 1 20 10 4 14 12 13 22-1 9-7 15-18 15s-17-6-18-15c-1-10 3-18 13-22 2-5 3-11 1-20z"/>
+<path fill="#3d1a16" d="M-12-17c8 4 16 4 24 0-1 13-5 19-12 19s-11-6-12-19z"/><path fill="#f28b9d" d="M-8-9c5-3 11-3 16 0-1 7-4 10-8 10s-7-3-8-10z"/><path fill="#8d625f" d="M-8-31c3-3 13-3 16 0 1 6-3 11-8 11s-9-5-8-11z"/><circle cx="-16" cy="-38" r="4.500" fill="#26140c"/><circle cx="16" cy="-38" r="4.500" fill="#26140c"/><circle cx="-14.500" cy="-39.500" r="1.500" fill="#fff"/><circle cx="17.500" cy="-39.500" r="1.500" fill="#fff"/></g>`;
 // The four albums are one series: a plain colour, small type, and one round thing, always the same size in the same place. Nothing here has an id, because a page can hold a cover more than once.
 const both=g=>`${g}<g transform="scale(-1 1)">${g}</g>`;
 const slices=(r,a,...l)=>l.map(k=>{const p=q=>`${(200+r*Math.sin(q*Math.PI/180)).toFixed(1)} ${(226-r*Math.cos(q*Math.PI/180)).toFixed(1)}`;return`M200 226L${p(k)}A${r} ${r} 0 0 1 ${p(k+a)}z`}).join('');
