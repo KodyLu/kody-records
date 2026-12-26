@@ -9,7 +9,7 @@
   // Tells the owner about new letters. README.md says what to set up in Cloudflare first.
   "send_email": [{ "name": "MAIL" }],
   // Four times a day the songs chart reads its playlist again (follow in src/index.js).
-  "triggers": { "crons": ["23 1,7,13,19 * * *"] },
+  "triggers": { "crons": ["43 7,15,23 * * *"] },
   // A deploy never removes variables added in the dashboard.
   "keep_vars": true,
   "observability": { "enabled": true }
