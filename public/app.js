@@ -728,11 +728,12 @@ ${pup().replace(/<path fill="none" stroke="#e3d8cf"[^>]*>/,'').replace(/<path cl
 
 /* ---------- Treats ---------- */
 // The number is kept in tracklists/treats. The record behind NASA changes colour as she sells more.
-const discs=[[100,'gold','#e3ab3a','#b98420'],[500,'platinum','#c9d1d8','#98a4ae'],[1000,'diamond','#a8d5ec','#6fb4d8']];
+// The levels are the American ones for real records, a thousand times smaller. From 1,000 on, every further 1,000 is one more platinum.
+const discs=[[500,'gold','#e3ab3a','#b98420'],...[1,2,3,4,5,6,7,8,9].map(k=>[k*1000,(k>1?k+'×\u00a0':'')+'platinum','#c9d1d8','#98a4ae']),[10000,'diamond','#a8d5ec','#6fb4d8']];
 const most=10,fed={n:0,out:0},ate={key:'kody-records-treats',get n(){try{const[d,n]=(localStorage.getItem(this.key)||'').split(' ');return d==today()?+n||0:0}catch{return this.v||0}},set n(v){this.v=v;try{localStorage.setItem(this.key,today()+' '+v)}catch{}}};
 const treats=()=>Math.max(fed.n,+got.lists.find(l=>l.id=='treats')?.n||0)+fed.out;
 const plate=n=>discs.filter(d=>n>=d[0]).at(-1)||[0,'','#26140c','#4a3025'];
-const tally=n=>{const now=plate(n)[1],next=discs.find(d=>n<d[0]);return state=='wait'?'Dropping the needle…':!n?'Nobody has given her one yet. She has noticed.':`${now?`Certified ${now}. `:''}${next?`${(next[0]-n).toLocaleString('en')} more and she goes ${next[1]}.`:'She would still like another.'}`};
+const tally=n=>{const now=plate(n)[1],next=discs.find(d=>n<d[0]);return state=='wait'?'Dropping the needle…':!n?'Nobody has given her one yet. She has noticed.':`${now?`Certified ${now}. `:''}${next?`${(next[0]-n).toLocaleString('en')}\u00a0more and she goes ${next[1]}.`:'She would still like another.'}`};
 const number=n=>`<b>${state=='wait'?'–':n.toLocaleString('en')}</b> ${n==1?'treat':'treats'} so far`;
 const bone='<path fill="#e0a15f" stroke="#a8653c" stroke-width="1.600" d="M-12-5a7 7 0 1 0-8 5 7 7 0 1 0 8 5h24a7 7 0 1 0 8-5 7 7 0 1 0-8-5z"/>';
 const counter=(more='')=>{const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most;return`<div class="feed" id="feed"><button class="scene" data-treat tabindex="-1" aria-hidden="true"><svg viewBox="0 0 560 330"><defs><clipPath id="t-top"><path d="M0-40h560v366H0z"/></clipPath></defs><g clip-path="url(#t-top)"><circle id="t-wax" cx="215" cy="196" r="184" fill="${wax}"/><g id="t-cut" fill="none" stroke="${cut}" stroke-width="1.600">${[176,168,160,152].map(q=>`<circle cx="215" cy="196" r="${q}"/>`).join('')}</g><circle cx="215" cy="196" r="143" fill="#fff0c4"/></g>
