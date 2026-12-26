@@ -397,6 +397,7 @@ const backRows=x=>[['Recorded',day(x.date)],['Where',placeOf(x)?.name||x.loc],['
 const turning='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M4 11a8 8 0 0 1 14-4.500L20 9M20 3.500V9h-5.500M20 13a8 8 0 0 1-14 4.500L4 15M4 20.500V15h5.500"/></svg>';
 const jacket=(x,img,label,k,cat,n,line,stuck)=>{const t=String(x.line||line||x.title);return`<div class="lp${picked?.h==where()?' pickd':''}"><svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,label,k)}</svg><button class="turnover" data-turn aria-label="Turn the sleeve over"><span><span class="sleeve" style="display:block">${img?`<img alt="" src="/_blob/${esc(img)}">`:art0(x.id)}</span><span class="back"><span><em${t.length>44?' class="long"':''}>${esc(t)}</em>${backRows(x).map(([a,b])=>`<i><span>${a}</span><span>${esc(b)}</span></i>`).join('')}<small><span>Kody Records<br>${esc(cat)}${n?', '+plural(n,'photo'):''}</span>${bars(x.id)}</small></span></span></span><span class="cue">${turning}</span></button><p class="sr" role="status"></p>${stuck}${sticker()}</div>`};
 // Everything in playing order: the four albums, then A-Sides, then B-Sides, so the last one of a kind leads on to the next kind.
+const outgoing=new Set(),waits=p=>edit&&!p.priv&&!p.en&&han(p.body); // a B-Side that visitors can't see yet, since it isn't in English
 const lineOf=p=>p.title||cut(bare(p),90)||day(p.date);
 const playlist=()=>[...albums.flatMap(a=>recordsOf(a.id).sort(byDate).map(x=>({h:'rec-'+x.id,g:a.name,t:x.title}))),...got.posts.map(p=>({h:'post-'+p.id,g:'A-Sides',t:p.title})),...diary().map(p=>({h:'day-'+p.id,g:'B-Sides',t:lineOf(p)}))];
 const spotIn=(l,h)=>{const[,k,id]=h.match(/^(rec|post|day)-(.+)$/)||[];return k?l.findIndex(q=>q.h.startsWith(k+'-')&&is({id:q.h.slice(k.length+1)},id)):-1};
@@ -637,7 +638,7 @@ return`<section class="open mix${n>4?' many':''}" style="--c:var(--caramel);--t:
 <ol class="rows">${m.l.map((p,j)=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<strong class="zh">${esc(lineOf(p))}</strong><span><b>${j<half?'A'+(j+1):'B'+(j+1-half)}</b>${weekday(p.date).slice(0,3)} ${+p.date.slice(8)}</span></a></li>`).join('')}</ol><div class="acts"><a class="btn" data-up href="#b-sides">Back to B-Sides</a>${shareB({})}</div></div></div></section>${a||z?`<nav class="along bare" aria-label="More months"><div class="wrap">${a?to(a,-1):''}${z?to(z,1):''}</div></nav>`:''}`},
 day(id){const p=diary().find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That B-Side isn’t here. Probably down the back of the crate.')}<a class="btn" data-up href="#b-sides">Back to B-Sides</a></div></section>`;
 const long=p.title||bare(p).length>280,line=p.title||(long?'':bare(p)),more=long?written(p):written({...p,body:pics(p).map(x=>`[photo ${x.n}]`).join('')});
-return`<section class="open" style="--c:var(--caramel);--t:var(--ink)"><div class="wrap on">${disk(p)}<div><p class="cat">${p.priv?'B-Side, only me':catNo(p)}</p><h1 class="zh${line.length>40?' long':''}">${esc(line||day(p.date))}</h1><p class="meta">${line?when(p):hour(p)}</p><div class="acts"><a class="btn" data-up href="#${boxOf(p)}">Back to ${boxOf(p)=='b-sides'?'B-Sides':mixName(p.date.slice(0,7))}</a>${shareB(p)}${edit?`<button class="btn line" data-write="diary" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="diary" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section>${long||shown.length?`<section class="page"><article>${more}</article></section>`:''}${along(!(long||shown.length))}`}};
+return`<section class="open" style="--c:var(--caramel);--t:var(--ink)"><div class="wrap on">${disk(p)}<div><p class="cat">${p.priv?'B-Side, only me':catNo(p)}</p><h1 class="zh${line.length>40?' long':''}">${esc(line||day(p.date))}</h1><p class="meta">${line?when(p):hour(p)}</p>${edit&&p.zh?`<div class="was"><b>As you wrote it</b><span${tongue(p.zh)}>${esc(p.zh)}</span></div>`:waits(p)?`<p class="notyet" role="status">${outgoing.has(p.id)?'Putting it into English. It takes about half a minute, then it’s out.':'Not in English yet, so only you can see it. The site keeps trying, and puts it out by itself.'}</p>`:''}<div class="acts"><a class="btn" data-up href="#${boxOf(p)}">Back to ${boxOf(p)=='b-sides'?'B-Sides':mixName(p.date.slice(0,7))}</a>${waits(p)?outgoing.has(p.id)?'':`<button class="btn line" data-out="${esc(p.id)}">Put it into English</button>`:shareB(p)}${edit?`<button class="btn line" data-write="diary" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="diary" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section>${long||shown.length?`<section class="page"><article>${more}</article></section>`:''}${along(!(long||shown.length))}`}};
 
 /* ---------- Fan mail ---------- */
 // Letters and Bootlegs that are up are kept by the month they came in, like B-Sides: /fan-mail/december-2026. A month is on the visitor's own calendar, like the dates on them.
@@ -1133,6 +1134,9 @@ $('w-place').onkeydown=e=>{const b=$('w-hits').firstElementChild;if(e.key=='Ente
 $('w-hits').onclick=e=>{const b=e.target.closest('button');if(!b)return;asked++;$('w-place').value=b.dataset.n;editing.place={lat:+b.dataset.la,lng:+b.dataset.ln};$('w-hits').innerHTML='';pinDown();$('w-place').focus()};
 $('w-map').onclick=e=>{const r=$('w-map').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;asked++;$('w-hits').innerHTML='';editing.place={lat:+(84-y*470*.3).toFixed(2),lng:+(x*360-180).toFixed(2),hand:true};pinDown()};
 const described=({alt,...x},t)=>{const v=String(t||'').trim();return v?{...x,alt:v}:x};
+// The English of a B-Side written in Chinese. "Only me" ones stay as they are.
+function english(){const b=editing.kind=='diary'&&!$('w-priv').value,p=editing.was,on=b&&!!p&&(!!p.en||han(p.body));$('w-el').style.display=on?'':'none';$('w-zh').style.display=b&&!on?'':'none';$('w-bl').textContent=on?'As you wrote it':words[editing.kind][2]}
+$('w-priv').onchange=english;
 const extra=['loc','with','line']; // what the back of a sleeve says
 function openWrite(kind,id,vals,al){
   const p=id?listOf(kind).find(x=>x.id==id):null,w=words[kind],show=(i,on)=>$(i).style.display=on?'':'none';
@@ -1142,14 +1146,14 @@ function openWrite(kind,id,vals,al){
   $('w-title').required=kind!='diary';show('w-pl',kind=='diary');show('w-kl',kind=='record');
   show('w-pw',editing.album=='somewhere-else'&&kind=='record');{const q=vals?vals.place:placeOf(p);editing.place=q?{lat:q.lat,lng:q.lng,hand:q.hand}:null;$('w-place').value=vals?vals.placeName||'':q?.name||'';$('w-hits').innerHTML='';pinDown()}
   if(kind=='record'){const a=albums.find(x=>x.id==editing.album);$('w-track').innerHTML=a.tracks.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');$('w-track').value=vals?.track??p?.track??track??a.tracks[0]?.id??'';if($('w-track').selectedIndex<0)$('w-track').insertAdjacentHTML('afterbegin','<option value="" selected>No track</option>');show('w-kl',a.tracks.length)}
-  const b=kind=='diary';show('w-tl',!b||p?.title);$('w-body').maxLength=b&&(p?.body||'').length<=280?280:100000;$('w-files').multiple=!b;$('w-pt').textContent=b?'Photo (optional)':'Photos';show('w-pm',!b);
+  const b=kind=='diary';show('w-tl',!b||p?.title);$('w-body').maxLength=b&&(p?.zh??p?.body??'').length<=280?280:100000;$('w-files').multiple=!b;$('w-pt').textContent=b?'Photo (optional)':'Photos';show('w-pm',!b);
   show('w-ps',kind!='record'&&assets);editing.pics=vals?.pics||pics(p);editing.fresh=vals?.fresh||[];$('w-files').value='';photoRows();
   show('w-gl',kind=='blog');editing.genres=new Set(vals?.genres||idsOf(p));editing.made=vals?.made||[];$('w-gn').value='';genreChips();
   show('w-sl',kind!='diary');editing.song=vals?vals.song||null:songOf(p?.song);songField();
   show('w-back',kind!='diary');show('w-lol',!(kind=='record'&&editing.album=='somewhere-else'));for(const k of extra)$('w-'+k).value=vals?.[k]??p?.[k]??'';$('w-back').open=extra.some(k=>$('w-'+k).value);
   $('w-body').style.minHeight=kind=='blog'?'':'110px';
-  $('w-title').value=vals?.title??p?.title??'';$('w-date').value=vals?.date??p?.date??today();$('w-body').value=vals?.body??p?.body??'';
-  $('w-priv').value=vals?.priv??(p?.priv?'1':'');$('w-err').textContent='';$('write').showModal();
+  $('w-title').value=vals?.title??p?.title??'';$('w-date').value=vals?.date??p?.date??today();$('w-body').value=vals?.body??p?.zh??p?.body??'';$('w-en').value=vals?.en??p?.en??'';
+  $('w-priv').value=vals?.priv??(p?.priv?'1':'');english();$('w-err').textContent='';$('write').showModal();
 }
 const drop=async x=>{for(const id of typeof x=='string'?[x]:[x.asset,x.sm,x.xs])if(id)try{await assets?.delete(id)}catch{}};
 function photoRows(){const b=editing.kind=='diary';$('w-add').textContent=b?'Add a photo':'Add photos';$('w-add').parentNode.style.display=b&&editing.pics.length?'none':'';$('w-rows').innerHTML=editing.pics.map((x,i)=>b?`<div class="w-ph one"><img alt="" src="/_blob/${esc(small(x))}"><button type="button" data-rm="${i}">Remove photo</button><input data-i="${i}" data-f="alt" maxlength="300" aria-label="Description, not shown on the page" placeholder="What’s in the photo (optional, not shown)" value="${esc(x.alt)}"></div>`:`<div class="w-ph"><img alt="" src="/_blob/${esc(small(x))}"><button type="button" data-put="${i}">Place in text</button><button type="button" data-rm="${i}" aria-label="Remove photo ${x.n}">${cross}</button><input data-i="${i}" data-f="cap" id="w-c${i}" maxlength="200" aria-label="Caption for photo ${x.n}" placeholder="Photo ${x.n} caption (optional)" value="${esc(x.cap)}"><input data-i="${i}" data-f="alt" maxlength="300" aria-label="Description of photo ${x.n}, not shown on the page" placeholder="What’s in the photo (optional, not shown)" value="${esc(x.alt)}"></div>`).join('')}
@@ -1276,6 +1280,7 @@ document.addEventListener('click',e=>{
   else if(d.fold){const k=b.closest('[data-list]').dataset.list,on=opened.delete(d.fold);if(!on)opened.add(d.fold);redo(k,d.fold);const x=main.querySelector(`[data-fold="${d.fold}"]`);x.focus({preventScroll:true});if(on){const q=x.closest('li');if(q.getBoundingClientRect().top<0)q.scrollIntoView({block:'center'})}}
   else if('wax' in d)b.setAttribute('aria-pressed',b.classList.toggle('on'));
   else if(d.fan){fan=d.fan;const y=scrollY;render();scrollTo(0,y);main.querySelector(`[data-fan=${fan}]`)?.focus({preventScroll:true})}
+  else if(d.out)putOut(d.out);
   else if(d.en)toEnglish(b,d.en);
   else if(d.reword)openEnglish(d.reword);
   else if(d.ok||d.down)moveLetter(b,d.ok||d.down,!!d.ok);
@@ -1304,6 +1309,9 @@ document.addEventListener('click',e=>{
 // What is stored of a letter or a label.
 const kept=x=>({...(x.lines?{title:x.title,paper:x.paper,lines:x.lines}:{to:x.to,body:x.body,...(x.en?{en:x.en}:{})}),name:x.name||'',at:x.at,...(x.signed?{signed:x.signed}:{})});
 async function toEnglish(b,id){if(b.disabled)return;b.disabled=true;b.textContent='Translating…';try{await window.claude.desk.english(id)}catch{b.disabled=false;b.textContent='That didn’t work. Try again'}}
+// A B-Side in Chinese goes out once it is in English. The server does that by itself too: this way the page can say how it's going.
+async function putOut(id){const x=got.pub.find(x=>x.id==id);if(!window.claude?.desk||!x||x.en||!han(x.body)||outgoing.has(id))return;outgoing.add(id);render();
+  try{await window.claude.desk.english(id)}catch{}outgoing.delete(id);const y=scrollY;render();scrollTo(0,y)}
 let wording=null;
 function openEnglish(id){const k=['inbox','letters','demos','bootlegs'].find(k=>got[k].some(x=>x.id==id)),x=k&&got[k].find(x=>x.id==id);if(!x)return;const by=x.signed||x.name,b=!!x.en||!x.lines&&han(x.body),n=!!x.signed||han(x.name);
   wording={k,x,by,b,n};$('e-b').hidden=!b;$('e-n').hidden=!n;$('e-was').textContent=b?x.body:'';$('e-by').textContent=n?by:'';for(const[i,t]of[['e-was',x.body],['e-by',by]])$(i).lang=tongue(t)?'zh':'';
@@ -1490,14 +1498,14 @@ $('w-form').onsubmit=async e=>{
   const p={title:$('w-title').value.trim(),date:$('w-date').value,body:$('w-body').value.trim(),at:was?.at||Date.now()};
   if(kind=='record'){p.album=editing.album;p.track=$('w-track').value;if(p.album=='somewhere-else'){const name=$('w-place').value.trim(),q=editing.place;if(!name!=!q){$('w-err').textContent=q?'Give the place on the map a name.':'Choose the city from the list, or tap the map to place it.';return}if(q)p.place={name,lat:q.lat,lng:q.lng}}if(was?.cover)p.cover=was.cover}
   else if(editing.pics.length)p.photos=editing.pics.map(x=>described({...x,cap:x.cap.trim()},x.alt));
-  if(kind=='diary'){const l=was?localOf(was):clockNow();if(l)p.local=l}
+  if(kind=='diary'){const l=was?localOf(was):clockNow();if(l)p.local=l;const en=$('w-en').value.trim();if(en){p.en=en;if(was?.own)p.own=true}}
   if(editing.song&&kind!='diary')p.song=clean(editing.song);
   if(kind!='diary')for(const k of extra){const v=$('w-'+k).value.trim();if(v&&!(k=='loc'&&p.place))p[k]=v}
   if(kind=='blog'){addGenre();const g=[...genres(),...editing.made].map(x=>x.id).filter(x=>editing.genres.has(x));if(g.length)p.genres=g}
   if((!p.body&&!p.photos&&kind!='record')||(kind!='diary'&&!p.title)||!p.date){const it=words[kind][0];$('w-err').textContent=!p.date?'Pick a date first.':kind!='diary'&&!p.title?`Every ${it} needs a ${kind=='record'?'name':'title'}.`:'It’s silent. Write something or add a photo.';return}
   busy=true;$('w-save').disabled=true;
   try{const made=kind=='blog'?editing.made.filter(g=>editing.genres.has(g.id)&&!genres().some(x=>x.id==g.id)):[];if(made.length)await db.doc('tracklists/genres').set({list:[...genres(),...made]});
-    const key={id:id||'k'+Date.now().toString(36),priv};await ref(kind,key).set(p);if(was&&kind=='diary'&&!!was.priv!=priv)await ref(kind,was).delete();const kept=new Set(editing.pics.map(x=>x.asset)),gone=kind=='record'?[]:pics(was).filter(x=>!kept.has(x.asset));editing.fresh=[];$('write').close();gone.forEach(drop);$('w-form').reset();go({blog:'post-',record:'rec-',diary:'day-'}[kind]+key.id)}
+    const key={id:id||'k'+Date.now().toString(36),priv};await ref(kind,key).set(p);if(was&&kind=='diary'&&!!was.priv!=priv)await ref(kind,was).delete();const kept=new Set(editing.pics.map(x=>x.asset)),gone=kind=='record'?[]:pics(was).filter(x=>!kept.has(x.asset));editing.fresh=[];$('write').close();gone.forEach(drop);$('w-form').reset();go({blog:'post-',record:'rec-',diary:'day-'}[kind]+key.id);if(kind=='diary')putOut(key.id)}
   catch(x){$('w-err').textContent=why(x)}
   busy=false;$('w-save').disabled=false};
 async function shrink(f){ // re-encoding also drops EXIF location
@@ -1522,7 +1530,7 @@ $('a-form').onsubmit=async e=>{
 
 /* keep an unfinished draft when the page updates */
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>$('write').open?{kind:editing.kind,id:editing.id,v:{title:$('w-title').value,date:$('w-date').value,body:$('w-body').value,priv:$('w-priv').value,track:$('w-track').value,pics:editing.pics,fresh:editing.fresh,place:editing.place,song:editing.song,genres:[...editing.genres],made:editing.made,placeName:$('w-place').value,...Object.fromEntries(extra.map(k=>[k,$('w-'+k).value]))},al:editing.album}:$('tl').open?{kind:'tl',al:tl.al,v:{rows:tl.rows,about:$('t-about').value,en:$('t-en').value}}:$('mw').open?{kind:'mw',v:mw.list,al:mw.kind}:$('gn').open?{kind:'gn',v:gn}:$('cr').open?{kind:'cr',v:{rows:cr,end:$('c-end').value}}:$('bio').open?{kind:'bio',v:$('b-txt').value}:{});
+hot?.snapshot?.(()=>$('write').open?{kind:editing.kind,id:editing.id,v:{title:$('w-title').value,date:$('w-date').value,body:$('w-body').value,en:$('w-en').value,priv:$('w-priv').value,track:$('w-track').value,pics:editing.pics,fresh:editing.fresh,place:editing.place,song:editing.song,genres:[...editing.genres],made:editing.made,placeName:$('w-place').value,...Object.fromEntries(extra.map(k=>[k,$('w-'+k).value]))},al:editing.album}:$('tl').open?{kind:'tl',al:tl.al,v:{rows:tl.rows,about:$('t-about').value,en:$('t-en').value}}:$('mw').open?{kind:'mw',v:mw.list,al:mw.kind}:$('gn').open?{kind:'gn',v:gn}:$('cr').open?{kind:'cr',v:{rows:cr,end:$('c-end').value}}:$('bio').open?{kind:'bio',v:$('b-txt').value}:{});
 let resume=null;const back=d=>{resume=d?.kind?d:null};
 hot?.ready?hot.ready(back):back(hot?.data);
 
@@ -1542,7 +1550,7 @@ render();intro();
   if(!d){clearTimeout(slow);state='off';render();return}
   db=d;mail=await use('mail');edit=!!(await u?.canEdit?.());uid=await u?.id?.()??null;if(edit){assets=await use('assets');songs=await use('songs');catalogue=await use('albums');/* the deployed site has /admin instead */if(window.claude.desk)$('hop').insertAdjacentHTML('afterend','<div class="ed" role="region" aria-label="Editing"><div class="wrap"><strong>Editing</strong><a href="#studio">Studio</a><button class="btn" data-desk="done">Done</button></div></div>');else $('menu-l').insertAdjacentHTML('beforeend','<li><a href="#studio" style="--h:#a8d5ec">Studio<span>Only you</span></a></li>')}
   const need=new Set(['lists','records','posts','photos','pub','tour',...(mail?['letters','bootlegs']:[]),...(mail&&edit?['inbox','demos']:[]),...(edit&&uid?['priv']:[])]);
-  const sub=(k,q)=>q.onSnapshot(s=>{got[k]=s.docs.map(x=>({...x.data(),id:x.id,...(k=='priv'?{priv:true}:{})})).map(p=>({...p,body:String(p.body??''),date:String(p.date??'')})).sort(byDate);
+  const sub=(k,q)=>q.onSnapshot(s=>{got[k]=s.docs.map(x=>({...x.data(),id:x.id,...(k=='priv'?{priv:true}:{})})).map(p=>k=='pub'&&p.en?{...p,body:p.en,zh:p.body}:p).map(p=>({...p,body:String(p.body??''),date:String(p.date??'')})).sort(byDate);
     if(k=='lists')for(const a of albums){const x=got.lists.find(l=>l.id==a.id);Object.assign(a,a.first,x&&Array.isArray(x.tracks)?{tracks:x.tracks.map(t=>({id:String(t.id),name:String(t.name)})),about:x.about||'',en:x.en||''}:{})}
     if(!s.metadata.fromCache){need.delete(k);if(!need.size){clearTimeout(slow);state='ok'}}
     if(!$('al').open&&(!$('view').open||k=='photos')){render()}

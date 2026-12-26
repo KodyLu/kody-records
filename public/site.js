@@ -17,7 +17,7 @@
   const snap = k => ({ docs: all[k].map(x => ({ id: x.id, data: () => x.data })), metadata: { fromCache: false } });
   const tell = k => subs.filter(s => s.k === k).forEach(s => s.next(snap(k)));
   const doc = (k, id) => ({
-    async set(data) { await call(`doc/${k}/${id}`, 'PUT', JSON.stringify(data)); all[k] = [...all[k].filter(x => x.id !== id), { id, data }]; tell(k); },
+    async set(data) { const r = await call(`doc/${k}/${id}`, 'PUT', JSON.stringify(data)); all[k] = [...all[k].filter(x => x.id !== id), { id, data: r.data || data }]; tell(k); },
     async delete() { await call(`doc/${k}/${id}`, 'DELETE'); all[k] = all[k].filter(x => x.id !== id); tell(k); },
   });
   const collection = p => {
@@ -65,10 +65,10 @@
   window.claude.desk = {
     done: () => { location.href = '/' + (location.hash === '#studio' ? '' : location.hash); },
     visits: () => call('visits'),
-    // Puts a letter into English now, instead of waiting for the site's next try.
+    // Puts a letter or a B-Side into English now, instead of waiting for the site's next try.
     english: async id => {
       const { data } = await call('english/' + id, 'POST');
-      for (const k of ['inbox', 'letters']) if (all[k].some(x => x.id === id)) { all[k] = all[k].flatMap(x => x.id !== id ? [x] : data ? [{ id, data }] : []); tell(k); }
+      for (const k of ['inbox', 'letters', 'diary']) if (all[k].some(x => x.id === id)) { all[k] = all[k].flatMap(x => x.id !== id ? [x] : data ? [{ id, data }] : []); tell(k); }
     },
     // Has the songs chart follow a playlist, and reads it now.
     follow: async from => { const { data } = await call('songs/follow', 'POST', JSON.stringify({ from })); all.tracklists = [...all.tracklists.filter(x => x.id !== 'songs'), { id: 'songs', data }]; tell('tracklists'); },

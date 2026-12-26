@@ -2,8 +2,8 @@
 // It saves the same way as the studio does, so what is posted here can be edited there. Without the password it shows only the sign-in.
 const $ = id => document.getElementById(id);
 const show = id => { for (const x of ['f', 'w', 'done', 'off']) $(x).hidden = x !== id; scrollTo(0, 0); };
-const call = async (path, method = 'GET', body) => {
-  const r = await fetch('/api/' + path, { method, body, signal: AbortSignal.timeout(60000) });
+const call = async (path, method = 'GET', body, wait = 60) => {
+  const r = await fetch('/api/' + path, { method, body, signal: AbortSignal.timeout(wait * 1000) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw { code: j.error || 'unavailable' };
   return j;
@@ -13,7 +13,7 @@ const call = async (path, method = 'GET', body) => {
 // The line is kept on the phone until it is posted, so closing the app loses nothing. The id is kept with it, so posting twice can't make two.
 const newId = () => 'k' + Date.now().toString(36);
 const keep = { get() { try { return JSON.parse(localStorage.getItem('b-side')) || {}; } catch { return {}; } }, set(x) { try { x ? localStorage.setItem('b-side', JSON.stringify(x)) : localStorage.removeItem('b-side'); } catch {} } };
-let now, busy = false, left = 0; // now: { id, pic, list, date, at, local, old }. list is where it was saved, once it has been.
+let now, busy = false, left = 0; // now: { id, pic, list, date, at, local, en, old }. list is where it was saved, once it has been.
 function start(draft = {}) {
   if (now?.pic?.url) URL.revokeObjectURL(now.pic.url);
   now = { id: draft.id || newId(), pic: null };
@@ -23,15 +23,21 @@ function start(draft = {}) {
 }
 function write() {
   $('h').textContent = now.list ? 'Edit B-Side' : 'New B-Side'; $('post').textContent = now.list ? 'Save' : 'Post'; $('out').hidden = !!now.list; $('err').textContent = '';
+  $('el').hidden = !now.en; $('en').value = now.en || '';
   show('w'); typed(); draw();
 }
+// What goes out to everyone in Chinese goes out in English. "Only me" stays as it is.
+const chinese = t => /\p{Script=Han}/u.test(t), forAll = () => document.querySelector('[name=who]:checked').value === 'diary';
+const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; };
 function typed() {
   const t = $('t'), n = 280 - t.value.length;
-  t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px';
+  grow(t); grow($('en'));
+  $('zh').hidden = !!now.en || !forAll() || !chinese(t.value);
   $('n').textContent = n <= 60 ? n + ' left' : '';
   if (!now.list) keep.set(t.value ? { id: now.id, text: t.value } : null);
 }
-$('t').oninput = () => { $('err').textContent = ''; typed(); };
+$('t').oninput = $('en').oninput = () => { $('err').textContent = ''; typed(); };
+for (const x of document.querySelectorAll('[name=who]')) x.onchange = typed;
 
 // ---------- the record ----------
 // Without a photo it is the coloured record the site will show: the colour comes from the id, as in the page.
@@ -87,7 +93,7 @@ async function shrink(f) {
 
 // ---------- posting ----------
 const label = () => now.list ? 'Save' : 'Post';
-function lock(on, say) { busy = on; $('post').disabled = on; $('post').textContent = on ? say : label(); $('t').readOnly = on; }
+function lock(on, say) { busy = on; $('post').disabled = on; $('post').textContent = on ? say : label(); $('t').readOnly = $('en').readOnly = on; }
 // The date and time on this phone's clock, such as 2026-12-25T23:40: the site shows it as it is, wherever the visitor is.
 const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
 $('w').onsubmit = async e => {
@@ -100,22 +106,39 @@ $('w').onsubmit = async e => {
     if (p && !p.asset) p.asset = (await call('photo', 'POST', p.blob)).id;
     if (p?.mini && !p.sm) try { p.sm = (await call('photo', 'POST', p.mini)).id; } catch {}
     const local = now.local || stamp(), doc = { title: '', date: now.date || local.slice(0, 10), body, at: now.at || Date.now(), local };
+    if (now.en && $('en').value.trim()) doc.en = $('en').value.trim();
     if (p) doc.photos = [{ asset: p.asset, ...(p.sm ? { sm: p.sm } : {}), w: p.w, h: p.h, cap: '', n: 1 }];
-    await call(`doc/${list}/${now.id}`, 'PUT', JSON.stringify(doc));
+    const { data } = await call(`doc/${list}/${now.id}`, 'PUT', JSON.stringify(doc));
     // Moved between Everyone and Only me: it must not stay in the first place as well.
     if (now.list && now.list !== list) await call(`doc/${now.list}/${now.id}`, 'DELETE');
-    Object.assign(now, { list, date: doc.date, at: doc.at, local }); keep.set(null);
+    Object.assign(now, { list, date: doc.date, at: doc.at, local, en: data?.en || '' }); keep.set(null);
     for (const x of now.old?.splice(0) || []) for (const id of [x.asset, x.sm]) if (id) call('photo/' + id, 'DELETE').catch(() => {});
-    record($('d-disc'), ''); $('d-t').textContent = body;
-    $('d-h').textContent = list === 'private' ? 'Kept for you.' : 'It’s out.';
-    $('see').hidden = list === 'private'; $('see').href = '/b-sides/' + now.id.slice(-6);
-    show('done'); $('d-h').focus();
+    record($('d-disc'), '');
+    if (list === 'diary' && !now.en && chinese(body)) putOut(body); else sent(body, list === 'private' ? 'mine' : 'out');
   } catch (x) {
     if (x?.code === 'signed_out') { $('e').textContent = 'You’ve been signed out. Sign in and press Post again. Everything is still here.'; show('f'); }
     else $('err').textContent = 'That didn’t send. Everything is still here, so try again.';
   }
   lock(false);
 };
+// How it went. A line in Chinese is saved at once, but only goes out when it is in English: that isn't called out before it is.
+function sent(body, how) {
+  const en = how === 'out' && now.en;
+  $('d-h').textContent = { mine: 'Kept for you.', out: 'It’s out.', soon: 'Almost out.', late: 'Saved, but not out yet.' }[how];
+  $('d-t').textContent = en || body; $('d-was').textContent = en ? body : ''; $('d-was').hidden = !en;
+  $('d-n').textContent = { soon: 'Putting it into English takes about half a minute. You can close this: it goes out by itself.', late: 'It couldn’t be put into English just now. The site keeps trying, and it goes out by itself when that works.' }[how] || '';
+  $('d-n').hidden = !$('d-n').textContent;
+  $('go').hidden = how !== 'late'; $('go').onclick = () => putOut(body);
+  $('see').hidden = how !== 'out'; $('see').href = '/b-sides/' + now.id.slice(-6);
+  show('done'); $('d-h').focus();
+}
+async function putOut(body) {
+  const mine = now, here = () => now === mine && !$('done').hidden; // another one may have been started meanwhile
+  sent(body, 'soon');
+  // A phone that goes to sleep drops the first request. By the second the site has usually finished.
+  for (let i = 0; i < 2 && !mine.en; i++) try { mine.en = (await call('english/' + mine.id, 'POST', undefined, 150)).data?.en || ''; } catch (x) { if (x?.code) break; }
+  if (here()) sent(body, mine.en ? 'out' : 'late');
+}
 $('again').onclick = () => { start(); $('t').focus(); };
 $('fix').onclick = write;
 $('out').onclick = async () => { if (busy) return; try { await call('logout', 'POST'); show('f'); } catch { $('err').textContent = 'That didn’t sign out. Try again.'; } };
