@@ -1542,9 +1542,20 @@ hot?.snapshot?.(()=>$('write').open?{kind:editing.kind,id:editing.id,v:{title:$(
 let resume=null;const back=d=>{resume=d?.kind?d:null};
 hot?.ready?hot.ready(back):back(hot?.data);
 
+/* a browser plays the opening once. Opened from the Home Screen it plays each time: when the page starts, and when it comes back after a minute or more,
+   because a phone keeps the page and only shows it again. Coming back sooner, a reload or a link inside the site doesn't count as opening */
+const fromIcon=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,awayKey='kody-records-left',aMinute=6e4;let awayAt=0;
+function justOpened(){
+  if(!fromIcon()||location.pathname=='/admin')return false;
+  if(performance.getEntriesByType('navigation')[0]?.type=='navigate')return !document.referrer.startsWith(location.origin+'/');
+  let t=0;try{t=+localStorage.getItem(awayKey)}catch{}return t>0&&Date.now()-t>=aMinute;
+}
+const putAway=()=>{if(!fromIcon())return;awayAt=Date.now();try{localStorage.setItem(awayKey,awayAt)}catch{}};
+const broughtBack=()=>{const t=awayAt;if(document.hidden||!t)return;awayAt=0;if(Date.now()-t>=aMinute&&location.pathname!='/admin'&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea'))intro(true)};
+document.addEventListener('visibilitychange',()=>document.hidden?putAway():broughtBack());addEventListener('pagehide',putAway);addEventListener('pageshow',broughtBack);
 function intro(again){
   const el=$('intro'),key='kody-records-intro';let seen=false;try{seen=!!localStorage.getItem(key);localStorage.setItem(key,'1')}catch{}
-  if(calm()||(!again&&(seen||where()!='home'||window.claude?.hot?.data)))return;
+  if(calm()||!el.hidden||(!again&&!justOpened()&&(seen||where()!='home'||window.claude?.hot?.data)))return;
   el.classList.remove('on','off');el.hidden=false;let t=0,over=false;
   const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',end,true);el.classList.add('off');setTimeout(()=>{el.hidden=true;el.classList.remove('on','off')},520)};
   el.onclick=end;addEventListener('keydown',end,true);
