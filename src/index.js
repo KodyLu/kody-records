@@ -485,7 +485,7 @@ async function artwork(u, big) {
 // owner asks in the studio. Apple has no open service for this, so the songs come from the data inside the playlist's own page. If the page can't be read or looks
 // different one day, the last list stays up. `at` is when it was last read, `id` the song at Apple and `art` where its cover came from, so only new songs are looked up.
 // A song has two pictures, `sm` for the page and `asset` for when it is opened, and what the back of its sleeve says: al (album), y (year), g (genre), ms (length), by (writers).
-// A visit to this code may fetch fifty things at most, so the big pictures of many new songs come in over two readings. Until then the small one stands in.
+// A visit to this code may fetch fifty things at most, so when many songs are new, their years and big pictures come in over a few readings. Until then the small picture stands in.
 const PLAYLIST = /^https:\/\/music\.apple\.com\/[a-z]{2}\/playlist\/(?:[^\/?#\s]+\/)?pl\.[\w.-]{5,80}/;
 const COVER = /^https:\/\/is\d+-ssl\.mzstatic\.com\/image\/thumb\/[\w.\/%-]+\/\{w\}x\{h\}[a-z]{2}\.\{f\}$/;
 function songsIn(html) {
@@ -502,6 +502,20 @@ function songsIn(html) {
     return { t: clip(t, 120), a: clip(a, 120), ...(/^\d{1,20}$/.test(id) ? { id } : {}), ...(al ? { al: clip(al.length > 90 ? al.replace(/\s*[(\[]feat\.[^)\]]*[)\]]/i, '') : al, 120) } : {}), ...(ms > 0 && ms < 36e5 ? { ms } : {}), ...(by ? { by: clip(by, 120) } : {}), ...(COVER.test(u) ? { art: u } : {}) };
   }).filter(x => x.t).slice(0, 25);
 }
+async function about(shop, id) {
+  try {
+    const r = await fetch(`https://music.apple.com/${shop}/song/${id}`, { headers: { 'user-agent': 'Mozilla/5.0', 'accept-language': 'en' }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error('Apple answered ' + r.status);
+    // The page is long and the head comes first, so the rest is never fetched.
+    const it = r.body.getReader(), read = new TextDecoder();
+    let head = '';
+    while (head.length < 6e4 && !head.includes('</head>')) { const { done, value } = await it.read(); if (done) break; head += read.decode(value, { stream: true }); }
+    it.cancel().catch(() => {});
+    const y = head.match(/music:release_date" content="(\d{4})-/)?.[1], kinds = JSON.parse(head.match(/"genre":(\["[^\]]*\])/)?.[1] || '[]'), g = clip(tidy(kinds.find(k => k !== 'Music')), 60);
+    if (!y) throw new Error('No date on the page');
+    return { y, ...(g ? { g } : {}) };
+  } catch (e) { console.error('No year or genre', e); return null; }
+}
 async function follow(env, link) {
   const read = async () => (await rows(env, "SELECT data FROM docs WHERE list = 'tracklists' AND id = 'songs'"))[0]?.data, text = await read(), was = JSON.parse(text || '{}');
   const from = (link || was.from || '').match(PLAYLIST)?.[0];
@@ -511,15 +525,12 @@ async function follow(env, link) {
   const found = songsIn(await r.text());
   if (!found.length) throw new Error('No songs on the page');
   const old = Array.isArray(was.list) ? was.list : [], made = [], facts = new Map(old.filter(q => q.id && q.y).map(q => [q.id, { y: q.y, ...(q.g ? { g: q.g } : {}) }]));
-  // The playlist doesn't say when a song came out or what kind it is. The catalogue does, all in one answer. Without it those two lines stay away until the next reading.
-  const ask = found.filter(x => x.id && !facts.has(x.id)).map(x => x.id);
-  if (ask.length) try {
-    const shop = from.match(/com\/([a-z]{2})\//)[1];
-    for (const x of await apple('lookup?' + new URLSearchParams({ id: ask.join(), country: shop }))) {
-      const y = String(x.releaseDate || '').slice(0, 4), g = clip(tidy(x.primaryGenreName), 60);
-      if (/^\d{4}$/.test(y)) facts.set(String(x.trackId), { y, ...(g ? { g } : {}) });
-    }
-  } catch (e) { console.error('No years or genres', e); }
+  // The playlist doesn't say when a song came out or what kind it is. The head of the song's own page does. Without it those two lines stay away until the next reading.
+  const shop = from.match(/com\/([a-z]{2})\//)[1], bare = found.filter(x => x.id && !facts.has(x.id));
+  let left = 48 - found.filter(x => x.art && !old.some(q => q.art === x.art && q.sm)).length;
+  const ask = bare.slice(0, left >> 1); // two each, since Apple answers with the page's full address first
+  left -= ask.length * 2;
+  await Promise.all(ask.map(async x => { const f = await about(shop, x.id); if (f) facts.set(x.id, f); }));
   const get = async (art, px) => {
     try {
       const p = await fetch(art.replace('{w}x{h}', `${px}x${px}`).replace('{f}', 'jpg'), { signal: AbortSignal.timeout(9000) }), file = p.ok ? await p.arrayBuffer() : null, top = new Uint8Array(file?.slice(0, 2) || 0);
@@ -530,7 +541,7 @@ async function follow(env, link) {
       return id;
     } catch (e) { console.error('No cover', e); return null; } // it is asked for again next time
   };
-  let big = 18;
+  let big = left;
   const list = await Promise.all(found.map(async ({ art, ...x }) => {
     const y = { ...x, ...facts.get(x.id) };
     if (!art) return y;
