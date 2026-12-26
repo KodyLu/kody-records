@@ -46,7 +46,7 @@ NASA dresses up by herself, by the visitor's own date: a Santa hat all December,
 
 Contact is a slip to cut out, with Kody's email address on it. The address opens an empty email.
 
-The line at the foot of every page counts what visitors can see. Private B-Sides, letters and Bootlegs aren't in it. The dog and the apologies never change.
+The line at the foot of every page counts what visitors can see. The Listening Room's albums and artists are in it, in words that keep them apart from Kody's own records. Private B-Sides, letters and Bootlegs aren't in it. The dog and the apologies never change.
 
 Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
 
