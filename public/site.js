@@ -69,6 +69,8 @@
       const { data } = await call('english/' + id, 'POST');
       for (const k of ['inbox', 'letters']) if (all[k].some(x => x.id === id)) { all[k] = all[k].flatMap(x => x.id !== id ? [x] : data ? [{ id, data }] : []); tell(k); }
     },
+    // Has the songs chart follow a playlist, and reads it now.
+    follow: async from => { const { data } = await call('songs/follow', 'POST', JSON.stringify({ from })); all.tracklists = [...all.tracklists.filter(x => x.id !== 'songs'), { id: 'songs', data }]; tell('tracklists'); },
     backup: b => { if (!b.busy) backup(b); },
     // The key is asked for inside the copy itself: Safari only lets a page copy while it still counts as a tap.
     key: async b => {

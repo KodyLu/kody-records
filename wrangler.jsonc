@@ -10,6 +10,8 @@
   "send_email": [{ "name": "MAIL" }],
   // Puts letters written in Chinese into English (Workers AI). Nothing to set up; README.md says how far the free allowance goes.
   "ai": { "binding": "AI" },
+  // Four times a day the songs chart reads its playlist again (follow in src/index.js).
+  "triggers": { "crons": ["23 1,7,13,19 * * *"] },
   // A deploy never removes variables added in the dashboard.
   "keep_vars": true,
   "observability": { "enabled": true }

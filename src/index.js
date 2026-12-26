@@ -397,6 +397,12 @@ async function api(req, env, url) {
   if (!write) return json({ error: 'not_found' }, 404);
   if (!owner) return json({ error: 'signed_out' }, 401);
 
+  if (path === 'songs/follow' && req.method === 'POST') {
+    const { from } = await req.json().catch(() => ({}));
+    if (typeof from !== 'string' || !PLAYLIST.test(from)) return json({ error: 'no_playlist' }, 400);
+    try { const data = await follow(env, from); return data ? json({ data }) : json({ error: 'changed' }, 409); }
+    catch (e) { console.error(e); return json({ error: 'no_playlist', why: String(e.message || e).slice(0, 200) }, 502); }
+  }
   if (path === 'photo' && req.method === 'POST') {
     const file = await req.arrayBuffer(), top = new Uint8Array(file.slice(0, 3));
     if (file.byteLength > 10e6 || top[0] !== 0xff || top[1] !== 0xd8 || top[2] !== 0xff) return json({ error: 'not_a_jpeg' }, 400);
@@ -474,6 +480,54 @@ async function artwork(u, big) {
   } catch (e) { console.error(e); return json({ error: 'no_cover' }, 502); }
 }
 
+// ---------- the songs chart follows a playlist ----------
+// tracklists/songs keeps the address of a public Apple Music playlist in `from`. The site reads it a few times a day (triggers in wrangler.jsonc) and whenever the
+// owner asks in the studio. Apple has no open service for this, so the songs come from the data inside the playlist's own page. If the page can't be read or looks
+// different one day, the last list stays up. `at` is when it was last read, `art` where a cover came from, so only new covers are fetched.
+const PLAYLIST = /^https:\/\/music\.apple\.com\/[a-z]{2}\/playlist\/(?:[^\/?#\s]+\/)?pl\.[\w.-]{5,80}/;
+const COVER = /^https:\/\/is\d+-ssl\.mzstatic\.com\/image\/thumb\/[\w.\/%-]+\/\{w\}x\{h\}[a-z]{2}\.\{f\}$/;
+function songsIn(html) {
+  const raw = html.match(/<script[^>]*id="serialized-server-data"[^>]*>([^]*?)<\/script>/)?.[1], j = JSON.parse(raw || 'null');
+  const sections = (Array.isArray(j) ? j : j?.data || []).flatMap(x => x?.data?.sections || []);
+  return sections.filter(x => x.itemKind === 'trackLockup').flatMap(x => x.items || []).map(x => {
+    let t = tidy(x.title).trim(), a = tidy(x.artistName).trim();
+    if (t.length > 60) t = t.replace(/\s*[(\[]feat\.[^)\]]*[)\]]/i, ''); // some songs name forty guests
+    if (a.length > 70) { const l = a.split(', '); if (l.length > 3) a = l.slice(0, 3).join(', ') + ' and more'; }
+    const u = x.artwork?.dictionary?.url;
+    return { t: clip(t, 120), a: clip(a, 120), ...(COVER.test(u) ? { art: u } : {}) };
+  }).filter(x => x.t).slice(0, 25);
+}
+async function follow(env, link) {
+  const read = async () => (await rows(env, "SELECT data FROM docs WHERE list = 'tracklists' AND id = 'songs'"))[0]?.data, text = await read(), was = JSON.parse(text || '{}');
+  const from = (link || was.from || '').match(PLAYLIST)?.[0];
+  if (!from) return null;
+  const r = await fetch(from, { headers: { 'user-agent': 'Mozilla/5.0', 'accept-language': 'en' }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error('Apple answered ' + r.status);
+  const found = songsIn(await r.text());
+  if (!found.length) throw new Error('No songs on the page');
+  const old = Array.isArray(was.list) ? was.list : [], made = [];
+  const list = await Promise.all(found.map(async ({ art, ...x }, i) => {
+    if (!art) return x;
+    const px = i ? 240 : 640, u = art.replace('{w}x{h}', `${px}x${px}`).replace('{f}', 'jpg'), have = old.find(q => q.art === u && q.asset);
+    if (have) return { ...x, asset: have.asset, w: px, h: px, art: u };
+    try {
+      const p = await fetch(u, { signal: AbortSignal.timeout(9000) }), file = p.ok ? await p.arrayBuffer() : null, top = new Uint8Array(file?.slice(0, 2) || 0);
+      if (!file || file.byteLength > 2e6 || top[0] !== 0xff || top[1] !== 0xd8) throw new Error('Apple answered ' + p.status);
+      const id = crypto.randomUUID();
+      await store(env).save(id, file);
+      made.push(id);
+      return { ...x, asset: id, w: px, h: px, art: u };
+    } catch (e) { console.error('No cover for ' + x.t, e); return x; } // it is asked for again next time
+  }));
+  // Fetching takes a few seconds. If the owner changed the chart meanwhile, that wins.
+  const away = async ids => { for (const id of ids) await rows(env, 'DELETE FROM files WHERE id = ?', id); };
+  if (await read() !== text) { await away(made); return null; }
+  const data = { from, at: Date.now(), list }, kept = new Set(list.map(x => x.asset));
+  await rows(env, "INSERT INTO docs (list, id, data) VALUES ('tracklists', 'songs', ?) ON CONFLICT (list, id) DO UPDATE SET data = excluded.data", JSON.stringify(data));
+  await away([...new Set(old.flatMap(x => [x.asset, x.sm]))].filter(id => id && !kept.has(id)));
+  return data;
+}
+
 // A photo is public once something public uses it. Any other photo, such as one in a private diary entry, is only for the owner.
 // Letters and labels come from visitors, so what they say never counts.
 async function photo(req, env, id) {
@@ -524,7 +578,7 @@ async function preview(env, path) {
     if (a === 'crate') return { title: 'The Crate', text: 'Every record in one box. Flick through until something looks right.', path: '/crate', ...sleeve(a, 'A wooden crate full of records') };
     if (a === 'music-wall') return { title: 'Music Wall', text: 'My favourite albums.', path: '/music-wall', ...sleeve(a, 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'top-artists') return { title: 'Top Artists', text: 'The ones I play the most, all on one record.', path: '/top-artists', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
-    if (a === 'top-songs') return { title: 'Top Songs', text: 'The twenty-five I play the most.', path: '/top-songs', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
+    if (a === 'top-songs') return { title: 'Top Songs', text: 'What’s on heavy rotation right now.', path: '/top-songs', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'credits') return { ...HOME, title: 'Credits', text: 'Who did what on this record.', path: '/credits' };
     return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
@@ -589,6 +643,11 @@ async function page(req, env, url) {
 }
 
 export default {
+  // Set off by the clock (triggers in wrangler.jsonc).
+  async scheduled(event, env) {
+    try { const d = await follow(env); console.log(d ? `The songs chart has ${d.list.length} songs` : 'The songs chart follows no playlist'); }
+    catch (e) { console.error('The songs chart stays as it was:', e); }
+  },
   async fetch(req, env) {
     const url = new URL(req.url), read = req.method === 'GET' || req.method === 'HEAD';
     try {
