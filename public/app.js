@@ -65,8 +65,41 @@ for(const t of Object.values(things))t[2]=t[2]&&new RegExp(`\\b(?:${t[2]})\\b`,'
 const sketch=id=>{const p=[...got.posts,...got.pub,...got.priv,...got.records,...got.tour].find(x=>x.id==id),says=p?`${p.title||''} ${p.body||''}`:'',l=Object.values(things),t=l.find(t=>t[2]&&t[2].test(says))||l[pickOf(id,l.length)];return`<path fill="${t[pickOf(id+'c',2)]}" d="M0 0h400v400H0z"/>${t[3]}`};
 const art0=id=>`<svg viewBox="0 0 400 400" aria-hidden="true">${sketch(id)}</svg>`,drawnDisc=id=>lacArt(sketch(id),200,200,170); // its sleeve, and its record
 // Everything Kody posts stands in a list like this: its photo is the sleeve, or drawn art when it has none, and the record shows at the side: black, with the same picture as its label.
-const sleeved=(id,img)=>`<div class="lp"><span class="disc">${img?pdisc(img):drawnDisc(id)}</span><div class="cover sleeve">${img?`<img loading="lazy" alt="" src="/_blob/${esc(img)}">`:art0(id)}</div></div>`;
-const sleeveOf=p=>sleeved(p.id,small(pics(p)[0])); // of an A-Side or a B-Side
+const sleeved=(x,img)=>{const w=wears(x,img);return`<div class="lp"><span class="disc">${w.img?pdisc(w.img):drawnDisc(x.id)}</span><div class="cover sleeve">${w.img?framed(w.x,w.img,true):art0(x.id)}</div></div>`};
+const sleeveOf=p=>sleeved(p,small(pics(p)[0])); // of an A-Side or a B-Side
+// A photo becomes a cover: each album has its own layout (the styles are at .ph). A B-Side with a photo wears the cover of the record it was filed as, so it looks the same everywhere.
+// What is in no album yet has the light layout.
+const layouts={'planet-nasa':'a','somewhere-else':'b','little-things':'c','in-good-company':'d'};
+const filed=p=>{const q=!p.album&&got.photos.find(q=>q.id=='p'+p.id);return q?got.records.find(x=>x.id==q.rec):null};
+const wears=(x,img)=>{const r=img&&filed(x);return r?{x:r,img:coverSm(r)||img}:{x,img}};
+// Which part of the photo to keep, where the middle would cut off a head (across and down, in %). By the last six characters of the record's id.
+const aims={'4dee74':'50 22','27fbd9':'50 0','ede004':'90 50','469ea2':'60 10','7387d7':'50 60','88afc0':'50 25','7b6b14':'50 20','2eacd9':'70 30','e54e56':'50 28','46d0b6':'50 10','9f7aa0':'75 50','f30312':'50 18','ae4dc5':'50 18','9fef38':'50 22','4kh4wv':'50 62','8b6f83':'50 5','d9411d':'50 12','e8bbf3':'50 22','db76db':'50 65','d45f9e':'50 15','f39b6c':'50 25','14b4fb':'50 22','6e8f55':'30 50','aed167':'30 50','519a86':'50 25','6f5ef9':'50 22'};
+// How wide the letters of the heading typeface are, from the space to ~, so the words fit before the typeface has arrived.
+const letterW=[35,39,63,76,71,105,89,39,41,41,45,62,36,42,38,39,71,77,71,71,70,72,71,71,71,71,38,36,62,62,62,55,82,80,77,76,80,64,62,82,81,41,68,80,62,107,84,80,75,80,76,72,64,79,76,104,78,74,68,51,40,51,62,51,31,77,74,74,75,72,44,78,70,37,45,80,38,109,71,77,76,76,58,80,51,75,81,96,79,69,70,50,24,51,64];
+const wordW=t=>[...t].reduce((n,c)=>n+(letterW[c.charCodeAt(0)-32]??(c=='’'||c=='‘'?35:c>'\u2e7f'?100:c=='–'?51:74)),0);
+// Words set to fill a box: x, y, width, height. a 'm' is in the middle, v is t(op), m(iddle) or b(ottom), s is how much taller than wide the letters may get, r turns them, line draws only their outline.
+function fill(t,x,y,w,h,{a,v='t',s=1.6,r,line}={}){const W=wordW(t),tail=v=='b'&&/[gjpqy,;()]/.test(t)?28:0;let kx=w/(W-8),ky=Math.min(h/(75+tail),kx*s);kx=Math.min(kx,ky*1.25);
+  const H=75*ky,X=a?(w-(W-8)*kx)/2:0,Y=v=='b'?h-tail*ky:v=='m'?(h+H)/2:H,n=q=>+q.toFixed(3);
+  return`<text${line?` class="line" style="--w:${n(3.4/(kx+ky))}px"`:''} textLength="${W}" lengthAdjust="spacingAndGlyphs" transform="translate(${r?`${x+h} ${y}) rotate(90`:`${x} ${y}`}) translate(${n(X-4*kx)} ${n(Y)}) scale(${n(kx)} ${n(ky)})">${esc(t)}</text>`}
+// Two halves of about the same length. One word is there twice.
+const halves=t=>{const w=t.split(/\s+/),l=i=>Math.abs(wordW(w.slice(0,i).join(' '))-wordW(w.slice(i).join(' ')));if(w.length<2)return[t,t];let b=1;for(let i=2;i<w.length;i++)if(l(i)<l(b))b=i;return[w.slice(0,b).join(' '),w.slice(b).join(' ')]};
+// The words on a cover. A B-Side has no title: a short line is used whole, for a long one the date.
+const wordsOn=x=>{const t=String(x.title||'').replace(/\s+/g,' ').trim(),b=String(x.body?bare(x):'').replace(/\s+/g,' ').trim();return t||(b&&b.length<=24?b:day(x.date).replace(/ \d+$/,''))||'Untitled'};
+function framed(x,img,lazy){const a=albums.find(q=>q.id==x.album),stop=!a&&got.tour.some(t=>t.id==x.id),L=layouts[a?.id]||(stop?'a':'c'),t=wordsOn(x),[p,q]=halves(t),one=p==t,no=stop?'':catNo(x),svg=l=>`<svg viewBox="0 0 400 400">${l}</svg>`,photo=`<span class="w"><img ${lazy?'loading="lazy" ':''}alt="" src="/_blob/${esc(img)}"></span>`,long=Math.max(...t.split(' ').map(wordW))/100;
+  return`<span class="ph L${L}" aria-hidden="true" style="${aims[x.id.slice(-6)]?`--f:${aims[x.id.slice(-6)].replace(/\d+/g,'$&%')};`:''}${tints.get(img)||''}">${
+    L=='a'?svg(fill(p,12,13,376,108,{s:1.9})+fill(q,12,279,376,108,{v:'b',s:1.9,line:one}))+photo:
+    L=='b'?`${photo}<span class="tt${long>7?' vr':''}" style="--z:${(long>7?Math.min(4.6,36/long):Math.min(t.length>40?3.6:4.8,21.5/long)).toFixed(2)}cqw"><b>${esc(t)}</b><u>${no}</u></span><span class="pl">${esc([placeOf(x)?.name||x.loc,(x.date||'').slice(0,4)].filter(Boolean).join(', '))}</span>`:
+    L=='c'?photo+svg((t.length>20&&!one?fill(p,104,14,192,22,{a:'m',v:'m'})+fill(q,104,41,192,22,{a:'m',v:'m'}):fill(t,104,20,192,38,{a:'m',v:'m'}))+fill(a?.name||(got.posts.includes(x)?'A-Side':'B-Side'),128,350,144,26,{a:'m',v:'m',s:1.4,line:true})):
+    photo+svg(`<path fill="#fff" d="M0 190H58V338H236V400H0z"/>${fill(one&&no?no:p,15,204,122,30,{r:true,s:1.5,v:'m'})}${fill(q,15,350,208,34,{s:1.5,v:'m'})}`)}</span>`}
+// The colours of a cover come from its photo, once it is there: the ground of Planet NASA (one of eight), the strip of Cloud Nine, the ground and the words of Sunny Side.
+// NASA and most floors are brown, which would make nearly every ground of hers the same. So browns don't count there, and a photo with nothing else in it gets one of five by its id.
+const tints=new Map,grounds=[[58,'#aaa436'],[36,'#dba236'],[14,'#d2694a'],[345,'#dc8a9c'],[285,'#9d7fbd'],[214,'#6f9ccb'],[170,'#5aa699'],[95,'#93ad74']];
+function tintOf(m,id){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(m,0,0,32,32);const d=g.getImageData(0,0,32,32).data,hues=Array(24).fill(0),bright=Array(24).fill(0),sum=[0,0,0];
+  for(let i=0;i<d.length;i+=4){const[r,g,b]=d.subarray(i,i+3),M=Math.max(r,g,b),n=M-Math.min(r,g,b);sum[0]+=r;sum[1]+=g;sum[2]+=b;if(n<14)continue;const u=M==r?((g-b)/n+6)%6:M==g?(b-r)/n+2:(r-g)/n+4;k=Math.floor(u*4)%24;hues[k]+=n/255;if(k>3&&k<22||M>190&&n/M>.55)bright[k]+=n/255}
+  const top=l=>{const near=l.map((n,i)=>n+.6*l[(i+1)%24]+.6*l[(i+23)%24]);return near.indexOf(Math.max(...near))*15+7},part=l=>l.reduce((a,b)=>a+b)/1024,h=top(hues),grey=part(hues)<.03,b=top(bright),off=a=>Math.min(Math.abs(a[0]-b),360-Math.abs(a[0]-b)),all=(sum[0]+sum[1]+sum[2])/3;
+  return`--g:${grey?'#c9b9a2':part(bright)<.02?grounds[[1,2,3,5,0][parseInt(id.slice(0,6),16)%5]][1]:grounds.reduce((a,b)=>off(b)<off(a)?b:a)[1]};--m:rgb(${sum.map(v=>Math.round(Math.max(0,(all*.45+(v-all)*.8)/1024+105))).join(' ')});--l:hsl(${h} ${grey?6:22}% 90%);--k:hsl(${h} ${grey?10:58}% 26%)`}
+document.addEventListener('load',e=>{const m=e.target,s=m.matches?.('.ph img')&&m.closest('.ph');if(!s)return;const id=m.src.split('/').pop();try{if(!tints.has(id))tints.set(id,tintOf(m,id))}catch{return}
+  for(const q of tints.get(id).split(';')){const i=q.indexOf(':');s.style.setProperty(q.slice(0,i),q.slice(i+1))}},true);
 const dm=s=>{const[y,m,d]=String(s||'').split('-');return d?`${+d} ${(months[m-1]||'').slice(0,3)}`:''};
 // a black record. The thin lighter edge of the one in a list keeps it visible on dark backgrounds
 const grooves=[186,172,158,144,130,116,102,90].map(r=>`<circle cx="200" cy="200" r="${r}" fill="none" stroke="#4a3025" stroke-width="1.6"/>`).join(''),gleam='<g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="96"><path d="M96 92a150 150 0 0 1 58-35"/><path d="M304 308a150 150 0 0 1-58 35"/></g>';
@@ -96,7 +129,7 @@ const setsOf=(a,l)=>{const m={};for(const x of l){const k=monthIn(x);if(k)(m[k]?
 const setOf=h=>{const[,a,k]=h.match(/^set-(.+)-(\d{4}-\d{2})$/)||[];return k&&albums.some(q=>q.id==a)?[a,k]:null}; // #set-planet-nasa-2022-04
 const homeOf=(x,gone)=>{const k=!x.loose&&monthIn(x);return k&&!(gone&&got.records.filter(y=>y.album==x.album&&monthIn(y)==k).length<2)?`set-${x.album}-${k}`:x.album}; // where a record is found. With gone, where to go once it is deleted
 const inTrack=(a,l)=>{if(track!==null&&!trackName(a,track))track=null;return track===null?l:l.filter(x=>String(x.track)===track)};
-const recTile=x=>`<li><a href="#rec-${esc(x.id)}">${sleeved(x.id,coverSm(x))}<h3 class="zh">${esc(x.title)}</h3>${tag(catNo(x),plural(photosOf(x).length,'photo'))}${x.date?`<span class="meta">${day(x.date)}</span>`:''}</a></li>`;
+const recTile=x=>`<li><a href="#rec-${esc(x.id)}">${sleeved(x,coverSm(x))}<h3 class="zh">${esc(x.title)}</h3>${tag(catNo(x),plural(photosOf(x).length,'photo'))}${x.date?`<span class="meta">${day(x.date)}</span>`:''}</a></li>`;
 const setTile=m=>`<li><a href="#set-${m.a.id}-${m.k}">${mixSleeve(m)}<h3>${mixName(m.k)}</h3>${tag(setNo(m),plural(m.l.length,'record'))}${mixing(m.k)?'<span class="meta">More to come</span>':''}</a></li>`;
 const byMonth=(l,a)=>byYear(setsOf(a,l),setTile,edit?addSleeve('record','New record'):'')+rowOf('',l.filter(x=>!monthIn(x)).map(recTile),'No date');
 // the record of what has a photo: black, with the photo as its label
@@ -439,7 +472,7 @@ const backRows=x=>[['Recorded',day(x.date)],['Where',placeOf(x)?.name||x.loc],['
 const turning='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M4 11a8 8 0 0 1 14-4.500L20 9M20 3.500V9h-5.500M20 13a8 8 0 0 1-14 4.500L4 15M4 20.500V15h5.500"/></svg>';
 // What a page opens with: front lies on the sleeve, rec is the record that comes out of it, and peep waits behind the sleeve. It is written with the record out (slid); render puts it in first when the page has just been opened.
 const gate=({front,rec,back,stuck='',peep=''})=>`<div class="lp gate slid${picked?.h==where()?' pickd':''}"><button class="turnover" data-turn aria-label="Turn it over"><i class="al-rec"><span class="al-disc">${rec}</span>${peep}</i><span><span class="sleeve">${front}<span class="cue">${turning}</span></span>${back}</span></button><p class="sr" role="status"></p>${stuck}${sticker()}</div>`;
-const faceOf=(x,img)=>({front:img?`<img alt="" src="/_blob/${esc(img)}">`:art0(x.id),rec:img?pdisc(img,false):drawnDisc(x.id)});
+const faceOf=(x,img0)=>{const{x:r,img}=wears(x,img0);return{front:img?framed(r,img):art0(x.id),rec:img?pdisc(img,false):drawnDisc(x.id)}};
 const jacket=(x,img,cat,n,line,stuck)=>{const t=String(x.line||line||x.title||day(x.date));return gate({...faceOf(x,img),stuck,back:`<span class="back"><span><em${t.length>44?' class="long"':''}>${esc(t)}</em>${backRows(x).map(([a,b])=>`<i><span>${a}</span><span>${esc(b)}</span></i>`).join('')}<small><span>Kody Records<br>${esc(cat)}${n?', '+plural(n,'photo'):''}</span>${bars(x.id)}</small></span></span>`})};
 // The back of an album or a month is a list of what is on it, like the backs in The Listening Room. The list is set when it is turned over, to fit (songList).
 let listed=[];
@@ -533,7 +566,7 @@ const peek=`<span class="peek" aria-hidden="true"><svg viewBox="-34 -66 104 118"
 // Each stands there the way it does in a list, a sleeve with its record at the side.
 const crated=(front,rec)=>`<div class="lp"><span class="disc">${rec}</span><div class="cover sleeve">${front}</div></div>`;
 const sideSleeve=k=>crated(sideCover(k),sideDisc(k));
-const crateList=()=>[...[...albums.flatMap(a=>recordsOf(a.id).filter(x=>!x.loose).map(x=>({h:'rec-'+x.id,date:x.date,at:x.at,k:coverSm(x),c:`${catNo(x)}, ${a.name}`,t:x.title,s:()=>sleeved(x.id,coverSm(x))}))),
+const crateList=()=>[...[...albums.flatMap(a=>recordsOf(a.id).filter(x=>!x.loose).map(x=>({h:'rec-'+x.id,date:x.date,at:x.at,k:coverSm(x),c:`${catNo(x)}, ${a.name}`,t:x.title,s:()=>sleeved(x,coverSm(x))}))),
   ...got.posts.map(p=>({h:'post-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:p.title,s:()=>sleeveOf(p)})),
   ...got.pub.filter(p=>!inAlbum(p)).map(p=>({h:'day-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:lineOf(p),s:()=>sleeveOf(p)}))].sort(byDate),
   ...albums.map(a=>({h:a.id,c:a.kd,t:a.name,all:1,s:()=>crated(cover(a).replace('class="cover" ',''),albumDisc(a))})),{h:'a-sides',c:'The longer ones',t:'A-Sides',all:1,s:()=>sideSleeve('a')},{h:'b-sides',c:'One line each',t:'B-Sides',all:1,s:()=>sideSleeve('b')}];
@@ -833,7 +866,7 @@ const dots=l=>l.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join(''
 const nightSky=`<g fill="#fff"><g class="wide">${dots([[-330,196,2.6],[-250,330,2],[-196,238,1.8],[-130,392,2.4],[-300,428,1.8]])}</g>${dots([[-66,280,2],[-24,356,2.4],[34,262,2.6],[76,322,1.8],[128,272,2],[498,262,2.2],[548,318,1.8],[596,268,2.6]])}<g class="wide">${dots([[668,342,2],[720,226,2.6],[796,300,1.8],[846,400,2.4],[900,236,2],[960,340,2.6]])}</g></g>`;
 const poster=(tag,more='')=>`<div class="wrap"><div class="bill"><p>Kody Records presents</p><${tag} aria-label="NASA on Tour">${lockup}</${tag}>${more}</div>
 <div class="road moving bus" id="bus"><svg viewBox="20 244 590 270" role="group" aria-label="NASA the brown border collie leaning out of the back of the pink car, with Kody at the wheel"><defs>${beams(skies.night).replace('<stop offset="1"','<stop offset=".4" stop-color="#fff0c4" stop-opacity=".36"/><stop offset=".72" stop-color="#fff0c4" stop-opacity=".1"/><stop offset="1"')}</defs>${nightSky}${car(skies.night,'M566 396L820 330V500L560 426z')}${woof()}</svg><span class="sr" role="status" id="said"></span></div></div>`;
-const shot=(t,i)=>{const p=t.x?photosOf(t.x).length&&{asset:coverSm(t.x)}:pics(t)[0],img=(p||t.x)&&sleeved(t.id||t.x.id,p?small(p):''),name=esc(t.title||day(t.date));
+const shot=(t,i)=>{const p=t.x?photosOf(t.x).length&&{asset:coverSm(t.x)}:pics(t)[0],img=(p||t.x)&&sleeved(t.x||t,p?small(p):''),name=esc(t.title||day(t.date));
   return t.x?`<a class="shot" href="#rec-${esc(t.x.id)}" aria-label="Open the record ${esc(t.x.title)}">${img}</a>`:p?`<button class="shot" data-view="${i}" aria-label="View the photo, ${name}">${img}</button>`:t.date>today()?'<span class="shot soon"><span>Coming<br>up</span></span>':`<span class="shot rest">${moon}${t.title?'<span>Rest day</span>':''}</span>`};
 const stopName=t=>t.title||(t.date>today()?'To be announced':'Rest day');
 const stopRow=t=>{const[,m,d]=t.date.split('-'),own=t.x?-1:shown.findIndex(p=>p.stop==t.id),mine=edit&&got.tour.find(q=>q.id==t.id);

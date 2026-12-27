@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=522bc5362f" as="script">
+<link rel="preload" href="/app.js?v=988e1e9af5" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -363,6 +363,16 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .gate .sleeve{display:block;background:#fff6ea;transform:translateZ(1px)}.gate .back{transform:rotateY(180deg) translateZ(1px)}.gate .sleeve>:is(img,svg){position:absolute;inset:0;box-shadow:none}.gate .sleeve .cue{--q:calc(42px/var(--s));width:var(--q);height:var(--q);right:4%;top:4%}.gate .cue svg{width:55%;height:auto}
 .gate .back em{padding-right:0}.gate.slid:not(.tuck) .al-disc{transform:translateX(53%)}.gate.tuck .al-disc{transition:transform .2s cubic-bezier(.4,0,.5,1)}.gate.tuck .peek{opacity:0}
 .gate .peel.br,.gate .peel.bl{width:clamp(56px,18%,78px);right:33.5%;bottom:18%}.gate .peel.bl{right:auto;left:1.5%;bottom:16%}.gate .sticker{bottom:calc(16% - 34px)}.gate.pickd .peel.br{bottom:calc(16% + 48px)}
+/* The covers of Kody's own photos: each album has a layout of its own (La Planet NASA, Lb Cloud Nine, Lc Sunny Side, Ld Pillow Fort), drawn by framed() in the script. All sizes follow the sleeve, so a cover looks the same small and large. --g, --m, --l and --k are colours taken from the photo (tint) */
+.ph{position:absolute;inset:0;display:block;container-type:inline-size;overflow:hidden;background:#fff;text-align:left}.ph .w{position:absolute;inset:0;display:block;overflow:hidden}.sleeve .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--f,50% 38%)}
+.sleeve .ph svg{position:absolute;inset:0;width:100%;height:100%}.ph text{font:400 100px var(--d);white-space:pre}.ph .line{fill:none;stroke-width:var(--w)}
+.La{background:var(--g,#c9b9a2)}.La svg{fill:#1b110c;stroke:none}.La .line{stroke:#1b110c}.La .w{inset:19% 19.5% 20%}
+.Lb{background:#f6f4f0;color:#a3231c}.Lb .w{inset:0 30% 21% 0}.Lb .pl{position:absolute;left:0;bottom:0;width:70%;height:21%;background:var(--m,#c3c9cb);color:#26140c;font-weight:600;font-size:3.7cqw;line-height:1.2;display:flex;align-items:end;padding:0 3cqw 3.6cqw 4.5cqw}
+.Lb .tt{position:absolute;left:74.5%;right:2.5%;top:39%;display:block}.Lb b{display:block;font:400 var(--z)/1.18 var(--d)}.Lb u{display:block;text-decoration:none;font-weight:600;font-size:3.3cqw;line-height:1.2;margin-top:1.6cqw;white-space:nowrap;color:#26140c}.Lb .vr{writing-mode:vertical-rl;top:27%;bottom:26%;right:auto;left:77%}.Lb .vr u{margin:0 1cqw 0 0}
+.Lc{background:var(--l,#e9e6e1)}.Lc svg{fill:var(--k,#26140c)}.Lc .line{stroke:var(--k,#26140c)}.Lc .w{inset:17.5%}
+.Ld .w{inset:3%}.Ld svg{fill:#6d6763}
+@container(max-width:200px){.Lb .tt{display:none}.Lb .pl{color:transparent}}
+/* the big words of Planet NASA fill the corners, so the button and the sticker go to the middle of the sides */.gate:has(.La) .sleeve .cue{top:41.5%;right:1.2%}.gate:has(.La) .peel.br{right:auto;left:-1%;bottom:40%}
 .sticker{position:absolute;z-index:3;left:-6px;bottom:-34px;display:flex;align-items:center;gap:10px;max-width:270px;padding:8px 16px 8px 8px;border:0;background:#fff;color:#26140c;text-align:left;line-height:1.25;cursor:pointer;transform:rotate(-3deg);box-shadow:0 3px 10px #0005;transition:opacity .2s;animation:stick .34s .5s cubic-bezier(.3,1.5,.5,1) both}.sticker>svg{width:58px;height:58px;flex:none;background:#a8d5ec;border-radius:50%}
 .sticker svg{overflow:visible;clip-path:inset(-20px -4px 0 0)}.sticker strong{display:block;font:400 17px/1.15 var(--d);margin:1px 0 2px;text-wrap:balance}.sticker span span{display:block;font-size:14px;font-weight:700}.sticker u{font-size:14px;font-weight:700}:is(.over,.behind) .sticker{opacity:0;visibility:hidden}@keyframes stick{from{transform:rotate(9deg) scale(1.7);opacity:0}}
 .share{min-width:118px;gap:9px}.share svg{width:17px;flex:none;margin-top:-3px}
@@ -639,4 +649,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=522bc5362f"></script></body></html>
+<script src="/app.js?v=988e1e9af5"></script></body></html>
