@@ -771,6 +771,12 @@ async function preview(env, path) {
       AND NOT EXISTS (SELECT 1 FROM docs r WHERE r.list = 'records' AND r.id = json_extract(p.data, '$.rec')) ORDER BY json_extract(data, '$.at') LIMIT 1`, a);
     return l.length ? { title: 'Loose photos', text: album[0], path: `/${roadTo(a)}/loose-photos`, ...cover(inItsEnglish(JSON.parse(l[0].data)), album[0]) } : gone;
   }
+  // The records of one month in an album, /planet-nasa/april-2022, in the same way.
+  const [, word, y] = (album && b.match(/^([a-z]+)-(\d{4})$/)) || [], n = MONTHS.findIndex(x => x.toLowerCase() === word);
+  if (n >= 0) {
+    const l = (await rows(env, "SELECT data FROM docs WHERE list = 'records' AND json_extract(data, '$.album') = ? AND substr(json_extract(data, '$.date'), 1, 7) = ?", a, `${y}-${String(n + 1).padStart(2, '0')}`)).map(x => inItsEnglish(JSON.parse(x.data))).filter(Boolean);
+    return l.length ? { title: `${MONTHS[n]} ${y}, ${album[0]}`, text: `${l.length} record${l.length > 1 ? 's' : ''} from ${MONTHS[n]} ${y}.`, path: `/${roadTo(a)}/${b}`, ...sleeve(a, album[0] + ' album cover') } : gone;
+  }
   const list = album ? 'records' : { 'a-sides': 'posts', 'b-sides': 'diary' }[a];
   if (!list) return null;
   const found = (await rows(env, 'SELECT id, data FROM docs WHERE list = ? AND substr(id, -6) = ?', list, b.slice(-6)))[0];
