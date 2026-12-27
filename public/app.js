@@ -362,9 +362,9 @@ function fresh(){
 // Places on the map: a record can carry {name,lat,lng}, chosen by Kody. The map runs from 84° north to 57° south.
 const onMap=(lat,lng)=>[(lng+180)/3.6,(84-lat)/360*1200/4.7];
 const placeOf=x=>{const p=x?.place,a=+p?.lat,b=+p?.lng;return p&&isFinite(a)&&isFinite(b)?{name:String(p.name||''),lat:a,lng:b}:null};
-// Each city has one button, however many records were made there, and tapping it brings them up in a row. Cities too close together on the map share a pin, which counts them and narrows the buttons down to its own.
+// Each city has one button, however many records were made there, and tapping it brings them up in a row. The city with the most records comes first, and of those with as many the one with the newest record. Cities too close together on the map share a pin, which counts them and narrows the buttons down to its own.
 let atlas={town:'',pin:''}; // the city that is open, and the shared pin that is on
-function townsOf(all){const l=[];for(const x of all){const p=placeOf(x);if(!p)continue;const n=p.name.trim(),t=l.find(t=>t.name.toLowerCase()==n.toLowerCase()&&Math.hypot(t.lat-p.lat,t.lng-p.lng)<2);t?t.l.push(x):l.push({...p,name:n,key:`${n} ${p.lat} ${p.lng}`,l:[x]})}return l}
+function townsOf(all){const l=[];for(const x of all){const p=placeOf(x);if(!p)continue;const n=p.name.trim(),t=l.find(t=>t.name.toLowerCase()==n.toLowerCase()&&Math.hypot(t.lat-p.lat,t.lng-p.lng)<2);t?t.l.push(x):l.push({...p,name:n,key:`${n} ${p.lat} ${p.lng}`,l:[x]})}return l.sort((a,b)=>b.l.length-a.l.length)}
 function world(a,all){
   const l=townsOf(all),w=Math.min(1240,innerWidth*.9),pins=[];
   if(!l.length&&!edit)return'';
