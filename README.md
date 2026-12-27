@@ -16,7 +16,7 @@ Records, A-Sides, NASA's tour stops and photo captions go out in English the sam
 
 ### Chinese into English
 
-The site doesn't translate anything itself. It keeps whatever is in Chinese away from visitors until it has its English, and Claude writes that: a scheduled task in the owner's Claude project looks every 8 hours. A B-Side goes out as soon as it has its English, under the date and time it was posted. A letter or a Bootleg still waits for the owner's yes. The task uses these two:
+The site doesn't translate anything itself. It keeps whatever is in Chinese away from visitors until it has its English, and Claude writes that: a scheduled task in the owner's Claude project looks every 6 hours. A B-Side goes out as soon as it has its English, under the date and time it was posted. A letter or a Bootleg still waits for the owner's yes. The task uses these two:
 
 - `GET /api/english` lists what waits. With `?song=…&by=…` (or `album`, or `artist`) it gives an official name instead: what counts is what the Australian Apple Music shows, and an empty answer means the title stays in Chinese. 孙燕姿 is always Stefanie Sun.
 - `PUT /api/english/<id>`, for the signed-in owner, with `[[the Chinese, the English], …]` fills in English that isn't there yet. It can't change English that is there, or the Chinese, or anything else, and it turns away English with Chinese left in it, apart from titles in quotation marks.

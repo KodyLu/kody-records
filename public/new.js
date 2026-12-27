@@ -129,7 +129,7 @@ function sent(body, how) {
   const en = how === 'out' && now.en;
   $('d-h').textContent = { mine: 'Kept for you.', out: 'It’s out.', soon: 'Saved. Not out yet.' }[how];
   $('d-t').textContent = en || body; $('d-was').textContent = en ? body : ''; $('d-was').hidden = !en;
-  $('d-n').textContent = how === 'soon' ? 'Claude puts it into English, usually within 8 hours. Then it goes out by itself, with the time you posted it. You can close this.' : '';
+  $('d-n').textContent = how === 'soon' ? 'Claude puts it into English, usually within 6 hours. Then it goes out by itself, with the time you posted it. You can close this.' : '';
   $('d-n').hidden = how !== 'soon';
   $('go').hidden = how !== 'soon'; $('go').onclick = () => { write(); $('en').focus(); };
   $('see').hidden = how !== 'out'; $('see').href = '/b-sides/' + now.id.slice(-6);
