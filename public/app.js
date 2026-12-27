@@ -45,7 +45,8 @@ const rim=(cx,cy,r,w=.022)=>`<circle class="e-rim" cx="${cx}" cy="${cy}" r="${(r
 const vinyl=(cx,cy,r,l,k='',top='Kody Records',wax='#26140c',cut='#4a3025')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${wax}"/>${[.94,.86,.78,.7,.62,.54,.46].map(f=>`<circle cx="${cx}" cy="${cy}" r="${r*f}" fill="none" stroke="${cut}" stroke-width="1.2"/>`).join('')}${rim(cx,cy,r)}
 <g fill="#fff" opacity=".13"><path d="M${cx} ${cy}L${cx-r*.72} ${cy-r*.69}A${r} ${r} 0 0 1 ${cx-r*.42} ${cy-r*.9}z"/><path d="M${cx} ${cy}L${cx+r*.72} ${cy+r*.69}A${r} ${r} 0 0 1 ${cx+r*.42} ${cy+r*.9}z"/></g>
 <g><circle cx="${cx}" cy="${cy}" r="${r*.385}" fill="${l}"/><path fill="#26140c" opacity=".16" d="M${cx-r*.385} ${cy}a${r*.385} ${r*.385} 0 0 0 ${r*.77} 0z"/><text x="${cx}" y="${cy-r*.14}" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="${r*.066}" fill="#26140c">${top}</text><text x="${cx}" y="${cy+r*.2}" text-anchor="middle" font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="${r*.09}" fill="#26140c">${k}</text></g><circle cx="${cx}" cy="${cy}" r="${r*.03}" fill="#fff"/>`;
-const lp=a=>`<div class="lp"><span class="disc">${lac(a.l,a.kd)}</span>${cover(a)}</div>`;
+const albumDisc=a=>lacArt(art[a.id],200,226,123); // the round thing on the cover, edge to edge
+const lp=a=>`<div class="lp"><span class="disc">${albumDisc(a)}</span>${cover(a)}</div>`;
 const wax=['#f28b9d','#a8d5ec','#f6cf9c','#5a3220','#f9b4c0','#2f6d96'];
 const pickOf=(id,n)=>[...String(id)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%n;
 // a record with a printed label, for a sleeve that is open
@@ -100,6 +101,8 @@ const setTile=m=>`<li><a href="#set-${m.a.id}-${m.k}">${mixSleeve(m)}<h3>${mixNa
 const byMonth=(l,a)=>byYear(setsOf(a,l),setTile,edit?addSleeve('record','New record'):'')+rowOf('',l.filter(x=>!monthIn(x)).map(recTile(a)),'No date');
 // the record of what has a photo: black, with the photo as its label
 const pdisc=(img,lazy=true,src='/_blob/'+esc(img))=>`<span class="pdisc"><svg viewBox="0 0 400 400" aria-hidden="true">${black}<circle cx="200" cy="200" r="77" fill="#fff6ea"/></svg><img ${lazy?'loading="lazy" ':''}alt="" src="${src}"><i></i></span>`;
+// the same with a drawn cover: the label shows the part of it around (x,y), r far each way
+const lacArt=(pic,x,y,r)=>`<span class="pdisc"><svg viewBox="0 0 400 400" aria-hidden="true">${black}<circle cx="200" cy="200" r="77" fill="#fff6ea"/></svg><svg class="inlay" viewBox="${x-r} ${y-r} ${2*r} ${2*r}" aria-hidden="true">${pic}</svg><i></i></span>`;
 // the record of a B-Side without one, in a colour of its own; /new draws the same one in new.js
 const flexi=p=>{const c=wax[pickOf(p.id,6)],dark=c=='#5a3220'||c=='#2f6d96';return lac('#fff',esc((p.date||'').slice(0,4)),dm(p.date),c,dark?'#ffffff55':'#26140c40').replace(/font-size="[\d.]+"/,'font-size="24"')};
 // A month's sleeve: its first three letters big, and the sign of the zodiac that has most of its days, on a colour that no other month has. Never the records' own photos.
@@ -574,7 +577,7 @@ const sideSleeve=(t,bg)=>crated(`<svg viewBox="0 0 400 400" aria-hidden="true"><
 const crateList=()=>[...[...albums.flatMap(a=>recordsOf(a.id).filter(x=>!x.loose).map(x=>({h:'rec-'+x.id,date:x.date,at:x.at,k:coverSm(x),c:`${catNo(x)}, ${a.name}`,t:x.title,s:()=>sleeved(x.id,coverSm(x),lac(a.l,esc((x.date||'').slice(0,4))))}))),
   ...got.posts.map(p=>({h:'post-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:p.title,s:()=>sleeveOf(p)})),
   ...got.pub.filter(p=>!inAlbum(p)).map(p=>({h:'day-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:lineOf(p),s:()=>sleeveOf(p)}))].sort(byDate),
-  ...albums.map(a=>({h:a.id,c:a.kd,t:a.name,all:1,s:()=>crated(cover(a).replace('class="cover" ',''),lac(a.l,a.kd))})),{h:'a-sides',c:'The longer ones',t:'A-Sides',all:1,s:()=>sideSleeve('A-Sides','#a8d5ec')},{h:'b-sides',c:'One line each',t:'B-Sides',all:1,s:()=>sideSleeve('B-Sides','#eab07a')}];
+  ...albums.map(a=>({h:a.id,c:a.kd,t:a.name,all:1,s:()=>crated(cover(a).replace('class="cover" ',''),albumDisc(a))})),{h:'a-sides',c:'The longer ones',t:'A-Sides',all:1,s:()=>sideSleeve('A-Sides','#a8d5ec')},{h:'b-sides',c:'One line each',t:'B-Sides',all:1,s:()=>sideSleeve('B-Sides','#eab07a')}];
 const crateBack='<svg viewBox="0 0 520 452" aria-hidden="true"><path fill="#4a2617" d="M84 138h352v230H84zM6 364h508v20H6z"/><path fill="#7e4a2c" d="M4 306L84 138v230L4 446zM516 306l-80-168v230l80 78z"/><path fill="#6b3a22" d="M4 372L84 250v10L4 384zM516 372l-80-122v10l80 124z"/><path fill="none" stroke="#c98a5a" stroke-width="9" stroke-linejoin="round" d="M4 306L84 138h352l80 168"/></svg>';
 const crateFront=`<svg class="near" viewBox="0 0 520 452" aria-hidden="true"><path fill="#a8653c" d="M0 302h520v68H0zM0 378h520v74H0z"/><path fill="#c98a5a" d="M0 302h520v9H0zM0 378h520v7H0z"/><path fill="#8f5230" d="M0 311h34v59H0zM486 311h34v59h-34zM0 385h34v67H0zM486 385h34v67h-34z"/><g fill="#e0b48a"><circle cx="17" cy="326" r="4"/><circle cx="17" cy="354" r="4"/><circle cx="17" cy="402" r="4"/><circle cx="17" cy="434" r="4"/><circle cx="503" cy="326" r="4"/><circle cx="503" cy="354" r="4"/><circle cx="503" cy="402" r="4"/><circle cx="503" cy="434" r="4"/></g><rect x="205" y="326" width="110" height="29" rx="14.500" fill="#4a2617"/><text x="260" y="429" text-anchor="middle" ${T} font-size="31" fill="#fff0c4">Kody Records</text></svg>`;
 // The crate as a small sign, for the button under the albums on the first page.
@@ -717,7 +720,7 @@ ${fans()}
 <section class="contact" id="contact-s" aria-label="Contact"><div class="order"><svg viewBox="0 0 44 32" aria-hidden="true"><g class="halo" fill="none" stroke="#f6e8d6" stroke-width="8" stroke-linecap="round"><circle cx="8" cy="7" r="5"/><circle cx="8" cy="25" r="5"/><path d="M12 10l28 14M12 22L40 8"/></g><g fill="none" stroke="#26140c" stroke-width="3.4" stroke-linecap="round"><circle cx="8" cy="7" r="5"/><circle cx="8" cy="25" r="5"/><path d="M12 10l28 14M12 22L40 8"/></g></svg>
 <div class="o-h"><span>Kody Records</span><span>Contact</span></div><h2>Email me</h2><a class="addr" id="addr" href="mailto:me@kody.lu">me@kody.lu</a><br><button class="btn" data-copy>Copy email</button></div></section>`},
 album(a){const all=recordsOf(a.id).sort(byDate),l=inTrack(a,all);
-return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${gate({front:cover(a,false),rec:lac(a.l,a.kd),peep:a.id=='planet-nasa'?peek:'',stuck:sticky(a.id),back:listBack(a.name,a.en,[plural(all.length,'record'),plural(all.reduce((n,x)=>n+photosOf(x).length,0),'photo'),yearsOf(all)],a.tracks.map(t=>t.name),a.kd)})}<div><p class="cat">${a.kd}</p><h1>${a.name}</h1>${a.en?`<p class="big">${esc(a.en)}</p>`:''}
+return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${gate({front:cover(a,false),rec:albumDisc(a),peep:a.id=='planet-nasa'?peek:'',stuck:sticky(a.id),back:listBack(a.name,a.en,[plural(all.length,'record'),plural(all.reduce((n,x)=>n+photosOf(x).length,0),'photo'),yearsOf(all)],a.tracks.map(t=>t.name),a.kd)})}<div><p class="cat">${a.kd}</p><h1>${a.name}</h1>${a.en?`<p class="big">${esc(a.en)}</p>`:''}
 <ol class="tracks${edit?' mine':''}">${a.tracks.map((t,i)=>`<li><button data-track="${esc(t.id)}" aria-pressed="${track===t.id}"><i>${i<Math.ceil(a.tracks.length/2)?'A'+(i+1):'B'+(i+1-Math.ceil(a.tracks.length/2))}</i>${esc(t.name)}<span>${all.filter(x=>String(x.track)===t.id).length||''}</span></button></li>`).join('')}${edit?'<li><button data-tl="new"><i>+</i>Add a track</button></li>':''}</ol>${edit?'<div class="acts"><button class="btn line" data-tl="">Edit tracks and text</button></div>':''}</div></div></section>
 <section class="shots"><div class="wrap"><div class="bar"><h2>${track===null?'Records':esc(trackName(a,track))}</h2>${track===null?'':'<button class="btn line" data-track="all">Show all</button>'}</div>
 ${l.length?'':none(edit?'Nothing pressed yet. Make a record for a trip, a night or a good week, then fill it with photos.':'Nothing pressed yet. NASA says it’s coming along.')}
@@ -904,10 +907,28 @@ function grow(f,crate,x,top){const l=main.querySelector('.open .gate'),sec=main.
 // A sleeve that was just opened lands with its record in it, and then the record comes out.
 let opening=false; // until then, and until there is something to show
 function slideOut(ms){const l=main.querySelector('.open .gate');if(l)setTimeout(()=>l.classList.add('slid'),ms)}
-function shrinkHome(l,r,s,o){const t=$('belt')?.children[cur]?.firstElementChild;if(!t)return;const n=t.getBoundingClientRect(),end=out(t);if(n.bottom<40||n.top>innerHeight)return;
-  l.classList.add('fly','home');Object.assign(l.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});main.append(l);t.style.visibility='hidden';slip(l,o,end,480,'forwards');
-  l.animate([{transform:'none'},{transform:onto(n,r,s)}],{duration:480,easing:ease,fill:'forwards'}).finished.finally(()=>{t.style.visibility='';l.remove()});
-  fade([...$('belt').children].filter((a,i)=>i!=cur),340,80);$('belt').children[cur].lastElementChild.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:420})}
+// Going back does what the music wall does when a sleeve is hung up again: the record goes in, the sleeve shrinks into its place on the page it was opened from, and there the record comes out.
+// The page that is left lies on top until then and fades. It keeps its own nodes, so nothing is loaded twice; what moving them would reset is put back.
+const popOut=e=>e?.animate([{translate:'-53%'},{translate:'0%'}],{duration:380,easing:ease});
+function takeAway(){document.querySelector('.going')?.remove();const g=document.createElement('div'),box=document.createElement('div'),l=main.querySelector('.open .gate'),rows=[...main.querySelectorAll('[data-strip]')].map(b=>[b,b.scrollLeft]),disc=l.querySelector('.al-disc>*'),t=disc?.getAnimations()[0]?.currentTime;
+  g.className='going';g.inert=true;g.setAttribute('aria-hidden','true');box.style.top=main.getBoundingClientRect().top+'px';box.append(...main.childNodes);box.querySelectorAll('[id]:not(svg *)').forEach(e=>e.removeAttribute('id'));const under=document.createElement('i');under.style.top=Math.max(0,parseFloat(box.style.top))+'px';g.append(under,box);main.after(g);
+  for(const[b,x]of rows)b.scrollLeft=x;const a=disc?.getAnimations()[0];if(a&&t)a.currentTime=t;return g}
+// The sleeve on this page that opens h. Is it further along in its row, the row goes there first.
+function placeFor(h){const l=[...main.querySelectorAll('a[href]')].filter(a=>where(a)==h).map(a=>a.querySelector('.lp:not(.gate)')).filter(Boolean),seen=q=>{const r=q.querySelector('.cover').getBoundingClientRect(),y=(r.top+r.bottom)/2,x=(r.left+r.right)/2;return r.width&&y>66&&y<innerHeight&&x>0&&x<innerWidth};
+  if($('bin'))return l.find(q=>q.closest('.front'));if($('belt')&&albums[cur]?.id==h)l.unshift($('belt').children[cur].firstElementChild);
+  return l.find(seen)||l.find(q=>{const b=q.closest('[data-strip]');if(!b)return;const{per}=rowAt(b),i=[...b.children].indexOf(q.closest('li'));b.scrollLeft=Math.floor(i/per)*per*stepOf(b);return seen(q)})}
+function goHome(g,h){const l=g.querySelector('.gate'),sleeve=l.querySelector('.sleeve'),back=l.classList.contains('over'),t=placeFor(h),to=t?.querySelector('.cover').getBoundingClientRect(),gone=(e,ms,delay=0)=>e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:ms,delay,easing:'ease-out',fill:'both'}),sec=l.closest('.open');
+  main.querySelectorAll('.lp img').forEach(m=>{if(inSight(m)){m.loading='eager';m.decoding='sync'}});
+  // where the sleeve lies with its front up, whichever side is up now
+  l.classList.add('now');l.classList.remove('over');const n=l.getBoundingClientRect(),s=sleeve.getBoundingClientRect();if(back)l.classList.add('over');l.offsetWidth;l.classList.remove('now');l.offsetWidth;
+  gone(g.firstChild,260);sec.animate([{backgroundColor:getComputedStyle(sec).backgroundColor},{backgroundColor:'transparent'}],{duration:260,easing:'ease-out',fill:'forwards'});
+  for(const e of[...g.lastChild.children].filter(e=>e!=sec))gone(e,260);for(const e of sec.querySelectorAll('.wrap>:not(.gate)'))gone(e,180);for(const e of sec.children)if(!e.contains(l))gone(e,180);
+  if(s.bottom<66||s.top>innerHeight){setTimeout(()=>g.remove(),270);return}
+  l.turn=(l.turn||0)+1;l.classList.add('fly','tuck');if(back){l.classList.add('sealed');l.classList.remove('over');facing(l)}
+  if(!t){gone(l,240,200);l.animate([{transform:'none'},{transform:onto({left:s.left+s.width*.1,top:s.top+s.height*.1,width:s.width*.8},n,s)}],{duration:320,delay:120,easing:'ease-in',fill:'forwards'}).finished.finally(()=>g.remove());return}
+  t.style.visibility='hidden';const late=back?160:140;
+  const near=$('bin')?.querySelector('.near')?.getBoundingClientRect();if(near)setTimeout(()=>{g.style.bottom=innerHeight-near.top-near.height*.668+'px'},late+80); // into the box, behind its front
+  l.animate([{transform:'none'},{transform:onto(to,n,s)}],{duration:back?500:440,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}).finished.finally(()=>{t.style.visibility='';if(t.isConnected)popOut(t.querySelector('.disc'));g.remove()})}
 let last='',drawn='',rise=false;
 // The frames go up one after another, from the top, all at the same pace however many there are, and swing on their nail for a moment.
 // They start when the first few have their pictures, and a frame whose picture isn't there yet holds up those after it. After two and a half seconds the rest go up as they are, and their pictures come in when they arrive.
@@ -926,16 +947,16 @@ function render(){award();
   if(moved&&!spot&&(leaves.includes(h)||monthOf(h))){Object.assign(seen,few);opened.clear()}
   // A track chosen in an album stays chosen in its months.
   if(moved){rolled={...spot?.rolled};atlas={town:'',pin:'',...spot?.map};const q=setOf(h)?.[0];track=spot?spot.track:q&&(q==last||q==setOf(last)?.[0])?track:null;genre=spot?spot.genre||null:h=='a-sides'?want:null}want=null;if(picked&&picked.h!=h)picked=null;
-  const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,home=go&&(h=='home'||h=='albums')&&was>=0;if(moved){opening=!spot&&!swiped&&!still();quietTill=performance.now()+700}from=null;swiped=false;
+  const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,left=go&&!f&&last;if(moved){opening=!spot&&!swiped&&!still();quietTill=performance.now()+700}from=null;swiped=false;
   const crate=f?.belt?main.querySelector('.crate'):null,sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
-  const old=home?main.querySelector('.open .gate:not(.over,.sealed)'):null,or=old?.getBoundingClientRect(),os=old?.querySelector('.sleeve').getBoundingClientRect(),oo=old?out(old):0;if(was>=0&&!a)cur=was;
+  if(was>=0&&!a)cur=was;
   const html=links(a?pages.album(a):h.startsWith('rec-')?pages.record(h.slice(4)):setOf(h)?pages.set(...setOf(h)):h.startsWith('day-')?pages.day(h.slice(4)):h=='a-sides'?pages.blog():h.startsWith('post-')?pages.post(h.slice(5)):h.startsWith('mix-')?pages.mix(h.slice(4)):h=='b-sides'?pages.diary():h=='credits'?pages.credits():h=='nasa-on-tour'?pages.tour():leaves.includes(h)?pages.pair():monthOf(h)?pages.month(...monthOf(h)):h=='crate'?pages.crate():walls.includes(h)?pages.trio():h=='studio'?pages.studio():h=='visitors'&&own&&!web?pages.visitors():pages.home());
-  const same=html===drawn;if(!same){wheelTime();main.innerHTML=drawn=html;if(opening)main.querySelector('.open .gate')?.classList.remove('slid');spinOn();tunesGo();discsGo(true);for(const i of['road','bus'])if($(i))eye.observe($(i));if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker()}
+  const same=html===drawn,old=!same&&left&&(spot||parentOf(last)==h)&&main.querySelector('.open .gate')?takeAway():null;if(!same){wheelTime();main.innerHTML=drawn=html;if(opening)main.querySelector('.open .gate')?.classList.remove('slid');spinOn();tunesGo();discsGo(true);for(const i of['road','bus'])if($(i))eye.observe($(i));if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker()}
   document.querySelectorAll('#menu-l a').forEach(n=>[h,h.startsWith('post-')?'a-sides':h.startsWith('day-')||h.startsWith('mix-')?'b-sides':h.startsWith('rec-')?findRecord(h.slice(4))?.album:setOf(h)?setOf(h)[0]:monthOf(h)?monthly[monthOf(h)[0]].up:walls.includes(h)?'music-wall':h=='albums'?'home':h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
   if(opening&&state!='wait'){opening=false;slideOut(f?400:220)}
   if(!same){place();fitAll();rollBack()}
   lay();bring();
-  if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old&&or.bottom>40){scrollTo(0,spot?.y||0);shrinkHome(old,or,os,oo)}
+  if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old){scrollTo(0,spot?.y||0);goHome(old,left)}
   if(spot)hold=spot.y;else if(moved){hold=null;if(h=='contact'||h=='about')$(h=='contact'?'contact-s':'about-s').scrollIntoView();else if(last)scrollTo(0,0)}
   last=h;if(hold!==null){scrollTo(0,hold);if(state!='wait')hold=null}
   {const n=nowOn(h);$('now-b').hidden=!n;$('now-b').lastChild.textContent=n;$('now-b').setAttribute('aria-label',`Now on: ${n}. Open the menu`)}
@@ -1396,7 +1417,7 @@ $('al').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key
 $('al').addEventListener('cancel',e=>{e.preventDefault();hangBack()});
 // The large picture can come in after the sleeve is up, over the small one that is there already.
 held.addEventListener('load',e=>{const m=e.target;if(m.matches?.('.sleeve img+img')&&aloft&&!aloft.shut&&!still()&&!m.getAnimations().length)m.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'})},true);
-$('al').addEventListener('close',()=>{const i=aloft?.i,back=i==null?null:frameOf(i);main.querySelector('.wheel-a')?.classList.remove('held');aloft=null;tug=null;$('al').getAnimations({subtree:true}).forEach(a=>a.cancel());held.style.transform='';held.innerHTML='';main.querySelector('.gone')?.classList.remove('gone');if(history.state?.photo)history.back();const y=scrollY;render();scrollTo(0,y);if(back?.isConnected)(back.closest('button')||back).focus({preventScroll:true})});
+$('al').addEventListener('close',()=>{const i=aloft?.i,back=i==null?null:frameOf(i);main.querySelector('.wheel-a')?.classList.remove('held');const boot=onBoot(),tune=onTune();aloft=null;tug=null;$('al').getAnimations({subtree:true}).forEach(a=>a.cancel());held.style.transform='';held.innerHTML='';main.querySelector('.gone')?.classList.remove('gone');if(history.state?.photo)history.back();const y=scrollY;render();scrollTo(0,y);if(!still()&&back?.isConnected){if(boot)popOut(back.querySelector('.disc'));if(tune)popOut(back.querySelector('span'))}if(back?.isConnected)(back.closest('button')||back).focus({preventScroll:true})});
 const starOf=e=>e.target.closest?.('[data-star]');
 main.addEventListener('click',e=>{const g=e.target.closest('[data-wax]');if(g)takeDown([...main.querySelectorAll('[data-wax]')].indexOf(g),'boots')});
 main.addEventListener('click',e=>{const g=e.target.closest('[data-tune]');if(g)takeDown(+g.dataset.tune,'songs')});
