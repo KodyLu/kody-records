@@ -112,7 +112,9 @@ export class Store extends DurableObject {
       const x = JSON.parse(data), now = { ...x }, fits = wanting(list, x).filter(p => told.has(p.zh));
       n += fits.length;
       if (PAGES.includes(list)) now.eng = [...(x.eng || []), ...fits.map(p => [p.zh, told.get(p.zh)])];
-      else for (const p of fits) if (p.what === 'name') Object.assign(now, { name: clip(told.get(p.zh), 80), signed: x.name }); else now.en = told.get(p.zh);
+      else for (const p of fits) if (p.what === 'name') Object.assign(now, { name: clip(told.get(p.zh), 80), signed: x.name });
+        else if (p.what === 'title of a drawing') Object.assign(now, { title: clip(told.get(p.zh), 80), titled: x.title });
+        else now.en = told.get(p.zh);
       if (fits.length) this.rows('UPDATE docs SET data = ? WHERE list = ? AND id = ?', JSON.stringify(now), list, at);
       if (fits.length && list === 'diary') this.keepUp(at, list, x);
     }
@@ -256,15 +258,17 @@ async function letter(req, env) {
 // ---------- from Chinese into English ----------
 // The site is in English, but letters and the names under them may be in Chinese, and so may anything the owner writes. The site doesn't translate: it keeps what is in
 // Chinese away from visitors until it has its English, and Claude writes that, see `waiting` and `fill` in the store. `body` stays what was written and `en` is the
-// English, which is what everyone reads. `name` is the name in English and `signed` the one that was written. Visitors are only ever sent the English; the owner gets both.
+// English, which is what everyone reads. `name` is the name in English and `signed` the one that was written; on a drawn label, `title` and `titled` are the same two.
+// Visitors are only ever sent the English; the owner gets both.
 // `own` means that the owner wrote that English, so it stays whatever happens to the Chinese. "Only me" B-Sides stay as they are.
 const HAN = /\p{Script=Han}/u;
 const chineseName = x => !x.signed && HAN.test(x.name || ''), chineseLetter = x => !x.en && HAN.test(x.body || ''); // no English yet
-const chinese = x => chineseName(x) || chineseLetter(x);
+const chineseTitle = x => Array.isArray(x.lines) && !x.titled && HAN.test(x.title || ''); // of a drawn label
+const chinese = x => chineseName(x) || chineseLetter(x) || chineseTitle(x);
 // What visitors get of something: null if it has no English yet, or a photo that nobody has looked at.
 function forVisitors(x) {
-  if (chineseLetter(x) || held(x)) return null;
-  const { en, own, signed, filed: _, seen: __, ...rest } = x;
+  if (chineseLetter(x) || chineseTitle(x) || held(x)) return null;
+  const { en, own, signed, titled, filed: _, seen: __, ...rest } = x;
   return { ...rest, ...(en ? { body: en } : {}), ...(chineseName(x) ? { name: '' } : {}) };
 }
 // A B-Side as it is about to be saved, next to what was there. English the owner changed becomes theirs. New Chinese under the site's own English gets new English.
@@ -283,7 +287,7 @@ const pieces = x => {
 };
 const missing = x => { const has = new Set((x.eng || []).map(e => e[0])); return pieces(x).filter(p => !has.has(p.zh)); };
 // The same for anything: what it is, and the Chinese that has no English yet.
-const wanting = (list, x) => PAGES.includes(list) ? missing(x) : [chineseLetter(x) && { what: list === 'diary' ? 'b-side' : 'letter', zh: x.body }, chineseName(x) && { what: 'name', zh: x.name }].filter(Boolean);
+const wanting = (list, x) => PAGES.includes(list) ? missing(x) : [chineseLetter(x) && { what: list === 'diary' ? 'b-side' : 'letter', zh: x.body }, chineseTitle(x) && { what: 'title of a drawing', zh: x.title }, chineseName(x) && { what: 'name', zh: x.name }].filter(Boolean);
 const lacking = (list, x) => PAGES.includes(list) ? missing(x).length > 0 : chinese(x);
 // What visitors get of one of these: null while its title or its story has no English yet. A caption that has none yet is left out.
 function inItsEnglish({ eng, ...x }) {
