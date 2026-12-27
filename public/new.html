@@ -63,7 +63,8 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #look{max-width:32ch;margin-top:4px;font-size:15px;text-align:center}#n{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
 .mid{flex:1;display:grid;place-content:center;justify-items:center;padding:14px 0 18px}
 .disc{position:relative;display:block;width:min(74vw,42vh,340px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none}
-.disc svg,.disc img{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:50%}.disc img{inset:13.5%;width:73%;height:73%;object-fit:cover}
+.rec{position:absolute;inset:0;display:block}.rec svg,.rec img{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:50%}.rec img{inset:31.5%;width:37%;height:37%;object-fit:cover}
+.disc.sleeved{border-radius:0}.sleeved .rec{inset:14.5% 0 auto auto;width:71%;height:71%}.sleeved>img{position:absolute;left:0;top:12.5%;display:block;width:75%;height:75%;object-fit:cover}
 .pick{color:#26140c;position:absolute;inset:32%;display:grid;place-content:center;justify-items:center;gap:3px;font:800 16px/1.1 "Hanken Grotesk",sans-serif}.pick svg{position:static;width:30px;height:30px;border-radius:0}
 .acts{display:flex;gap:18px;min-height:44px;margin-top:8px}
 fieldset{margin:0;padding:0;border:0;min-width:0}legend{padding:0 0 6px;font-weight:700}
@@ -74,11 +75,11 @@ fieldset{margin:0;padding:0;border:0;min-width:0}legend{padding:0 0 6px;font-wei
 
 /* sent */
 #done{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding-top:28px;padding-bottom:max(28px,env(safe-area-inset-bottom));text-align:center}
-#done h1{font-size:44px;outline:0}#done .disc{animation:spin 7s linear infinite}#d-t{font-weight:700;overflow-wrap:anywhere;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#done h1{font-size:44px;outline:0}#done .rec{animation:spin 7s linear infinite}#d-t{font-weight:700;overflow-wrap:anywhere;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 #d-was{overflow-wrap:anywhere;white-space:pre-line}#d-n{max-width:34ch}
 #done .all{width:100%;display:grid;gap:10px}
 @keyframes spin{to{transform:rotate(1turn)}}
-@media(prefers-reduced-motion:reduce){#done .disc{animation:none}}
+@media(prefers-reduced-motion:reduce){#done .rec{animation:none}}
 </style></head>
 <body>
 <form id="f" hidden><h1>New B-Side</h1><p>Sign in once on this phone, then it opens ready to write.</p><input type="text" name="username" autocomplete="username" value="kody" hidden><label>Password<input id="p" type="password" autocomplete="current-password" required></label><p id="e" class="err" role="alert"></p><button class="btn">Sign in</button></form>

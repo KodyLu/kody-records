@@ -47,15 +47,16 @@ const colour = id => wax[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>>
 const rings = (l, c, o) => l.map(r => `<circle cx="200" cy="200" r="${r}" fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width="1.4"/>`).join('');
 const shine = '<g fill="#fff" opacity=".16"><path d="M200 200L59 65A196 196 0 0 1 118 24z"/><path d="M200 200L341 335A196 196 0 0 1 282 376z"/></g>';
 const svg = x => `<svg viewBox="0 0 400 400" aria-hidden="true">${x}</svg>`, hole = '<circle cx="200" cy="200" r="7" fill="#26140c"/>';
-// With a photo: a black record with the photo as its big label, the same as black and flexi in the page.
-const black = `<circle cx="200" cy="200" r="196" fill="#26140c" stroke="#7d5744" stroke-width="1.6"/><g fill="none" stroke="#4a3025" stroke-width="1.2">${[188, 180, 172, 164, 156].map(r => `<circle cx="200" cy="200" r="${r}"/>`).join('')}</g><g fill="#fff" opacity=".05"><path d="M200 200L52.7 71.9A195.2 195.2 0 0 1 136.4 15.4zM200 200L347.3 328.1A195.2 195.2 0 0 1 263.6 384.6z"/><path d="M200 200L62.0 62.0A195.2 195.2 0 0 1 123.7 20.3zM200 200L338.0 338.0A195.2 195.2 0 0 1 276.3 379.7z"/><path d="M200 200L71.9 52.7A195.2 195.2 0 0 1 111.4 26.1zM200 200L328.1 347.3A195.2 195.2 0 0 1 288.6 373.9z"/><path d="M200 200L82.5 44.1A195.2 195.2 0 0 1 99.5 32.7zM200 200L317.5 355.9A195.2 195.2 0 0 1 300.5 367.3z"/></g>`;
+// With a photo: the photo is the sleeve, and the label of the black record that shows at its side, as in the page (sleeved and pdisc). The label is as large on every record of the site.
+const black = `<circle cx="200" cy="200" r="197" fill="#26140c" stroke="#7d5744" stroke-width="1.6"/><g fill="none" stroke="#4a3025" stroke-width="1.6">${[186, 172, 158, 144, 130, 116, 102, 90].map(r => `<circle cx="200" cy="200" r="${r}"/>`).join('')}</g><g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="96"><path d="M96 92a150 150 0 0 1 58-35"/><path d="M304 308a150 150 0 0 1-58 35"/></g><circle cx="200" cy="200" r="77" fill="#fff6ea"/>`;
 function record(el, empty) {
+  el.classList.toggle('sleeved', !!now.pic);
   if (now.pic) {
-    el.innerHTML = svg(black) + '<img alt="">' + svg('<circle cx="200" cy="200" r="146" fill="none" stroke="#fff3d9" stroke-width="3"/><circle cx="200" cy="200" r="6" fill="#26140c" stroke="#fff" stroke-width="2.5"/>');
-    el.querySelector('img').src = now.pic.url;
+    el.innerHTML = `<span class="rec">${svg(black)}<img alt="">${svg('<circle cx="200" cy="200" r="7" fill="#fff6ea"/>')}</span><img alt="">`;
+    el.querySelectorAll('img').forEach(i => { i.src = now.pic.url; });
   } else {
     const c = colour(now.id), dark = c === '#5a3220' || c === '#2f6d96';
-    el.innerHTML = svg(`<circle cx="200" cy="200" r="198" fill="${c}"/>${rings([184, 168, 152, 136, 120, 104], dark ? '#fff' : '#26140c', .3)}${shine}<circle cx="200" cy="200" r="80" fill="#fff"/>${empty ? '' : hole}`) + empty;
+    el.innerHTML = `<span class="rec">${svg(`<circle cx="200" cy="200" r="198" fill="${c}"/>${rings([184, 168, 152, 136, 120, 104], dark ? '#fff' : '#26140c', .3)}${shine}<circle cx="200" cy="200" r="77" fill="#fff"/>${empty ? '' : hole}`)}</span>${empty}`;
   }
 }
 function draw() {
