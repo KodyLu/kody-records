@@ -481,12 +481,15 @@ const stick=(html,k)=>(k=='planet-nasa'?html.replace('<svg class="cover"',peek+'
 
 /* ---------- the crate ---------- */
 // Everything anyone has pressed here, the newest at the front, and the big covers at the back so the box is never empty.
-const bag=x=>`<div class="lp"><div class="cover sleeve bag">${x}</div></div>`;
+const bag=(x,c)=>`<div class="lp"><div class="cover sleeve bag" style="background:${c}">${x}</div></div>`;
+// A sleeve has the colour of its album's cover, in one of a few shades. The id picks the shade, so a record keeps its sleeve.
+const paper={'somewhere-else':['#a8d5ec','#86c1e0','#c3e2f2'],'planet-nasa':['#17324a','#27506f','#1f4260'],'little-things':['#f2b14e','#f9c65c','#ea9d3c'],'in-good-company':['#fbc9d0','#f5aab7','#f28b9d'],a:['#6fb4d8'],b:['#eab07a']};
+const paperOf=(k,id)=>{const l=paper[k];let n=0;for(const q of String(id))n=(n*31+q.charCodeAt())>>>0;return l[n%l.length]};
 const sideSleeve=(t,bg)=>`<div class="lp"><div class="cover sleeve"><svg viewBox="0 0 400 400" aria-hidden="true"><path fill="${bg}" d="M0 0h400v400H0z"/>${vinyl(200,218,150,'#fff','Kody Records','','#f28b9d','#d96a80')}<text x="24" y="56" ${T} font-size="40" fill="#26140c">${t}</text></svg></div></div>`;
-const boxed=(id,img,l,date)=>img?bag(pdisc(img)):sleeved(id,"",l,esc((date||"").slice(0,4)));
-const crateList=()=>[...[...albums.flatMap(a=>recordsOf(a.id).filter(x=>!x.loose).map(x=>({h:'rec-'+x.id,date:x.date,at:x.at,c:`${catNo(x)}, ${a.name}`,t:x.title,s:()=>boxed(x.id,coverSm(x),a.l,x.date)}))),
-  ...got.posts.map(p=>({h:'post-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:p.title,s:()=>boxed(p.id,small(pics(p)[0]),'#fff',p.date)})),
-  ...got.pub.filter(p=>!inAlbum(p)).map(p=>({h:'day-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:lineOf(p),s:()=>bag(flexi(p))}))].sort(byDate),
+const boxed=(id,img,l,date,k)=>img?bag(pdisc(img),paperOf(k,id)):sleeved(id,"",l,esc((date||"").slice(0,4)));
+const crateList=()=>[...[...albums.flatMap(a=>recordsOf(a.id).filter(x=>!x.loose).map(x=>({h:'rec-'+x.id,date:x.date,at:x.at,c:`${catNo(x)}, ${a.name}`,t:x.title,s:()=>boxed(x.id,coverSm(x),a.l,x.date,a.id)}))),
+  ...got.posts.map(p=>({h:'post-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:p.title,s:()=>boxed(p.id,small(pics(p)[0]),'#fff',p.date,'a')})),
+  ...got.pub.filter(p=>!inAlbum(p)).map(p=>({h:'day-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,t:lineOf(p),s:()=>bag(flexi(p),paperOf('b',p.id))}))].sort(byDate),
   ...albums.map(a=>({h:a.id,c:a.kd,t:a.name,all:1,s:()=>lp(a)})),{h:'a-sides',c:'The longer ones',t:'A-Sides',all:1,s:()=>sideSleeve('A-Sides','#a8d5ec')},{h:'b-sides',c:'One line each',t:'B-Sides',all:1,s:()=>sideSleeve('B-Sides','#eab07a')}];
 const crateBack='<svg viewBox="0 0 520 452" aria-hidden="true"><path fill="#4a2617" d="M84 138h352v230H84z"/><path fill="#7e4a2c" d="M4 306L84 138v230L4 446zM516 306l-80-168v230l80 78z"/><path fill="#6b3a22" d="M4 372L84 250v10L4 384zM516 372l-80-122v10l80 124z"/><path fill="none" stroke="#c98a5a" stroke-width="9" stroke-linejoin="round" d="M4 306L84 138h352l80 168"/></svg>';
 const crateFront=`<svg class="near" viewBox="0 0 520 452" aria-hidden="true"><path fill="#a8653c" d="M0 302h520v68H0zM0 378h520v74H0z"/><path fill="#c98a5a" d="M0 302h520v9H0zM0 378h520v7H0z"/><path fill="#8f5230" d="M0 311h34v59H0zM486 311h34v59h-34zM0 385h34v67H0zM486 385h34v67h-34z"/><g fill="#e0b48a"><circle cx="17" cy="326" r="4"/><circle cx="17" cy="354" r="4"/><circle cx="17" cy="402" r="4"/><circle cx="17" cy="434" r="4"/><circle cx="503" cy="326" r="4"/><circle cx="503" cy="354" r="4"/><circle cx="503" cy="402" r="4"/><circle cx="503" cy="434" r="4"/></g><rect x="205" y="326" width="110" height="29" rx="14.500" fill="#4a2617"/><text x="260" y="429" text-anchor="middle" ${T} font-size="31" fill="#fff0c4">Kody Records</text></svg>`;
@@ -511,7 +514,7 @@ function slideAge(x){const l=[...main.querySelectorAll('.mos [data-age]:not([dat
 // Where each sleeve stands: behind the front one it steps back into the box; flicked, it tips forward over the edge.
 function stand(){const b=$('bin');if(!b)return;const el=b.querySelectorAll('.box>a'),z=el[0]?.offsetWidth||300;
   el.forEach((a,i)=>{const d=i-dig.pos,on=d>-1&&d<7.6;if(!a.near&&d>-5&&d<14){a.near=true;pictures(a)}a.style.visibility=on?'':'hidden';if(!on)return;a.style.zIndex=1000-i;
-    a.style.transform=d<0?`translateY(${-d*z*.03}px) rotateX(${d*92}deg)`:`translateY(${-d*z*.034}px) translateZ(${-d*z*.15}px)`;a.style.setProperty('--sh',d<0?-d*.3:Math.min(.5,d*.075));a.style.opacity=d>6.6?7.6-d:1});
+    a.style.transform=d<0?`translateY(${-d*z*.03}px) rotateX(${d*92}deg)`:`translateY(${-d*z*.034}px) translateZ(${-d*z*.15}px)`;a.style.setProperty('--sh',d<0?-d*.3:Math.min(.3,d*.045));a.style.opacity=d>6.6?7.6-d:1});
   const n=Math.max(0,Math.min(digMost(),Math.round(dig.pos)));if(n!=dig.n){dig.n=n;digText()}}
 function digText(){const q=dig.l[dig.n],c=$('dig-t');if(!q||!c)return;showAge(ageOf(digging?q:dig.l[Math.round(dig.to)]));c.innerHTML=links(`<p class="meta">${esc(q.c)}</p><h2 class="zh"><span>${esc(q.t)}</span></h2><a class="btn" href="#${esc(q.h)}" data-pull>${q.all?'Open it':'Pull it out'}</a>`);fit(c.querySelectorAll('h2 span'));$('dig-a').disabled=!dig.n;$('dig-z').disabled=dig.n==digMost();
   $('bin').querySelectorAll('.box>a').forEach((a,i)=>a.classList.toggle('front',i==dig.n))}
