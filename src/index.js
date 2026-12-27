@@ -13,6 +13,7 @@ const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', '
 const HIDDEN = "('private', 'inbox', 'demos', 'originals')"; // lists that only the owner may read. 'originals' is not in LISTS: only the site itself writes it, see look.js
 const FOREIGN = "('inbox', 'letters', 'demos', 'bootlegs', 'diary', 'records', 'posts', 'photos', 'tour')"; // lists whose Chinese is put into English
 const PAGES = ['records', 'posts', 'photos', 'tour']; // those of them that keep their English piece by piece, see `pieces`
+const ELSEWHERE = /^\s*(INSERT INTO|UPDATE|DELETE FROM) (tries|visits|files)\b/; // writes that leave docs as it is
 const DAY = 86400, STAY = 30 * DAY;
 const KEPT = 90; // days a visit stays in the visitors' log
 const QUIET = 10 * 60e3, AGAIN = [2, 5, 15, 60]; // between two emails about letters, in milliseconds; and when one couldn't be sent, the minutes before each new try
@@ -63,7 +64,34 @@ export class Store extends DurableObject {
     ctx.storage.sql.exec('CREATE INDEX IF NOT EXISTS visits_at ON visits (at)');
     for (const k of ['call', 'called', 'pass', 'chinese']) ctx.storage.kv.delete(k); // from when the site could call Claude, or did the translating
   }
-  rows(sql, ...values) { return this.ctx.storage.sql.exec(sql, ...values).toArray(); }
+  // Every change to docs has to come through here: it also drops the copy in memory, see `everyone`. Only a write that names another table leaves it alone.
+  rows(sql, ...values) {
+    if (!/^\s*SELECT\b/.test(sql) && !ELSEWHERE.test(sql)) this.kept = null;
+    return this.ctx.storage.sql.exec(sql, ...values).toArray();
+  }
+  // Everything visitors may ask about, read once and then kept in memory until something changes or the store goes to sleep. Cloudflare counts every row that is looked
+  // at, five million a day on the free plan, and the site stops when they are used up. So what each photo or page view needs is looked up here and never searched for in docs.
+  // `open` holds the photos that something public uses. Any other photo, such as one in a private B-Side or one that nobody has looked at, is only for the owner.
+  // Letters and labels come from visitors, so what they say never counts. Not to be called inside a transaction: if that is undone, this would stay.
+  everyone() {
+    if (this.kept) return this.kept;
+    const docs = {}, open = new Set(), covers = new Set();
+    for (const { list, id, data } of this.rows(`SELECT list, id, data FROM docs WHERE list NOT IN ${HIDDEN}`)) {
+      const x = JSON.parse(data), ids = data.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g) || [];
+      (docs[list] ||= []).push({ id, data: x });
+      if (['letters', 'bootlegs'].includes(list) || (list === 'diary' && x.wait != null)) continue; // wait: see look.js
+      for (const i of ids) open.add(i);
+      if (list === 'tracklists' && ['wall', 'artists', 'songs'].includes(id)) for (const i of ids) covers.add(i);
+    }
+    return (this.kept = { docs, open, covers, all: '' });
+  }
+  // The whole site as visitors get it, ready to send.
+  all() { const k = this.everyone(); return (k.all ||= JSON.stringify(sorted(Object.entries(k.docs).flatMap(([list, l]) => l.map(x => ({ list, ...x }))), false))); }
+  photo(id) {
+    const { open, covers } = this.everyone();
+    return open.has(id) ? { cover: covers.has(id), parts: this.rows('SELECT data FROM files WHERE id = ? ORDER BY part', id).map(x => x.data) } : null;
+  }
+  find(path) { return find(this.everyone().docs, path); }
   // How often one network may do something in a day. Turned-away requests write nothing, and old rows, addresses included, go after a day.
   allow(who, most) {
     const now = Math.floor(Date.now() / 1000);
@@ -74,8 +102,12 @@ export class Store extends DurableObject {
   }
   treat(net) {
     if (!this.allow('treat:' + net, 60)) return 0;
-    return this.rows(`INSERT INTO docs (list, id, data) VALUES ('tracklists', 'treats', '{"n":1}')
-      ON CONFLICT (list, id) DO UPDATE SET data = json_object('n', coalesce(json_extract(data, '$.n'), 0) + 1) RETURNING json_extract(data, '$.n') AS n`)[0].n;
+    const was = this.kept, { n } = this.rows(`INSERT INTO docs (list, id, data) VALUES ('tracklists', 'treats', '{"n":1}')
+      ON CONFLICT (list, id) DO UPDATE SET data = json_object('n', coalesce(json_extract(data, '$.n'), 0) + 1) RETURNING json_extract(data, '$.n') AS n`)[0];
+    // A treat only changes this number, so the copy in memory can stay.
+    const till = was?.docs.tracklists?.find(x => x.id === 'treats');
+    if (till) { till.data = { n }; was.all = ''; this.kept = was; }
+    return n;
   }
   async letter(net, data, site) {
     if (this.rows("SELECT count(*) AS n FROM docs WHERE list = 'inbox'")[0].n >= 200) return 'full';
@@ -301,6 +333,20 @@ function inItsEnglish({ eng, ...x }) {
   if (Array.isArray(x.photos)) out.photos = x.photos.map(photo);
   return out;
 }
+// Everything by list, as the pages want it: all of it for the owner (mine), and for visitors only what they may read.
+function sorted(found, mine) {
+  const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [], letters: [], bootlegs: [], ...(mine ? { inbox: [], demos: [] } : {}) }, gone = new Set(); // still waiting for English
+  for (const { list, id, data: x } of found) {
+    let data = x;
+    if (!mine && ['letters', 'bootlegs', 'diary'].includes(list)) data = forVisitors(data);
+    if (!mine && PAGES.includes(list) && !(data = inItsEnglish(data))) { gone.add(id); continue; }
+    if (!data) continue;
+    if (list === 'bootlegs' && !mine) { const { lines: _, ...rest } = data; data = rest; } // visitors get the picture instead, one at a time
+    out[list]?.push({ id, data });
+  }
+  if (gone.size) out.photos = out.photos.filter(p => !gone.has(p.data.rec)); // a record's photos wait with it
+  return out;
+}
 // Something of these as it is about to be saved, next to what was there: the English of whatever stayed the same is kept.
 function keepEnglish({ eng, ...x }, was) {
   const all = [...(was?.eng || []), ...(Array.isArray(eng) ? eng.filter(e => Array.isArray(e) && typeof e[0] === 'string' && typeof e[1] === 'string' && e[1]) : [])];
@@ -435,18 +481,8 @@ async function api(req, env, url) {
   if (path === 'all' && !write) {
     // Only the editing page asks for the owner's view. The site itself gets what every visitor gets, whoever is signed in.
     const mine = url.searchParams.has('edit') && (owner || await mayRead(req, env));
-    const found = await rows(env, `SELECT list, id, data FROM docs${mine ? '' : ' WHERE list NOT IN ' + HIDDEN}`);
-    const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [], letters: [], bootlegs: [], ...(mine ? { inbox: [], demos: [] } : {}) }, gone = new Set(); // still waiting for English
-    for (const r of found) {
-      let data = JSON.parse(r.data);
-      if (!mine && ['letters', 'bootlegs', 'diary'].includes(r.list)) data = forVisitors(data);
-      if (!mine && PAGES.includes(r.list) && !(data = inItsEnglish(data))) { gone.add(r.id); continue; }
-      if (!data) continue;
-      if (r.list === 'bootlegs' && !mine) delete data.lines; // visitors get the picture instead, one at a time
-      out[r.list]?.push({ id: r.id, data });
-    }
-    if (gone.size) out.photos = out.photos.filter(p => !gone.has(p.data.rec)); // a record's photos wait with it
-    return json(out);
+    if (!mine) return new Response(await store(env).all(), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+    return json(sorted((await rows(env, 'SELECT list, id, data FROM docs')).map(r => ({ ...r, data: JSON.parse(r.data) })), true));
   }
   if (path === 'backup-key' && !write) return owner ? json({ key: await backupKey(env) }) : json({ error: 'signed_out' }, 401);
   if (path === 'visits' && !write) return owner || await mayRead(req, env) ? json(await store(env).log()) : json({ error: 'signed_out' }, 401);
@@ -722,22 +758,18 @@ async function follow(env, link) {
   return data;
 }
 
-// A photo is public once something public uses it. Any other photo, such as one in a private diary entry, is only for the owner.
-// Letters and labels come from visitors, so what they say never counts.
+// A photo is public once something public uses it, see `everyone` in the store.
 async function photo(req, env, ctx, id) {
   // The covers in The Listening Room are the same for everybody, so Cloudflare keeps a copy near the visitor. Only those: a photo of Kody's can be taken back.
   const near = new Request(new URL('/_blob/' + id, req.url)), kept = await caches.default.match(near);
   if (kept) return kept;
   // One question to the store for both the rule and the picture. Two would double the wait for visitors far away from it.
-  const used = "EXISTS (SELECT 1 FROM docs WHERE list NOT IN ('private', 'inbox', 'letters', 'bootlegs', 'demos', 'originals') AND instr(data, ?1) AND (list <> 'diary' OR json_extract(data, '$.wait') IS NULL))";
-  const cover = "EXISTS (SELECT 1 FROM docs WHERE list = 'tracklists' AND id IN ('wall', 'artists', 'songs') AND instr(data, ?1))";
-  let parts = await rows(env, `SELECT data, ${cover} AS cover FROM files WHERE id = ?1 AND ${used} ORDER BY part`, id);
-  const open = parts.length > 0;
-  if (!open && await mayRead(req, env)) parts = await rows(env, 'SELECT data FROM files WHERE id = ? ORDER BY part', id);
+  const open = await store(env).photo(id);
+  const parts = open ? open.parts : await mayRead(req, env) ? (await rows(env, 'SELECT data FROM files WHERE id = ? ORDER BY part', id)).map(x => x.data) : [];
   if (!parts.length) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
   // What is under an id never changes: a new picture gets a new one. So browsers may keep it.
-  const out = new Response(new Blob(parts.map(x => x.data)), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=31536000, immutable' : 'private, no-store' } });
-  if (open && parts[0].cover) ctx.waitUntil(caches.default.put(near, out.clone()));
+  const out = new Response(new Blob(parts), { headers: { 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff', 'cache-control': open ? 'public, max-age=31536000, immutable' : 'private, no-store' } });
+  if (open?.cover) ctx.waitUntil(caches.default.put(near, out.clone()));
   return out;
 }
 
@@ -772,11 +804,7 @@ function cover(x, title) {
 async function preview(env, path) {
   const [first, b, more] = path.slice(1).split('/'), a = albumAt(first) || first, album = Object.hasOwn(ALBUMS, a) && ALBUMS[a];
   if (more !== undefined) return null;
-  if (!b) {
-    if (album) {
-      const mine = (await rows(env, "SELECT data FROM docs WHERE list = 'tracklists' AND id = ?", a))[0];
-      return { title: album[0], text: (mine && JSON.parse(mine.data).en) || album[1], path: '/' + roadTo(a), ...sleeve(a, album[0] + ' album cover') };
-    }
+  if (!b && !album) {
     if (a === 'a-sides') return { title: 'A-Sides', text: 'The longer ones. Best played loud.', path: '/a-sides', ...sleeve(a, 'A pink record labelled A-Sides') };
     if (a === 'b-sides') return { title: 'B-Sides', text: 'One line each, sometimes with a photo.', path: '/b-sides', ...sleeve(a, 'A pink record labelled B-Sides') };
     if (a === 'nasa-on-tour') return { title: 'NASA on Tour', text: 'Where she’s been, and what she did there.', path: '/nasa-on-tour', ...sleeve(a, 'A tour poster: NASA the border collie leaning out of a pink car') };
@@ -789,11 +817,19 @@ async function preview(env, path) {
     if (a === 'credits') return { title: 'Credits', text: 'Who did what on this record.', path: '/credits', ...sleeve(a, 'A cartoon portrait of Kody on a signed record sleeve, with the record sliding out') };
     return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
+  if (!album && !['a-sides', 'b-sides', 'fan-mail', 'bootlegs'].includes(a)) return null;
+  return store(env).find(path);
+}
+// The addresses that need the store. docs is what `everyone` keeps there: the public lists, as they were saved.
+function find(docs, path) {
+  const [first, b] = path.slice(1).split('/'), a = albumAt(first) || first, album = Object.hasOwn(ALBUMS, a) && ALBUMS[a], of = list => docs[list] || [];
+  const month = x => String(x.data.date || '').slice(0, 7), early = (x, y) => (x.data.at ?? 0) - (y.data.at ?? 0);
+  if (!b) return { title: album[0], text: of('tracklists').find(x => x.id === a)?.data.en || album[1], path: '/' + roadTo(a), ...sleeve(a, album[0] + ' album cover') };
   const gone = { ...HOME, missing: true };
   // A month of B-Sides, /b-sides/december-2026: made from their dates, as in the page.
   const [, name, year] = (a === 'b-sides' && b.match(/^([a-z]+)-(\d{4})$/)) || [], m = MONTHS.findIndex(x => x.toLowerCase() === name);
   if (m >= 0) {
-    const l = (await rows(env, "SELECT data FROM docs WHERE list = 'diary' AND substr(json_extract(data, '$.date'), 1, 7) = ?", `${year}-${String(m + 1).padStart(2, '0')}`)).map(x => forVisitors(JSON.parse(x.data))).filter(Boolean);
+    const l = of('diary').filter(x => month(x) === `${year}-${String(m + 1).padStart(2, '0')}`).map(x => forVisitors(x.data)).filter(Boolean);
     return l.length ? { title: `${MONTHS[m]} ${year}`, text: `A month of B-Sides, ${l.length} track${l.length > 1 ? 's' : ''}.`, path, ...sleeve('b-sides', 'A pink record labelled B-Sides') } : gone;
   }
   // A month of letters or labels, /fan-mail/december-2026. Which month a day belongs to depends on the visitor's own clock, so the ends are taken wide.
@@ -801,29 +837,28 @@ async function preview(env, path) {
   if (Object.hasOwn(post, a)) {
     const [, word, y] = b.match(/^([a-z]+)-(\d{4})$/) || [], n = MONTHS.findIndex(x => x.toLowerCase() === word), [list, text, alt] = post[a];
     if (n < 0) return null;
-    const l = await rows(env, "SELECT 1 FROM docs WHERE list = ? AND json_extract(data, '$.at') >= ? AND json_extract(data, '$.at') < ? LIMIT 1", list, Date.UTC(y, n, 1) - 14 * 36e5, Date.UTC(y, n + 1, 1) + 12 * 36e5);
-    return l.length ? { title: `${MONTHS[n]} ${y}, ${a === 'bootlegs' ? 'Bootlegs' : 'Fan Mail'}`, text, path, ...sleeve(a, alt) } : gone;
+    const from = Date.UTC(y, n, 1) - 14 * 36e5, to = Date.UTC(y, n + 1, 1) + 12 * 36e5;
+    return of(list).some(x => x.data.at >= from && x.data.at < to) ? { title: `${MONTHS[n]} ${y}, ${a === 'bootlegs' ? 'Bootlegs' : 'Fan Mail'}`, text, path, ...sleeve(a, alt) } : gone;
   }
   if (album && b === 'loose-photos') {
-    const l = await rows(env, `SELECT data FROM docs p WHERE list = 'photos' AND json_extract(data, '$.album') = ?
-      AND NOT EXISTS (SELECT 1 FROM docs r WHERE r.list = 'records' AND r.id = json_extract(p.data, '$.rec')) ORDER BY json_extract(data, '$.at') LIMIT 1`, a);
-    return l.length ? { title: 'Loose photos', text: album[0], path: `/${roadTo(a)}/loose-photos`, ...cover(inItsEnglish(JSON.parse(l[0].data)), album[0]) } : gone;
+    const recs = new Set(of('records').map(x => x.id)), l = of('photos').filter(x => x.data.album === a && !recs.has(x.data.rec)).sort(early);
+    return l.length ? { title: 'Loose photos', text: album[0], path: `/${roadTo(a)}/loose-photos`, ...cover(inItsEnglish(l[0].data), album[0]) } : gone;
   }
   // The records of one month in an album, /planet-nasa/april-2022, in the same way.
   const [, word, y] = (album && b.match(/^([a-z]+)-(\d{4})$/)) || [], n = MONTHS.findIndex(x => x.toLowerCase() === word);
   if (n >= 0) {
-    const l = (await rows(env, "SELECT data FROM docs WHERE list = 'records' AND json_extract(data, '$.album') = ? AND substr(json_extract(data, '$.date'), 1, 7) = ?", a, `${y}-${String(n + 1).padStart(2, '0')}`)).map(x => inItsEnglish(JSON.parse(x.data))).filter(Boolean);
+    const l = of('records').filter(x => x.data.album === a && month(x) === `${y}-${String(n + 1).padStart(2, '0')}`).map(x => inItsEnglish(x.data)).filter(Boolean);
     return l.length ? { title: `${MONTHS[n]} ${y}, ${album[0]}`, text: `${l.length} record${l.length > 1 ? 's' : ''} from ${MONTHS[n]} ${y}.`, path: `/${roadTo(a)}/${b}`, ...sleeve(a, album[0] + ' album cover') } : gone;
   }
   const list = album ? 'records' : { 'a-sides': 'posts', 'b-sides': 'diary' }[a];
   if (!list) return null;
-  const found = (await rows(env, 'SELECT id, data FROM docs WHERE list = ? AND substr(id, -6) = ?', list, b.slice(-6)))[0];
+  const found = of(list).find(x => x.id.slice(-6) === b.slice(-6));
   if (!found) return gone;
-  const p = (list === 'diary' ? forVisitors : inItsEnglish)(JSON.parse(found.data)), at = (dir, name) => `/${dir}/${[slug(name), found.id.slice(-6)].filter(Boolean).join('-')}`;
+  const p = (list === 'diary' ? forVisitors : inItsEnglish)(found.data), at = (dir, name) => `/${dir}/${[slug(name), found.id.slice(-6)].filter(Boolean).join('-')}`;
   if (!p) return gone; // it isn't in English yet
   if (list === 'records') {
     const home = Object.hasOwn(ALBUMS, p.album) ? p.album : a, name = ALBUMS[home][0];
-    const l = (await rows(env, "SELECT data FROM docs WHERE list = 'photos' AND json_extract(data, '$.rec') = ? ORDER BY json_extract(data, '$.at')", found.id)).map(x => inItsEnglish(JSON.parse(x.data)));
+    const l = of('photos').filter(x => x.data.rec === found.id).sort(early).map(x => inItsEnglish(x.data));
     const pic = l.find(x => x.asset === p.cover) || l[0];
     return { title: p.title || name, text: clip(p.body, 160) || [name, p.place?.name, day(p.date)].filter(Boolean).join(', '), path: at(roadTo(home), p.title), ...(pic ? cover(pic, p.title) : sleeve(home, name + ' album cover')) };
   }

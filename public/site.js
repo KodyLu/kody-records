@@ -10,9 +10,20 @@
     if (!r.ok) throw { code: j.error || 'unavailable' };
     return j;
   };
-  // The page's head has already asked for what visitors see (window.early). If that failed, it is asked for again.
-  const load = (editing ? call('all?edit') : window.early ? call('all', 'GET', undefined, window.early).catch(() => call('all')) : call('all')).then(j => (all = j));
-  load.catch(() => {});
+  // The page's head has already asked for what visitors see (window.early). If that failed, it is asked for again until there is an answer: after a second, then after
+  // five, and less and less often up to every five minutes. Coming back to the page, or back online, asks right away. Meanwhile the page says what is going on (onstuck).
+  const pause = ms => new Promise(go => {
+    const from = Date.now(), end = () => { clearTimeout(t); removeEventListener('online', now); document.removeEventListener('visibilitychange', now); go(); };
+    const now = () => { if (!document.hidden && Date.now() - from > 3000) end(); }, t = setTimeout(end, ms);
+    addEventListener('online', now); document.addEventListener('visibilitychange', now);
+  });
+  const load = (async () => {
+    for (let n = 0; ; n++) {
+      try { return (all = await (editing ? call('all?edit') : call('all', 'GET', undefined, n ? undefined : window.early))); }
+      catch { if (n) { window.claude.stuck = true; window.claude.onstuck?.(); } }
+      await pause(n ? Math.min(300e3, 5e3 * 2 ** (n - 1)) * (.8 + Math.random() * .4) : 1000);
+    }
+  })();
   const key = p => p.startsWith('data/users/') ? 'private' : p;
   const snap = k => ({ docs: all[k].map(x => ({ id: x.id, data: () => x.data })), metadata: { fromCache: false } });
   const tell = k => subs.filter(s => s.k === k).forEach(s => s.next(snap(k)));
@@ -25,16 +36,16 @@
     return {
       doc: id => doc(k, id),
       add: data => doc(k, crypto.randomUUID()).set(data),
-      onSnapshot(next, fail) { load.then(() => { subs.push({ k, next }); next(snap(k)); }, fail); },
+      onSnapshot(next) { load.then(() => { subs.push({ k, next }); next(snap(k)); }); },
     };
   };
-  const owner = () => load.then(j => j.owner, () => false);
+  const owner = () => load.then(j => j.owner);
 
   // The visitors' log (README.md). A page counts once it has been on screen for a moment, so flicking past isn't a visit to each one.
   // A visit lasts until half an hour passes without a new page. Its number is random, stays in this tab, and says nothing about who it is.
   // A browser that has opened the studio is Kody's and is never counted again, signed in or not.
   const mine = { get on() { try { return !!localStorage.getItem('kody-records-mine'); } catch { return false; } }, set() { try { localStorage.setItem('kody-records-mine', '1'); } catch {} } };
-  if (editing) load.then(j => { if (j.owner) mine.set(); }, () => {});
+  if (editing) load.then(j => { if (j.owner) mine.set(); });
   let told = '', soon = 0, visit = {};
   try { visit = JSON.parse(sessionStorage.getItem('kody-records-visit')) || {}; } catch {}
   const shown = () => {

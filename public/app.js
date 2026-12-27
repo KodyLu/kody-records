@@ -156,7 +156,7 @@ const clock=p=>{const m=/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/.exec(localOf(p));retur
 const hour=p=>[weekday(p.date),clock(p)].filter(Boolean).join(', '); // Friday, 23:40
 const when=p=>[[weekday(p.date),day(p.date)].filter(Boolean).join(' '),clock(p)].filter(Boolean).join(', '); // Friday 25 December 2026, 23:40
 const whenShort=p=>when(p).replace(/^(\w{3})\w*( \d+ \w{3})\w*/,'$1$2'); // Fri 25 Dec 2026, 23:40
-const note=()=>state=='wait'?'Dropping the needle…':state=='slow'?'The needle’s skipping. Some things may be missing until the connection comes back.':state=='off'?'Can’t connect just now. Try again in a moment.':'';
+const note=()=>state=='wait'?'Dropping the needle…':state=='slow'?'Nothing to play just yet. Trying again…':state=='off'?'Can’t connect just now. Try again in a moment.':'';
 
 /* ---------- addresses ---------- */
 // On kody.lu every page has its own address, so a shared link brings its own title and picture: /planet-nasa/studio-session-789e85.
@@ -803,8 +803,8 @@ let rose=0,met=false; // met: the number has been here before
 function award(){const[,name,wax,cut]=plate(state=='wait'?0:treats()),was=root.dataset.award||'';$('t-wax')?.setAttribute('fill',wax);$('t-cut')?.setAttribute('stroke',cut);const again=met;met=state!='wait';if(name==was)return;
   if(again){root.classList.add('rising');clearTimeout(rose);rose=setTimeout(()=>root.classList.remove('rising'),1600)}
   if(name){root.dataset.award=name;root.style.setProperty('--edge',wax)}else{delete root.dataset.award;root.style.removeProperty('--edge')}}
-const tally=n=>{const now=plate(n)[1],next=discs.find(d=>n<d[0]);return state=='wait'?'Dropping the needle…':!n?'Nobody has given her one yet. She has noticed.':`${now?`Certified ${now}. `:''}${next?`${(next[0]-n).toLocaleString('en')}\u00a0more and she goes ${next[1]}.`:'She would still like another.'}`};
-const number=n=>`<b>${state=='wait'?'–':n.toLocaleString('en')}</b> ${n==1?'treat':'treats'} so far`;
+const tally=n=>{const now=plate(n)[1],next=discs.find(d=>n<d[0]);return state!='ok'?note():!n?'Nobody has given her one yet. She has noticed.':`${now?`Certified ${now}. `:''}${next?`${(next[0]-n).toLocaleString('en')}\u00a0more and she goes ${next[1]}.`:'She would still like another.'}`};
+const number=n=>`<b>${state!='ok'?'–':n.toLocaleString('en')}</b> ${n==1?'treat':'treats'} so far`;
 const bone='<path fill="#e0a15f" stroke="#a8653c" stroke-width="1.600" d="M-12-5a7 7 0 1 0-8 5 7 7 0 1 0 8 5h24a7 7 0 1 0 8-5 7 7 0 1 0-8-5z"/>';
 const counter=(more='')=>{const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most;return`<div class="feed" id="feed"><button class="scene" data-treat tabindex="-1" aria-hidden="true"><svg viewBox="0 0 560 330"><defs><clipPath id="t-top"><path d="M0-40h560v366H0z"/></clipPath></defs><g clip-path="url(#t-top)"><circle id="t-wax" cx="215" cy="196" r="184" fill="${wax}"/><g id="t-cut" fill="none" stroke="${cut}" stroke-width="1.600">${[176,168,160,152].map(q=>`<circle cx="215" cy="196" r="${q}"/>`).join('')}</g><circle cx="215" cy="196" r="143" fill="#fff0c4"/></g>
 <g clip-path="url(#t-top)"><g transform="translate(212 200) scale(2.35)"><path fill="#fff" d="M-23 48h61v8h-61z"/><g class="nod" id="t-nod">${pup()}</g></g></g><path fill="#7e4a2c" d="M-2000 324h5000v8h-5000z"/>
@@ -918,6 +918,7 @@ function render(){award();const aside=pulledTo,step=shift;pulledTo=shift=null;if
   const same=html===drawn,old=!same&&left&&(spot||parentOf(last)==h)&&main.querySelector('.open .gate')?takeAway(aside):null;if(aside!==null)putDown();if(moved&&own)behindOf.delete(entry);if(!same){wheelTime();if(moved&&last&&!old&&!step&&history.state?.up==before0&&before0&&before0!=entry){leaveUnder(before0);if(crate)crate=crate.cloneNode(true)}main.innerHTML=drawn=html;if(opening)main.querySelector('.open .gate')?.classList.remove('slid');spinOn();tunesGo();discsGo(true);for(const i of['road','bus'])if($(i))eye.observe($(i));if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker();deal()}
   document.querySelectorAll('#menu-l a').forEach(n=>[h,h.startsWith('post-')?'a-sides':h.startsWith('day-')||h.startsWith('mix-')?'b-sides':h.startsWith('rec-')?findRecord(h.slice(4))?.album:setOf(h)?setOf(h)[0]:monthOf(h)?monthly[monthOf(h)[0]].up:walls.includes(h)?'music-wall':h=='albums'?'home':h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
   if(opening&&state!='wait'){opening=false;slideOut(f?400:220)}
+  $('stuck').hidden=state!='slow';
   if(!same){place();fitAll();rollBack()}
   lay();bring();
   if(step&&moved&&main.querySelector('.open .gate'))carry(step);
@@ -1706,7 +1707,7 @@ function dine(now){const r=rigUp();if(!r){Object.assign(meal,{on:0,left:0,air:nu
 // The sound has to be allowed by the tap itself, or an iPhone stays silent.
 function toss(line){if(calm()){for(let k=0;k<3;k++)crunch(k,k*.17);tellTill(line);return}try{mic??=new AudioContext();mic.resume()}catch{}
   const t={line};meal.left++;meal.said.push(t);if(!meal.on){meal.on=1;meal.t=0;requestAnimationFrame(now=>{meal.at=now;dine(now)})}return t}
-async function feed(){if(!mail||state=='wait'||ate.n>=most)return;ate.n++;fed.out++;const was=plate(treats()-1)[1],now=plate(treats())[1],up=now!=was;tellTill(up?`She just went ${now}!`:'');const t=toss(up?'':bites[bite++%bites.length]);
+async function feed(){if(!mail||state!='ok'||ate.n>=most)return;ate.n++;fed.out++;const was=plate(treats()-1)[1],now=plate(treats())[1],up=now!=was;tellTill(up?`She just went ${now}!`:'');const t=toss(up?'':bites[bite++%bites.length]);
   try{const r=await mail.treat();fed.out--;fed.n=Math.max(fed.n,+r.n||0);if($('t-n'))$('t-n').innerHTML=number(treats());award()}
   catch(z){fed.out--;if(t)t.line='';if(z?.code=='full'){ate.n=most;tellTill()}else{ate.n=Math.max(0,ate.n-1);tellTill('That one rolled under the sofa. Try again.')}}}
 // Tap NASA and she looks round at you, barks and gives her opinion. Tap again and she turns her back on you, and nothing brings her round until she is left alone for a bit.
@@ -1837,6 +1838,8 @@ render();intro();
 (async()=>{
   const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;
   const slow=setTimeout(()=>{if(state=='wait'){state='slow';render()}},10000);
+  // site.js keeps asking until the store answers. This says so in the meantime, see #stuck.
+  if(window.claude?.desk){const skip=()=>{if(state!='ok'){clearTimeout(slow);state='slow';render()}};window.claude.onstuck=skip;if(window.claude.stuck)skip()}
   const[d,u]=await Promise.all([use('db'),use('user')]);
   if(!d){clearTimeout(slow);state='off';render();return}
   db=d;mail=await use('mail');edit=!!(await u?.canEdit?.());uid=await u?.id?.()??null;if(edit){assets=await use('assets');songs=await use('songs');catalogue=await use('albums');/* the deployed site has /admin instead */if(window.claude.desk)$('hop').insertAdjacentHTML('afterend','<div class="ed" role="region" aria-label="Editing"><div class="wrap"><strong>Editing</strong><a href="#studio">Studio</a><button class="btn" data-desk="done">Done</button></div></div>');else $('menu-l').insertAdjacentHTML('beforeend','<li><a href="#studio" style="--h:#a8d5ec">Studio<span>Only you</span></a></li>')}
