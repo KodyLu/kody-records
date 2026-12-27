@@ -54,7 +54,7 @@ The photo is still one photo. The line at the foot of the pages counts it once, 
 
 A record can move to another album: "Edit", then "Album". Its photos go with it, and its number changes, because numbers count within an album.
 
-The Crate (`/crate`) holds everything in one box, newest at the front, with the covers of the four albums, A-Sides and B-Sides at the back. The months of B-Sides aren't in it, because their B-Sides are. Drag a sleeve down, scroll, or use the arrow keys to flick through, and tap the front one to open it. "NASA picks" opens something at random and sticks her reason to the sleeve; the reasons are in `reasons` in `public/app.js`.
+The Crate (`/crate`) holds everything in one box, newest at the front, with the covers of the four albums, A-Sides and B-Sides at the back. The months of B-Sides aren't in it, because their B-Sides are. Drag a sleeve down, scroll, or use the arrow keys to flick through, and tap the front one to open it. The timeline above the box is made from the dates of what is in it, so a new year or month appears by itself: a year or a month goes to its newest sleeve, a finger can slide along the months, and months with nothing in them are faint. A sleeve only fetches its photo when it is near the front. "NASA picks" opens something at random and sticks her reason to the sleeve; the reasons are in `reasons` in `public/app.js`.
 
 Any photo can have a description of what is in it, up to 300 characters. It never shows on the page: screen readers read it out, search engines use it, and it goes with the picture when a link is shared. Without one, the caption is used. Fill it in under "Edit" on an album photo, or next to the photo when you write an A-Side, a B-Side or a tour stop. Backups and Import keep it.
 

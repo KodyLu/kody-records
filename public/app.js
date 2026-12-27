@@ -492,12 +492,26 @@ const crateBack='<svg viewBox="0 0 520 452" aria-hidden="true"><path fill="#4a26
 const crateFront=`<svg class="near" viewBox="0 0 520 452" aria-hidden="true"><path fill="#a8653c" d="M0 302h520v68H0zM0 378h520v74H0z"/><path fill="#c98a5a" d="M0 302h520v9H0zM0 378h520v7H0z"/><path fill="#8f5230" d="M0 311h34v59H0zM486 311h34v59h-34zM0 385h34v67H0zM486 385h34v67h-34z"/><g fill="#e0b48a"><circle cx="17" cy="326" r="4"/><circle cx="17" cy="354" r="4"/><circle cx="17" cy="402" r="4"/><circle cx="17" cy="434" r="4"/><circle cx="503" cy="326" r="4"/><circle cx="503" cy="354" r="4"/><circle cx="503" cy="402" r="4"/><circle cx="503" cy="434" r="4"/></g><rect x="205" y="326" width="110" height="29" rx="14.500" fill="#4a2617"/><text x="260" y="429" text-anchor="middle" ${T} font-size="31" fill="#fff0c4">Kody Records</text></svg>`;
 const dig={pos:0,to:0,l:[],raf:0,n:-1,known:false};
 const digMost=()=>Math.max(0,dig.l.length-1);
+// The timeline above the box. A year or a month leads to its newest sleeve; the covers at the back have no date, so there it points nowhere.
+const ageOf=q=>/^\d{4}-\d\d/.test(q?.date||'')?q.date.slice(0,7):'',spotOfAge=k=>k?dig.l.findIndex(q=>ageOf(q).startsWith(k)):-1;
+function ageLine(){const ys=[...new Set(dig.l.map(q=>ageOf(q).slice(0,4)).filter(Boolean))].reverse();
+  return new Set(dig.l.map(ageOf).filter(Boolean)).size<2?'':`<nav class="ages" id="ages" aria-label="Timeline"><div class="yrs">${ys.map(y=>`<button data-age="${y}"><span>${y}</span></button>`).join('')}</div><div class="mos">${months.map(m=>`<button data-age="">${m[0]}</button>`).join('')}<i hidden aria-hidden="true"></i></div></nav>`}
+const flag=(b,k,v)=>v?b.setAttribute(k,v):b.removeAttribute(k);
+function showAge(k){const n=$('ages');if(!n)return;const ys=[...n.querySelectorAll('.yrs button')],y=k.slice(0,4)||n.dataset.y||ys.at(-1).dataset.age,ms=n.querySelectorAll('.mos button'),i=n.querySelector('i');
+  if(n.dataset.y!=y){n.dataset.y=y;ms.forEach((b,j)=>{const a=`${y}-${String(j+1).padStart(2,'0')}`,on=spotOfAge(a)>=0;b.dataset.age=on?a:'';b.tabIndex=on?0:-1;flag(b,'aria-disabled',!on);b.setAttribute('aria-label',`${months[j]} ${y}`)});
+    const r=n.querySelector('.yrs'),b=ys.find(b=>b.dataset.age==y);r.scrollTo({left:b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:calm()?'instant':'smooth'})}
+  for(const b of ys)flag(b,'aria-current',b.dataset.age==y);ms.forEach(b=>flag(b,'aria-current',!!k&&b.dataset.age==k));
+  i.hidden=!k;if(k){i.style.setProperty('--m',k.slice(5)-1);i.textContent=months[k.slice(5)-1].slice(0,3)}}
+// Far away, it skips what lies between and only flicks through the last few.
+function digFar(n){if(n<0)return;const d=n-dig.pos;if(Math.abs(d)>6&&!calm())dig.pos=n-Math.sign(d)*5;digTo(n)}
+// Where a finger is on the months: the nearest one that has something in it.
+function slideAge(x){const l=[...main.querySelectorAll('.mos [data-age]:not([data-age=""])')].map(b=>{const r=b.getBoundingClientRect();return[Math.abs(x-(r.left+r.right)/2),b.dataset.age]}).sort((a,b)=>a[0]-b[0])[0];if(l&&l[1]!=ageOf(dig.l[Math.round(dig.to)]))digFar(spotOfAge(l[1]))}
 // Where each sleeve stands: behind the front one it steps back into the box; flicked, it tips forward over the edge.
 function stand(){const b=$('bin');if(!b)return;const el=b.querySelectorAll('.box>a'),z=el[0]?.offsetWidth||300;
-  el.forEach((a,i)=>{const d=i-dig.pos,on=d>-1&&d<7.6;a.style.visibility=on?'':'hidden';if(!on)return;a.style.zIndex=1000-i;
+  el.forEach((a,i)=>{const d=i-dig.pos,on=d>-1&&d<7.6;if(!a.near&&d>-5&&d<14){a.near=true;pictures(a)}a.style.visibility=on?'':'hidden';if(!on)return;a.style.zIndex=1000-i;
     a.style.transform=d<0?`translateY(${-d*z*.03}px) rotateX(${d*92}deg)`:`translateY(${-d*z*.034}px) translateZ(${-d*z*.15}px)`;a.style.setProperty('--sh',d<0?-d*.3:Math.min(.5,d*.075));a.style.opacity=d>6.6?7.6-d:1});
   const n=Math.max(0,Math.min(digMost(),Math.round(dig.pos)));if(n!=dig.n){dig.n=n;digText()}}
-function digText(){const q=dig.l[dig.n],c=$('dig-t');if(!q||!c)return;c.innerHTML=links(`<p class="meta">${esc(q.c)}</p><h2 class="zh"><span>${esc(q.t)}</span></h2><a class="btn" href="#${esc(q.h)}" data-pull>${q.all?'Open it':'Pull it out'}</a>`);fit(c.querySelectorAll('h2 span'));$('dig-a').disabled=!dig.n;$('dig-z').disabled=dig.n==digMost();
+function digText(){const q=dig.l[dig.n],c=$('dig-t');if(!q||!c)return;showAge(ageOf(digging?q:dig.l[Math.round(dig.to)]));c.innerHTML=links(`<p class="meta">${esc(q.c)}</p><h2 class="zh"><span>${esc(q.t)}</span></h2><a class="btn" href="#${esc(q.h)}" data-pull>${q.all?'Open it':'Pull it out'}</a>`);fit(c.querySelectorAll('h2 span'));$('dig-a').disabled=!dig.n;$('dig-z').disabled=dig.n==digMost();
   $('bin').querySelectorAll('.box>a').forEach((a,i)=>a.classList.toggle('front',i==dig.n))}
 function digTo(n){dig.to=Math.max(0,Math.min(digMost(),n));cancelAnimationFrame(dig.raf);if(calm()){dig.pos=dig.to;return stand()}let was=performance.now();
   const step=t=>{const k=1-Math.exp(-Math.min(50,t-was)/95);was=t;dig.pos+=(dig.to-dig.pos)*k;if(Math.abs(dig.to-dig.pos)<.002)dig.pos=dig.to;stand();if(dig.pos!=dig.to&&$('bin'))dig.raf=requestAnimationFrame(step)};dig.raf=requestAnimationFrame(step)}
@@ -576,7 +590,8 @@ wall(){const l=hung(),bare=!l.length,h=heartFor(l.length);shown=[];
 return`<section class="gallery"><div class="wrap"><h1>${chartName.wall}</h1><p>${bare?note()||'The frames are up. The records are still in the post.':'Records that knew me before you did.'}</p>${edit?`<div class="acts"><button class="btn" data-hang>${bare?'Add albums':'Edit the albums'}</button></div>`:''}
 <div class="hang"><ul style="--n:${h.cols}">${bare&&state=='wait'?'':[...l,...Array(Math.max(0,h.n-l.length)).fill({})].map((x,i)=>`<li${i<h.big?' class="big"':''} style="grid-area:${h.spot(i)}"><button class="frame" data-lift="${i}" aria-label="${!x.asset?'An empty frame':esc([x.t,x.a].filter(Boolean).join(', ')||'An album')}">${!x.asset?noCover(i<h.big):`<img${i>9?' loading="lazy"':''} alt="" src="/_blob/${esc(i>=h.big&&x.xs||small(x))}">`}</button></li>`).join('')}</ul></div></div>${wallFloor()}</section>`},
 crate(){if(state=='wait')return`<section class="dig"><div class="dig-h wrap"><h1>The Crate</h1></div><div class="wrap" style="padding:20px var(--g)">${none('')}</div></section>`;dig.l=crateList();
-return`<section class="dig"><div class="dig-h wrap"><h1>The Crate</h1>${playlist().length?'<button class="btn line" data-pick>NASA picks</button>':''}</div><div class="stage" id="bin"><div class="box">${crateBack}${dig.l.map((q,i)=>`<a href="#${esc(q.h)}" data-n="${i}" tabindex="-1" aria-hidden="true" draggable="false">${q.s()}</a>`).join('')}${crateFront}</div></div>
+const ages=ageLine(); // the photos wait until their sleeve is near the front (stand)
+return`<section class="dig"><div class="dig-h wrap${ages?' aged':''}"><h1>The Crate</h1>${ages}${playlist().length?'<button class="btn line" data-pick>NASA picks</button>':''}</div><div class="stage" id="bin"><div class="box">${crateBack}${dig.l.map((q,i)=>`<a href="#${esc(q.h)}" data-n="${i}" tabindex="-1" aria-hidden="true" draggable="false">${q.s().replace(/ src="(?=\/_blob\/)/g,' data-src="')}</a>`).join('')}${crateFront}</div></div>
 <div class="dig-c"><button id="dig-a" data-dig="-1" aria-label="Back one sleeve">${chev(-1)}</button><div id="dig-t" aria-live="polite"></div><button id="dig-z" data-dig="1" aria-label="Next sleeve">${chev(1)}</button></div></section>`},
 studio(){
   const top='<section class="top" style="background:var(--rose)"><div class="wrap"><h1>The studio</h1></div></section><section class="page"><div class="wrap">',end='</div></section>',desk=window.claude?.desk;
@@ -967,7 +982,10 @@ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altK
 document.fonts?.ready.then(()=>fitAll());
 addEventListener('resize',()=>{if(aloft)songList(albumAt(aloft.i).tr||[]);fitAll();place();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
 // Digging: a finger or the mouse pulls sleeves forward, a flick goes through several, and it always settles on one.
-let digging=null,dug=false,rest=0;
+let digging=null,dug=false,rest=0,aging=null;
+main.addEventListener('pointerdown',e=>{if(!e.button&&e.isPrimary&&e.target.closest('.mos'))aging={x:e.clientX,on:false}});
+addEventListener('pointermove',e=>{if(!aging||!e.isPrimary||!aging.on&&Math.abs(e.clientX-aging.x)<7)return;aging.on=true;slideAge(e.clientX)});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!e.isPrimary)return;const on=aging?.on;aging=null;if(on){dug=true;setTimeout(()=>dug=false)}});
 main.addEventListener('pointerdown',e=>{dug=false;if(e.button||!e.isPrimary||!e.target.closest('#bin'))return;cancelAnimationFrame(dig.raf);digging={y:e.clientY,p:dig.pos,from:Math.round(dig.to),z:$('bin').querySelector('.box>a').offsetWidth*.5,v:0,ly:e.clientY,lt:e.timeStamp}});
 addEventListener('pointermove',e=>{const g=digging;if(!g||!e.isPrimary)return;const d=e.clientY-g.y;if(!dug&&Math.abs(d)<7)return;dug=true;$('bin')?.classList.add('drag');
   const dt=e.timeStamp-g.lt;if(dt>0){g.v=.6*(e.clientY-g.ly)/g.z/dt+.4*g.v;g.ly=e.clientY;g.lt=e.timeStamp}
@@ -1303,6 +1321,7 @@ document.addEventListener('click',e=>{
   else if('share' in d)share(b);
   else if(d.over){if(b.classList.contains('go'))return;const at=where();b.classList.add('go');{const x=b.querySelector('.rec');if(x)facing(x,x.firstElementChild)}setTimeout(()=>{if(where()==at)go(d.over)},calm()?0:620)}
   else if('pick' in d)nasaPicks();
+  else if('age' in d){if(!dug)digFar(spotOfAge(d.age))}
   else if(d.dig)digTo(Math.round(dig.to)+ +d.dig);
   else if('older' in d){log.n+=30;render()}
   else if('treat' in d)feed();
