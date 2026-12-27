@@ -751,7 +751,7 @@ const ALBUMS = {
   'in-good-company': ['Pillow Fort', 'The people who make anywhere feel like home.'],
 };
 // Chat apps keep a picture by its address, so a new drawing needs a new number here.
-const ART = '?v=16';
+const ART = '?v=17';
 const HOME = { title: 'Kody Records', text: 'Small days, pressed on vinyl.', path: '/', img: '/thumb.jpg' + ART, w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a pink car' };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const day = s => { const [y, m, d] = String(s || '').split('-'); return d ? `${+d} ${MONTHS[m - 1]} ${y}` : ''; };
@@ -786,7 +786,7 @@ async function preview(env, path) {
     if (a === 'music-wall') return { title: 'The Listening Room', text: 'Records that knew me before you did.', path: '/music-wall', ...sleeve(a, 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'top-artists') return { title: 'The Carpool', text: 'Everyone who has sung me home.', path: '/top-artists', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'top-songs') return { title: 'Still Humming', text: 'It changes when I do.', path: '/top-songs', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
-    if (a === 'credits') return { title: 'Credits', text: 'Who did what on this record.', path: '/credits', ...sleeve(a, 'A black record on a pink sleeve, signed Kody on the label') };
+    if (a === 'credits') return { title: 'Credits', text: 'Who did what on this record.', path: '/credits', ...sleeve(a, 'A cartoon portrait of Kody on a signed record sleeve, with the record sliding out') };
     return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
   const gone = { ...HOME, missing: true };

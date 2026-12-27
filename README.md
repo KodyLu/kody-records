@@ -92,7 +92,7 @@ The sleeves throw their shadow away from the sun or moon on the front page: long
 
 "Latest pressing" on the front page is the newest A-Side or B-Side that everyone can read, never something from the albums (`fresh` in `public/app.js`). Until there is one, only "NASA picks" is there. It says how long ago the thing was added to the site, in the visitor's own days, such as "Pressed 2 days ago". The date Kody gave it is on its own page.
 
-Kody's signature, on the cover with the portrait on the front page (`portrait`), is traced from the real one. It writes itself in one stroke the first time it is seen, and only what the pen has been over is drawn; for visitors who ask for less motion it is simply there. `strokes` in `public/app.js` holds where the pen was at even moments and how thick the ink is there, and `ink` draws it.
+Kody's signature, on the cover with the portrait on the front page (`portrait`), is traced from the real one. The credits have the same cover, with the signature already on it (`signedCover`). It writes itself in one stroke the first time it is seen, and only what the pen has been over is drawn; for visitors who ask for less motion it is simply there. `strokes` in `public/app.js` holds where the pen was at even moments and how thick the ink is there, and `ink` draws it.
 
 Tap NASA in the car and she looks at you; tap again and she turns away. Left alone, she goes back to the road. Five quick taps and she is out of the window. `heads` in `public/app.js` draws the three views, so a new costume in `wear` needs a hat seen from the front as well. What she says while ignoring people is in `snubs`.
 

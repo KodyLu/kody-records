@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=9fab54a966" as="script">
+<link rel="preload" href="/app.js?v=0aa0a72295" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -131,7 +131,7 @@ main{flex:1;display:flex;flex-direction:column}
 .belt h2{white-space:nowrap;font-size:clamp(22px,2.6vw,32px);margin:2px 0 6px}
 .me{overflow-x:clip;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--paper)}
 /* Kody's own record: the portrait is the cover, signed in silver marker */
-.signed{width:min(100%,470px);margin-bottom:26px}.signed .lp svg.face{display:block;width:100%;height:auto}.signed .sig{position:absolute;inset:auto 3% 2% auto;width:47%;height:auto;overflow:visible}
+.signed{width:min(100%,470px);margin-bottom:26px}.signed .lp svg.face{display:block;width:100%;height:auto}.mine-too{position:absolute;inset:0;overflow:hidden}.mine-too .face{display:block;width:100%;height:auto}:is(.signed,.mine-too) .sig{position:absolute;inset:auto 3% 2% auto;width:47%;height:auto;overflow:visible}
 .road{margin:0;position:relative;background:#8cc6e4}.road svg{width:100%;height:100%}
 .road :is(button,.rb){position:absolute;right:14px;bottom:14px;min-height:44px;padding:0 18px;border:2px solid #fff;border-radius:99px;background:#26140c;color:#fff;font-weight:700;text-decoration:none;cursor:pointer}.road :focus-visible{outline-color:#fff}
 .road :where(g[class],path[class]){animation:0s linear infinite paused}.road.moving g[class],.road.moving path[class]{animation-play-state:running}
@@ -244,7 +244,7 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
    so that moment looks the same by day and by night, and lies in the middle of the whole screen: --up is how far that is above the middle of the page. By day the pink comes in as the sleeve leaves */
 #intro{--c:min(70vw,360px);--mid:calc(50% - var(--up,0px));position:fixed;inset:0;z-index:100;background:#552a38;color:#fbeedf;overflow:hidden;cursor:pointer}#intro[hidden]{display:none}.opening #intro{display:block;animation:i-gone 0s 9s forwards}
 .i-art{position:absolute;left:50%;top:var(--mid);width:var(--c);height:var(--c);margin:calc(var(--c)/-2)}.i-art>svg{position:absolute;left:2.05%;top:2.05%;width:105.5%;overflow:visible}.i-art .needle{transform-origin:392px 40px}.i-art .plate{transform-origin:200px 200px}
-.i-cover{position:absolute;inset:0;box-shadow:6px 9px 0 #26140c66;will-change:transform}:is(.i-cover,.signed .cover.sleeve) img.me-p{position:absolute;inset:0 auto auto 0;width:86.96%;height:auto;aspect-ratio:1}.i-cover .mark{position:absolute;right:3%;bottom:2.5%;width:47%;overflow:visible}
+.i-cover{position:absolute;inset:0;box-shadow:6px 9px 0 #26140c66;will-change:transform}:is(.i-cover,.signed .cover.sleeve,.mine-too) img.me-p{position:absolute;inset:0 auto auto 0;width:86.96%;height:auto;aspect-ratio:1}.i-cover .mark{position:absolute;right:3%;bottom:2.5%;width:47%;overflow:visible}
 #intro strong{position:absolute;left:0;right:0;top:calc(var(--mid) + var(--c)/2 + 22px);text-align:center;font:400 clamp(38px,9vw,76px)/1.1 var(--d);overflow:hidden}#intro strong span{display:block}#intro small{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-weight:700;font-size:15px}
 @media(max-height:560px){#intro{--c:min(70vw,44vh);--mid:calc(50% - 32px)}#intro strong{font-size:34px}}
 #intro.play,.i-cover,.i-art .needle,.i-art .plate,#intro strong span,#intro small{animation:0s cubic-bezier(.2,.8,.2,1) both paused}#intro.play{animation-name:i-day;animation-duration:1s;animation-delay:.4s;animation-timing-function:ease}.night #intro.play{animation-name:none}
@@ -362,7 +362,7 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .gate .turnover>:is(span,i){transition:transform .6s cubic-bezier(.45,.05,.25,1);transform:translate(0%,0%) scale(var(--s)) rotateY(0deg)}.gate.slid .turnover>:is(span,i){transform:translate(calc((var(--s) - 1)*50%),0%) scale(var(--s)) rotateY(0deg)}.open .gate.over .turnover>span{transform:translate(0%,0%) scale(1) rotateY(180deg)}
 .gate .sleeve{display:block;background:#fff6ea;transform:translateZ(1px)}.gate .back{transform:rotateY(180deg) translateZ(1px)}.gate .sleeve>:is(img,svg){position:absolute;inset:0;box-shadow:none}.gate .sleeve .cue{--q:calc(42px/var(--s));width:var(--q);height:var(--q);right:4%;top:4%}.gate .cue svg{width:55%;height:auto}
 .gate .back em{padding-right:0}.gate.slid:not(.tuck) .al-disc{transform:translateX(53%)}.gate.tuck .al-disc{transition:transform .2s cubic-bezier(.4,0,.5,1)}.gate.tuck .peek{opacity:0}
-.gate .peel.br{width:clamp(56px,18%,78px);right:33.5%;bottom:18%}.gate .sticker{bottom:calc(16% - 34px)}.gate.pickd .peel.br{bottom:calc(16% + 48px)}
+.gate .peel.br,.gate .peel.bl{width:clamp(56px,18%,78px);right:33.5%;bottom:18%}.gate .peel.bl{right:auto;left:1.5%;bottom:16%}.gate .sticker{bottom:calc(16% - 34px)}.gate.pickd .peel.br{bottom:calc(16% + 48px)}
 .sticker{position:absolute;z-index:3;left:-6px;bottom:-34px;display:flex;align-items:center;gap:10px;max-width:270px;padding:8px 16px 8px 8px;border:0;background:#fff;color:#26140c;text-align:left;line-height:1.25;cursor:pointer;transform:rotate(-3deg);box-shadow:0 3px 10px #0005;transition:opacity .2s;animation:stick .34s .5s cubic-bezier(.3,1.5,.5,1) both}.sticker>svg{width:58px;height:58px;flex:none;background:#a8d5ec;border-radius:50%}
 .sticker svg{overflow:visible;clip-path:inset(-20px -4px 0 0)}.sticker strong{display:block;font:400 17px/1.15 var(--d);margin:1px 0 2px;text-wrap:balance}.sticker span span{display:block;font-size:14px;font-weight:700}.sticker u{font-size:14px;font-weight:700}:is(.over,.behind) .sticker{opacity:0;visibility:hidden}@keyframes stick{from{transform:rotate(9deg) scale(1.7);opacity:0}}
 .share{min-width:118px;gap:9px}.share svg{width:17px;flex:none;margin-top:-3px}
@@ -631,4 +631,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=9fab54a966"></script></body></html>
+<script src="/app.js?v=0aa0a72295"></script></body></html>
