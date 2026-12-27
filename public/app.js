@@ -909,6 +909,8 @@ function needle(){const s=$('spin'),t=$('groove');clearTimeout(groove.timer);if(
 addEventListener('scroll',needle,{passive:true});addEventListener('resize',needle);main.addEventListener('load',needle,true); // photos make the text longer as they come in
 
 /* ---------- swiping between records ---------- */
+// Follows a sleeve while it turns, so its front is there only when it faces this way, also when it is turned again halfway.
+const facing=l=>{const s=l.querySelector('.turnover>span'),look=()=>{if(!s.isConnected)return;l.classList.toggle('behind',new DOMMatrix(getComputedStyle(s).transform).a<.1);if(s.getAnimations().length)requestAnimationFrame(look)};look()};
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const middle=i=>{const b=$('belt'),s=b.children[i];return s.offsetLeft-b.offsetLeft+s.offsetWidth/2-b.clientWidth/2};
 const slide=i=>$('belt').scrollTo({left:middle((i+4)%4),behavior:calm()?'instant':'smooth'});
@@ -1235,7 +1237,7 @@ function hangBack(){const me=aloft;if(!me||me.shut)return;me.shut=true;const bac
   const x=new DOMMatrix(getComputedStyle(held).transform),out=held.classList.contains('out'),span=held.querySelector('.turnover>span'),disc=held.querySelector('.al-disc'),late=all-560,fill='forwards';
   const at=(x,z,r)=>`translateX(${x}) scale(${z}) rotateY(${r}deg)`,s='var(--s)',big=1-.35*(1-(parseFloat(getComputedStyle(held).getPropertyValue('--s'))||1));
   span.animate(back?[{transform:at('0%',1,180),easing:'ease-in-out'},{transform:at('0%',big,192),offset:.38,easing:'cubic-bezier(.45,.05,.3,1)'},{transform:at('0%',s,360)}]
-    :[{transform:at(out?'calc((var(--s) - 1)*50%)':'0%',s,0),easing:'cubic-bezier(.4,.05,.4,1)'},{transform:at('0%',big,172),offset:.42,easing:'linear'},{transform:at('0%',big,192),offset:.54,easing:'cubic-bezier(.4,.05,.3,1)'},{transform:at('0%',s,360)}],{duration:all,fill});
+    :[{transform:at(out?'calc((var(--s) - 1)*50%)':'0%',s,0),easing:'cubic-bezier(.4,.05,.4,1)'},{transform:at('0%',big,172),offset:.42,easing:'linear'},{transform:at('0%',big,192),offset:.54,easing:'cubic-bezier(.4,.05,.3,1)'},{transform:at('0%',s,360)}],{duration:all,fill});facing(held);
   disc.animate(back?[{transform:'translateZ(-14px) scale(.5)',opacity:0},{transform:'translateZ(-14px) scale(1)',opacity:1}]:[{transform:`translateX(${out?53:0}%) translateZ(0px)`},{transform:'translateX(0%) translateZ(-14px)'}],{duration:back?300:260,easing:ease,fill});
   held.animate([{transform:x.toString()},{transform:t}],{duration:560,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill});$('al').querySelectorAll('.al-top,.al-b').forEach(q=>q.animate([{opacity:1},{opacity:0}],{duration:200,fill}));
   if(onTune())held.querySelector('.sleeve').animate([{clipPath:'circle(72%)'},{clipPath:'circle(50%)'}],{duration:460,delay:late+80,easing:'ease-in',fill:'both'});
@@ -1252,7 +1254,7 @@ addEventListener('pointermove',e=>{if(!tug||!e.isPrimary)return;const d=e.client
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const p=tug;if(!p||!e.isPrimary)return;tug=null;if(!tugged||!aloft)return;const d=e.clientX-p.x,fast=Math.abs(d)/(e.timeStamp-p.at||1)>.45;
   if(t=='pointerup'&&(Math.abs(d)>70||(fast&&Math.abs(d)>24)))return nextAlbum(d<0?1:-1,d);held.style.transform='';if(!still())held.animate([{transform:`translateX(${d}px)`},{transform:'none'}],{duration:260,easing:ease})});
 $('al').addEventListener('click',e=>{if(tugged){tugged=false;return}if(e.target.closest('[data-shut]')||!e.target.closest('button,#al-cap'))return hangBack();if(e.target.closest('#al-p'))nextAlbum(-1);else if(e.target.closest('#al-f'))nextAlbum(1);
-  else if(e.target.closest('[data-over]')&&!aloft.busy&&!aloft.shut){const on=held.classList.toggle('over');held.classList.add('out');said(on)}});
+  else if(e.target.closest('[data-over]')&&!aloft.busy&&!aloft.shut){const on=held.classList.toggle('over');held.classList.add('out');facing(held);said(on)}});
 addEventListener('keydown',()=>document.body.classList.add('keys'),true);addEventListener('pointerdown',()=>document.body.classList.remove('keys'),true);
 $('al').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();nextAlbum(n)}});
 $('al').addEventListener('cancel',e=>{e.preventDefault();hangBack()});
@@ -1288,7 +1290,7 @@ document.addEventListener('click',e=>{
     if(innerWidth<=760){const to=box.offsetHeight,y=box.getBoundingClientRect().top;if(to!=h&&!calm())box.animate([{height:h+'px'},{height:to+'px'}],{duration:450,easing:'ease'});if(y<0)scrollBy({top:y-16,behavior:calm()?'instant':'smooth'})}
     if(was)$('flip').querySelector(`[data-s=${side}] [data-flip]`).focus({preventScroll:true})}
   else if('town' in d||'pin' in d)roam(b);
-  else if('turn' in d){const l=b.closest('.lp'),on=l.classList.toggle('over'),t=b.querySelector('em');t.style.fontSize='';for(let z=parseFloat(getComputedStyle(t).fontSize);z>12&&t.scrollHeight>t.clientHeight+1;)t.style.fontSize=(z-=.5)+'px';b.setAttribute('aria-label',on?'Turn it back to the front':'Turn it over');l.querySelector('.sr').textContent=on?[...b.querySelectorAll('.back em,.back i,.back small span')].map(x=>[...x.childNodes].map(y=>y.textContent).join(' ')).join('. '):''}
+  else if('turn' in d){const l=b.closest('.lp'),on=!l.classList.contains('over'),t=b.querySelector('em');if(on){t.style.fontSize='';for(let z=parseFloat(getComputedStyle(t).fontSize);z>12&&t.scrollHeight>t.clientHeight+1;)t.style.fontSize=(z-=.5)+'px'}l.classList.toggle('over',on);facing(l);b.setAttribute('aria-label',on?'Turn it back to the front':'Turn it over');l.querySelector('.sr').textContent=on?[...b.querySelectorAll('.back em,.back i,.back small span')].map(x=>[...x.childNodes].map(y=>y.textContent).join(' ')).join('. '):''}
   else if('share' in d)share(b);
   else if(d.over){if(b.classList.contains('go'))return;const at=where();b.classList.add('go');setTimeout(()=>{if(where()==at)go(d.over)},calm()?0:620)}
   else if('pick' in d)nasaPicks();
