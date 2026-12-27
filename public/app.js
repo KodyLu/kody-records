@@ -384,7 +384,7 @@ function roam(b){const{town,pin}=b.dataset,onPin=b.classList.contains('pin'),t=d
   if(onPin){const s=main.querySelector('.towns .strip'),i=[...s.children].findIndex(x=>x.firstChild.dataset.town==town),{per,end}=rowAt(s);rollTo(s,Math.min(end,Math.floor(i/per)*per))}
   const low=there.getBoundingClientRect().bottom+20-innerHeight,room=main.querySelector('.towns').getBoundingClientRect().top-90;if(low>0&&room>0)scrollBy({top:Math.min(low,room),behavior:calm()?'instant':'smooth'})}
 // The inner sleeve. Kody can edit it in the page; it is kept in tracklists/credits.
-const credits0={rows:[['Executive producer','NASA'],['Vocals','Kody Lu, uninvited'],['Words and photographs','Kody Lu'],['Head of disagreements','NASA']],end:'All rights reserved. All treats reserved for NASA.'};
+const credits0={rows:[['Executive producer','NASA'],['Vocals','Kody Lu, uninvited'],['Words and photographs','Kody Lu'],['Head of disagreements','NASA']],end:'All treats reserved for NASA.'};
 const credits=()=>{const x=got.lists.find(l=>l.id=='credits');return Array.isArray(x?.rows)?{rows:x.rows.map(q=>[String(q?.role??''),String(q?.name??'')]),end:String(x.end||'')}:credits0};
 const bio0=`I sing backing vocals for Lady Gaga and Stefanie Sun. Only in the car, and neither of them knows yet.\n\nI studied applied linguistics at the University of Queensland, and I live with a border collie who ignores me in every language. Her name is NASA. She understands perfectly. She just disagrees.`;
 const bio=()=>String(got.lists.find(l=>l.id=='bio')?.txt||'').trim()||bio0;
