@@ -33,6 +33,8 @@ Inside an album, and inside each of its tracks, the records are kept on the slee
 
 Months stand in a row for each year, in the albums and on the B-Sides, Fan Mail and Bootlegs pages, and a row shows two at a time. So do A-Sides, and whatever is inside a month (`monthPage`); letters come one at a time on a phone. In the studio, the letters and labels of a month stay under each other, with room for their buttons. The rest come with a swipe, or with the button under the row, which says how many more there are (`rowOf` in `public/app.js`). Back returns to a row where it was left. On Fan Mail and Bootlegs a swipe on a row moves the row, and once that can go no further it turns to the other page (`swipeFrom`).
 
+Under the map on Cloud Nine every city has one button, in a row that moves the same way, and tapping it brings up the records made there. So the map takes up about the same room however many records there are. Records count as one city when their places have the same name. Cities too close together to tell apart share a pin: its number is the number of cities, and tapping it leaves only their buttons.
+
 The photo is still one photo. The line at the foot of the pages counts it once, as the B-Side, and the crate, the arrows and "NASA picks" show it once, as the record in the album (`copied` and `inAlbum` in `public/app.js`, by the ids). When Kody adds photos to that record or deletes the B-Side, the record counts for itself.
 
 A record can move to another album: "Edit", then "Album". Its photos go with it, and its number changes, because numbers count within an album.

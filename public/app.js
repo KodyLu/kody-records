@@ -163,7 +163,7 @@ const own=web||!!window.claude?.desk,newId=()=>Date.now().toString(36)+Math.rand
 let genre=null,want=null; // the genre chosen on A-Sides, and the one a link there asks for
 let spots={},entry='',hold=null,leaving=0;try{spots=JSON.parse(sessionStorage.getItem('kody-records-spots'))||{}}catch{}
 function visit(u,swap){history[swap?'replaceState':'pushState'](swap?history.state:{id:newId(),up:entry},'',u);render()}
-function keep(){if(!own||!entry||!last)return;delete spots[entry];spots[entry]={h:last,y:Math.round(scrollY),track,genre,cur,side,dig:Math.round(dig.pos)||0,fan,seen:{...seen},rolled:{...rolled},tour:{...tour}};
+function keep(){if(!own||!entry||!last)return;delete spots[entry];spots[entry]={h:last,y:Math.round(scrollY),track,genre,cur,side,dig:Math.round(dig.pos)||0,fan,seen:{...seen},rolled:{...rolled},map:{...atlas},tour:{...tour}};
   for(const k of Object.keys(spots).slice(0,-60))delete spots[k];try{sessionStorage.setItem('kody-records-spots',JSON.stringify(spots))}catch{}}
 addEventListener('pagehide',keep);
 for(const t of['wheel','touchmove'])addEventListener(t,()=>{hold=null},{passive:true});
@@ -363,12 +363,27 @@ function fresh(){
 // Places on the map: a record can carry {name,lat,lng}, chosen by Kody. The map runs from 84° north to 57° south.
 const onMap=(lat,lng)=>[(lng+180)/3.6,(84-lat)/360*1200/4.7];
 const placeOf=x=>{const p=x?.place,a=+p?.lat,b=+p?.lng;return p&&isFinite(a)&&isFinite(b)?{name:String(p.name||''),lat:a,lng:b}:null};
-function world(all){
-  const l=all.map(x=>({x,p:placeOf(x)})).filter(q=>q.p),w=Math.min(1240,innerWidth*.9),pins=[];
+// Each city has one button, however many records were made there, and tapping it brings them up in a row. Cities too close together on the map share a pin, which counts them and narrows the buttons down to its own.
+let atlas={town:'',pin:''}; // the city that is open, and the shared pin that is on
+function townsOf(all){const l=[];for(const x of all){const p=placeOf(x);if(!p)continue;const n=p.name.trim(),t=l.find(t=>t.name.toLowerCase()==n.toLowerCase()&&Math.hypot(t.lat-p.lat,t.lng-p.lng)<2);t?t.l.push(x):l.push({...p,name:n,key:`${n} ${p.lat} ${p.lng}`,l:[x]})}return l}
+function world(a,all){
+  const l=townsOf(all),w=Math.min(1240,innerWidth*.9),pins=[];
   if(!l.length&&!edit)return'';
-  for(const q of l){const[x,y]=onMap(q.p.lat,q.p.lng),near=pins.find(k=>Math.hypot(k.x-x,(k.y-y)*.47)*w/100<28);near?near.l.push(q):pins.push({x,y,l:[q]})}
-  return`<section class="world"><div class="wrap"><h2>On the map</h2>${l.length?'':'<p style="margin-bottom:14px">Choose a place when you make or edit a record, and it gets a pin here.</p>'}<div class="map"><img src="/world.svg" width="1000" height="470" alt="World map">${pins.map(k=>{const at=`style="left:${k.x}%;top:${k.y}%"`,q=k.l[0];return k.l.length>1?`<button class="pin many" ${at} data-spot="${esc(k.l.map(z=>z.x.id).join(' '))}" aria-pressed="false" aria-label="${k.l.length} records around ${esc(q.p.name)}"><i>${k.l.length}</i></button>`:`<a class="pin" ${at} href="#rec-${esc(q.x.id)}" title="${esc(q.p.name)}" aria-label="${esc(q.p.name)}: ${esc(q.x.title)}"><i></i></a>`}).join('')}</div>
-${l.length?`<ul class="spots">${l.map(q=>`<li data-id="${esc(q.x.id)}"><a href="#rec-${esc(q.x.id)}">${esc(q.x.title.trim().toLowerCase()==q.p.name.toLowerCase()?q.p.name:q.p.name+': '+q.x.title)}</a></li>`).join('')}</ul>`:''}<p class="src">Map: Natural Earth. Place names: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p></div></section>`}
+  for(const t of l){const[x,y]=onMap(t.lat,t.lng),near=pins.find(k=>Math.hypot(k.x-x,(k.y-y)*.47)*w/100<28);near?near.l.push(t):pins.push({x,y,l:[t]})}
+  const pin=pins.find(k=>k.l[1]&&k.l[0].key==atlas.pin),open=l.find(t=>t.key==atlas.town),opens=t=>`data-town="${esc(t.key)}" aria-expanded="${t==open}"`;
+  return`<section class="world"><div class="wrap"><h2>On the map</h2>${l.length?'':'<p style="margin-bottom:14px">Choose a place when you make or edit a record, and it gets a pin here.</p>'}<div class="map"><img src="/world.svg" width="1000" height="470" alt="World map">${pins.map(k=>{const at=`style="left:${k.x}%;top:${k.y}%"`,t=k.l[0];return k.l[1]?`<button class="pin many${k.l.includes(open)?' on':''}" ${at} data-pin="${esc(t.key)}" aria-pressed="${k==pin}" aria-label="${k.l.length} places around ${esc(t.name)}"><i>${k.l.length}</i></button>`:`<button class="pin" ${at} ${opens(t)} title="${esc(t.name)}" aria-label="${esc(t.name)}, ${plural(t.l.length,'record')}"><i></i></button>`}).join('')}</div>
+${l.length?`<div class="towns">${rowOf('',(pin?.l||l).map(t=>`<li><button ${opens(t)}><b>${esc(t.name)}</b><span>${plural(t.l.length,'record')}</span></button></li>`),'Places',{kind:'spots',one:'place',side:'town-'})}</div><div class="there">${open?rowOf(esc(open.name),open.l.map(recTile(a)),'',{side:'in-'}):''}</div>`:''}<p class="src">Map: Natural Earth. Place names: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p></div></section>`}
+// Opens a city or shuts it again, or does the same with a shared pin, and leaves the rest of the page as it is.
+function roam(b){const{town,pin}=b.dataset,onPin=b.classList.contains('pin'),t=document.createElement('template');
+  if(town!==undefined){atlas.town=atlas.town==town?'':town;if(onPin)atlas.pin=''}else{atlas.pin=atlas.pin==pin?'':pin;atlas.town='';rolled['town-x']=0}
+  const html=links(pages.album(albums.find(a=>a.id==where())));t.innerHTML=html;const at=k=>[main.querySelector(k),t.content.querySelector(k)],[now,then]=at('.map'),[row,next]=at('.towns'),[old,there]=at('.there');
+  [...now.querySelectorAll('.pin')].forEach((x,i)=>{const y=then.querySelectorAll('.pin')[i];if(y)for(const k of['class','aria-pressed','aria-expanded'])if(y.hasAttribute(k))x.setAttribute(k,y.getAttribute(k))});
+  const l=row.querySelectorAll('button[data-town]'),m=next.querySelectorAll('button[data-town]');
+  if(l.length==m.length&&[...l].every((x,i)=>x.dataset.town==m[i].dataset.town))l.forEach((x,i)=>x.setAttribute('aria-expanded',m[i].getAttribute('aria-expanded')));else row.replaceWith(next);
+  old.replaceWith(there);drawn=html;rollBack();
+  if(!atlas.town)return;
+  if(onPin){const s=main.querySelector('.towns .strip'),i=[...s.children].findIndex(x=>x.firstChild.dataset.town==town),{per,end}=rowAt(s);rollTo(s,Math.min(end,Math.floor(i/per)*per))}
+  const low=there.getBoundingClientRect().bottom+20-innerHeight,room=main.querySelector('.towns').getBoundingClientRect().top-90;if(low>0&&room>0)scrollBy({top:Math.min(low,room),behavior:calm()?'instant':'smooth'})}
 // The inner sleeve. Kody can edit it in the page; it is kept in tracklists/credits.
 const credits0={rows:[['Executive producer','NASA'],['Vocals','Kody Lu, uninvited'],['Words and photographs','Kody Lu'],['Head of disagreements','NASA']],end:'All rights reserved. All treats reserved for NASA.'};
 const credits=()=>{const x=got.lists.find(l=>l.id=='credits');return Array.isArray(x?.rows)?{rows:x.rows.map(q=>[String(q?.role??''),String(q?.name??'')]),end:String(x.end||'')}:credits0};
@@ -595,7 +610,7 @@ return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">
 <ol class="tracks${edit?' mine':''}">${a.tracks.map((t,i)=>`<li><button data-track="${esc(t.id)}" aria-pressed="${track===t.id}"><i>${i<Math.ceil(a.tracks.length/2)?'A'+(i+1):'B'+(i+1-Math.ceil(a.tracks.length/2))}</i>${esc(t.name)}<span>${all.filter(x=>String(x.track)===t.id).length||''}</span></button></li>`).join('')}${edit?'<li><button data-tl="new"><i>+</i>Add a track</button></li>':''}</ol>${edit?'<div class="acts"><button class="btn line" data-tl="">Edit tracks and text</button></div>':''}</div></div></section>
 <section class="shots"><div class="wrap"><div class="bar"><h2>${track===null?'Records':esc(trackName(a,track))}</h2>${track===null?'':'<button class="btn line" data-track="all">Show all</button>'}</div>
 ${l.length?'':none(edit?'Nothing pressed yet. Make a record for a trip, a night or a good week, then fill it with photos.':'Nothing pressed yet. NASA says it’s coming along.')}
-${byMonth(l,a)}<nav class="turn" aria-label="More albums"><a href="#${near(a,-1).id}">${arrow(-1)}${near(a,-1).name}</a><a href="#${near(a,1).id}">${near(a,1).name}${arrow(1)}</a></nav></div></section>${a.id=='somewhere-else'?world(all):a.id=='planet-nasa'?tourBand():''}${a.id=='planet-nasa'&&mail?`<section class="fans">${counter('<button class="btn line" data-mail="nasa">Write to NASA</button>')}</section>`:''}`},
+${byMonth(l,a)}<nav class="turn" aria-label="More albums"><a href="#${near(a,-1).id}">${arrow(-1)}${near(a,-1).name}</a><a href="#${near(a,1).id}">${near(a,1).name}${arrow(1)}</a></nav></div></section>${a.id=='somewhere-else'?world(a,all):a.id=='planet-nasa'?tourBand():''}${a.id=='planet-nasa'&&mail?`<section class="fans">${counter('<button class="btn line" data-mail="nasa">Write to NASA</button>')}</section>`:''}`},
 // The records of one month in an album: /planet-nasa/april-2022
 set(id,k){const a=albums.find(q=>q.id==id),every=recordsOf(id).sort(byDate),whole=setsOf(a,every).find(m=>m.k==k),back=`<a class="btn" data-up href="#${id}">Back to ${a.name}</a>`;if(!whole)return`<section class="page"><div class="wrap">${none('Nothing was pressed that month.')}${back}</div></section>`;
 if(!inTrack(a,whole.l).length)track=null;const all=setsOf(a,inTrack(a,every)),i=all.findIndex(m=>m.k==k),m=all[i],p=all[i+1],z=all[i-1],n=m.l.length,l=m.l.map(recTile(a));
@@ -796,7 +811,7 @@ function render(){award();
   if(spot&&!last){({cur,side,fan}=spot);dig.pos=spot.dig;Object.assign(tour,spot.tour);Object.assign(seen,spot.seen)}
   if(moved&&!spot&&(leaves.includes(h)||monthOf(h))){Object.assign(seen,few);opened.clear()}
   // A track chosen in an album stays chosen in its months.
-  if(moved){rolled={...spot?.rolled};const q=setOf(h)?.[0];track=spot?spot.track:q&&(q==last||q==setOf(last)?.[0])?track:null;genre=spot?spot.genre||null:h=='a-sides'?want:null}want=null;if(picked&&picked.h!=h)picked=null;
+  if(moved){rolled={...spot?.rolled};atlas={town:'',pin:'',...spot?.map};const q=setOf(h)?.[0];track=spot?spot.track:q&&(q==last||q==setOf(last)?.[0])?track:null;genre=spot?spot.genre||null:h=='a-sides'?want:null}want=null;if(picked&&picked.h!=h)picked=null;
   const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,home=go&&(h=='home'||h=='albums')&&was>=0;from=null;swiped=false;
   const crate=f?.belt?main.querySelector('.crate'):null,sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
   const old=home?main.querySelector('.open .lp'):null,or=old?.getBoundingClientRect(),oo=old?out(old):0;if(was>=0&&!a)cur=was;
@@ -1273,7 +1288,7 @@ document.addEventListener('click',e=>{
   else if('flip' in d){side=side=='a'?'b':'a';$('flip').dataset.side=side;const was=b.closest('.side'),box=$('flip').querySelector('.sides'),h=box.offsetHeight;$('flip').querySelectorAll('.side').forEach(x=>x.inert=x.dataset.s!=side);
     if(innerWidth<=760){const to=box.offsetHeight,y=box.getBoundingClientRect().top;if(to!=h&&!calm())box.animate([{height:h+'px'},{height:to+'px'}],{duration:450,easing:'ease'});if(y<0)scrollBy({top:y-16,behavior:calm()?'instant':'smooth'})}
     if(was)$('flip').querySelector(`[data-s=${side}] [data-flip]`).focus({preventScroll:true})}
-  else if('spot' in d){const on=b.getAttribute('aria-pressed')!='true',ids=d.spot.split(' ');main.querySelectorAll('.pin.many').forEach(x=>x.setAttribute('aria-pressed',on&&x==b));main.querySelectorAll('.spots li').forEach(x=>x.hidden=on&&!ids.includes(x.dataset.id))}
+  else if('town' in d||'pin' in d)roam(b);
   else if('turn' in d){const l=b.closest('.lp'),on=l.classList.toggle('over'),t=b.querySelector('em');t.style.fontSize='';for(let z=parseFloat(getComputedStyle(t).fontSize);z>12&&t.scrollHeight>t.clientHeight+1;)t.style.fontSize=(z-=.5)+'px';b.setAttribute('aria-label',on?'Turn it back to the front':'Turn it over');l.querySelector('.sr').textContent=on?[...b.querySelectorAll('.back em,.back i,.back small span')].map(x=>[...x.childNodes].map(y=>y.textContent).join(' ')).join('. '):''}
   else if('share' in d)share(b);
   else if(d.over){if(b.classList.contains('go'))return;const at=where();b.classList.add('go');setTimeout(()=>{if(where()==at)go(d.over)},calm()?0:620)}
