@@ -910,7 +910,7 @@ addEventListener('scroll',needle,{passive:true});addEventListener('resize',needl
 
 /* ---------- swiping between records ---------- */
 // Follows a sleeve while it turns, so its front is there only when it faces this way, also when it is turned again halfway.
-const facing=l=>{const s=l.querySelector('.turnover>span'),look=()=>{if(!s.isConnected)return;l.classList.toggle('behind',new DOMMatrix(getComputedStyle(s).transform).a<.1);if(s.getAnimations().length)requestAnimationFrame(look)};look()};
+const facing=(l,s=l.querySelector('.turnover>span'))=>{const look=()=>{if(!s.isConnected)return;l.classList.toggle('behind',new DOMMatrix(getComputedStyle(s).transform).a<.1);if(s.getAnimations().length)requestAnimationFrame(look)};look()};
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const middle=i=>{const b=$('belt'),s=b.children[i];return s.offsetLeft-b.offsetLeft+s.offsetWidth/2-b.clientWidth/2};
 const slide=i=>$('belt').scrollTo({left:middle((i+4)%4),behavior:calm()?'instant':'smooth'});
@@ -1232,13 +1232,13 @@ function takeDown(i,kind='wall'){if(aloft)return;const who=kind=='artists',tune=
   if(who){const c=press(aloft.n)[i];for(const[q,rim]of[['.sleeve',0],['.al-disc',3]]){const{piece,square}=cutting(c,rim);held.querySelector(q).animate([{clipPath:piece},{clipPath:square}],{duration:400,easing:ease})}fade(held.querySelectorAll('.sleeve img+img,.cue'),260,120)}
   $('al-bg').animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});fade([...$('al').querySelectorAll('.al-top,.al-b')],380,260);
   const me=aloft;setTimeout(()=>{if(aloft==me&&!me.shut)held.classList.add('out')},400)}
-// Closing it looks the same from either side: the sleeve turns with the record lying on its back, and goes home with the cover in front.
-function hangBack(){const me=aloft;if(!me||me.shut)return;me.shut=true;const back=held.classList.contains('over'),all=back?1000:1250,t=toFrame(all),done=()=>{if(aloft==me)$('al').close()};if(still()||!t)return done();
+// Closing it puts the record back into its sleeve and hangs that up. From the back, the sleeve first turns to its front, with the record out, and that slips in on the way home.
+function hangBack(){const me=aloft;if(!me||me.shut)return;me.shut=true;const back=held.classList.contains('over'),all=back?1000:820,t=toFrame(all),done=()=>{if(aloft==me)$('al').close()};if(still()||!t)return done();
   const x=new DOMMatrix(getComputedStyle(held).transform),out=held.classList.contains('out'),span=held.querySelector('.turnover>span'),disc=held.querySelector('.al-disc'),late=all-560,fill='forwards';
-  const at=(x,z,r)=>`translateX(${x}) scale(${z}) rotateY(${r}deg)`,s='var(--s)',big=1-.35*(1-(parseFloat(getComputedStyle(held).getPropertyValue('--s'))||1));
+  const at=(x,z,r)=>`translateX(${x}) scale(${z}) rotateY(${r}deg)`,s='var(--s)',big=1-.35*(1-(parseFloat(getComputedStyle(held).getPropertyValue('--s'))||1)),slid=x=>`translateX(${x}%) translateZ(-14px)`,o=onRecord()?0:53;
   span.animate(back?[{transform:at('0%',1,180),easing:'ease-in-out'},{transform:at('0%',big,192),offset:.38,easing:'cubic-bezier(.45,.05,.3,1)'},{transform:at('0%',s,360)}]
-    :[{transform:at(out?'calc((var(--s) - 1)*50%)':'0%',s,0),easing:'cubic-bezier(.4,.05,.4,1)'},{transform:at('0%',big,172),offset:.42,easing:'linear'},{transform:at('0%',big,192),offset:.54,easing:'cubic-bezier(.4,.05,.3,1)'},{transform:at('0%',s,360)}],{duration:all,fill});facing(held);
-  disc.animate(back?[{transform:'translateZ(-14px) scale(.5)',opacity:0},{transform:'translateZ(-14px) scale(1)',opacity:1}]:[{transform:`translateX(${out?53:0}%) translateZ(0px)`},{transform:'translateX(0%) translateZ(-14px)'}],{duration:back?300:260,easing:ease,fill});
+    :[{transform:at(out?'calc((var(--s) - 1)*50%)':'0%',s,0)},{transform:at('0%',s,0)}],{duration:back?all:420,easing:back?'linear':'cubic-bezier(.4,0,.3,1)',fill});facing(held);
+  disc.animate(back?[{transform:slid(o)},{transform:slid(o),offset:.62,easing:'cubic-bezier(.5,0,.4,1)'},{transform:slid(0)}]:[{transform:slid(out?53:0)},{transform:slid(0)}],{duration:back?all:360,easing:back?'linear':'cubic-bezier(.4,0,.3,1)',fill});
   held.animate([{transform:x.toString()},{transform:t}],{duration:560,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill});$('al').querySelectorAll('.al-top,.al-b').forEach(q=>q.animate([{opacity:1},{opacity:0}],{duration:200,fill}));
   if(onTune())held.querySelector('.sleeve').animate([{clipPath:'circle(72%)'},{clipPath:'circle(50%)'}],{duration:460,delay:late+80,easing:'ease-in',fill:'both'});
   // An artist goes home as the slice it is on the record, cut the same way, and that slice is there again just before it lands: no square in between, and nothing left to change at the end.
@@ -1286,13 +1286,13 @@ document.addEventListener('click',e=>{
   else if('credits' in d)openCredits();
   else if('genres' in d)openGenres();
   else if('genre' in d){genre=d.genre||null;rolled={};const y=scrollY;render();scrollTo(0,y);main.querySelector('.picks [aria-pressed=true]')?.focus({preventScroll:true})}
-  else if('flip' in d){side=side=='a'?'b':'a';$('flip').dataset.side=side;const was=b.closest('.side'),box=$('flip').querySelector('.sides'),h=box.offsetHeight;$('flip').querySelectorAll('.side').forEach(x=>x.inert=x.dataset.s!=side);
+  else if('flip' in d){side=side=='a'?'b':'a';$('flip').dataset.side=side;$('flip').querySelectorAll('.rec').forEach(x=>facing(x,x.firstElementChild));const was=b.closest('.side'),box=$('flip').querySelector('.sides'),h=box.offsetHeight;$('flip').querySelectorAll('.side').forEach(x=>x.inert=x.dataset.s!=side);
     if(innerWidth<=760){const to=box.offsetHeight,y=box.getBoundingClientRect().top;if(to!=h&&!calm())box.animate([{height:h+'px'},{height:to+'px'}],{duration:450,easing:'ease'});if(y<0)scrollBy({top:y-16,behavior:calm()?'instant':'smooth'})}
     if(was)$('flip').querySelector(`[data-s=${side}] [data-flip]`).focus({preventScroll:true})}
   else if('town' in d||'pin' in d)roam(b);
   else if('turn' in d){const l=b.closest('.lp'),on=!l.classList.contains('over'),t=b.querySelector('em');if(on){t.style.fontSize='';for(let z=parseFloat(getComputedStyle(t).fontSize);z>12&&t.scrollHeight>t.clientHeight+1;)t.style.fontSize=(z-=.5)+'px'}l.classList.toggle('over',on);facing(l);b.setAttribute('aria-label',on?'Turn it back to the front':'Turn it over');l.querySelector('.sr').textContent=on?[...b.querySelectorAll('.back em,.back i,.back small span')].map(x=>[...x.childNodes].map(y=>y.textContent).join(' ')).join('. '):''}
   else if('share' in d)share(b);
-  else if(d.over){if(b.classList.contains('go'))return;const at=where();b.classList.add('go');setTimeout(()=>{if(where()==at)go(d.over)},calm()?0:620)}
+  else if(d.over){if(b.classList.contains('go'))return;const at=where();b.classList.add('go');{const x=b.querySelector('.rec');if(x)facing(x,x.firstElementChild)}setTimeout(()=>{if(where()==at)go(d.over)},calm()?0:620)}
   else if('pick' in d)nasaPicks();
   else if(d.dig)digTo(Math.round(dig.to)+ +d.dig);
   else if('older' in d){log.n+=30;render()}
