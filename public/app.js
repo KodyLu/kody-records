@@ -102,16 +102,81 @@ const byMonth=(l,a)=>byYear(setsOf(a,l),setTile,edit?addSleeve('record','New rec
 const pdisc=(img,lazy=true,src='/_blob/'+esc(img))=>`<span class="pdisc"><svg viewBox="0 0 400 400" aria-hidden="true">${black}<circle cx="200" cy="200" r="77" fill="#fff6ea"/></svg><img ${lazy?'loading="lazy" ':''}alt="" src="${src}"><i></i></span>`;
 // the record of a B-Side without one, in a colour of its own; /new draws the same one in new.js
 const flexi=p=>{const c=wax[pickOf(p.id,6)],dark=c=='#5a3220'||c=='#2f6d96';return lac('#fff',esc((p.date||'').slice(0,4)),dm(p.date),c,dark?'#ffffff55':'#26140c40').replace(/font-size="[\d.]+"/,'font-size="24"')};
-// A month's sleeve: its name in big letters and its own records on the front, the newest three at most, so each stays big enough to see. They are sleeves as well, with their record at the side. Each month has a colour.
-const mixInk=['#a8d5ec','#f9b4c0','#f0a832','#bfe3cf','#8f7fd6','#2f6d96','#f28b9d','#eab07a','#ffe3a6','#d9435f','#5a3220','#3f6b4a'];
-const onSleeve=(p,kind)=>{const pic=small(pics(p)[0]),src=kind?'/_label/'+esc(p.id):pic&&'/_blob/'+esc(pic);return`<path fill="#26140c" opacity=".2" d="M-6 12h400v400H-6z"/><circle cx="399" cy="200" r="188" fill="#26140c"/>${[164,136,108].map(r=>`<circle cx="399" cy="200" r="${r}" fill="none" stroke="#5a3b2d" stroke-width="3"/>`).join('')}<circle cx="399" cy="200" r="72" fill="#fff6ea"/><path fill="#fff3d9" d="M0 0h400v400H0z"/>${src?`<image href="${src}" width="400" height="400" preserveAspectRatio="xMidYMid slice"/>`:art0(p.id).replace('<svg','<svg width="400" height="400"')}`};
-// m.a is the album, when the month is one of an album's. Its records have their cover on it.
+// A month's sleeve: its first three letters big, and the sign of the zodiac that has most of its days, on a colour that no other month has. Never the records' own photos.
+// What a sign is made of comes twice when it is the same on both sides (mirror). Each has the name of the sign, the colour of the sleeve, the colour of the words, and the drawing.
+const twinkle=(x,y,s,c='#fff6ea')=>`<path fill="${c}" transform="translate(${x} ${y}) scale(${s})" d="M0-26l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>`,speck=(x,y,r,c='#fff6ea')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,mirror=q=>q+`<g transform="matrix(-1 0 0 1 400 0)">${q}</g>`;
+const signs=[
+['Capricorn','#a8d5ec','#26140c',`${twinkle(330,300,.9)}${speck(84,318,6)}${speck(350,256,5)}<g transform="translate(17 32) scale(.92)">
+<path fill="#2f6d96" d="M300 210C262 204 246 176 252 146c26 2 42 14 48 34 8-20 26-32 52-32 2 32-16 58-52 62z"/>
+<path fill="#2f6d96" d="M188 338c76 10 130-42 124-134h-26c0 46-20 72-62 70z"/>
+<g fill="none" stroke="#a8d5ec" stroke-width="6" stroke-linecap="round"><path d="M238 292q10 12 4 28M262 276q14 10 14 26M278 252q16 4 22 18"/></g>
+<g fill="none" stroke="#fff6ea" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M136 300l-28 14 8 24M170 314l-14 14 10 14"/></g>
+<path fill="#fff6ea" d="M110 196c0 60-2 92 22 118 20 22 60 28 92 22 22-20 24-44 0-62-26-10-40-34-42-78z"/>
+<path fill="none" stroke="#7a4526" stroke-width="17" stroke-linecap="round" d="M150 160c6-34 38-48 66-28M136 156c0-30 14-48 38-54"/>
+<path fill="#f1dfc6" d="M172 178c22-8 44 0 52 18-18 12-42 10-54-4z"/>
+<path fill="#fff6ea" d="M184 178c0 40-22 56-48 56-14 0-20 8-36 8-20 0-30-14-24-30 6-14 18-18 24-34 6-20 22-32 44-32s40 12 40 32z"/>
+<path fill="#f1dfc6" d="M104 240c2 18 8 28 20 34 6-12 8-24 4-38z"/>
+<circle cx="130" cy="188" r="7" fill="#26140c"/><circle cx="142" cy="210" r="9" fill="#f9b4c0"/><path fill="none" stroke="#26140c" stroke-width="6" stroke-linecap="round" d="M90 224c6 6 14 6 20 0"/></g>`],
+['Aquarius','#2f6d96','#fff',`${twinkle(116,170,1)}${speck(158,142,6)}${speck(88,216,5)}
+<path fill="#a8d5ec" d="M160 214c-40 6-56 42-52 98l52 8c-2-42 6-60 26-66z"/>
+<g fill="none" stroke="#a8d5ec" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M76 312q21-20 42 0t42 0 42 0 42 0 42 0 38-4"/><path stroke="#fff6ea" d="M76 346q21-20 42 0t42 0 42 0 42 0 42 0 38-4"/></g>
+<g transform="translate(244 206) rotate(-112)"><path fill="none" stroke="#c8743f" stroke-width="13" d="M-28-54c-46 0-50 44-24 62M28-54c46 0 50 44 24 62"/><path fill="#eab07a" d="M-24-84h48l-4 34c40 18 48 44 40 76-6 26-20 42-34 54h-52c-14-12-28-28-34-54-8-32 0-58 40-76z"/><path fill="#fff6ea" d="M-61 8h122c2 8 1 14-1 22H-60c-2-8-3-14-1-22z"/><rect x="-34" y="-96" width="68" height="20" rx="10" fill="#c8743f"/><rect x="-32" y="72" width="64" height="16" rx="8" fill="#c8743f"/></g>`],
+['Pisces','#2b8a86','#fff',`${twinkle(330,166,.9)}${twinkle(72,300,.8)}${speck(300,140,5)}${speck(104,324,5)}
+<path fill="none" stroke="#fff6ea" stroke-width="6" stroke-linecap="round" d="M284 196c64 16 40 52-84 42s-148 32-84 48"/>
+${[[200,186,1,'#f28b9d','#d9435f'],[200,292,-1,'#ffe3a6','#f0a832']].map(([x,y,s,a,b])=>`<g transform="translate(${x} ${y}) scale(${s} 1)"><path fill="${b}" stroke="${b}" stroke-width="10" stroke-linejoin="round" d="M58 4l40-30c-8 18-8 42 0 60zM-14-34c8-22 30-26 46-20l-6 26zM-6 38c6 16 20 20 32 16l-4-20z"/><path fill="${a}" d="M-92 4c26-56 104-60 166 0-62 58-140 54-166 0z"/><path fill="none" stroke="${b}" stroke-width="7" stroke-linecap="round" d="M-36-22c14 16 14 36 0 52M0-14c8 10 8 24 0 34M26-8c5 7 5 17 0 24"/><circle cx="-60" cy="-4" r="7" fill="#26140c"/></g>`).join('')}`],
+['Aries','#e0704a','#26140c',`${twinkle(324,152,.9)}${speck(76,166,6)}${speck(338,318,5)}
+${mirror(`<path fill="#d8a06a" d="M150 236l-50 6c2 22 26 32 50 18z"/><circle cx="118" cy="216" r="50" fill="#5a3220"/><path fill="#5a3220" d="M118 166c26-14 58-10 70 12l-36 40z"/><path fill="none" stroke="#c8743f" stroke-width="8" stroke-linecap="round" d="M160 184c-24-14-72-8-76 32-2 34 46 44 56 16 6-18-16-28-24-14"/>`)}
+<path fill="#f6cf9c" d="M200 168c42 0 58 30 54 68-4 44-24 86-54 86s-50-42-54-86c-4-38 12-68 54-68z"/>
+<g fill="#fff6ea"><circle cx="200" cy="164" r="30"/><circle cx="168" cy="176" r="24"/><circle cx="232" cy="176" r="24"/><circle cx="184" cy="190" r="20"/><circle cx="216" cy="190" r="20"/></g>
+<g fill="#26140c"><circle cx="174" cy="236" r="7.500"/><circle cx="226" cy="236" r="7.500"/><path d="M186 282h28c2 12-6 16-14 16s-16-4-14-16z"/></g><g fill="#f28b9d"><circle cx="166" cy="260" r="10"/><circle cx="234" cy="260" r="10"/></g>`],
+['Taurus','#3f6b4a','#fff',`${twinkle(330,300,.9)}${speck(70,290,6)}${speck(92,322,4.500)}<g transform="translate(14 24) scale(.93)">
+${mirror(`<path fill="#fff6ea" d="M160 188c-54 4-88-20-84-66 2-10 14-10 18 0 8 22 34 32 72 30z"/><path fill="#5a3220" d="M146 204c-28-12-62-4-74 18 20 24 54 28 78 10z"/><path fill="#f28b9d" d="M136 212c-16-5-34-2-44 9 12 10 30 12 46 3z"/>`)}
+<path fill="#8a5230" d="M200 146c52 0 74 26 70 68-3 30-10 56-18 82H148c-8-26-15-52-18-82-4-42 18-68 70-68z"/>
+<path fill="#fff6ea" d="M200 146c14 0 25 2 34 5-4 34-16 54-34 60-18-6-30-26-34-60 9-3 20-5 34-5z"/>
+<rect x="132" y="254" width="136" height="84" rx="42" fill="#f6cf9c"/><g fill="#26140c"><circle cx="162" cy="222" r="7.500"/><circle cx="238" cy="222" r="7.500"/><ellipse cx="174" cy="286" rx="8" ry="11"/><ellipse cx="226" cy="286" rx="8" ry="11"/></g>
+<path fill="none" stroke="#f0a832" stroke-width="9" stroke-linecap="round" d="M184 304c-10 46 42 46 32 0"/>
+<g transform="translate(258 158)"><g fill="#f9b4c0">${[0,72,144,216,288].map(r=>`<circle cx="0" cy="-15" r="12" transform="rotate(${r})"/>`).join('')}</g><circle r="9" fill="#f0a832"/></g></g>`],
+['Gemini','#ffe3a6','#26140c',`${twinkle(200,150,1.100,'#f0a832')}${speck(336,166,6,'#f0a832')}${speck(66,176,5,'#f0a832')}
+${[[137,'#2f6d96',1],[263,'#d9435f',-1]].map(([x,c,s])=>`<g transform="translate(${x} 0) scale(${s} 1)"><path fill="${c}" d="M-64 344c0-46 22-68 64-68s63 22 63 68z"/><path fill="#eab07a" d="M-15 254h30v26a15 15 0 0 1-30 0z"/><g fill="#f6cf9c"><circle cx="-52" cy="226" r="11"/><circle cx="52" cy="226" r="11"/><path d="M-50 212c0-32 20-46 50-46s50 14 50 46-18 58-50 58-50-26-50-58z"/></g><path fill="#5a3220" d="M-56 218c-6-50 18-74 58-74 38 0 60 26 54 74-10-6-14-16-16-28-26 10-52 6-66-6-10 8-24 16-30 34z"/><path fill="none" stroke="#26140c" stroke-width="6.500" stroke-linecap="round" d="M-10 244c6 8 16 8 22 0"/><circle cx="-20" cy="224" r="6.500" fill="#26140c"/>${s>0?`<circle cx="24" cy="224" r="6.500" fill="#26140c"/>`:`<path fill="none" stroke="#26140c" stroke-width="6.500" stroke-linecap="round" d="M16 225c4-6 12-6 16 0"/>`}<g fill="#f28b9d"><circle cx="-32" cy="242" r="8"/><circle cx="36" cy="242" r="8"/></g></g>`).join('')}`],
+['Cancer','#bfe3cf','#26140c',`${twinkle(200,152,1,'#fff')}${speck(72,322,6,'#fff')}${speck(330,330,5,'#fff')}
+${mirror(`<g fill="none" stroke="#b03048" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M138 274l-44-8-20 24M140 294l-38 6-10 28M152 312l-26 18 2 20"/></g><path fill="none" stroke="#d9435f" stroke-width="18" stroke-linecap="round" d="M136 254c-30-6-44-22-46-44"/><path fill="#d9435f" d="M88 222c-34-6-44-40-26-68 4-6 12-6 14 2l8 26 18-22c5-6 13-4 15 3 8 32-4 60-29 59z"/><path stroke="#d9435f" stroke-width="10" d="M176 236l-6-34"/><circle cx="169" cy="198" r="16" fill="#fff"/><circle cx="172" cy="198" r="8" fill="#26140c"/>`)}
+<path fill="#d9435f" d="M112 270c0-34 38-52 88-52s88 18 88 52c0 38-40 64-88 64s-88-26-88-64z"/>
+<path fill="none" stroke="#26140c" stroke-width="7" stroke-linecap="round" d="M182 276c10 14 26 14 36 0"/><g fill="#f9b4c0"><circle cx="150" cy="278" r="11"/><circle cx="250" cy="278" r="11"/></g>`],
+['Leo','#f0a832','#26140c',`${twinkle(332,152,.9)}${speck(68,170,6)}${speck(338,322,5)}
+<g fill="#a8482a">${[...Array(14)].map((_,j)=>{const a=j*Math.PI/7;return`<circle cx="${(200+80*Math.sin(a)).toFixed(1)}" cy="${(240-80*Math.cos(a)).toFixed(1)}" r="27"/>`}).join('')}<circle cx="200" cy="240" r="84"/></g>
+${mirror(`<circle cx="146" cy="184" r="21" fill="#ffe3a6"/><circle cx="147" cy="185" r="10" fill="#e0704a"/>`)}
+<path fill="#ffe3a6" d="M200 174c44 0 68 26 68 66s-28 66-68 66-68-26-68-66 24-66 68-66z"/>
+<g fill="#fff6ea"><circle cx="182" cy="272" r="23"/><circle cx="218" cy="272" r="23"/></g>
+<g fill="#26140c"><circle cx="168" cy="232" r="7.500"/><circle cx="232" cy="232" r="7.500"/><path d="M184 248h32c2 10-8 18-16 18s-18-8-16-18z"/></g><path fill="none" stroke="#26140c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M182 278c8 6 16 2 18-6 2 8 10 12 18 6"/><g fill="#f28b9d"><circle cx="150" cy="258" r="10"/><circle cx="250" cy="258" r="10"/></g>`],
+['Virgo','#f9b4c0','#26140c',`${twinkle(92,170,1)}${speck(70,226,5)}${speck(318,150,5)}
+<path fill="#5a3220" d="M200 132c58 0 82 38 82 88 0 44 16 62 10 96-2 16-18 28-38 28H146c-20 0-36-12-38-28-6-34 10-52 10-96 0-50 24-88 82-88z"/>
+<path fill="#fff6ea" d="M128 344c2-40 28-60 72-60s70 20 72 60z"/><path fill="#eab07a" d="M182 262h36v28c0 22-36 22-36 0z"/>
+<path fill="#f6cf9c" d="M144 216c0-38 22-54 56-54s56 16 56 54-22 66-56 66-56-28-56-66z"/>
+<path fill="#5a3220" d="M200 156c-10 34-32 50-62 56 0-44 22-64 62-64s62 20 62 64c-30-6-52-22-62-56z"/>
+<g fill="none" stroke="#26140c" stroke-width="6.500" stroke-linecap="round"><path d="M164 230c5 7 15 7 20 0M216 230c5 7 15 7 20 0M190 256c6 6 14 6 20 0"/></g><g fill="#f28b9d"><circle cx="160" cy="250" r="10"/><circle cx="240" cy="250" r="10"/></g>
+<g transform="translate(306 262) rotate(14)"><path stroke="#c98a1e" stroke-width="7" stroke-linecap="round" d="M0 84V-30"/><g fill="#f0a832"><path d="M0-84c14 14 14 32 0 44-14-12-14-30 0-44z"/>${[-46,-20,6].map(y=>`<path d="M2 ${y+18}c0-22 12-32 30-34 2 22-8 36-30 34zM-2 ${y+18}c0-22-12-32-30-34-2 22 8 36 30 34z"/>`).join('')}</g></g>`],
+['Libra','#8f7fd6','#fff',`${twinkle(326,146,.9)}${speck(84,150,6)}${speck(112,132,4.500)}
+<path fill="none" stroke="#ffe3a6" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M92 190c40 0 70-12 108-12s68 12 108 12"/>
+${mirror(`<path fill="none" stroke="#fff6ea" stroke-width="5" stroke-linejoin="round" d="M94 192l-38 78h76z"/><path fill="#ffe3a6" d="M46 268h96c0 28-20 44-48 44s-48-16-48-44z"/>`)}
+<path fill="#fff6ea" d="M191 170h18l5 144h-28z"/><path fill="#ffe3a6" d="M200 304c34 0 52 14 56 38H144c4-24 22-38 56-38z"/><circle cx="200" cy="164" r="17" fill="#ffe3a6"/>
+<path fill="#d9435f" d="M94 264c-32-20-26-46-11-46 6 0 9 4 11 9 2-5 5-9 11-9 15 0 21 26-11 46z"/><path fill="#f0a832" d="M306 214l7 17 18 1-14 12 5 18-16-10-16 10 5-18-14-12 18-1z"/>`],
+['Scorpio','#4a2436','#fff',`${twinkle(110,180,1)}${speck(148,146,5)}${speck(338,326,6)}
+<g fill="none" stroke="#c8542f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M166 308l-14 32M196 312l-4 32M226 312l8 32M252 304l20 32"/></g>
+<g fill="#e0704a">${[[264,274,31],[292,246,27],[304,212,24],[298,180,21.500],[276,156,19.500],[246,148,18]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+<path fill="#ffe3a6" d="M252 128c-34-6-58 14-62 46 16-10 30-12 44-8 20 4 34-28 18-38z"/>
+<path fill="none" stroke="#e0704a" stroke-width="14" stroke-linecap="round" d="M150 268c-20 2-34-4-42-18"/><path fill="#e0704a" d="M112 262c-30 6-54-14-50-44 2-8 10-9 14-2l12 18 6-24c2-8 11-9 15-2 14 24 14 46 3 54z"/>
+<path fill="#e0704a" d="M130 276c0-30 34-44 78-44 42 0 70 16 70 42s-30 44-74 44-74-14-74-42z"/>
+<g fill="none" stroke="#c8542f" stroke-width="7" stroke-linecap="round"><path d="M216 246c10 14 10 38 0 54M244 248c9 12 9 34 0 48"/></g>
+<circle cx="156" cy="266" r="7.500" fill="#26140c"/><circle cx="188" cy="266" r="7.500" fill="#26140c"/><path fill="none" stroke="#26140c" stroke-width="6" stroke-linecap="round" d="M165 284c4 6 11 6 15 0"/><circle cx="146" cy="284" r="8" fill="#f9b4c0"/><circle cx="199" cy="284" r="8" fill="#f9b4c0"/>`],
+['Sagittarius','#1c3350','#fff',`${twinkle(88,240,1)}${twinkle(334,300,.8)}${speck(176,140,5)}${speck(330,246,5)}${speck(104,286,4.500)}
+<g transform="translate(196 244) rotate(45)"><path fill="none" stroke="#fff6ea" stroke-width="4" stroke-linejoin="round" d="M-104 6L0 58 104 6"/><path fill="none" stroke="#eab07a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M-112 12c4-14 14-20 24-22 24-34 54-46 88-46s64 12 88 46c10 2 20 8 24 22"/><rect x="-20" y="-66" width="40" height="20" rx="8" fill="#d9435f"/>
+<path stroke="#ffe3a6" stroke-width="9" d="M0 84V-104"/><path fill="#fff6ea" stroke="#fff6ea" stroke-width="8" stroke-linejoin="round" d="M0-138l20 40H-20z"/><path fill="#d9435f" d="M0 56l22 16v42L0 98l-22 16V72z"/></g>`]];
+// m.a is the album, when the month is one of an album's.
 // On the page of a month it stands beside its number of records, and has the button there instead (big).
-function mixSleeve(m,kind,big){const i=m.k.slice(5)-1,name=months[i],bg=mixInk[i],ink=[4,5,9,10,11].includes(i)?'#fff':'#26140c',l=m.a?m.l.slice(0,3).map(x=>({id:x.id,date:x.date,photos:[{asset:coverSm(x)}]})):kind?m.l.slice(0,3):m.l.slice(-3),n=l.length;
-  const at=kind!='mail'?[[[200,242,206,-3]],[[122,194,146,-5],[278,298,146,4]],[[104,180,122,-5],[296,188,122,4],[200,306,122,-2]]][n-1]:n==1?[[200,254,128]]:n==2?[[124,236,102],[284,262,102]]:[[100,212,80],[300,212,80],[200,284,80]];
-  const front=`<svg class="cover" viewBox="0 0 400 400" role="img" aria-label="${mixName(m.k)} sleeve"><path fill="${bg}" d="M0 0h400v400H0z"/>${l.map((p,j)=>{const[x,y,q,t]=at[j];return kind=='mail'?`<g transform="translate(${x} ${y}) rotate(${[-7,5,-3,8,-5,4][j%6]}) scale(${q/200})">${envelope(p)}</g>`:`<g transform="translate(${x} ${y}) rotate(${t}) scale(${q/400}) translate(-294 -200)">${onSleeve(p,kind)}</g>`}).join('')}
-<g fill="${ink}"><text x="22" y="66" ${T} font-size="${name.length>8?50:54}">${name}</text><text x="24" y="104" ${T} font-size="30">${m.k.slice(0,4)}</text><g font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="15">${big?'':`<text x="24" y="382">${plural(m.l.length,m.a?'record':kind?monthly[kind].one:'track')}</text>`}<text x="376" y="102" text-anchor="end">${m.a?setNo(m):mixNo(m.k,kind)}</text></g></g></svg>`,label=[bg,m.k.slice(0,4),name];
-  return big?{front,rec:lac(...label)}:`<div class="lp"><span class="disc">${lac(...label)}</span>${front}</div>`}
+function mixSleeve(m,kind,big){const i=m.k.slice(5)-1,name=months[i].slice(0,3),[sign,bg,ink,art]=signs[i];
+  const front=`<svg class="cover" viewBox="0 0 400 400" role="img" aria-label="${mixName(m.k)} sleeve, ${sign}"><path fill="${bg}" d="M0 0h400v400H0z"/>${art}
+<g fill="${ink}"><text x="22" y="72" ${T} font-size="62">${name}</text><text x="24" y="106" ${T} font-size="28">${m.k.slice(0,4)}</text><g font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="15">${big?'':`<text x="24" y="382">${plural(m.l.length,m.a?'record':kind?monthly[kind].one:'track')}</text>`}<text x="376" y="47" text-anchor="end">${m.a?setNo(m):mixNo(m.k,kind)}</text></g></g></svg>`,rec=lac(bg,m.k.slice(0,4),name).replace(/(<text[^>]*)fill="#26140c"/g,`$1fill="${ink}"`);
+  return big?{front,rec}:`<div class="lp"><span class="disc">${rec}</span>${front}</div>`}
 const plus='<svg viewBox="0 0 60 60" aria-hidden="true"><path stroke="currentColor" stroke-width="9" d="M30 4v52M4 30h52"/></svg>';
 const addSleeve=(kind,t)=>`<li><button class="new" data-write="${kind}"><div class="lp"><span class="disc">${lac('#f9b4c0')}</span><div class="cover sleeve">${plus}</div></div><strong>${t}</strong></button></li>`;
 
@@ -708,7 +773,6 @@ return`<section class="open" style="--c:var(--caramel);--t:var(--ink)"><div clas
 const monthly={mail:{list:'letters',up:'fan-mail',name:'Fan Mail',one:'letter',no:'F',c:'var(--pink)'},boot:{list:'bootlegs',up:'bootlegs',name:'Bootlegs',one:'label',no:'X',c:'var(--honey)'}};
 const monthOf=h=>h.match(/^(mail|boot)-(\d{4}-\d{2})$/)?.slice(1);
 const monthsOf=kind=>{const q={};for(const x of got[monthly[kind].list])(q[dayOf(+x.at||Date.now()).slice(0,7)]??=[]).push(x);return Object.keys(q).sort().reverse().map(k=>({k,l:q[k]}))};
-const envelope=x=>`<g transform="translate(-190 -124.500) scale(6.550)"><path fill="#26140c" opacity=".2" d="M1.200 1.800h58v38h-58z"/><path fill="#fff" stroke="#26140c" stroke-width="1.100" stroke-linejoin="round" d="M0 0h58v38H0z"/><path fill="none" stroke="#26140c" stroke-width="1.100" stroke-linejoin="round" d="M0 0l29 21L58 0"/><circle cx="29" cy="21" r="6.500" fill="${x.to=='nasa'?'#2f6d96':'#d9435f'}"/><circle cx="29" cy="21" r="1.600" fill="#fff"/></g>`;
 const bootleg=(x,k='')=>{const c=waxes[(got.bootlegs.length-1-got.bootlegs.indexOf(x))%6],id='bl-'+k+esc(x.id);return`${vinyl(200,200,200,'#fff3d9','','',c,c=='#26140c'?'#4a3025':'#26140c40')}<clipPath id="${id}"><circle cx="200" cy="200" r="74"/></clipPath><image href="/_label/${esc(x.id)}" x="126" y="126" width="148" height="148" clip-path="url(#${id})"/><circle cx="200" cy="200" r="7" fill="#26140c" stroke="#fffa" stroke-width="3"/>`};
 const monthShelf=kind=>byYear(monthsOf(kind),m=>`<li><a href="#${kind}-${m.k}">${mixSleeve(m,kind)}<h3>${mixName(m.k)}</h3>${tag(mixNo(m.k,kind),plural(m.l.length,monthly[kind].one))}${mixing(m.k)?'<span class="meta">More to come</span>':''}</a></li>`,'',kind);
 // A letter is {to: kody or nasa, name, body, at}. New ones wait in inbox, which only Kody can read; a yes moves the letter to letters, which everyone can.
