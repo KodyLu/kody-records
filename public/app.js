@@ -439,7 +439,8 @@ const backRows=x=>[['Recorded',day(x.date)],['Where',placeOf(x)?.name||x.loc],['
 const turning='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M4 11a8 8 0 0 1 14-4.500L20 9M20 3.500V9h-5.500M20 13a8 8 0 0 1-14 4.500L4 15M4 20.500V15h5.500"/></svg>';
 // What a page opens with: front lies on the sleeve, rec is the record that comes out of it, and peep waits behind the sleeve. It is written with the record out (slid); render puts it in first when the page has just been opened.
 const gate=({front,rec,back,stuck='',peep=''})=>`<div class="lp gate slid${picked?.h==where()?' pickd':''}"><button class="turnover" data-turn aria-label="Turn it over"><i class="al-rec"><span class="al-disc">${rec}</span>${peep}</i><span><span class="sleeve">${front}<span class="cue">${turning}</span></span>${back}</span></button><p class="sr" role="status"></p>${stuck}${sticker()}</div>`;
-const jacket=(x,img,cat,n,line,stuck)=>{const t=String(x.line||line||x.title||day(x.date));return gate({front:img?`<img alt="" src="/_blob/${esc(img)}">`:art0(x.id),rec:img?pdisc(img,false):drawnDisc(x.id),stuck,back:`<span class="back"><span><em${t.length>44?' class="long"':''}>${esc(t)}</em>${backRows(x).map(([a,b])=>`<i><span>${a}</span><span>${esc(b)}</span></i>`).join('')}<small><span>Kody Records<br>${esc(cat)}${n?', '+plural(n,'photo'):''}</span>${bars(x.id)}</small></span></span>`})};
+const faceOf=(x,img)=>({front:img?`<img alt="" src="/_blob/${esc(img)}">`:art0(x.id),rec:img?pdisc(img,false):drawnDisc(x.id)});
+const jacket=(x,img,cat,n,line,stuck)=>{const t=String(x.line||line||x.title||day(x.date));return gate({...faceOf(x,img),stuck,back:`<span class="back"><span><em${t.length>44?' class="long"':''}>${esc(t)}</em>${backRows(x).map(([a,b])=>`<i><span>${a}</span><span>${esc(b)}</span></i>`).join('')}<small><span>Kody Records<br>${esc(cat)}${n?', '+plural(n,'photo'):''}</span>${bars(x.id)}</small></span></span>`})};
 // The back of an album or a month is a list of what is on it, like the backs in The Listening Room. The list is set when it is turned over, to fit (songList).
 let listed=[];
 const listBack=(name,by,rows,l,no)=>{listed=l;return`<span class="back sheet"><span><em>${esc(name)}</em>${by?`<span class="by">${esc(by)}</span>`:''}<span class="rows">${rows.filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</span><span class="trk"></span><small><span>Kody Records<br>${no}</span>${bars(no)}</small></span></span>`};
@@ -672,8 +673,8 @@ home(){const a=albums[cur],d=diary();return`<section class="crate on" id="albums
 <div class="belt" id="belt">${albums.map((x,i)=>`<a href="#${x.id}" draggable="false" data-i="${i}" class="${i==cur?'act':''}">${lp(x)}<div class="txt"><p class="cat">${x.kd}${count(x.id)?`, ${count(x.id)} record${count(x.id)>1?'s':''}`:''}</p><h2>${x.name}</h2><p>${esc(x.about)}</p></div></a>`).join('')}</div><div class="dip"><a class="btn" href="#crate">${crateSign}Dig in the crate</a></div></section>
 ${fresh()}<section class="me" id="about-s">${drive()}<div><div class="signed"><div class="lp"><span class="disc">${pdisc('',false,face)}</span><div class="cover sleeve">${portrait}${autograph()}</div></div></div><h2>Kody Lu</h2>${bio().split(/\n\s*\n/).map(x=>`<p>${esc(x.trim()).replace(/\n/g,'<br>')}</p>`).join('')}<div class="now"><a class="btn" href="mailto:me@kody.lu">Say hello</a><a class="btn line" href="#planet-nasa">Meet NASA</a></div></div></section>
 <section class="flip" id="flip" data-side="${side}"><div class="wrap"><button class="both" data-flip aria-label="Flip the record">${twoSides(side)}</button>
-<div class="sides"><div class="side" data-s="a" ${side=='a'?'':'inert'}><h2>A-Sides</h2>${got.posts.length?`<ul class="rows">${got.posts.slice(0,4).map(p=>`<li><a href="#post-${esc(p.id)}">${sleeveOf(p)}<strong>${esc(p.title)}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:idle('a','The first A-Side isn’t out yet. It’s still warming up.')}${got.posts.length?'<a class="more" href="#a-sides">All A-Sides</a>':''}<div class="acts"><button class="btn line" data-flip>Flip to B-Sides</button></div></div>
-<div class="side" data-s="b" ${side=='b'?'':'inert'}><h2>B-Sides</h2>${d.length?`<ul class="rows">${d.slice(0,4).map(p=>`<li><a href="#day-${esc(p.id)}">${sleeveOf(p)}<strong>${esc(p.title||cut(bare(p),60)||day(p.date))}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:idle('b','Nothing on the flip side yet, just crackle.')}${d.length?'<a class="more" href="#b-sides">All B-Sides</a>':''}<div class="acts"><button class="btn line" data-flip>Flip to A-Sides</button></div></div></div></div></section>
+<div class="sides"><div class="side" data-s="a" ${side=='a'?'':'inert'}><h2>A-Sides</h2>${got.posts.length?`<ul class="rows">${got.posts.slice(0,2).map(p=>`<li><a href="#post-${esc(p.id)}">${sleeveOf(p)}<strong>${esc(p.title)}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:idle('a','The first A-Side isn’t out yet. It’s still warming up.')}<div class="acts">${got.posts.length?`<a class="btn" href="#a-sides">${got.posts.length>2?plural(got.posts.length-2,'more A-Side'):'All A-Sides'}</a>`:''}<button class="btn line" data-flip>Flip to B-Sides</button></div></div>
+<div class="side" data-s="b" ${side=='b'?'':'inert'}><h2>B-Sides</h2>${d.length?`<ul class="rows">${d.slice(0,2).map(p=>`<li><a href="#day-${esc(p.id)}">${sleeveOf(p)}<strong>${esc(p.title||cut(bare(p),120)||day(p.date))}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:idle('b','Nothing on the flip side yet, just crackle.')}<div class="acts">${d.length?`<a class="btn" href="#b-sides">${d.length>2?plural(d.length-2,'more B-Side'):'All B-Sides'}</a>`:''}<button class="btn line" data-flip>Flip to A-Sides</button></div></div></div></div></section>
 ${fans()}
 <section class="contact" id="contact-s" aria-label="Contact"><div class="order"><svg viewBox="0 0 44 32" aria-hidden="true"><g class="halo" fill="none" stroke="#f6e8d6" stroke-width="8" stroke-linecap="round"><circle cx="8" cy="7" r="5"/><circle cx="8" cy="25" r="5"/><path d="M12 10l28 14M12 22L40 8"/></g><g fill="none" stroke="#26140c" stroke-width="3.4" stroke-linecap="round"><circle cx="8" cy="7" r="5"/><circle cx="8" cy="25" r="5"/><path d="M12 10l28 14M12 22L40 8"/></g></svg>
 <div class="o-h"><span>Kody Records</span><span>Contact</span></div><h2>Email me</h2><a class="addr" id="addr" href="mailto:me@kody.lu">me@kody.lu</a><br><button class="btn" data-copy>Copy email</button></div></section>`},
@@ -865,16 +866,16 @@ function grow(f,crate,x,top){const l=main.querySelector('.open .gate'),sec=main.
   l.style.transformOrigin='0 0';
   l.animate([{transform:onto(f.r,l.getBoundingClientRect(),l.querySelector('.sleeve').getBoundingClientRect())},{transform:'none'}],{duration:ms,easing:ease}).finished.then(()=>{l.classList.remove('fly');l.style.transformOrigin=''},()=>{});
   slip(l,f.out,0,320);
-  fade(l.querySelectorAll('.cue'),260,200);fade([...sec.querySelectorAll('.wrap>div:not(.lp)')],380,110,14);fade([...main.children].filter(q=>q!=sec),380,160)}
+  fade(l.querySelectorAll('.cue'),260,200);fade([...sec.querySelectorAll('.wrap>div:not(.lp)')],380,110,14);fade(sec.querySelectorAll('.beside'),300,260);fade([...main.children].filter(q=>q!=sec),380,160)}
 // A sleeve that was just opened lands with its record in it, and then the record comes out.
 let opening=false; // until then, and until there is something to show
 function slideOut(ms){const l=main.querySelector('.open .gate');if(l)setTimeout(()=>l.classList.add('slid'),ms)}
 // Going back does what the music wall does when a sleeve is hung up again: the record goes in, the sleeve shrinks into its place on the page it was opened from, and there the record comes out.
 // The page that is left lies on top until then and fades. It keeps its own nodes, so nothing is loaded twice; what moving them would reset is put back.
 const popOut=e=>e?.animate([{translate:'-53%'},{translate:'0%'}],{duration:380,easing:ease});
-function takeAway(){document.querySelector('.going')?.remove();const g=document.createElement('div'),box=document.createElement('div'),l=main.querySelector('.open .gate'),rows=[...main.querySelectorAll('[data-strip]')].map(b=>[b,b.scrollLeft]),disc=l.querySelector('.al-disc>*'),t=disc?.getAnimations()[0]?.currentTime;
+function takeAway(aside){document.querySelector('.going')?.remove();const g=document.createElement('div'),box=document.createElement('div'),l=main.querySelector('.open .gate'),rows=[...main.querySelectorAll('[data-strip]')].map(b=>[b,b.scrollLeft]),disc=l.querySelector('.al-disc>*'),t=disc?.getAnimations()[0]?.currentTime;
   g.className='going';g.inert=true;g.setAttribute('aria-hidden','true');box.style.top=main.getBoundingClientRect().top+'px';box.append(...main.childNodes);box.querySelectorAll('[id]:not(svg *)').forEach(e=>e.removeAttribute('id'));const under=document.createElement('i');under.style.top=Math.max(0,parseFloat(box.style.top))+'px';g.append(under,box);main.after(g);
-  for(const[b,x]of rows)b.scrollLeft=x;const a=disc?.getAnimations()[0];if(a&&t)a.currentTime=t;return g}
+  if(aside!==null){box.style.transform=`translateX(${aside}px)`;under.style.display='none'}for(const[b,x]of rows)b.scrollLeft=x;const a=disc?.getAnimations()[0];if(a&&t)a.currentTime=t;return g}
 // The sleeve on this page that opens h. Is it further along in its row, the row goes there first.
 function placeFor(h){const l=[...main.querySelectorAll('a[href]')].filter(a=>where(a)==h).map(a=>a.querySelector('.lp:not(.gate)')).filter(Boolean),seen=q=>{const r=q.querySelector('.cover').getBoundingClientRect(),y=(r.top+r.bottom)/2,x=(r.left+r.right)/2;return r.width&&y>66&&y<innerHeight&&x>0&&x<innerWidth};
   if($('bin'))return l.find(q=>q.closest('.front'));if($('belt')&&albums[cur]?.id==h)l.unshift($('belt').children[cur].firstElementChild);
@@ -901,25 +902,27 @@ async function hangUp(){if(still())return;const l=[...main.querySelectorAll('.ha
 // In The Listening Room a picture that takes its time comes in softly.
 main.addEventListener('load',e=>{const m=e.target;if(m.matches?.('#pair :is(img,image)')&&!still())m.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'})},true);
 const eye=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('away',!x.isIntersecting))); // the drive rests while it is off screen
-function render(){award();
+function render(){award();const aside=pulledTo,step=shift;pulledTo=shift=null;if(aside!==null){if(slidOff)swiped=true;slidOff=false}
   const g=where(),h={blog:'a-sides',diary:'b-sides'}[g]||g, a=albums.find(x=>x.id==h), moved=h!=last;
   let spot=null; // set when this is a page to come back to, not one that was just opened
+  const before0=entry;
   if(own){if(!history.state?.id)history.replaceState({id:newId()},'');const id=history.state.id;if(id!=entry){keep();entry=id;spot=spots[id]?.h==h?spots[id]:null}}
   if(spot&&!last){({cur,side,fan}=spot);dig.pos=spot.dig;Object.assign(tour,spot.tour);Object.assign(seen,spot.seen)}
   if(moved&&!spot&&(leaves.includes(h)||monthOf(h))){Object.assign(seen,few);opened.clear()}
   // A track chosen in an album stays chosen in its months.
   if(moved){rolled={...spot?.rolled};atlas={town:'',pin:'',...spot?.map};const q=setOf(h)?.[0];track=spot?spot.track:q&&(q==last||q==setOf(last)?.[0])?track:null;genre=spot?spot.genre||null:h=='a-sides'?want:null}want=null;if(picked&&picked.h!=h)picked=null;
-  const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,left=go&&!f&&last;if(moved){opening=!spot&&!swiped&&!still();quietTill=performance.now()+700}from=null;swiped=false;
-  const crate=f?.belt?main.querySelector('.crate'):null,sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
+  const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,left=go&&!f&&last;if(moved){opening=!spot&&!swiped&&!step&&!still();quietTill=performance.now()+700}from=null;swiped=false;
+  let crate=f?.belt?main.querySelector('.crate'):null;const sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
   if(was>=0&&!a)cur=was;
   const html=links(a?pages.album(a):h.startsWith('rec-')?pages.record(h.slice(4)):setOf(h)?pages.set(...setOf(h)):h.startsWith('day-')?pages.day(h.slice(4)):h=='a-sides'?pages.blog():h.startsWith('post-')?pages.post(h.slice(5)):h.startsWith('mix-')?pages.mix(h.slice(4)):h=='b-sides'?pages.diary():h=='credits'?pages.credits():h=='nasa-on-tour'?pages.tour():leaves.includes(h)?pages.pair():monthOf(h)?pages.month(...monthOf(h)):h=='crate'?pages.crate():walls.includes(h)?pages.trio():h=='studio'?pages.studio():h=='visitors'&&own&&!web?pages.visitors():pages.home());
-  const same=html===drawn,old=!same&&left&&(spot||parentOf(last)==h)&&main.querySelector('.open .gate')?takeAway():null;if(!same){wheelTime();main.innerHTML=drawn=html;if(opening)main.querySelector('.open .gate')?.classList.remove('slid');spinOn();tunesGo();discsGo(true);for(const i of['road','bus'])if($(i))eye.observe($(i));if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker()}
+  const same=html===drawn,old=!same&&left&&(spot||parentOf(last)==h)&&main.querySelector('.open .gate')?takeAway(aside):null;if(aside!==null)putDown();if(moved&&own)behindOf.delete(entry);if(!same){wheelTime();if(moved&&last&&!old&&!step&&history.state?.up==before0&&before0&&before0!=entry){leaveUnder(before0);if(crate)crate=crate.cloneNode(true)}main.innerHTML=drawn=html;if(opening)main.querySelector('.open .gate')?.classList.remove('slid');spinOn();tunesGo();discsGo(true);for(const i of['road','bus'])if($(i))eye.observe($(i));if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker();deal()}
   document.querySelectorAll('#menu-l a').forEach(n=>[h,h.startsWith('post-')?'a-sides':h.startsWith('day-')||h.startsWith('mix-')?'b-sides':h.startsWith('rec-')?findRecord(h.slice(4))?.album:setOf(h)?setOf(h)[0]:monthOf(h)?monthly[monthOf(h)[0]].up:walls.includes(h)?'music-wall':h=='albums'?'home':h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
   if(opening&&state!='wait'){opening=false;slideOut(f?400:220)}
   if(!same){place();fitAll();rollBack()}
   lay();bring();
-  if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old){scrollTo(0,spot?.y||0);goHome(old,left)}
-  if(spot)hold=spot.y;else if(moved){hold=null;if(h=='contact'||h=='about')$(h=='contact'?'contact-s':'about-s').scrollIntoView();else if(last)scrollTo(0,0)}
+  if(step&&moved&&main.querySelector('.open .gate'))carry(step);
+  else if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old){scrollTo(0,spot?.y||0);goHome(old,left)}
+  if(spot)hold=spot.y;else if(moved){hold=null;if(h=='contact'||h=='about')$(h=='contact'?'contact-s':'about-s').scrollIntoView();else if(last&&!step)scrollTo(0,0)}
   last=h;if(hold!==null){scrollTo(0,hold);if(state!='wait')hold=null}
   {const n=nowOn(h);$('now-b').hidden=!n;$('now-b').lastChild.textContent=n;$('now-b').setAttribute('aria-label',`Now on: ${n}. Open the menu`)}
   $('back-b').hidden=!parentOf(h)&&!(h=='studio'&&before());document.querySelector('header').classList.toggle('sub',!$('back-b').hidden);
@@ -942,7 +945,7 @@ if(own){
 const leaves=['fan-mail','bootlegs'];let post=0,landing=0; // post is the side shown on the front page
 const deckOf=h=>[leaves,walls].find(l=>l.includes(h));
 const slides=()=>$('pair')||$('post');
-const sized=new ResizeObserver(()=>{const b=slides();if(!b)return;if(b.wide!=b.clientWidth){b.wide=b.clientWidth;if(!tow?.on&&!gliding)b.scrollTo({left:sideOf(b)*b.wide,behavior:'instant'})}if(b.id=='pair')tall(b)}); // photos, typefaces and turning the phone change how tall a side is
+const sized=new ResizeObserver(()=>{const b=slides();if(!b||!main.contains(b))return;if(b.wide!=b.clientWidth){b.wide=b.clientWidth;if(!tow?.on&&!gliding)b.scrollTo({left:sideOf(b)*b.wide,behavior:'instant'})}if(b.id=='pair')tall(b)}); // photos, typefaces and turning the phone change how tall a side is
 // The three pages of The Listening Room hold a hundred pictures. The page on screen gets its own first, and the others follow when those are in, the nearest first.
 // A swipe doesn't wait for that. With a data saver on, the others only come with the swipe.
 let bringing=null;
@@ -977,7 +980,7 @@ let tow=null;
 function swipeFrom(zone){
   zone.addEventListener('touchstart',e=>{const b=slides(),t=e.touches[0],n=main.querySelector('[data-slide]').getBoundingClientRect();
     if(tow?.on){letGo(0);return}
-    tow=!b||e.touches.length>1||(!b.contains(e.target)&&n.top>innerHeight)?null:{x:t.clientX,y:t.clientY,on:false,row:e.target.closest('[data-strip]')}},{passive:true});
+    tow=!b||edge||e.touches.length>1||(!b.contains(e.target)&&n.top>innerHeight)?null:{x:t.clientX,y:t.clientY,on:false,row:e.target.closest('[data-strip]')}},{passive:true});
   zone.addEventListener('touchmove',e=>{const b=slides();if(!tow||!b)return;const t=e.touches[0];
     if(!tow.on){const dx=t.clientX-tow.x,dy=t.clientY-tow.y;if(Math.hypot(dx,dy)<6)return;if(Math.abs(dx)<=Math.abs(dy)||!e.cancelable){tow=null;return}
       const q=tow.row;if(q&&(dx<0?q.scrollLeft<q.scrollWidth-q.clientWidth-2:q.scrollLeft>2)){q.style.scrollSnapType='none';Object.assign(tow,{on:true,x:t.clientX,was:rowAt(q).i,from:q.scrollLeft,at:e.timeStamp,d:0})}
@@ -1012,6 +1015,107 @@ addEventListener('scroll',needle,{passive:true});addEventListener('resize',needl
 const facing=(l,s=l.querySelector('.turnover>span'))=>{const look=()=>{if(!s.isConnected)return;l.classList.toggle('behind',new DOMMatrix(getComputedStyle(s).transform).a<.1);if(s.getAnimations().length)requestAnimationFrame(look)};look()};
 // Turns a sleeve over or back. A record behind it slides in first and is gone before anything turns, and is there again only when the sleeve has stopped.
 const atRest=el=>Promise.allSettled(el.getAnimations().map(a=>a.finished)),nextFrames=n=>new Promise(d=>{const f=()=>n--?requestAnimationFrame(f):d();f()});
+/* ---------- the records on either side ---------- */
+// The open sleeve lies in the middle of three, and the other two look round the edge. p says how far along they are: 0 is at rest, 1 has the one before in the middle, -1 the one after.
+// A swipe moves all three with the finger. Then the page of the next one is drawn, its sleeve lies down exactly where it had come to, and it goes on from there, so nothing flashes and nothing loads twice.
+const album=()=>albums.find(a=>a.id==where()),besideOf=n=>{const a=album();return a?{h:near(a,n).id}:neighbour(n)};
+function faceAt(h){const a=albums.find(q=>q.id==h);if(a)return{front:cover(a,false),rec:albumDisc(a)};if(h.startsWith('rec-')){const x=findRecord(h.slice(4));return x&&faceOf(x,coverSm(x))}
+  const p=h.startsWith('post-')?got.posts.find(x=>is(x,h.slice(5))):h.startsWith('day-')?diary().find(x=>is(x,h.slice(4))):null;if(p)return faceOf(p,small(pics(p)[0]));
+  const q=setOf(h),b=monthOf(h),m=q?setsOf(albums.find(q0=>q0.id==q[0]),inTrack(albums.find(q0=>q0.id==q[0]),recordsOf(q[0]))).find(m=>m.k==q[1]):b?monthsOf(b[0]).find(m=>m.k==b[1]):h.startsWith('mix-')?mixes().find(m=>m.k==h.slice(4)):null;return m?mixSleeve(m,b?.[0],true):null}
+const tileBeside=(n,{front,rec},h)=>`<${h?`a href="#${esc(h)}" draggable="false"`:'button type="button"'} class="beside" data-n="${n}" tabindex="-1" aria-hidden="true"><i class="al-rec"><span class="al-disc">${rec}</span></i><span class="sleeve">${front}</span></${h?'a':'button'}>`;
+let three=null,threeAl=null; // {box, l: the open sleeve, on: {-1, 1}, L, R: how far the others are, w: how wide a sleeve is}
+const small3=.82;
+// What an item at p looks like: where it lies, how big it is, and how far its record is out.
+const lies=(t,p)=>`translateX(${((p<0?-p*t.L:p*t.R)).toFixed(2)}px) scale(${1-(1-small3)*Math.min(1,Math.abs(p))})`,comes=p=>`translateX(${53*Math.max(0,1-Math.abs(p))}%)`;
+function layOut(t){for(const n of[-1,1]){const e=t.on[n];if(e){Object.assign(e.style,{width:t.w+'px',height:t.w+'px',left:t.x+'px',top:t.y+'px',transform:lies(t,n)})}}return t}
+function deal(){const l=main.querySelector('.open .gate');main.querySelectorAll('.beside').forEach(e=>e.remove());three=null;if(!l)return;const box=l.parentNode,on={};
+  for(const n of[-1,1]){const h=besideOf(n)?.h,f=h&&faceAt(h);if(!f)continue;box.insertAdjacentHTML('beforeend',links(tileBeside(n,f,h)));on[n]=box.lastElementChild}
+  if(!on[-1]&&!on[1])return;const month=!!l.closest('.month'),gw=l.offsetWidth,narrow=innerWidth<=760,s=parseFloat(getComputedStyle(l).getPropertyValue('--s'))||.68,w=month?gw:gw*s,gap=month?narrow?10:24:gw*.052;
+  three=layOut({box,l,on,w,x:l.offsetLeft,y:l.offsetTop+(l.offsetHeight-w)/2,L:-gap-small3*w,R:narrow&&!month?gw+gap:box.offsetWidth-l.offsetLeft+gap,pitch:Math.min(innerWidth*.8,420)});l.style.transformOrigin='';clearTimeout(soonGet);soonGet=setTimeout(fetchAhead,700)}
+// The covers two further on, and the first photos of the next page, are fetched before anyone asks for them. Not with a data saver on.
+let soonGet=0;const ahead0=new Set;
+function fetchAhead(){if(navigator.connection?.saveData||album())return;const l=[];for(const n of[1,-1,2,-2]){const h=besideOf(n)?.h,x=h?.startsWith('rec-')&&findRecord(h.slice(4)),p=h?.startsWith('post-')?got.posts.find(q=>is(q,h.slice(5))):h?.startsWith('day-')?diary().find(q=>is(q,h.slice(4))):null;if(x){l.push(coverSm(x));if(Math.abs(n)==1)l.push(...photosOf(x).slice(0,2).map(small))}else if(p)l.push(small(pics(p)[0]))}
+  for(const id of l)if(id&&!ahead0.has(id)){ahead0.add(id);new Image().src='/_blob/'+id}}
+const rests=t=>t===threeAl?[$('al-cap')]:[...t.box.querySelectorAll(':scope>div:not(.gate)'),...[...main.children].filter(q=>!q.contains(t.l)&&inSight(q))],trims=t=>t.l.querySelectorAll('.cue,.peel,.sticker,.peek');
+// Lays the three out at p while a finger holds them. A sleeve that shows its back only gives a little: it is turned to its front first.
+function hold3(t,p){t.p=p;const l=t.l,k=l.on?.3:1;if(!t.held){t.held=true;l.classList.add(t===threeAl?'out':'slid');t.box.classList.add('hauling');t.fades=rests(t);t.trims=[...trims(t)];l.style.transformOrigin='0 50%';l.getAnimations().forEach(a=>a.finish())}
+  l.style.transform=lies(t,p*k);if(!l.on)l.querySelector('.al-disc').style.transform=comes(p);for(const n of[-1,1]){const e=t.on[n];if(!e)continue;e.style.transform=lies(t,n+p);e.querySelector('.al-disc').style.transform=comes(n+p)}
+  if(!l.on){for(const e of t.fades)e.style.opacity=Math.max(0,1-2*Math.abs(p));for(const e of t.trims)e.style.opacity=Math.max(0,1-4*Math.abs(p))}}
+function free3(t){if(!t.held)return;t.held=false;t.l.style.transform=t.l.style.transformOrigin='';t.l.querySelector('.al-disc').style.transform='';for(const e of[...t.fades,...t.trims])e.style.opacity='';for(const n of[-1,1])if(t.on[n]){t.on[n].style.transform=lies(t,n);t.on[n].querySelector('.al-disc').style.transform=''}t.box.classList.remove('hauling')}
+// Goes from p to rest. outAt is how far the record of the sleeve that leaves was out, when it wasn't all the way.
+function settle3(t,p,ms,easing,left=0,outAt=null){const l=t.l,go3=(e,at,to,from)=>{const o={duration:ms,easing};e.animate([{transform:lies(t,at)},{transform:lies(t,to)}],o);e.querySelector('.al-disc').animate([{transform:from??comes(at)},{transform:comes(to)}],o)};
+  l.style.transformOrigin='0 50%';t.box.classList.add('hauling');const run=t.run=(t.run||0)+1;go3(l,p,0);for(const n of[-1,1])if(t.on[n])go3(t.on[n],n+p,n,n==-left&&outAt!==null?`translateX(${outAt}%)`:null);
+  setTimeout(()=>{if(t.run==run&&!t.held){t.box.classList.remove('hauling');l.style.transformOrigin=''}},ms+30)}
+function putBack3(t){const p=t.p*(t.l.on?.3:1),q=t.l.on,f=t.fades.map(e=>[e,e.style.opacity]).concat(t.trims.map(e=>[e,e.style.opacity]));free3(t);if(still())return;if(q){t.l.style.transformOrigin='0 50%';t.l.animate([{transform:lies(t,p)},{transform:'none'}],{duration:280,easing:ease}).finished.then(()=>{t.l.style.transformOrigin=''},()=>{});return}settle3(t,p,320,ease);for(const[e,o]of f)if(o!=='')e.animate([{opacity:o},{opacity:1}],{duration:240,easing:'ease-out'})}
+// Turns the sleeve to its front again, and waits until it lies there.
+async function faceUp(t){const l=t.l;if(l.on){if(t===threeAl)said(false);else{const b=l.querySelector('.turnover');b.setAttribute('aria-label','Turn it over');l.querySelector('.sr').textContent=''}turnOver(l,false)}const t0=performance.now();while(l.isConnected&&l.classList.contains('sealed')&&performance.now()-t0<1300)await nextFrames(1)}
+// What the three look like now, for the page that comes after. The pictures go along as they are.
+function pack3(t,n){const time=e=>e?.querySelector('.al-disc>*')?.getAnimations()[0]?.currentTime,parts=e=>e&&{front:[...e.querySelector('.sleeve').children].filter(q=>!q.matches('.cue')),rec:e.querySelector('.al-disc>*'),at:time(e)};return{n,p:t.p||0,out:t.held?null:out(t.l),mid:parts(t.on[n]),side:parts(t.l)}}
+function unpack(t,k){const put=(e,q)=>{if(!e||!q)return;const s0=e.querySelector('.sleeve'),cue=s0.querySelector('.cue');s0.replaceChildren(...q.front,...cue?[cue]:[]);if(q.rec){e.querySelector('.al-disc').replaceChildren(q.rec);const a=q.rec.getAnimations()[0];if(a&&q.at)a.currentTime=q.at}};put(t.l,k.mid);put(t.on[-k.n],k.side)}
+let shift=null,stepping=false; // what the next page takes over from this one
+async function stepTo(n){const t=three,to=besideOf(n)?.h;if(!to||stepping)return;if(!t||still()){if(t)free3(t);return go(to,true)}
+  if(t.l.on||t.l.classList.contains('sealed')){stepping=true;if(t.held)putBack3(t);await faceUp(t);stepping=false;if(three!==t)return;t.p=0}
+  const r=t.l.getBoundingClientRect(),sec=t.box.closest('.open');if(!t.held)t.p=0;shift={...pack3(t,n),y:r.bottom>90&&r.top<innerHeight-40?scrollY:0,bg:getComputedStyle(sec).backgroundColor};go(to,true)}
+function carry(k){const t=three,sec=main.querySelector('.open');scrollTo(0,k.y);if(!t)return;unpack(t,k);const flick=k.p!=0,ms=flick?400:480;settle3(t,k.n+k.p,ms,flick?'cubic-bezier(.2,.7,.2,1)':'cubic-bezier(.45,.05,.15,1)',k.n,k.out);
+  if(getComputedStyle(sec).backgroundColor!=k.bg)sec.animate([{backgroundColor:k.bg},{}],{duration:ms*.8,easing:'ease-out'});fade(rests(t),300,flick?70:170);fade(t.l.querySelectorAll('.cue,.peek'),200,ms-140)}
+// One finger, or the mouse on a sleeve. Up and down is left to the page (touch-action).
+let haul=null,hauled=false;
+const byEdge=e=>e.pointerType!='mouse'&&e.clientX<=edgeWide; // from there a swipe goes back
+main.addEventListener('pointerdown',e=>{hauled=false;if(!e.isPrimary||e.button||!three||stepping||!e.target.closest('.open')||e.target.closest('.peel')||byEdge(e)&&!$('back-b').hidden||e.pointerType=='mouse'&&!e.target.closest('.gate,.beside'))return;haul={t:three,x:e.clientX,y:e.clientY,v:0}});
+$('al').addEventListener('pointerdown',e=>{hauled=false;if(!e.isPrimary||e.button||!threeAl||!aloft||aloft.busy||aloft.shut||byEdge(e)||e.target.closest('.ring'))return;haul={t:threeAl,x:e.clientX,y:e.clientY,v:0}});
+addEventListener('pointermove',e=>{const h=haul;if(!h||!e.isPrimary)return;const t=h.t;if(!t.l.isConnected){haul=null;return}
+  if(!h.on){const dx=e.clientX-h.x,dy=e.clientY-h.y;if(Math.hypot(dx,dy)<8)return;if(Math.abs(dx)<=Math.abs(dy)){haul=null;return}h.on=hauled=true;h.x=e.clientX;h.px=e.clientX;h.pt=e.timeStamp;getSelection()?.removeAllRanges()}
+  const gone=e.timeStamp-h.pt;if(gone>0){h.v=h.v*.4+(e.clientX-h.px)/gone*.6;h.px=e.clientX;h.pt=e.timeStamp}h.d=e.clientX-h.x;h.raf||=requestAnimationFrame(()=>{h.raf=0;if(haul==h)hold3(t,tugAt(t,h.d))})});
+const tugAt=(t,d)=>{const p=Math.max(-1,Math.min(1,d/t.pitch));return t.on[p>0?-1:1]?p:p*.25};
+for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{const h=haul;if(!h||!e.isPrimary)return;haul=null;if(!h.on)return;cancelAnimationFrame(h.raf);const t=h.t;if(!t.l.isConnected)return;hold3(t,tugAt(t,h.d));
+  const v=e.timeStamp-h.pt>90?0:h.v,n=h.d<0?1:-1,far=Math.abs(h.d)>t.pitch*.22&&v*h.d>=-.02*Math.abs(h.d),fast=Math.abs(v)>.3&&v*h.d>0&&Math.abs(h.d)>14;
+  if(k=='pointerup'&&t.on[n]&&(far||fast))t===threeAl?nextAlbum(n):stepTo(n);else putBack3(t)});
+for(const o of[main,$('al')])o.addEventListener('dragstart',e=>{if(e.target.closest('.gate,.beside,#al-held'))e.preventDefault()});
+addEventListener('click',e=>{if(!hauled||!e.detail)return;hauled=false;e.stopImmediatePropagation();e.preventDefault()},true); // the end of a swipe is not a tap
+
+/* ---------- a swipe from the left edge ---------- */
+// It goes back, as on a phone: the page follows the finger, with the page before it underneath, and a sleeve then goes home to its place there. In a window it closes the window.
+// An iPhone has a swipe of its own at the very edge. It is held off there, so that the two never both go back; should it win all the same, this one gets a touchcancel and lets go.
+const edgeWide=36,edgeOwn=24;let edge=null,pulledTo=null,slidOff=false,lastPop=0;const behindOf=new Map; // the pages that were left for a further one, as they were, by their place in the history
+addEventListener('popstate',()=>{lastPop=performance.now()});
+function leaveUnder(id){behindOf.set(id,{nodes:[...main.childNodes],rows:[...main.querySelectorAll('[data-strip],.belt,#pair,#post')].map(b=>[b,b.scrollLeft]),y:spots[id]?.y||0,top:main.getBoundingClientRect().top+scrollY});for(const k of[...behindOf.keys()].slice(0,-4))behindOf.delete(k)}
+const shifts=()=>[main,document.querySelector('footer')];
+function pickUp(){const u=document.createElement('div'),box=document.createElement('div'),b=behindOf.get(history.state?.up);u.className='beneath';u.inert=true;u.setAttribute('aria-hidden','true');u.append(box,document.createElement('i'));main.after(u);
+  if(b){box.style.top=b.top-b.y+'px';box.append(...b.nodes);for(const[e,x]of b.rows)e.scrollLeft=x}document.documentElement.classList.add('lifted')}
+function putDown(){document.querySelector('.beneath')?.remove();document.documentElement.classList.remove('lifted');for(const e of shifts()){e.style.transform='';e.getAnimations().forEach(a=>a.cancel())}}
+const dirty=d=>busy||d.touched||d.id=='dw'&&(art1.lines.length||art1.now);
+document.addEventListener('input',e=>{const d=e.target.closest?.('dialog');if(d)d.touched=true},true);document.addEventListener('close',e=>{e.target.touched=false},true);
+const alParts=()=>[...$('al').querySelectorAll('.al-top,.al-b')];
+function dragTo(d){const g=edge,k=d/innerWidth;g.d=d;
+  if(g.kind=='page'){for(const e of shifts())e.style.transform=`translateX(${d}px)`;const i=document.querySelector('.beneath>i');if(i)i.style.opacity=.16*(1-k)}
+  else if(g.kind=='al'){held.style.transform=`translateX(${d}px)`;$('al-bg').style.opacity=1-.7*k;for(const e of alParts())e.style.opacity=Math.max(0,1-2.5*k);for(const e of $('al-s').querySelectorAll('.beside'))e.style.opacity=Math.max(0,1-6*k)}
+  else g.dlg.style.transform=`translateX(${g.stuck?d*.12:d}px)`}
+const alClean=()=>{held.style.transform='';for(const e of[$('al-bg'),...alParts(),...$('al-s').querySelectorAll('.beside')])e.style.opacity=''};
+function letBack(g){const d=g.d,o={duration:240,easing:ease};if(g.kind=='page'){const l=shifts().map(e=>e.animate([{transform:`translateX(${d}px)`},{transform:'none'}],o));for(const e of shifts())e.style.transform='';const u=document.querySelector('.beneath');g.busy=true;edge=g;Promise.allSettled(l.map(a=>a.finished)).then(()=>{if(edge==g)edge=null;if(pulledTo!==null||!u?.isConnected)return;const b=behindOf.get(history.state?.up);if(b){b.rows=b.rows.map(([e])=>[e,e.scrollLeft]);u.firstChild.replaceChildren()}putDown()})}
+  else if(g.kind=='al'){alClean();held.animate([{transform:`translateX(${d}px)`},{transform:'none'}],o)}else{g.dlg.style.transform='';g.dlg.animate([{transform:`translateX(${g.stuck?d*.12:d}px)`},{transform:'none'}],o)}}
+function goOut(g){const d=g.d,w=innerWidth,o={duration:Math.max(120,240*(1-d/w)),easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'};
+  if(g.kind=='al')return hangBack();
+  if(g.kind=='dlg'){const a=g.dlg.animate([{transform:`translateX(${d}px)`},{transform:`translateX(${w}px)`}],still()?{...o,duration:1}:o);a.finished.finally(()=>{g.dlg.close();g.dlg.style.transform='';a.cancel()});return}
+  const back=x=>{pulledTo=x;$('back-b').click();setTimeout(()=>{if(pulledTo===x){pulledTo=null;slidOff=false;putDown()}},900)},s=main.querySelector('.open .gate .sleeve')?.getBoundingClientRect();
+  if(s&&!still()&&s.bottom>66&&s.top<innerHeight)return back(d);
+  slidOff=true;const l=shifts().map(e=>e.animate([{transform:`translateX(${d}px)`},{transform:`translateX(${w}px)`}],still()?{...o,duration:1}:o));l[0].finished.finally(()=>{for(const e of shifts())e.style.transform=`translateX(${w}px)`;back(w)})}
+const scroller=e=>{for(;e&&e!=document.body&&e!=document.documentElement;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return e;return document.scrollingElement};
+let coast=0;
+document.addEventListener('touchstart',e=>{cancelAnimationFrame(coast);if(edge?.busy)return;if(e.touches.length>1){const g=edge;edge=null;if(g?.on)letBack(g);return}edge=null;
+  const t=e.touches[0],dlg=[...document.querySelectorAll('dialog[open]')].pop();if(t.clientX>edgeWide||!$('intro').hidden||!dlg&&$('back-b').hidden||e.target.closest('#pad,input,textarea,select,.peel')||dlg&&dlg.id=='al'&&(!aloft||aloft.shut||aloft.busy))return;
+  const mine=t.clientX<=edgeOwn&&e.cancelable;if(!mine&&e.target.closest('[data-strip],.stage'))return;if(mine)e.preventDefault();
+  edge={x:t.clientX,y:t.clientY,py:t.clientY,at:e.timeStamp,t0:performance.now(),mine,el:e.target,v:0,d:0,kind:!dlg?'page':dlg.id=='al'?'al':'dlg',dlg,stuck:dlg&&dlg.id!='al'&&dirty(dlg)}},{capture:true,passive:false});
+document.addEventListener('touchmove',e=>{const g=edge;if(!g||g.busy)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+  if(!g.on&&!g.scroll){if(Math.hypot(dx,dy)<8)return;if(dx>Math.abs(dy)&&(g.mine||e.cancelable)){g.on=true;g.x=t.clientX;g.px=t.clientX;g.pt=e.timeStamp;haul=null;if(g.kind=='page')pickUp()}else if(g.mine){g.scroll=scroller(g.el);g.pt=e.timeStamp}else{edge=null;return}}
+  if(e.cancelable)e.preventDefault();const gone=e.timeStamp-g.pt;
+  if(g.scroll){const d=t.clientY-g.py;g.scroll.scrollTop-=d;if(gone>0)g.v=g.v*.4+d/gone*.6;g.py=t.clientY;g.pt=e.timeStamp;hold=null;return}
+  if(gone>0){g.v=g.v*.4+(t.clientX-g.px)/gone*.6;g.px=t.clientX;g.pt=e.timeStamp}dragTo(Math.max(0,t.clientX-g.x))},{capture:true,passive:false});
+document.addEventListener('touchend',e=>{const g=edge;if(!g||g.busy)return;edge=null;
+  if(g.scroll){let v=e.timeStamp-g.pt>90?0:g.v,was=performance.now();const on=now=>{const dt=now-was;was=now;g.scroll.scrollTop-=v*dt;v*=.996**dt;if(Math.abs(v)>.03)coast=requestAnimationFrame(on)};if(Math.abs(v)>.1)coast=requestAnimationFrame(on);return}
+  if(!g.on){if(g.mine&&e.timeStamp-g.at<700){const o={bubbles:true,cancelable:true,composed:true,view:window,detail:1,clientX:g.x,clientY:g.y};(document.elementFromPoint(g.x,g.y)||g.el).dispatchEvent(new MouseEvent('click',o))}return}
+  const v=e.timeStamp-g.pt>90?0:g.v;if(lastPop>g.t0||g.stuck||!(v>.35&&g.d>20||g.d>innerWidth*.28&&v>-.1))return letBack(g);goOut(g)},{capture:true});
+document.addEventListener('touchcancel',()=>{const g=edge;if(!g||g.busy)return;edge=null;if(g.on)letBack(g)},{capture:true});
+
 // A tap where there is nothing, in the coloured part of an opened page, goes back: from the back of the sleeve to its front, and from the front to the page before, like the button at the top. What lies close to a word or a button is not nothing, so a tap that just misses one does no harm, and neither does the second of two quick taps.
 let quietTill=0;
 const nearTo=(r,x,y,by=12)=>r.width&&x>r.left-by&&x<r.right+by&&y>r.top-by&&y<r.bottom+by;
@@ -1071,12 +1175,11 @@ main.addEventListener('pointermove',e=>{const p=pull;if(!p||p.off||!e.isPrimary)
 for(const t of['pointerup','pointercancel'])main.addEventListener(t,e=>{const p=pull;if(!p||!e.isPrimary)return;pull=null;if(!p.far)return;pulled=Date.now();const b=p.b,{x,y,t:at}=b.fold,z=edgeOf(b,x,y);
   if(at<z*.35&&t=='pointerup')peelOff(b);else bend(b,x,y,at,z,200,()=>rested(b))});
 main.addEventListener('click',e=>{const b=e.target.closest('.peel');if(!b||b.busy||Date.now()-pulled<350)return;b.classList.contains('open-s')?stickBack(b):peelOff(b)});
-let sx=null,sy=0; // on an album or a record, swipe its sleeve for the next one
-main.addEventListener('touchstart',e=>{sx=e.target.closest('.open')&&!e.target.closest('.peel')?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
-main.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],d=t.clientX-sx,a=album();if(Math.abs(d)>60&&Math.abs(d)>2*Math.abs(t.clientY-sy)){const to=a?near(a,d<0?1:-1).id:neighbour(d<0?1:-1)?.h;if(to)go(to,true)}sx=null},{passive:true});
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1,...($('bin')?{ArrowUp:-1,ArrowDown:1}:{})}[e.key];if(!n)return;const a=album();if($('bin')){e.preventDefault();return digTo(Math.round(dig.to)+n)}if(neighbour(n))return go(neighbour(n).h,true);if(a)go(near(a,n).id,true);else if($('belt')){e.preventDefault();slide(cur+n)}});
+main.addEventListener('click',e=>{const a=e.target.closest('.beside,.along a,.shots .turn a');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const n=a.dataset.n?+a.dataset.n:a.matches('.fwd,.turn a:last-child')?1:-1;const to=besideOf(n)?.h;if(!to||where(null,to)!=where(a))return;e.preventDefault();stepTo(n)});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1,...($('bin')?{ArrowUp:-1,ArrowDown:1}:{})}[e.key];if(!n)return;if($('bin')){e.preventDefault();return digTo(Math.round(dig.to)+n)}if(besideOf(n))return stepTo(n);if($('belt')){e.preventDefault();slide(cur+n)}});
 document.fonts?.ready.then(()=>fitAll());
-addEventListener('resize',()=>{if(aloft)songList(albumAt(aloft.i).tr||[]);fitAll();place();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
+addEventListener('resize',()=>{if(aloft)songList(albumAt(aloft.i).tr||[]);fitAll();place();deal();if(aloft)dealAl();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
 // Digging: a finger or the mouse pulls sleeves forward, a flick goes through several, and it always settles on one.
 let digging=null,dug=false,rest=0,aging=null;
 main.addEventListener('pointerdown',e=>{if(!e.button&&e.isPrimary&&e.target.closest('.mos'))aging={x:e.clientX,on:false}});
@@ -1095,7 +1198,6 @@ $('menu-b').onclick=$('now-b').onclick=()=>$('menu').showModal();
 $('menu').addEventListener('click',e=>{const a=e.target.closest('#menu-l a');if(!a)return;$('menu').close();if(where(a)==where())last='-',render()});
 
 /* ---------- actions ---------- */
-const album=()=>albums.find(a=>a.id==where());
 let tl=null;
 const cross='<svg viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M3 3l14 14M17 3L3 17"/></svg>',chev=d=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="${d<0?'M3 14l7-8 7 8':'M3 6l7 8 7-8'}"/></svg>`;
 function trackRows(){$('t-rows').innerHTML=tl.rows.map((t,i)=>`<div class="t-row"><input id="t-${i}" data-i="${i}" maxlength="80" aria-label="Track ${i+1}" value="${esc(t.name)}"><button type="button" data-mv="-1" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}>${chev(-1)}</button><button type="button" data-mv="1" data-i="${i}" aria-label="Move down" ${i<tl.rows.length-1?'':'disabled'}>${chev(1)}</button><button type="button" data-mv="0" data-i="${i}" aria-label="Remove track">${cross}</button></div>`).join('')}
@@ -1321,10 +1423,16 @@ function cutting(c,rim=0){const g=5,m=24,{r0,r1,w}=c,q=squareOf(c),o=w/2-Math.as
 // A bootleg, for the same place: its drawing is the sleeve.
 const bootAt=b=>{const x=[...got.bootlegs,...demos()].find(x=>x.id==b.closest('[data-item]').dataset.item);return{t:x.title,a:x.name||'Anonymous',asset:x.id,src:'/_label/'+esc(x.id),wax:+x.wax?waxes[x.wax]:'',no:bootNo(x),on:x.at?day(dayOf(x.at)):''}};
 const held=$('al-held'),onRecord=()=>aloft?.kind=='artists',onTune=()=>aloft?.kind=='songs',onBoot=()=>aloft?.kind=='boots',frameOf=i=>main.querySelectorAll({artists:'[data-star]',boots:'[data-wax]',songs:'[data-tune] .tdisc'}[aloft?.kind]||'.hang .frame')[i],albumAt=i=>(onBoot()?aloft.list:onRecord()||onTune()?chartOf(aloft.kind):hung())[i]||{t:'',a:'',line:''};
-function dress(){const x=albumAt(aloft.i),tune=onTune(),who=onRecord()||tune||onBoot(),free=!x.asset,n=aloft.i+1,name=x.t||x.a||(free?'This frame is still free':'Untitled'),pic=free?'':x.src||`/_blob/${esc(small(x))}`;
-  const label=free?'<circle cx="200" cy="200" r="74" fill="#f28b9d"/>':`<circle cx="200" cy="200" r="77" fill="#fff6ea"/><clipPath id="al-c"><circle cx="200" cy="200" r="74"/></clipPath><image href="${pic}" x="126" y="126" width="148" height="148" preserveAspectRatio="xMidYMid slice" clip-path="url(#al-c)"/>`;
+// The front of one of these sleeves, and its record. k tells the pictures of the three that are up apart.
+const picOf=x=>x.asset?x.src||`/_blob/${esc(small(x))}`:'',frontOf=x=>x.asset?`<img alt="" src="${picOf(x)}"${x.xs?` style="background:url(/_blob/${esc(x.xs)}) center/cover"`:''}>${x.src?'':`<img alt="" src="/_blob/${esc(x.asset)}">`}`:noCover(true);
+const discFor=(x,k)=>`<svg viewBox="0 0 400 400" aria-hidden="true">${x.wax?dyed(x.wax):`<circle cx="200" cy="200" r="198" fill="#26140c"/>${grooves}${rim(200,200,198)}${gleam}`}${x.asset?`<circle cx="200" cy="200" r="77" fill="#fff6ea"/><clipPath id="al-c${k}"><circle cx="200" cy="200" r="74"/></clipPath><image href="${picOf(x)}" x="126" y="126" width="148" height="148" preserveAspectRatio="xMidYMid slice" clip-path="url(#al-c${k})"/>`:'<circle cx="200" cy="200" r="74" fill="#f28b9d"/>'}<circle cx="200" cy="200" r="7" fill="#fff6ea"/></svg>`;
+let clips=0;
+function dealAl(){const box=$('al-s');box.querySelectorAll('.beside').forEach(e=>e.remove());threeAl=null;if(!aloft)return;const on={},n=aloft.n,w0=held.offsetWidth;if(n>1)for(const d of[-1,1]){const x=albumAt((aloft.i+d+n)%n);box.insertAdjacentHTML('beforeend',tileBeside(d,{front:frontOf(x),rec:discFor(x,++clips)}));on[d]=box.lastElementChild}
+  const w=w0*(parseFloat(getComputedStyle(held).getPropertyValue('--s'))||.68),gap=w0*.052;threeAl=layOut({box,l:held,on,w,x:held.offsetLeft,y:held.offsetTop+(held.offsetHeight-w)/2,L:-gap-small3*w,R:w0+gap,pitch:Math.min(innerWidth*.8,420)})}
+function dress(kept){const x=albumAt(aloft.i),tune=onTune(),who=onRecord()||tune||onBoot(),free=!x.asset,n=aloft.i+1,name=x.t||x.a||(free?'This frame is still free':'Untitled');
   const rows=who?[]:[x.y,x.g,x.tr&&plural(x.tr.length,'song')].filter(Boolean);
-  held.className='';held.on=false;held.turn=(held.turn||0)+1;held.innerHTML=`<button class="turnover" data-over><i class="al-rec"><span class="al-disc"><svg viewBox="0 0 400 400" aria-hidden="true">${x.wax?dyed(x.wax):`<circle cx="200" cy="200" r="198" fill="#26140c"/>${grooves}${rim(200,200,198)}${gleam}`}${label}<circle cx="200" cy="200" r="7" fill="#fff6ea"/></svg></span></i><span><span class="sleeve">${free?noCover(true):`<img alt="" src="${pic}"${x.xs?` style="background:url(/_blob/${esc(x.xs)}) center/cover"`:''}>${x.src?'':`<img alt="" src="/_blob/${esc(x.asset)}">`}`}<span class="cue">${turning}</span></span><span class="back"><span><em${name.length>26?' class="long"':''}>${esc(name)}</em>${tune||x.src?x.a?`<span class="by">${esc(x.a)}</span>`:'':who?'':free?'<span class="by">An album is on its way here.</span>':x.t&&x.a?`<span class="by">${esc(x.a)}</span>`:''}${rows.length?`<span class="rows">${rows.map(r=>`<span>${esc(r)}</span>`).join('')}</span>`:''}${who?`<span class="facts">${factsOf(x).map(([k,v])=>`<span><b>${k}</b><span>${esc(v)}</span></span>`).join('')}</span>`:'<span class="trk"></span>'}<small><span>${x.src?`Kody Records<br>${x.no}`:who?chartName[aloft.kind]:`${chartName.wall}, No. ${n}`}</span>${bars(x.asset||'free'+n)}</small></span></span></span></button><p class="sr" role="status"></p>`;
+  held.className=kept?'out':'';held.on=false;held.turn=(held.turn||0)+1;held.innerHTML=`<button class="turnover" data-over><i class="al-rec"><span class="al-disc">${discFor(x,++clips)}</span></i><span><span class="sleeve">${frontOf(x)}<span class="cue">${turning}</span></span><span class="back"><span><em${name.length>26?' class="long"':''}>${esc(name)}</em>${tune||x.src?x.a?`<span class="by">${esc(x.a)}</span>`:'':who?'':free?'<span class="by">An album is on its way here.</span>':x.t&&x.a?`<span class="by">${esc(x.a)}</span>`:''}${rows.length?`<span class="rows">${rows.map(r=>`<span>${esc(r)}</span>`).join('')}</span>`:''}${who?`<span class="facts">${factsOf(x).map(([k,v])=>`<span><b>${k}</b><span>${esc(v)}</span></span>`).join('')}</span>`:'<span class="trk"></span>'}<small><span>${x.src?`Kody Records<br>${x.no}`:who?chartName[aloft.kind]:`${chartName.wall}, No. ${n}`}</span>${bars(x.asset||'free'+n)}</small></span></span></span></button><p class="sr" role="status"></p>`;
+  dealAl();if(kept)unpack(threeAl,kept);
   $('al-n').textContent=who&&!x.src?chartName[aloft.kind]:`${n} of ${aloft.n}`;
   $('al-cap').innerHTML=who?`<b>${esc(tight(x.t))}</b>${(tune||x.src?[x.a]:[x.from,x.g]).filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}`:free?'<b>Still free</b><span>An album is on its way here.</span>':`${x.t||x.a?`<b>${esc(tight(x.t||x.a))}</b>`:''}${x.t&&x.a?`<span>${esc(x.a)}</span>`:''}${x.line?`<i>${esc(x.line)}</i>`:''}`;
   main.querySelector('.gone')?.classList.remove('gone');frameOf(aloft.i)?.classList.add('gone');said(false);if(!who)return songList(x.tr||[]);
@@ -1346,7 +1454,7 @@ function toFrame(ahead=0){const f=frameOf(aloft.i);if(!f)return null;const size=
   if(onRecord()){const c=press(aloft.n)[aloft.i],q=squareOf(c),v=main.querySelector('.vinyl').getBoundingClientRect(),n=$('al-s').getBoundingClientRect(),k=v.width/1000,a=(c.a+(still()?0:wheelTime()/oneTurn*2*Math.PI))%(2*Math.PI),t=a>Math.PI?a-2*Math.PI:a;
     return`translate(${v.left+v.width/2+Math.sin(a)*q.mid*k-n.left-n.width/2}px,${v.top+v.height/2-Math.cos(a)*q.mid*k-n.top-n.height/2}px) rotate(${t}rad) scale(${q.side*k/size()})`}
   const r=f.getBoundingClientRect(),n=$('al-s').getBoundingClientRect();
-  if(onBoot()||onTune()){const m=f.querySelector('.cover,i').getBoundingClientRect();return`translate(${m.left+m.width/2-n.left-n.width/2}px,${m.top+m.height/2-n.top-n.height/2}px) scale(${m.width/size()})`}
+  if(onBoot()||onTune()){const m=f.querySelector('.cover,.tdisc>i').getBoundingClientRect();return`translate(${m.left+m.width/2-n.left-n.width/2}px,${m.top+m.height/2-n.top-n.height/2}px) scale(${m.width/size()})`}
   const b=parseFloat(getComputedStyle(f,'::before').left)||0;
   return`translate(${r.left+r.width/2-n.left-n.width/2}px,${r.top+r.height/2-n.top-n.height/2}px) scale(${(r.width-2*b)/size()})`}
 function takeDown(i,kind='wall'){if(aloft)return;const who=kind=='artists',tune=kind=='songs',boot=kind=='boots',what=who?'artist':tune?'song':boot?'bootleg':'album',list=boot&&[...main.querySelectorAll('[data-wax]')].map(bootAt);aloft={i,kind,list,n:boot?list.length:tune?Math.min(places,chartOf(kind).length):who?chartOf(kind).length:Math.max(heartFor(hung().length).n,hung().length),shut:false};
@@ -1355,7 +1463,7 @@ function takeDown(i,kind='wall'){if(aloft)return;const who=kind=='artists',tune=
   const t=toFrame();if(still()||!t){held.classList.add('out');return}
   held.animate([{transform:t},{transform:'none'}],{duration:560,easing:ease});
   if(who){const c=press(aloft.n)[i];for(const[q,rim]of[['.sleeve',0],['.al-disc',3]]){const{piece,square}=cutting(c,rim);held.querySelector(q).animate([{clipPath:piece},{clipPath:square}],{duration:400,easing:ease})}fade(held.querySelectorAll('.sleeve img+img,.cue'),260,120)}
-  $('al-bg').animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});fade([...$('al').querySelectorAll('.al-top,.al-b')],380,260);
+  $('al-bg').animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});fade([...$('al').querySelectorAll('.al-top,.al-b,.beside')],380,260);
   const me=aloft;setTimeout(()=>{if(aloft==me&&!me.shut)held.classList.add('out')},400)}
 // Closing it puts the record back into its sleeve and hangs that up. From the back, where the record is in already, the sleeve turns to its front on the way home.
 function hangBack(){const me=aloft;if(!me||me.shut)return;me.shut=true;held.turn++;const back=held.classList.contains('over'),all=back?900:800,t=toFrame(all),done=()=>{if(aloft==me)$('al').close()};if(still()||!t)return done();
@@ -1364,27 +1472,23 @@ function hangBack(){const me=aloft;if(!me||me.shut)return;me.shut=true;held.turn
   if(back){held.classList.add('sealed');span.animate([{transform:span.getAnimations().length?now(span):at(1,180),easing:'ease-in-out'},{transform:at(big,192),offset:.32,easing:'cubic-bezier(.45,.05,.3,1)'},{transform:at(s,360)}],{duration:all,fill})}
   else{for(const e of[span,rec])e.animate([{transform:now(e)},{transform:at(s,0)}],slide);disc.animate([{transform:now(disc)},{transform:'translateX(0%)'}],{...slide,duration:300}).finished.then(()=>held.classList.add('sealed'),()=>{})}
   facing(held);
-  held.animate([{transform:x.toString()},{transform:t}],{duration:560,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill});$('al').querySelectorAll('.al-top,.al-b').forEach(q=>q.animate([{opacity:1},{opacity:0}],{duration:200,fill}));
+  held.animate([{transform:x.toString()},{transform:t}],{duration:560,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill});$('al').querySelectorAll('.al-top,.al-b,.beside').forEach(q=>q.animate([{opacity:getComputedStyle(q).opacity},{opacity:0}],{duration:200,fill}));
   // An artist goes home as the slice it is on the record, cut the same way, and that slice is there again just before it lands: no square in between, and nothing left to change at the end.
   if(onRecord()){const c=press(me.n)[me.i];for(const[q,rim]of[['.sleeve',0],['.back',0],['.al-disc',3]]){const{piece,square}=cutting(c,rim);held.querySelector(q).animate([{clipPath:square},{clipPath:piece}],{duration:300,delay:late,easing:'ease-in-out',fill:'both'})}
     held.querySelectorAll('.sleeve img+img,.cue').forEach(q=>q.animate([{opacity:1},{opacity:0}],{duration:160,delay:late,fill}));setTimeout(()=>{if(aloft==me)frameOf(me.i)?.classList.remove('gone')},all-120)}
-  $('al-bg').animate([{opacity:1},{opacity:0}],{duration:480,delay:late+40,easing:'ease-in',fill});setTimeout(done,all)}
-function nextAlbum(d,from=0){if(!aloft||aloft.shut||aloft.busy)return;const me=aloft,w=innerWidth,to=()=>{const on=held.contains(document.activeElement);held.getAnimations().forEach(a=>a.cancel());held.style.transform='';me.i=(me.i+d+me.n)%me.n;dress();if(on)held.firstChild.focus({preventScroll:true});if(!onRecord())frameOf(me.i)?.scrollIntoView({block:'nearest',behavior:'instant'})};
-  if(still()){to();held.classList.add('out');return}held.turn++;
-  me.busy=true;held.animate([{transform:`translateX(${from}px)`},{transform:`translateX(${-d*w}px)`}],{duration:220,easing:'ease-in',fill:'forwards'}).finished.then(()=>{me.busy=false;if(aloft!=me||me.shut)return;to();held.animate([{transform:`translateX(${d*w*.8}px)`},{transform:'none'}],{duration:380,easing:ease});setTimeout(()=>{if(aloft==me&&!me.shut)held.classList.add('out')},240)},()=>{me.busy=false})}
-let tug=null,tugged=false;
-$('al').addEventListener('pointerdown',e=>{tugged=false;tug=e.isPrimary&&!e.button&&aloft&&!aloft.busy&&!aloft.shut&&!e.target.closest('.ring')?{x:e.clientX,y:e.clientY,at:e.timeStamp}:null});
-addEventListener('pointermove',e=>{if(!tug||!e.isPrimary)return;const d=e.clientX-tug.x;if(!tugged&&(Math.abs(d)<9||Math.abs(d)<Math.abs(e.clientY-tug.y)))return;tugged=true;held.style.transform=`translateX(${d}px)`});
-for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const p=tug;if(!p||!e.isPrimary)return;tug=null;if(!tugged||!aloft)return;const d=e.clientX-p.x,fast=Math.abs(d)/(e.timeStamp-p.at||1)>.45;
-  if(t=='pointerup'&&(Math.abs(d)>70||(fast&&Math.abs(d)>24)))return nextAlbum(d<0?1:-1,d);held.style.transform='';if(!still())held.animate([{transform:`translateX(${d}px)`},{transform:'none'}],{duration:260,easing:ease})});
-$('al').addEventListener('click',e=>{if(tugged){tugged=false;return}if(e.target.closest('[data-shut]')||!e.target.closest('button,#al-cap'))return hangBack();if(e.target.closest('#al-p'))nextAlbum(-1);else if(e.target.closest('#al-f'))nextAlbum(1);
+  $('al-bg').animate([{opacity:getComputedStyle($('al-bg')).opacity},{opacity:0}],{duration:480,delay:late+40,easing:'ease-in',fill});setTimeout(done,all)}
+async function nextAlbum(d){const me=aloft,t=threeAl;if(!me||me.shut||me.busy||me.n<2||!t)return;const swap=k=>{const on=held.contains(document.activeElement);held.getAnimations().forEach(a=>a.cancel());free3(t);me.i=(me.i+d+me.n)%me.n;dress(k);if(on)held.firstChild.focus({preventScroll:true});if(!onRecord())frameOf(me.i)?.scrollIntoView({block:'nearest',behavior:'instant'})};
+  if(still()){swap();held.classList.add('out');return}
+  if(held.on||held.classList.contains('sealed')){me.busy=true;if(t.held)putBack3(t);await faceUp(t);me.busy=false;if(aloft!=me||me.shut)return;t.p=0}
+  if(!t.held)t.p=0;held.classList.add('out');const k=pack3(t,d);swap(k);const flick=k.p!=0;settle3(threeAl,k.n+k.p,flick?400:480,flick?'cubic-bezier(.2,.7,.2,1)':'cubic-bezier(.45,.05,.15,1)',k.n,k.out);fade([$('al-cap')],280,flick?70:170);fade(held.querySelectorAll('.cue'),200,300)}
+$('al').addEventListener('click',e=>{const n=e.target.closest('.beside');if(n)return nextAlbum(+n.dataset.n);if(e.target.closest('[data-shut]')||!e.target.closest('button,#al-cap'))return hangBack();if(e.target.closest('#al-p'))nextAlbum(-1);else if(e.target.closest('#al-f'))nextAlbum(1);
   else if(e.target.closest('[data-over]')&&!aloft.busy&&!aloft.shut){const on=!held.on;held.classList.add('out');turnOver(held,on);said(on)}});
 addEventListener('keydown',()=>document.body.classList.add('keys'),true);addEventListener('pointerdown',()=>document.body.classList.remove('keys'),true);
 $('al').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();nextAlbum(n)}});
 $('al').addEventListener('cancel',e=>{e.preventDefault();hangBack()});
 // The large picture can come in after the sleeve is up, over the small one that is there already.
 held.addEventListener('load',e=>{const m=e.target;if(m.matches?.('.sleeve img+img')&&aloft&&!aloft.shut&&!still()&&!m.getAnimations().length)m.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'})},true);
-$('al').addEventListener('close',()=>{const i=aloft?.i,back=i==null?null:frameOf(i);main.querySelector('.wheel-a')?.classList.remove('held');const boot=onBoot(),tune=onTune();aloft=null;tug=null;$('al').getAnimations({subtree:true}).forEach(a=>a.cancel());held.style.transform='';held.innerHTML='';main.querySelector('.gone')?.classList.remove('gone');if(history.state?.photo)history.back();const y=scrollY;render();scrollTo(0,y);if(!still()&&back?.isConnected){if(boot)popOut(back.querySelector('.disc'));if(tune)popOut(back.querySelector('span'))}if(back?.isConnected)(back.closest('button')||back).focus({preventScroll:true})});
+$('al').addEventListener('close',()=>{const i=aloft?.i,back=i==null?null:frameOf(i);main.querySelector('.wheel-a')?.classList.remove('held');const boot=onBoot(),tune=onTune();aloft=null;threeAl=null;$('al-s').querySelectorAll('.beside').forEach(e=>e.remove());alClean();$('al').getAnimations({subtree:true}).forEach(a=>a.cancel());held.style.transform='';held.innerHTML='';main.querySelector('.gone')?.classList.remove('gone');if(history.state?.photo)history.back();const y=scrollY;render();scrollTo(0,y);if(!still()&&back?.isConnected){if(boot)popOut(back.querySelector('.disc'));if(tune)popOut(back.querySelector('span'))}if(back?.isConnected)(back.closest('button')||back).focus({preventScroll:true})});
 const starOf=e=>e.target.closest?.('[data-star]');
 main.addEventListener('click',e=>{const g=e.target.closest('[data-wax]');if(g)takeDown([...main.querySelectorAll('[data-wax]')].indexOf(g),'boots')});
 main.addEventListener('click',e=>{const g=e.target.closest('[data-tune]');if(g)takeDown(+g.dataset.tune,'songs')});
