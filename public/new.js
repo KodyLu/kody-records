@@ -41,11 +41,7 @@ $('t').oninput = $('en').oninput = () => { $('err').textContent = ''; typed(); }
 for (const x of document.querySelectorAll('[name=who]')) x.onchange = typed;
 
 // ---------- the record ----------
-// Without a photo it is the coloured record the site will show: the colour comes from the id, as in the page.
-const wax = ['#f28b9d', '#a8d5ec', '#f6cf9c', '#5a3220', '#f9b4c0', '#2f6d96'];
-const colour = id => wax[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 6];
-const rings = (l, c, o) => l.map(r => `<circle cx="200" cy="200" r="${r}" fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width="1.4"/>`).join('');
-const shine = '<g fill="#fff" opacity=".16"><path d="M200 200L59 65A196 196 0 0 1 118 24z"/><path d="M200 200L341 335A196 196 0 0 1 282 376z"/></g>';
+// Without a photo it is a black record with an empty label; the site draws its cover.
 const svg = x => `<svg viewBox="0 0 400 400" aria-hidden="true">${x}</svg>`, hole = '<circle cx="200" cy="200" r="7" fill="#26140c"/>';
 // With a photo: the photo is the sleeve, and the label of the black record that shows at its side, as in the page (sleeved and pdisc). The label is as large on every record of the site.
 const black = `<circle cx="200" cy="200" r="197" fill="#26140c" stroke="#7d5744" stroke-width="1.6"/><g fill="none" stroke="#4a3025" stroke-width="1.6">${[186, 172, 158, 144, 130, 116, 102, 90].map(r => `<circle cx="200" cy="200" r="${r}"/>`).join('')}</g><g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="96"><path d="M96 92a150 150 0 0 1 58-35"/><path d="M304 308a150 150 0 0 1-58 35"/></g><circle cx="200" cy="200" r="77" fill="#fff6ea"/>`;
@@ -55,8 +51,7 @@ function record(el, empty) {
     el.innerHTML = `<span class="rec">${svg(black)}<img alt="">${svg('<circle cx="200" cy="200" r="7" fill="#fff6ea"/>')}</span><img alt="">`;
     el.querySelectorAll('img').forEach(i => { i.src = now.pic.url; });
   } else {
-    const c = colour(now.id), dark = c === '#5a3220' || c === '#2f6d96';
-    el.innerHTML = `<span class="rec">${svg(`<circle cx="200" cy="200" r="198" fill="${c}"/>${rings([184, 168, 152, 136, 120, 104], dark ? '#fff' : '#26140c', .3)}${shine}<circle cx="200" cy="200" r="77" fill="#fff"/>${empty ? '' : hole}`)}</span>${empty}`;
+    el.innerHTML = `<span class="rec">${svg(black + (empty ? '' : hole))}</span>${empty}`;
   }
 }
 function draw() {
