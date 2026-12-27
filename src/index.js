@@ -341,21 +341,22 @@ function newMail(l, site, env) {
   };
 }
 
-// A label arrives as pen lines, never as a picture: [colour, thickness, x, y, x, y, …], whole numbers only. Anything else is turned away, and what is kept is
+// The cover of a Bootleg, called a label here because that is what it was at first, arrives as pen lines, never as a picture: [colour, thickness, x, y, x, y, …], whole numbers only. Anything else is turned away, and what is kept is
 // copied number by number, so nothing but a drawing can get in. The colours, thicknesses and limits are the same in the page, except brown: it comes after the
 // eraser, and the page has no pen for it.
 const INKS = ['#26140c', '#ffffff', '#d9435f', '#f28b9d', '#f0a832', '#5f8f4e', '#2f6d96', '#8f7fd6', null, '#7e4a2c'], PAPERS = ['#fff3d9', '#f9b4c0', '#a8d5ec', '#ffe3a6', '#cfe3c0', '#26140c'], NIBS = [5, 12, 28];
+const WAXES = 6; // how many colours the page has for the record itself. Only the page draws that, so the server just keeps the number
 const RUBBER = 8; // a line in the colour of the paper
 const upTo = (v, most) => Number.isInteger(v) && v >= 0 && v <= most;
 function drawing(x) {
-  if (!upTo(x.paper, PAPERS.length - 1) || !Array.isArray(x.lines) || !x.lines.length || x.lines.length > 400) return null;
+  if (!upTo(x.paper, PAPERS.length - 1) || !upTo(x.wax ?? 0, WAXES - 1) || !Array.isArray(x.lines) || !x.lines.length || x.lines.length > 400) return null;
   let points = 0, ink = false;
   for (const l of x.lines) {
     if (!Array.isArray(l) || l.length < 4 || l.length % 2 || (points += l.length / 2 - 1) > 3000) return null;
     if (!l.every((v, i) => upTo(v, i > 1 ? 400 : i ? NIBS.length - 1 : INKS.length - 1))) return null;
     ink ||= l[0] !== RUBBER;
   }
-  return ink ? { paper: x.paper, lines: x.lines.map(l => [...l]) } : null;
+  return ink ? { paper: x.paper, ...(x.wax ? { wax: x.wax } : {}), lines: x.lines.map(l => [...l]) } : null;
 }
 async function label(req, env) {
   if (+req.headers.get('content-length') > 40000) return json({ error: 'bad_data' }, 400);
@@ -750,7 +751,7 @@ const ALBUMS = {
   'in-good-company': ['Pillow Fort', 'The people who make anywhere feel like home.'],
 };
 // Chat apps keep a picture by its address, so a new drawing needs a new number here.
-const ART = '?v=15';
+const ART = '?v=16';
 const HOME = { title: 'Kody Records', text: 'Small days, pressed on vinyl.', path: '/', img: '/thumb.jpg' + ART, w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a pink car' };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const day = s => { const [y, m, d] = String(s || '').split('-'); return d ? `${+d} ${MONTHS[m - 1]} ${y}` : ''; };
@@ -780,7 +781,7 @@ async function preview(env, path) {
     if (a === 'b-sides') return { title: 'B-Sides', text: 'One line each, sometimes with a photo.', path: '/b-sides', ...sleeve(a, 'A pink record labelled B-Sides') };
     if (a === 'nasa-on-tour') return { title: 'NASA on Tour', text: 'Where she’s been, and what she did there.', path: '/nasa-on-tour', ...sleeve(a, 'A tour poster: NASA the border collie leaning out of a pink car') };
     if (a === 'fan-mail') return { title: 'Fan Mail', text: 'Write to Kody, or go straight to NASA.', path: '/fan-mail', ...sleeve(a, 'NASA the border collie carrying a letter in her mouth') };
-    if (a === 'bootlegs') return { title: 'Bootlegs', text: 'Draw a record label. If Kody says yes, it gets pressed.', path: '/bootlegs', ...sleeve(a, 'NASA the border collie drawing on a record label with a pen in her mouth') };
+    if (a === 'bootlegs') return { title: 'Bootlegs', text: 'Draw a record cover. If Kody says yes, it gets pressed.', path: '/bootlegs', ...sleeve(a, 'NASA the border collie drawing a record cover with a pen in her mouth') };
     if (a === 'crate') return { title: 'The Crate', text: 'Every record in one box. Flick through until something looks right.', path: '/crate', ...sleeve(a, 'A wooden crate full of records') };
     if (a === 'music-wall') return { title: 'The Listening Room', text: 'Records that knew me before you did.', path: '/music-wall', ...sleeve(a, 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'top-artists') return { title: 'The Carpool', text: 'Everyone who has sung me home.', path: '/top-artists', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
@@ -796,7 +797,7 @@ async function preview(env, path) {
     return l.length ? { title: `${MONTHS[m]} ${year}`, text: `A month of B-Sides, ${l.length} track${l.length > 1 ? 's' : ''}.`, path, ...sleeve('b-sides', 'A pink record labelled B-Sides') } : gone;
   }
   // A month of letters or labels, /fan-mail/december-2026. Which month a day belongs to depends on the visitor's own clock, so the ends are taken wide.
-  const post = { 'fan-mail': ['letters', 'Letters to Kody and NASA.', 'NASA the border collie carrying a letter in her mouth'], bootlegs: ['bootlegs', 'Record labels drawn by visitors.', 'NASA the border collie drawing on a record label with a pen in her mouth'] };
+  const post = { 'fan-mail': ['letters', 'Letters to Kody and NASA.', 'NASA the border collie carrying a letter in her mouth'], bootlegs: ['bootlegs', 'Record covers drawn by visitors.', 'NASA the border collie drawing a record cover with a pen in her mouth'] };
   if (Object.hasOwn(post, a)) {
     const [, word, y] = b.match(/^([a-z]+)-(\d{4})$/) || [], n = MONTHS.findIndex(x => x.toLowerCase() === word), [list, text, alt] = post[a];
     if (n < 0) return null;
