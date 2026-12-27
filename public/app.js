@@ -397,7 +397,8 @@ const turning='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" str
 const jacket=(x,img,label,k,cat,n,line,stuck)=>{const t=String(x.line||line||x.title);return`<div class="lp${img?' face':''}${picked?.h==where()?' pickd':''}">${img?'':`<svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,label,k)}</svg>`}<button class="turnover" data-turn aria-label="Turn it over"><span><span class="sleeve" style="display:block">${img?pdisc(img,false):art0(x.id)}</span><span class="back"><span><em${t.length>44?' class="long"':''}>${esc(t)}</em>${backRows(x).map(([a,b])=>`<i><span>${a}</span><span>${esc(b)}</span></i>`).join('')}<small><span>Kody Records<br>${esc(cat)}${n?', '+plural(n,'photo'):''}</span>${bars(x.id)}</small></span></span></span><span class="cue">${turning}</span></button><p class="sr" role="status"></p>${stuck}${sticker()}</div>`};
 // Everything in playing order: the four albums, then A-Sides, then B-Sides, so the last one of a kind leads on to the next kind.
 // Claude writes the English of what is in Chinese (README.md), and looks every 6 hours.
-const waits=p=>edit&&!p.priv&&!p.en&&han(p.body); // a B-Side that visitors can't see yet, since it isn't in English
+const foreign=p=>!p.priv&&!p.en&&han(p.body),waits=p=>edit&&!p.priv&&(!!p.wait||foreign(p)); // waits: a B-Side that visitors can't see yet, since it isn't in English or its photo hasn't been looked at
+const waitNote=p=>`<p class="notyet" role="status">Saved, but only you can see it so far. Claude ${[p.wait&&'checks the photo',foreign(p)&&'puts it into English'].filter(Boolean).join(' and ')}, usually within 6 hours, and then it’s out.</p>`;
 // Records, A-Sides, tour stops and captions are typed in Chinese or English, and visitors read them in English. `eng` holds the English piece by piece (README.md). The studio shows them as typed.
 const pieces=x=>[...new Map([['title',x.title],...String(x.body??'').split(/\s*\[photo \d+\]\s*|\n\s*\n/).map(t=>['text',t.trim()]),['line',x.line],['place',x.loc],['place',x.place?.name],['with',x.with],...[x,...(Array.isArray(x.photos)?x.photos:[])].flatMap(q=>[['cap',q?.cap],['alt',q?.alt]])].filter(([,t])=>typeof t=='string'&&han(t)).map(([what,zh])=>[zh,{what,zh}])).values()];
 const inEng=(x,zh)=>(x.eng||[]).find(e=>e[0]==zh)?.[1]||'',untold=x=>pieces(x).filter(q=>!inEng(x,q.zh));
@@ -653,11 +654,11 @@ return`<section class="open" style="--c:var(--sky);--t:var(--ink)"><div class="w
 // The newest twelve are loose on the page. The rest are on their months, so the page stays short. The studio lists them all.
 diary(){const mix=mixes(),mine=edit?got.priv:[];return`<section class="top" style="background:var(--caramel)"><div class="wrap"><h1>B-Sides</h1></div></section><section class="page"><div class="wrap">${mix.length||mine.length?'':idle('b',edit?'One line, and a photo if you have one. Each becomes its own record.':'Nothing on the flip side yet, just crackle.',edit)}${byYear(mix,m=>`<li><a href="#mix-${m.k}">${mixSleeve(m)}<h3>${mixName(m.k)}</h3>${tag(mixNo(m.k),plural(m.l.length,'track'))}${mixing(m.k)?'<span class="meta">More to come</span>':''}</a></li>`,edit?addFlexi:'')}${mine.length?`<h2>Only me</h2><ul class="shelf">${[...mine].sort(byDate).map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<h3 class="zh">${esc(p.title||cut(bare(p),90)||day(p.date))}</h3><span class="meta">${whenShort(p)}</span></a></li>`).join('')}</ul>`:''}</div></section>`},
 mix(k){const l=mixes(),i=l.findIndex(m=>m.k==k),m=l[i];if(!m)return`<section class="page"><div class="wrap">${none('Nothing came out that month. NASA was asleep.')}<a class="btn" data-up href="#b-sides">Back to B-Sides</a></div></section>`;
-const n=m.l.length,tiles=[...m.l].reverse().map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<h3 class="zh line">${esc(lineOf(p))}</h3>${tag(catNo(p),clock(p))}<span class="meta">${day(p.date)}</span></a></li>`);
+const n=m.l.length,tiles=[...m.l].reverse().map(p=>`<li><a href="#day-${esc(p.id)}">${flexi(p)}<h3 class="zh line">${esc(lineOf(p))}</h3>${tag(catNo(p),clock(p))}<span class="meta">${waits(p)?'Not out yet':day(p.date)}</span></a></li>`);
 return monthPage({c:'var(--caramel)',m,k,cat:`${mixNo(k)}, ${plural(n,'track')}`,from:'B-Sides',stuck:3,acts:`<a class="btn" data-up href="#b-sides">Back to B-Sides</a>${shareB({})}`,body:`<h2 class="sr">Tracks</h2>${n==1?`<ul class="shelf solo">${tiles[0]}</ul>`:rowOf('',tiles,'B-Sides',{one:'track'})}`,p:l[i+1],z:l[i-1],to:'mix'})},
 day(id){const p=diary().find(x=>is(x,id));if(!p)return`<section class="page"><div class="wrap">${none('That B-Side isn’t here. Probably down the back of the crate.')}<a class="btn" data-up href="#b-sides">Back to B-Sides</a></div></section>`;
 const long=p.title||bare(p).length>280,line=p.title||(long?'':bare(p)),more=long?written(p):written({...p,body:pics(p).map(x=>`[photo ${x.n}]`).join('')});
-return`<section class="open" style="--c:var(--caramel);--t:var(--ink)"><div class="wrap on">${disk(p)}<div><p class="cat">${p.priv?'B-Side, only me':catNo(p)}</p><h1 class="zh${line.length>40?' long':''}">${esc(line||day(p.date))}</h1><p class="meta">${line?when(p):hour(p)}</p>${edit&&p.zh?`<div class="was"><b>As you wrote it</b><span${tongue(p.zh)}>${esc(p.zh)}</span></div>`:waits(p)?`<p class="notyet" role="status">Saved, but only you can see it so far. Claude puts it into English, usually within 6 hours, and then it’s out.</p>`:''}<div class="acts"><a class="btn" data-up href="#${boxOf(p)}">Back to ${boxOf(p)=='b-sides'?'B-Sides':mixName(p.date.slice(0,7))}</a>${waits(p)?`<button class="btn line" data-write="diary" data-id="${esc(p.id)}" data-to="w-en">Write the English myself</button>`:shareB(p)}${edit?`<button class="btn line" data-write="diary" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="diary" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section>${long||shown.length?`<section class="page"><article>${more}</article></section>`:''}${along(!(long||shown.length))}`}};
+return`<section class="open" style="--c:var(--caramel);--t:var(--ink)"><div class="wrap on">${disk(p)}<div><p class="cat">${p.priv?'B-Side, only me':catNo(p)}</p><h1 class="zh${line.length>40?' long':''}">${esc(line||day(p.date))}</h1><p class="meta">${[line?when(p):hour(p),esc(p.loc||'')].filter(Boolean).join(', ')}</p>${edit&&p.zh?`<div class="was"><b>As you wrote it</b><span${tongue(p.zh)}>${esc(p.zh)}</span></div>`:''}${waits(p)?waitNote(p):''}<div class="acts"><a class="btn" data-up href="#${boxOf(p)}">Back to ${boxOf(p)=='b-sides'?'B-Sides':mixName(p.date.slice(0,7))}</a>${edit&&foreign(p)?`<button class="btn line" data-write="diary" data-id="${esc(p.id)}" data-to="w-en">Write the English myself</button>`:waits(p)?'':shareB(p)}${edit?`<button class="btn line" data-write="diary" data-id="${esc(p.id)}">Edit</button><button class="btn line" data-del="diary" data-id="${esc(p.id)}">Delete</button>`:''}</div></div></div></section>${long||shown.length?`<section class="page"><article>${more}</article></section>`:''}${along(!(long||shown.length))}`}};
 
 /* ---------- Fan mail ---------- */
 // Letters and Bootlegs that are up are kept by the month they came in, like B-Sides: /fan-mail/december-2026. A month is on the visitor's own calendar, like the dates on them.
@@ -1160,7 +1161,7 @@ $('w-hits').onclick=e=>{const b=e.target.closest('button');if(!b)return;asked++;
 $('w-map').onclick=e=>{const r=$('w-map').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;asked++;$('w-hits').innerHTML='';editing.place={lat:+(84-y*470*.3).toFixed(2),lng:+(x*360-180).toFixed(2),hand:true};pinDown()};
 const described=({alt,...x},t)=>{const v=String(t||'').trim();return v?{...x,alt:v}:x};
 // The English of a B-Side written in Chinese. "Only me" ones stay as they are.
-function english(){const b=editing.kind=='diary'&&!$('w-priv').value,p=editing.was,on=b&&(!!p?.en||han($('w-body').value));$('w-el').style.display=on?'':'none';$('w-zh').style.display=b&&!on?'':'none';$('w-bl').textContent=on?'As you wrote it':words[editing.kind][2]}
+function english(){const b=editing.kind=='diary'&&!$('w-priv').value,p=editing.was,on=b&&(!!p?.en||han($('w-body').value));$('w-el').style.display=on?'':'none';$('w-zh').style.display=b&&!on?'':'none';$('w-look').style.display=b?'':'none';$('w-bl').textContent=on?'As you wrote it':words[editing.kind][2]}
 $('w-priv').onchange=english;$('w-body').addEventListener('input',()=>{if(editing.kind=='diary')english()});
 const extra=['loc','with','line']; // what the back of a sleeve says
 // What the form asks depends on the album: its tracks, and a spot on the map for Cloud Nine. A record that is there already can move to another album.
@@ -1194,7 +1195,7 @@ $('w-rows').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;co
   const a=t.value.slice(0,at).trimEnd(),z=t.value.slice(at).trimStart(),head=(a?a+'\n\n':'')+tag;t.value=head+(z?'\n\n'+z:'\n\n');t.focus();t.setSelectionRange(head.length,head.length)};
 $('w-files').onchange=async()=>{const fs=[...$('w-files').files],me=editing;if(!fs.length||busy)return;busy=true;$('w-save').disabled=true;$('w-err').textContent='';const bad=[];let n=0;
   for(const f of fs){$('w-add').textContent=`Uploading ${++n} of ${fs.length}`;let q;try{q=await shrink(f)}catch{bad.push(f.name+' (this browser can’t open it, so save it as a JPG first)');continue}
-    try{const u=await send(q);me.fresh.push(...Object.values(u));me.pics.push({...u,w:q.w,h:q.h,cap:'',n:Math.max(0,...me.pics.map(x=>x.n))+1});photoRows()}catch{bad.push(f.name+' (upload failed)')}}
+    try{const near=me.kind=='diary'&&await spot(f),u=await send(q);me.fresh.push(...Object.values(u));me.pics.push({...u,...(near?{near}:{}),w:q.w,h:q.h,cap:'',n:Math.max(0,...me.pics.map(x=>x.n))+1});photoRows()}catch{bad.push(f.name+' (upload failed)')}}
   busy=false;$('w-save').disabled=false;photoRows();$('w-files').value='';if(bad.length)$('w-err').textContent='Not uploaded: '+bad.join(', ')};
 $('write').addEventListener('close',()=>{editing.fresh.splice(0).forEach(drop)}); // cancelled: don't keep photos nobody will see
 /* taking an album off the wall, or an artist off the record: it grows out of its place, the record slides out, and a tap turns it over */
@@ -1539,6 +1540,27 @@ $('w-form').onsubmit=async e=>{
     const key={id:id||'k'+Date.now().toString(36),priv};await ref(kind,key).set(p);if(was&&kind=='record'&&was.album!=p.album)for(const{id,body,...q}of got.photos.filter(q=>q.rec==key.id))await db.doc('photos/'+id).set({...q,album:p.album});if(was&&kind=='diary'&&!!was.priv!=priv)await ref(kind,was).delete();const kept=new Set(editing.pics.map(x=>x.asset)),gone=kind=='record'?[]:pics(was).filter(x=>!kept.has(x.asset));editing.fresh=[];$('write').close();gone.forEach(drop);$('w-form').reset();go({blog:'post-',record:'rec-',diary:'day-'}[kind]+key.id)}
   catch(x){$('w-err').textContent=why(x)}
   busy=false;$('w-save').disabled=false};
+// Where a photo was taken, from the notes inside the file, to a tenth of a degree. That is some ten kilometres: enough to find the city, not the street. Nothing in the photo that is
+// uploaded says it, since redrawing drops the notes. Works for JPG and HEIC. null when the phone left the place out.
+async function spot(f) {
+  try {
+    const u = new Uint8Array(await f.arrayBuffer()), v = new DataView(u.buffer);
+    for (let i = u.indexOf(69); i >= 0 && i < u.length - 20; i = u.indexOf(69, i + 1)) {
+      if (v.getUint32(i) !== 0x45786966 || v.getUint16(i + 4) !== 0) continue; // "Exif" and two zeros
+      const t = i + 6, le = v.getUint16(t) === 0x4949;
+      if (!le && v.getUint16(t) !== 0x4d4d) continue;
+      const n16 = o => v.getUint16(t + o, le), n32 = o => v.getUint32(t + o, le);
+      if (n16(2) !== 42) continue;
+      const find = (at, tag) => { for (let k = 0, n = n16(at); k < n; k++) if (n16(at + 2 + k * 12) === tag) return at + 2 + k * 12 + 8; return 0; };
+      const gps = find(n32(4), 0x8825); if (!gps) return null;
+      const g = n32(gps), side = tag => { const at = find(g, tag); return at ? String.fromCharCode(v.getUint8(t + at)) : ''; };
+      const deg = tag => { const at = find(g, tag); if (!at) return NaN; const o = n32(at); return [0, 1, 2].reduce((d, k) => d + (n32(o + k * 8) / (n32(o + k * 8 + 4) || 1)) / 60 ** k, 0); };
+      const at = [deg(2) * (side(1) === 'S' ? -1 : 1), deg(4) * (side(3) === 'W' ? -1 : 1)].map(d => Math.round(d * 10) / 10);
+      return at.every(Number.isFinite) && at.some(Boolean) ? at : null;
+    }
+  } catch {}
+  return null;
+}
 async function shrink(f){ // re-encoding also drops EXIF location
   const im=await createImageBitmap(f),k=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas'),w0=im.width,h0=im.height;
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);im.close();

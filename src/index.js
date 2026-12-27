@@ -7,9 +7,10 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { filed, follow as keepUp, shelf, shelve } from './shelf.js';
+import { forget, held, hold, looked, unseen } from './look.js';
 
 const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox', 'bootlegs', 'demos'];
-const HIDDEN = "('private', 'inbox', 'demos')"; // lists that only the owner may read
+const HIDDEN = "('private', 'inbox', 'demos', 'originals')"; // lists that only the owner may read. 'originals' is not in LISTS: only the site itself writes it, see look.js
 const FOREIGN = "('inbox', 'letters', 'demos', 'bootlegs', 'diary', 'records', 'posts', 'photos', 'tour')"; // lists whose Chinese is put into English
 const PAGES = ['records', 'posts', 'photos', 'tour']; // those of them that keep their English piece by piece, see `pieces`
 const DAY = 86400, STAY = 30 * DAY;
@@ -190,6 +191,24 @@ export class Store extends DurableObject {
   // B-Sides with a photo and the albums, see shelf.js. One call is one transaction.
   shelf() { return shelf(this, forVisitors); }
   shelve(id, want) { return this.ctx.storage.transactionSync(() => shelve(this, id, want, forVisitors)); }
+  // B-Sides whose photo nobody has looked at yet, see look.js.
+  unseen() { return unseen(this); }
+  looked(id, want) {
+    return this.ctx.storage.transactionSync(() => {
+      const { was, ...x } = looked(this, id, want);
+      if (x.ok) keepUp(this, id, 'diary', was, forVisitors, true);
+      return x;
+    });
+  }
+  // Saves a B-Side, and says what it is now.
+  side(list, id, data) {
+    return this.ctx.storage.transactionSync(() => {
+      const x = hold(this, list, id, data);
+      this.rows('INSERT INTO docs (list, id, data) VALUES (?, ?, ?) ON CONFLICT (list, id) DO UPDATE SET data = excluded.data', list, id, JSON.stringify(x));
+      return x;
+    });
+  }
+  unside(list, id) { this.ctx.storage.transactionSync(() => { this.rows('DELETE FROM docs WHERE list = ? AND id = ?', list, id); forget(this, id); }); }
   keepUp(id, list, was) { this.ctx.storage.transactionSync(() => keepUp(this, id, list, was, forVisitors)); }
   // A row holds at most 2 MB, so a photo is kept in 1 MB parts. One call is one transaction: a photo is saved whole or not at all.
   save(id, file) {
@@ -242,10 +261,10 @@ async function letter(req, env) {
 const HAN = /\p{Script=Han}/u;
 const chineseName = x => !x.signed && HAN.test(x.name || ''), chineseLetter = x => !x.en && HAN.test(x.body || ''); // no English yet
 const chinese = x => chineseName(x) || chineseLetter(x);
-// What visitors get of something: null if it has no English yet.
+// What visitors get of something: null if it has no English yet, or a photo that nobody has looked at.
 function forVisitors(x) {
-  if (chineseLetter(x)) return null;
-  const { en, own, signed, filed: _, ...rest } = x;
+  if (chineseLetter(x) || held(x)) return null;
+  const { en, own, signed, filed: _, seen: __, ...rest } = x;
   return { ...rest, ...(en ? { body: en } : {}), ...(chineseName(x) ? { name: '' } : {}) };
 }
 // A B-Side as it is about to be saved, next to what was there. English the owner changed becomes theirs. New Chinese under the site's own English gets new English.
@@ -451,7 +470,15 @@ async function api(req, env, url) {
   if (path === 'songs' && !write) return owner || await mayRead(req, env) ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
   // B-Sides whose photo has no place in an album yet, and the tracks there are.
   if (path === 'shelf' && !write) return owner || await mayRead(req, env) ? json(await store(env).shelf()) : json({ error: 'signed_out' }, 401);
+  // B-Sides whose photo is still to be looked at. The owner's sign-in says how that went, see look.js.
+  if (path === 'look' && !write) return owner || await mayRead(req, env) ? json(await store(env).unseen()) : json({ error: 'signed_out' }, 401);
   if (!write) return json({ error: 'not_found' }, 404);
+  const look = path.match(/^look\/([A-Za-z0-9-]{1,63})$/);
+  if (look && req.method === 'POST' && owner) {
+    const want = await req.json().catch(() => null);
+    const x = want && typeof want === 'object' ? await store(env).looked(look[1], want) : { error: 'bad_data' };
+    return json(x, x.error ? { not_found: 404, changed: 409 }[x.error] || 400 : 200);
+  }
   const spot = path.match(/^shelf\/([A-Za-z0-9-]{1,63})$/);
   if (spot && req.method === 'POST' && owner) {
     const want = await req.json().catch(() => null);
@@ -486,7 +513,11 @@ async function api(req, env, url) {
 
   m = path.match(/^doc\/([a-z]+)\/([A-Za-z0-9-]{1,64})$/);
   if (m && LISTS.includes(m[1])) {
-    if (req.method === 'DELETE') { await rows(env, 'DELETE FROM docs WHERE list = ? AND id = ?', m[1], m[2]); return json({ ok: true }); }
+    if (req.method === 'DELETE') {
+      if (['diary', 'private'].includes(m[1])) await store(env).unside(m[1], m[2]);
+      else await rows(env, 'DELETE FROM docs WHERE list = ? AND id = ?', m[1], m[2]);
+      return json({ ok: true });
+    }
     if (req.method === 'PUT') {
       const text = await req.text();
       let data; try { data = JSON.parse(text); } catch {}
@@ -502,7 +533,8 @@ async function api(req, env, url) {
         const was = (await rows(env, 'SELECT data FROM docs WHERE list = ? AND id = ?', m[1], m[2]))[0];
         data = keepEnglish(data, was && JSON.parse(was.data));
       }
-      await rows(env, 'INSERT INTO docs (list, id, data) VALUES (?, ?, ?) ON CONFLICT (list, id) DO UPDATE SET data = excluded.data', m[1], m[2], JSON.stringify(data));
+      if (['diary', 'private'].includes(m[1])) data = await store(env).side(m[1], m[2], data);
+      else await rows(env, 'INSERT INTO docs (list, id, data) VALUES (?, ?, ?) ON CONFLICT (list, id) DO UPDATE SET data = excluded.data', m[1], m[2], JSON.stringify(data));
       if (filed(side)) await store(env).keepUp(m[2], m[1], side);
       return json({ ok: true, data });
     }
@@ -692,7 +724,7 @@ async function photo(req, env, ctx, id) {
   const near = new Request(new URL('/_blob/' + id, req.url)), kept = await caches.default.match(near);
   if (kept) return kept;
   // One question to the store for both the rule and the picture. Two would double the wait for visitors far away from it.
-  const used = "EXISTS (SELECT 1 FROM docs WHERE list NOT IN ('private', 'inbox', 'letters', 'bootlegs', 'demos') AND instr(data, ?1))";
+  const used = "EXISTS (SELECT 1 FROM docs WHERE list NOT IN ('private', 'inbox', 'letters', 'bootlegs', 'demos', 'originals') AND instr(data, ?1) AND (list <> 'diary' OR json_extract(data, '$.wait') IS NULL))";
   const cover = "EXISTS (SELECT 1 FROM docs WHERE list = 'tracklists' AND id IN ('wall', 'artists', 'songs') AND instr(data, ?1))";
   let parts = await rows(env, `SELECT data, ${cover} AS cover FROM files WHERE id = ?1 AND ${used} ORDER BY part`, id);
   const open = parts.length > 0;

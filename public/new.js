@@ -28,11 +28,12 @@ function write() {
 }
 // What goes out to everyone in Chinese goes out in English. "Only me" stays as it is.
 const chinese = t => /\p{Script=Han}/u.test(t), forAll = () => document.querySelector('[name=who]:checked').value === 'diary';
+const hint = () => { $('look').hidden = !(now.pic && forAll()); }; // a photo for everyone is looked at first
 const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; };
 function typed() {
   const t = $('t'), n = 280 - t.value.length;
   $('el').hidden = !forAll() || !(now.en || chinese(t.value));
-  grow(t); grow($('en'));
+  grow(t); grow($('en')); hint();
   $('n').textContent = n <= 60 ? n + ' left' : '';
   if (!now.list) keep.set(t.value ? { id: now.id, text: t.value, en: $('en').value } : null);
 }
@@ -59,7 +60,7 @@ function record(el, empty) {
 }
 function draw() {
   record($('disc'), '<span class="pick"><svg viewBox="0 0 60 60" aria-hidden="true"><path stroke="currentColor" stroke-width="9" d="M30 4v52M4 30h52"/></svg>Photo</span>');
-  $('disc').setAttribute('aria-label', now.pic ? 'Change photo' : 'Add a photo'); $('rm').hidden = !now.pic;
+  $('disc').setAttribute('aria-label', now.pic ? 'Change photo' : 'Add a photo'); $('rm').hidden = !now.pic; hint();
 }
 $('disc').onclick = () => { if (!busy) $('file').click(); };
 $('rm').onclick = () => { if (!busy) swap(null); };
@@ -73,9 +74,30 @@ $('file').onchange = async () => {
   const f = $('file').files[0]; $('file').value = '';
   if (!f || busy) return;
   lock(true, 'Photo…'); $('err').textContent = '';
-  try { swap(await shrink(f)); } catch { $('err').textContent = 'This phone can’t open that photo. Try another one.'; }
+  try { const [pic, near] = await Promise.all([shrink(f), spot(f)]); swap({ ...pic, near }); } catch { $('err').textContent = 'This phone can’t open that photo. Try another one.'; }
   lock(false);
 };
+// Where a photo was taken, from the notes inside the file, to a tenth of a degree. That is some ten kilometres: enough to find the city, not the street. Nothing in the photo that is
+// uploaded says it, since redrawing drops the notes. Works for JPG and HEIC. null when the phone left the place out.
+async function spot(f) {
+  try {
+    const u = new Uint8Array(await f.arrayBuffer()), v = new DataView(u.buffer);
+    for (let i = u.indexOf(69); i >= 0 && i < u.length - 20; i = u.indexOf(69, i + 1)) {
+      if (v.getUint32(i) !== 0x45786966 || v.getUint16(i + 4) !== 0) continue; // "Exif" and two zeros
+      const t = i + 6, le = v.getUint16(t) === 0x4949;
+      if (!le && v.getUint16(t) !== 0x4d4d) continue;
+      const n16 = o => v.getUint16(t + o, le), n32 = o => v.getUint32(t + o, le);
+      if (n16(2) !== 42) continue;
+      const find = (at, tag) => { for (let k = 0, n = n16(at); k < n; k++) if (n16(at + 2 + k * 12) === tag) return at + 2 + k * 12 + 8; return 0; };
+      const gps = find(n32(4), 0x8825); if (!gps) return null;
+      const g = n32(gps), side = tag => { const at = find(g, tag); return at ? String.fromCharCode(v.getUint8(t + at)) : ''; };
+      const deg = tag => { const at = find(g, tag); if (!at) return NaN; const o = n32(at); return [0, 1, 2].reduce((d, k) => d + (n32(o + k * 8) / (n32(o + k * 8 + 4) || 1)) / 60 ** k, 0); };
+      const at = [deg(2) * (side(1) === 'S' ? -1 : 1), deg(4) * (side(3) === 'W' ? -1 : 1)].map(d => Math.round(d * 10) / 10);
+      return at.every(Number.isFinite) && at.some(Boolean) ? at : null;
+    }
+  } catch {}
+  return null;
+}
 // Two sizes, like the studio: 2200 pixels, and 900 for lists and link previews. Redrawing also drops where the photo was taken.
 async function shrink(f) {
   const from = URL.createObjectURL(f), im = new Image();
@@ -110,28 +132,28 @@ $('w').onsubmit = async e => {
     const local = now.local || stamp(), doc = { title: '', date: now.date || local.slice(0, 10), body, at: now.at || Date.now(), local };
     const en = $('el').hidden ? '' : $('en').value.trim();
     if (en && chinese(body)) Object.assign(doc, { en }, now.list ? {} : { own: true }); // typed before it was ever saved: it is Kody's own
-    if (p) doc.photos = [{ asset: p.asset, ...(p.sm ? { sm: p.sm } : {}), w: p.w, h: p.h, cap: '', n: 1 }];
+    if (p) doc.photos = [{ asset: p.asset, ...(p.sm ? { sm: p.sm } : {}), ...(p.near ? { near: p.near } : {}), w: p.w, h: p.h, cap: '', n: 1 }];
     const { data } = await call(`doc/${list}/${now.id}`, 'PUT', JSON.stringify(doc));
     // Moved between Everyone and Only me: it must not stay in the first place as well.
     if (now.list && now.list !== list) await call(`doc/${now.list}/${now.id}`, 'DELETE');
-    Object.assign(now, { list, date: doc.date, at: doc.at, local, en: data?.en || '' }); keep.set(null);
+    Object.assign(now, { list, date: doc.date, at: doc.at, local, en: data?.en || '', wait: !!data?.wait }); keep.set(null);
     for (const x of now.old?.splice(0) || []) for (const id of [x.asset, x.sm]) if (id) call('photo/' + id, 'DELETE').catch(() => {});
     record($('d-disc'), '');
-    sent(body, list === 'private' ? 'mine' : !now.en && chinese(body) ? 'soon' : 'out');
+    sent(body, list === 'private' ? 'mine' : now.wait || (!now.en && chinese(body)) ? 'soon' : 'out');
   } catch (x) {
     if (x?.code === 'signed_out') { $('e').textContent = 'You’ve been signed out. Sign in and press Post again. Everything is still here.'; show('f'); }
     else $('err').textContent = 'That didn’t send. Everything is still here, so try again.';
   }
   lock(false);
 };
-// How it went. A line in Chinese is saved at once, but only goes out when it has its English: Claude writes that, unless Kody already did.
+// How it went. Everything is saved at once. A line in Chinese only goes out when it has its English, which Claude writes unless Kody already did, and a photo once Claude has looked at it.
 function sent(body, how) {
-  const en = how === 'out' && now.en;
+  const en = how !== 'mine' && now.en, foreign = how === 'soon' && !now.en && chinese(body);
   $('d-h').textContent = { mine: 'Kept for you.', out: 'It’s out.', soon: 'Saved. Not out yet.' }[how];
   $('d-t').textContent = en || body; $('d-was').textContent = en ? body : ''; $('d-was').hidden = !en;
-  $('d-n').textContent = how === 'soon' ? 'Claude puts it into English, usually within 6 hours. Then it goes out by itself, with the time you posted it. You can close this.' : '';
+  $('d-n').textContent = how === 'soon' ? `Claude ${[now.wait && 'checks the photo', foreign && 'puts it into English'].filter(Boolean).join(' and ')}, usually within 6 hours. Then it goes out by itself, with the time you posted it. You can close this.` : '';
   $('d-n').hidden = how !== 'soon';
-  $('go').hidden = how !== 'soon'; $('go').onclick = () => { write(); $('en').focus(); };
+  $('go').hidden = !foreign; $('go').onclick = () => { write(); $('en').focus(); };
   $('see').hidden = how !== 'out'; $('see').href = '/b-sides/' + now.id.slice(-6);
   show('done'); $('d-h').focus();
 }

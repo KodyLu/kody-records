@@ -12,16 +12,31 @@ After deploying, open `/admin` on the site and sign in with the `ADMIN_PASSWORD`
 
 A B-Side written in Chinese goes out in English. It is saved straight away, but visitors only see it once it has its English. Claude writes that (see "Chinese into English" below), and `/new` and the studio both say so. To have it out at once, write the English yourself: there is a field for it as soon as you type Chinese. "Edit" shows both. Change the English and it is yours: nothing replaces it. Empty it and Claude writes it again. Change only the Chinese and it gets new English, unless the English is yours. "Only me" B-Sides stay as they were written. In the data, `body` is the Chinese, `en` the English, and `own` marks English that you changed.
 
+A B-Side with a photo waits too, whatever language it is in, until Claude has looked at the photo (see "A look at the photos" below). `/new` and the studio say so. The time it shows is still the time it was posted.
+
 Records, A-Sides, NASA's tour stops and photo captions go out in English the same way: the title, the text, the place, who came along, the line on the back, the captions and the descriptions. The studio keeps showing what you typed. A record or an A-Side stays out of sight until its title and its text have their English; a caption that is still waiting is left out. "Edit the English" shows each piece in Chinese with its English under it, and works like a B-Side: what you change is yours, what you empty Claude writes again. A text goes paragraph by paragraph, so changing one leaves the English of the others alone. In the data, `eng` is a list of pairs, the Chinese and its English, with a 1 after the ones that are yours. Track names, genres, the bio and Credits are not translated.
 
 ### Chinese into English
 
-The site doesn't translate anything itself. It keeps whatever is in Chinese away from visitors until it has its English, and Claude writes that: a scheduled task in the owner's Claude project looks every 6 hours. A B-Side goes out as soon as it has its English, under the date and time it was posted. A letter or a Bootleg still waits for the owner's yes. The task uses these two:
+The site doesn't translate anything itself. It keeps whatever is in Chinese away from visitors until it has its English, and Claude writes that: a scheduled task in the owner's Claude project looks every 6 hours. A B-Side goes out as soon as it has its English and its photo has been looked at, under the date and time it was posted. A letter or a Bootleg still waits for the owner's yes. The task uses these two:
 
 - `GET /api/english` lists what waits. With `?song=…&by=…` (or `album`, or `artist`) it gives an official name instead: what counts is what the Australian Apple Music shows, and an empty answer means the title stays in Chinese. 孙燕姿 is always Stefanie Sun.
 - `PUT /api/english/<id>`, for the signed-in owner, with `[[the Chinese, the English], …]` fills in English that isn't there yet. It can't change English that is there, or the Chinese, or anything else, and it turns away English with Chinese left in it, apart from titles in quotation marks.
 
 The backup key can read the list and the names.
+
+### A look at the photos
+
+A photo on a B-Side can give away more than it should, so nobody but the owner gets the B-Side, or the photo itself, before Claude has looked at it, in the same task every 6 hours. Faces, number plates, house numbers, tickets, codes and the like get covered or cut off. When that isn't enough, or it isn't clear, the B-Side stays out of sight and Claude asks Kody.
+
+A photo that was changed takes the place of the one that was posted. That one stays in the hidden list `originals`, which only the site writes and nobody but the owner can open, so it can be put back. It goes when the photo is replaced or the B-Side is deleted. It isn't in the backups.
+
+If the phone left the place in the photo, the page reads it before the photo is redrawn, and sends it rounded to a tenth of a degree. Claude makes a city out of it, the B-Side shows the city, and the numbers are thrown away. The photo files themselves never say where they were taken.
+
+- `GET /api/look` lists what waits. The backup key can read it.
+- `POST /api/look/<id>`, for the signed-in owner, lets one out: `{photos: {<asset>: true, or {asset, sm, w, h} for a picture that takes its place}, loc: "Dali"}`, with every photo that is on it. `{back: true}` puts the posted photos back.
+
+A new photo on a B-Side waits again, and so does an "Only me" B-Side that opens up or one that comes back with Import. In the data, `wait` marks a B-Side that isn't out yet, `seen` holds the photos that have been looked at and `loc` is the city. The site keeps `wait` and `seen` itself, whatever a page sends. All of it is in `src/look.js`.
 
 ### B-Sides in the albums
 

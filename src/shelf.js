@@ -3,7 +3,7 @@
 // photo and reads the line, so the site only keeps count of the ones that wait and does the filing once it is told where.
 // What goes into the album is a record of its own with its own copy of the photo: deleting one never breaks the other. `filed` on the B-Side says it has been done,
 // so a record that Kody moves, rewrites or deletes stays that way. It holds the line the record got, which may be empty.
-// s is the store, and told(x) gives what visitors read of a B-Side, null while it has no English.
+// s is the store, and told(x) gives what visitors read of a B-Side, null while it has no English or its photo hasn't been looked at (look.js).
 const TRACKS = { // what an album has until Kody edits its tracks, the same as in the page
   'somewhere-else': ['Travel', 'Cities', 'Landscapes', 'Life in Australia', 'Streets around the world'],
   'planet-nasa': ['Puppy days', 'Growing up', 'Now'],
@@ -36,7 +36,7 @@ export const filed = x => typeof x?.filed === 'string';
 export const homeless = x => !filed(x) && !!photoOf(x);
 export function unshelved(s, told) {
   return s.rows("SELECT id, data FROM docs WHERE list = 'diary' AND json_extract(data, '$.filed') IS NULL").map(r => ({ id: r.id, x: JSON.parse(r.data) }))
-    .filter(({ x }) => homeless(x) && told(x)).map(({ id, x }) => ({ id, date: x.date, text: line(x, told), ...(HAN.test(x.body || '') ? { written: x.body } : {}), photo: '/_blob/' + (photoOf(x).sm || photoOf(x).asset) }));
+    .filter(({ x }) => homeless(x) && told(x)).map(({ id, x }) => ({ id, date: x.date, text: line(x, told), ...(x.loc ? { loc: x.loc } : {}), ...(HAN.test(x.body || '') ? { written: x.body } : {}), photo: '/_blob/' + (photoOf(x).sm || photoOf(x).asset) }));
 }
 export const shelf = (s, told) => ({ waiting: unshelved(s, told), albums: Object.fromEntries(Object.keys(TRACKS).map(a => [a, tracksOf(s, a).map(t => t.name)])) });
 
@@ -55,7 +55,7 @@ export function shelve(s, id, want, told) {
     const pic = copy(s, p), at = Date.now();
     if (!pic) return { error: 'no_photo' };
     if (!on) { on = { id: 't' + at.toString(36), name: track }; put(s, 'tracklists', album, { ...doc(s, 'tracklists', album), tracks: [...l, on] }); }
-    put(s, 'records', 's' + id, asItIs(line(x, told), { title, date: x.date, at: x.at || at, album, track: String(on.id), ...(place ? { place } : {}) }));
+    put(s, 'records', 's' + id, asItIs(line(x, told), { title, date: x.date, at: x.at || at, album, track: String(on.id), ...(place ? { place } : x.loc ? { loc: x.loc } : {}) }));
     put(s, 'photos', 'p' + id, { album, rec: 's' + id, ...pic, cap: '', ...(alt ? { alt } : {}), date: x.date, at: x.at || at });
   }
   put(s, 'diary', id, { ...x, filed: line(x, told) });
@@ -64,7 +64,8 @@ export function shelve(s, id, want, told) {
 
 // After a B-Side that has been filed was saved, or got its English. "Only me" takes the photo out of the album too. A new photo goes there as well, and so does a new line, unless the
 // record says something else by now. What Kody deleted from the album stays deleted.
-export function follow(s, id, list, was, told) {
+// A photo that nobody has looked at doesn't go there. looked: somebody just has, so the album gets the photo as it is now.
+export function follow(s, id, list, was, told, looked) {
   const x = doc(s, list, id), pic = doc(s, 'photos', 'p' + id), rec = doc(s, 'records', 's' + id);
   if (!x || !filed(x)) return;
   if (list === 'private') {
@@ -76,7 +77,7 @@ export function follow(s, id, list, was, told) {
     return;
   }
   const p = photoOf(x), old = photoOf(was);
-  if (pic && p && old && p.asset !== old.asset) {
+  if (pic && p && !x.wait && (looked || (old && p.asset !== old.asset))) {
     const fresh = copy(s, p);
     if (fresh) {
       const { sm, alt, ...rest } = pic; put(s, 'photos', 'p' + id, { ...rest, ...fresh }); erase(s, pic);
