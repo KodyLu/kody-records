@@ -319,16 +319,17 @@ function newMail(l, site, env) {
 }
 
 // A label arrives as pen lines, never as a picture: [colour, thickness, x, y, x, y, …], whole numbers only. Anything else is turned away, and what is kept is
-// copied number by number, so nothing but a drawing can get in. The colours, thicknesses and limits are the same in the page.
-const INKS = ['#26140c', '#ffffff', '#d9435f', '#f28b9d', '#f0a832', '#5f8f4e', '#2f6d96', '#8f7fd6'], PAPERS = ['#fff3d9', '#f9b4c0', '#a8d5ec', '#ffe3a6', '#cfe3c0', '#26140c'], NIBS = [5, 12, 28];
-const RUBBER = INKS.length; // a line in the colour of the paper
+// copied number by number, so nothing but a drawing can get in. The colours, thicknesses and limits are the same in the page, except brown: it comes after the
+// eraser, and the page has no pen for it.
+const INKS = ['#26140c', '#ffffff', '#d9435f', '#f28b9d', '#f0a832', '#5f8f4e', '#2f6d96', '#8f7fd6', null, '#7e4a2c'], PAPERS = ['#fff3d9', '#f9b4c0', '#a8d5ec', '#ffe3a6', '#cfe3c0', '#26140c'], NIBS = [5, 12, 28];
+const RUBBER = 8; // a line in the colour of the paper
 const upTo = (v, most) => Number.isInteger(v) && v >= 0 && v <= most;
 function drawing(x) {
   if (!upTo(x.paper, PAPERS.length - 1) || !Array.isArray(x.lines) || !x.lines.length || x.lines.length > 400) return null;
   let points = 0, ink = false;
   for (const l of x.lines) {
     if (!Array.isArray(l) || l.length < 4 || l.length % 2 || (points += l.length / 2 - 1) > 3000) return null;
-    if (!l.every((v, i) => upTo(v, i > 1 ? 400 : i ? NIBS.length - 1 : RUBBER))) return null;
+    if (!l.every((v, i) => upTo(v, i > 1 ? 400 : i ? NIBS.length - 1 : INKS.length - 1))) return null;
     ink ||= l[0] !== RUBBER;
   }
   return ink ? { paper: x.paper, lines: x.lines.map(l => [...l]) } : null;
