@@ -437,8 +437,11 @@ function nasaPicks(){const l=playlist().filter(q=>!q.h.includes('-loose-')),i=sp
 const nasaHead=()=>`<svg viewBox="-34 -66 104 104" aria-hidden="true">${pup()}</svg>`;
 const sticker=()=>picked?.h==where()?`<button class="sticker" data-pick>${nasaHead()}<span><span>NASA picks</span><strong>${esc(picked.why)}</strong><u>Pick again</u></span></button>`:'';
 const disk=p=>`<div class="fx${picked?.h==where()?' pickd':''}"><span class="plays">${flexi(p)}</span>${sticky(p.priv?pickOf(p.id,9):noOf(p)+3)}${sticker()}</div>`;
+// The small print under them: from 2026 to the visitor's own year.
+const years=()=>{const y=new Date().getFullYear();return y>2026?'2026–'+y:'2026'};
 // The label's books, at the foot of every page. Only what visitors can see is counted; the last two never change.
 function books(){const n=got.records.filter(x=>!copied(x)).length,ph=got.photos.filter(p=>!samePhoto(p)).length+[...got.posts,...got.pub,...got.tour.filter(t=>!t.off)].reduce((k,p)=>k+pics(p).length,0),w=(k,t)=>k?plural(k,t):'';
+  $('years').textContent=years();
   $('so-far').textContent=state=='ok'?[w(n,'record'),w(got.posts.length,'A-Side'),w(got.pub.length,'B-Side'),w(ph,'photo'),hung().length&&w(hung().length,'album')+' worn thin',chartOf('artists').length&&w(chartOf('artists').length,'artist')+' in the carpool','1 dog','0 apologies'].filter(Boolean).map(x=>x.replace(' ','\u00a0')).join(', '):''}
 
 /* ---------- stickers that peel ---------- */
