@@ -848,7 +848,7 @@ function render(){award();
   if(moved&&!spot&&(leaves.includes(h)||monthOf(h))){Object.assign(seen,few);opened.clear()}
   // A track chosen in an album stays chosen in its months.
   if(moved){rolled={...spot?.rolled};atlas={town:'',pin:'',...spot?.map};const q=setOf(h)?.[0];track=spot?spot.track:q&&(q==last||q==setOf(last)?.[0])?track:null;genre=spot?spot.genre||null:h=='a-sides'?want:null}want=null;if(picked&&picked.h!=h)picked=null;
-  const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,home=go&&(h=='home'||h=='albums')&&was>=0;if(moved)opening=!spot&&!swiped&&!still();from=null;swiped=false;
+  const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,home=go&&(h=='home'||h=='albums')&&was>=0;if(moved){opening=!spot&&!swiped&&!still();quietTill=performance.now()+700}from=null;swiped=false;
   const crate=f?.belt?main.querySelector('.crate'):null,sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
   const old=home?main.querySelector('.open .gate:not(.over,.sealed)'):null,or=old?.getBoundingClientRect(),os=old?.querySelector('.sleeve').getBoundingClientRect(),oo=old?out(old):0;if(was>=0&&!a)cur=was;
   const html=links(a?pages.album(a):h.startsWith('rec-')?pages.record(h.slice(4)):setOf(h)?pages.set(...setOf(h)):h.startsWith('day-')?pages.day(h.slice(4)):h=='a-sides'?pages.blog():h.startsWith('post-')?pages.post(h.slice(5)):h.startsWith('mix-')?pages.mix(h.slice(4)):h=='b-sides'?pages.diary():h=='credits'?pages.credits():h=='nasa-on-tour'?pages.tour():leaves.includes(h)?pages.pair():monthOf(h)?pages.month(...monthOf(h)):h=='crate'?pages.crate():walls.includes(h)?pages.trio():h=='studio'?pages.studio():h=='visitors'&&own&&!web?pages.visitors():pages.home());
@@ -951,7 +951,18 @@ addEventListener('scroll',needle,{passive:true});addEventListener('resize',needl
 const facing=(l,s=l.querySelector('.turnover>span'))=>{const look=()=>{if(!s.isConnected)return;l.classList.toggle('behind',new DOMMatrix(getComputedStyle(s).transform).a<.1);if(s.getAnimations().length)requestAnimationFrame(look)};look()};
 // Turns a sleeve over or back. A record behind it slides in first and is gone before anything turns, and is there again only when the sleeve has stopped.
 const atRest=el=>Promise.allSettled(el.getAnimations().map(a=>a.finished)),nextFrames=n=>new Promise(d=>{const f=()=>n--?requestAnimationFrame(f):d();f()});
-async function turnOver(l,on){const n=l.turn=(l.turn||0)+1,s=l.querySelector('.turnover>span'),d=l.querySelector('.disc,.al-disc');l.on=on;
+// A tap where there is nothing, in the coloured part of an opened page, goes back: from the back of the sleeve to its front, and from the front to the page before, like the button at the top. What lies close to a word or a button is not nothing, so a tap that just misses one does no harm, and neither does the second of two quick taps.
+let quietTill=0;
+const nearTo=(r,x,y,by=12)=>r.width&&x>r.left-by&&x<r.right+by&&y>r.top-by&&y<r.bottom+by;
+function emptyAt(o,x,y){const l=o.querySelector('.gate'),shows=q=>getComputedStyle(q).visibility!='hidden';
+  if([...l.querySelectorAll('.sleeve,.al-disc,.back,.peek,.peel,.sticker')].some(q=>shows(q)&&nearTo(q.getBoundingClientRect(),x,y,4)))return false;
+  if([...o.querySelectorAll('a,button:not(.turnover),input,img,.wrap>div:not(.gate) svg')].some(q=>!l.contains(q)&&shows(q)&&nearTo(q.getBoundingClientRect(),x,y)))return false;
+  const w=document.createTreeWalker(o,NodeFilter.SHOW_TEXT),g=document.createRange();for(let t;t=w.nextNode();){if(l.contains(t)||!t.data.trim()||!shows(t.parentNode))continue;g.selectNodeContents(t);if([...g.getClientRects()].some(b=>nearTo(b,x,y)))return false}
+  return true}
+main.addEventListener('click',e=>{const o=e.detail&&e.target.closest('.open:has(.gate)');if(!o||!getSelection().isCollapsed)return;const l=o.querySelector('.gate'),b=l.querySelector('.turnover'),empty=emptyAt(o,e.clientX,e.clientY);
+  if(!empty){if(!e.target.closest('a,button')&&nearTo(l.querySelector('.al-disc').getBoundingClientRect(),e.clientX,e.clientY,0)&&!l.on)b.click();return} // on the page of a month only the sleeve is the button, but its record turns it over as well
+  e.stopImmediatePropagation();e.preventDefault();if(performance.now()<quietTill)return;if(l.on)b.click();else if(!$('back-b').hidden)$('back-b').click()},true);
+async function turnOver(l,on){quietTill=performance.now()+700;const n=l.turn=(l.turn||0)+1,s=l.querySelector('.turnover>span'),d=l.querySelector('.disc,.al-disc');l.on=on;
   if(on){if(d){l.classList.add('tuck');await atRest(d);if(l.turn!=n)return;l.classList.add('sealed');await nextFrames(2);if(l.turn!=n)return}l.classList.add('over');facing(l)}
   else{l.classList.remove('over');facing(l);if(d){await atRest(s);await nextFrames(1);if(l.turn==n)l.classList.remove('sealed','tuck')}}}
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;

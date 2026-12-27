@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=e312619f3e" as="script">
+<link rel="preload" href="/app.js?v=cdbbd88af2" as="script">
 <script>if(location.pathname!='/admin')(window.early=fetch('/api/all')).catch(()=>{})</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -357,7 +357,7 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .pdisc{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:50%;transition:transform .5s}a:hover .pdisc{transform:rotate(24deg)}.pdisc>svg{position:absolute;inset:0;width:100%;height:100%}.pdisc>img{position:absolute;inset:31.5%;width:37%;height:37%;border-radius:50%;object-fit:cover}.pdisc>i{position:absolute;inset:48.25%;border-radius:50%;background:#fff6ea}
 span.disc{margin:0}.shot:has(.lp){overflow:visible;background:none}
 /* What opens on a page of its own is an album off the wall as well (below, #al): the sleeve in front, its record out to the right and turning, and the back when it is turned over. The front is --s of the box, the back fills it. On the page of a month the sleeve stays small beside the name, and the back takes the place of both */
-.gate{--s:.68}.open .gate{max-width:440px;margin:0}.gate .turnover{perspective:1600px}.gate .turnover:focus-visible{outline:0}.gate .turnover:focus-visible :is(.sleeve,.back){outline:3px solid;outline-offset:5px}
+.open{-webkit-tap-highlight-color:transparent}.gate{--s:.68}.open .gate{max-width:440px;margin:0}.gate .turnover{perspective:1600px}.gate .turnover:focus-visible{outline:0}.gate .turnover:focus-visible :is(.sleeve,.back){outline:3px solid;outline-offset:5px}
 .gate .turnover>:is(span,i){transition:transform .6s cubic-bezier(.45,.05,.25,1);transform:translate(0%,0%) scale(var(--s)) rotateY(0deg)}.gate.slid .turnover>:is(span,i){transform:translate(calc((var(--s) - 1)*50%),0%) scale(var(--s)) rotateY(0deg)}.open .gate.over .turnover>span{transform:translate(0%,0%) scale(1) rotateY(180deg)}
 .gate .sleeve{display:block;background:#fff6ea;transform:translateZ(1px)}.gate .back{transform:rotateY(180deg) translateZ(1px)}.gate .sleeve>:is(img,svg){position:absolute;inset:0;box-shadow:none}.gate .sleeve .cue{--q:calc(42px/var(--s));width:var(--q);height:var(--q);right:4%;top:4%}.gate .cue svg{width:55%;height:auto}
 .gate .back em{padding-right:0}.gate.slid:not(.tuck) .al-disc{transform:translateX(53%)}.gate.tuck .al-disc{transition:transform .2s cubic-bezier(.4,0,.5,1)}.gate.tuck .peek{opacity:0}
@@ -630,4 +630,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=e312619f3e"></script></body></html>
+<script src="/app.js?v=cdbbd88af2"></script></body></html>
