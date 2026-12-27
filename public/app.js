@@ -45,7 +45,7 @@ const rim=(cx,cy,r,w=.022)=>`<circle class="e-rim" cx="${cx}" cy="${cy}" r="${(r
 const vinyl=(cx,cy,r,l,k='',top='Kody Records',wax='#26140c',cut='#4a3025')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${wax}"/>${[.94,.86,.78,.7,.62,.54,.46].map(f=>`<circle cx="${cx}" cy="${cy}" r="${r*f}" fill="none" stroke="${cut}" stroke-width="1.2"/>`).join('')}${rim(cx,cy,r)}
 <g fill="#fff" opacity=".13"><path d="M${cx} ${cy}L${cx-r*.72} ${cy-r*.69}A${r} ${r} 0 0 1 ${cx-r*.42} ${cy-r*.9}z"/><path d="M${cx} ${cy}L${cx+r*.72} ${cy+r*.69}A${r} ${r} 0 0 1 ${cx+r*.42} ${cy+r*.9}z"/></g>
 <g><circle cx="${cx}" cy="${cy}" r="${r*.385}" fill="${l}"/><path fill="#26140c" opacity=".16" d="M${cx-r*.385} ${cy}a${r*.385} ${r*.385} 0 0 0 ${r*.77} 0z"/><text x="${cx}" y="${cy-r*.14}" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="${r*.066}" fill="#26140c">${top}</text><text x="${cx}" y="${cy+r*.2}" text-anchor="middle" font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="${r*.09}" fill="#26140c">${k}</text></g><circle cx="${cx}" cy="${cy}" r="${r*.03}" fill="#fff"/>`;
-const lp=a=>`<div class="lp"><svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,a.l,a.kd)}</svg>${cover(a)}</div>`;
+const lp=a=>`<div class="lp"><span class="disc">${lac(a.l,a.kd)}</span>${cover(a)}</div>`;
 const wax=['#f28b9d','#a8d5ec','#f6cf9c','#5a3220','#f9b4c0','#2f6d96'];
 const pickOf=(id,n)=>[...String(id)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%n;
 // a record with a printed label, for a sleeve that is open
@@ -99,21 +99,21 @@ const recTile=a=>x=>`<li><a href="#rec-${esc(x.id)}">${sleeved(x.id,coverSm(x),l
 const setTile=m=>`<li><a href="#set-${m.a.id}-${m.k}">${mixSleeve(m)}<h3>${mixName(m.k)}</h3>${tag(setNo(m),plural(m.l.length,'record'))}${mixing(m.k)?'<span class="meta">More to come</span>':''}</a></li>`;
 const byMonth=(l,a)=>byYear(setsOf(a,l),setTile,edit?addSleeve('record','New record'):'')+rowOf('',l.filter(x=>!monthIn(x)).map(recTile(a)),'No date');
 // the record of what has a photo: black, with the photo as its label
-const pdisc=(img,lazy=true)=>`<span class="pdisc"><svg viewBox="0 0 400 400" aria-hidden="true">${black}<circle cx="200" cy="200" r="77" fill="#fff6ea"/></svg><img ${lazy?'loading="lazy" ':''}alt="" src="/_blob/${esc(img)}"><i></i></span>`;
+const pdisc=(img,lazy=true,src='/_blob/'+esc(img))=>`<span class="pdisc"><svg viewBox="0 0 400 400" aria-hidden="true">${black}<circle cx="200" cy="200" r="77" fill="#fff6ea"/></svg><img ${lazy?'loading="lazy" ':''}alt="" src="${src}"><i></i></span>`;
 // the record of a B-Side without one, in a colour of its own; /new draws the same one in new.js
 const flexi=p=>{const c=wax[pickOf(p.id,6)],dark=c=='#5a3220'||c=='#2f6d96';return lac('#fff',esc((p.date||'').slice(0,4)),dm(p.date),c,dark?'#ffffff55':'#26140c40').replace(/font-size="[\d.]+"/,'font-size="24"')};
 // A month's sleeve: its name in big letters and its own records on the front, the newest three at most, so each stays big enough to see. They are sleeves as well, with their record at the side. Each month has a colour.
 const mixInk=['#a8d5ec','#f9b4c0','#f0a832','#bfe3cf','#8f7fd6','#2f6d96','#f28b9d','#eab07a','#ffe3a6','#d9435f','#5a3220','#3f6b4a'];
-const onSleeve=(p,kind)=>{const pic=small(pics(p)[0]),src=kind?'/_label/'+esc(p.id):pic&&'/_blob/'+esc(pic);return`<path fill="#26140c" opacity=".2" d="M-6 12h400v400H-6z"/><circle cx="300" cy="200" r="194" fill="#26140c"/>${[172,144,116].map(r=>`<circle cx="300" cy="200" r="${r}" fill="none" stroke="#5a3b2d" stroke-width="3"/>`).join('')}<path fill="#fff3d9" d="M0 0h400v400H0z"/>${src?`<image href="${src}" width="400" height="400" preserveAspectRatio="xMidYMid slice"/>`:art0(p.id).replace('<svg','<svg width="400" height="400"')}`};
+const onSleeve=(p,kind)=>{const pic=small(pics(p)[0]),src=kind?'/_label/'+esc(p.id):pic&&'/_blob/'+esc(pic);return`<path fill="#26140c" opacity=".2" d="M-6 12h400v400H-6z"/><circle cx="399" cy="200" r="188" fill="#26140c"/>${[164,136,108].map(r=>`<circle cx="399" cy="200" r="${r}" fill="none" stroke="#5a3b2d" stroke-width="3"/>`).join('')}<circle cx="399" cy="200" r="72" fill="#fff6ea"/><path fill="#fff3d9" d="M0 0h400v400H0z"/>${src?`<image href="${src}" width="400" height="400" preserveAspectRatio="xMidYMid slice"/>`:art0(p.id).replace('<svg','<svg width="400" height="400"')}`};
 // m.a is the album, when the month is one of an album's. Its records have their cover on it.
 // On the page of a month it stands beside its number of records, and has the button there instead (big).
 function mixSleeve(m,kind,big){const i=m.k.slice(5)-1,name=months[i],bg=mixInk[i],ink=[4,5,9,10,11].includes(i)?'#fff':'#26140c',l=m.a?m.l.slice(0,3).map(x=>({id:x.id,date:x.date,photos:[{asset:coverSm(x)}]})):kind?m.l.slice(0,3):m.l.slice(-3),n=l.length;
-  const at=kind!='mail'?[[[200,242,206,-3]],[[114,206,152,-5],[286,276,152,4]],[[112,186,132,-5],[290,190,132,4],[202,298,132,-2]]][n-1]:n==1?[[200,254,128]]:n==2?[[124,236,102],[284,262,102]]:[[100,212,80],[300,212,80],[200,284,80]];
-  const front=`<svg class="cover" viewBox="0 0 400 400" role="img" aria-label="${mixName(m.k)} sleeve"><path fill="${bg}" d="M0 0h400v400H0z"/>${l.map((p,j)=>{const[x,y,q,t]=at[j];return kind=='mail'?`<g transform="translate(${x} ${y}) rotate(${[-7,5,-3,8,-5,4][j%6]}) scale(${q/200})">${envelope(p)}</g>`:`<g transform="translate(${x} ${y}) rotate(${t}) scale(${q/400}) translate(-248 -200)">${onSleeve(p,kind)}</g>`}).join('')}
+  const at=kind!='mail'?[[[200,242,206,-3]],[[122,194,146,-5],[278,298,146,4]],[[104,180,122,-5],[296,188,122,4],[200,306,122,-2]]][n-1]:n==1?[[200,254,128]]:n==2?[[124,236,102],[284,262,102]]:[[100,212,80],[300,212,80],[200,284,80]];
+  const front=`<svg class="cover" viewBox="0 0 400 400" role="img" aria-label="${mixName(m.k)} sleeve"><path fill="${bg}" d="M0 0h400v400H0z"/>${l.map((p,j)=>{const[x,y,q,t]=at[j];return kind=='mail'?`<g transform="translate(${x} ${y}) rotate(${[-7,5,-3,8,-5,4][j%6]}) scale(${q/200})">${envelope(p)}</g>`:`<g transform="translate(${x} ${y}) rotate(${t}) scale(${q/400}) translate(-294 -200)">${onSleeve(p,kind)}</g>`}).join('')}
 <g fill="${ink}"><text x="22" y="66" ${T} font-size="${name.length>8?50:54}">${name}</text><text x="24" y="104" ${T} font-size="30">${m.k.slice(0,4)}</text><g font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="15">${big?'':`<text x="24" y="382">${plural(m.l.length,m.a?'record':kind?monthly[kind].one:'track')}</text>`}<text x="376" y="102" text-anchor="end">${m.a?setNo(m):mixNo(m.k,kind)}</text></g></g></svg>`,label=[bg,m.k.slice(0,4),name];
-  return big?{front,rec:lac(...label)}:`<div class="lp"><svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,...label)}</svg>${front}</div>`}
+  return big?{front,rec:lac(...label)}:`<div class="lp"><span class="disc">${lac(...label)}</span>${front}</div>`}
 const plus='<svg viewBox="0 0 60 60" aria-hidden="true"><path stroke="currentColor" stroke-width="9" d="M30 4v52M4 30h52"/></svg>';
-const addSleeve=(kind,t)=>`<li><button class="new" data-write="${kind}"><div class="lp"><svg class="disc" viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#f9b4c0')}</svg><div class="cover sleeve">${plus}</div></div><strong>${t}</strong></button></li>`;
+const addSleeve=(kind,t)=>`<li><button class="new" data-write="${kind}"><div class="lp"><span class="disc">${lac('#f9b4c0')}</span><div class="cover sleeve">${plus}</div></div><strong>${t}</strong></button></li>`;
 
 /* ---------- data ---------- */
 let db=null,assets=null,edit=false,uid=null,state='wait',moving=true,side='a',cur=0,track=null,shown=[],at=0,editing=null,asking=null,busy=false;
@@ -316,6 +316,8 @@ const ink=(()=>{const q=[];for(let i=0;i<strokes.length;i+=3)q.push([strokes[i]/
   const bits=l.slice(1).map((b,i)=>dot(l[i])+to(l[i],b));
   return f=>{if(!f)return'';const x=Math.min(f,1)*bits.length,i=Math.min(Math.floor(x),bits.length-1),a=l[i],b=a.map((v,k)=>v+(l[i+1][k]-v)*(x-i));return bits.slice(0,i).join('')+dot(a)+to(a,b)+dot(b)}})();
 let wrote=0,writing=false;
+// The portrait a little up and to the left, with the shirt drawn on below it, so the corner is free for the signature.
+const portrait=`<svg class="face" viewBox="0 0 480 480" role="img" aria-label="Cartoon portrait of Kody: messy dark brown hair, black glasses and a grey T-shirt"><path fill="#1a1a1a" d="M0 0h480v480H0z"/><path fill="#5f5552" d="M0 410h236l66 70H0z"/><image href="${face}" x="-30" y="-58" width="480" height="480"/></svg>`;
 const autograph=()=>`<svg class="sig" id="sig" viewBox="0 0 886 528" role="img" aria-label="Signed, Kody"><defs><linearGradient id="ag" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="886" y2="264"><stop stop-color="#f3f6f8"/><stop offset=".35" stop-color="#c3ccd3"/><stop offset=".6" stop-color="#f7f9fa"/><stop offset="1" stop-color="#bcc6cd"/></linearGradient></defs><path id="ink" fill="url(#ag)"/></svg>`;
 // The cover of the credits: the record and arm of the opening, as big as the sleeve, signed on the label.
 const signedRecord=()=>`<path fill="#f9b4c0" d="M0 0h400v400H0z"/><g transform="translate(12 20) scale(.9)"><circle cx="200" cy="200" r="196" fill="#26140c"/><g fill="none" stroke="#4a3025" stroke-width="1.600">${[180,164,148,132,116,100].map(r=>`<circle cx="200" cy="200" r="${r}"/>`).join('')}</g><g fill="#fff" opacity=".14"><path d="M200 200L59 65A196 196 0 0 1 118 24z"/><path d="M200 200L341 335A196 196 0 0 1 282 376z"/></g><circle cx="200" cy="200" r="75.5" fill="#a8d5ec"/>
@@ -394,7 +396,7 @@ function roam(b){const{town,pin}=b.dataset,onPin=b.classList.contains('pin'),t=d
   [...now.querySelectorAll('.pin')].forEach((x,i)=>{const y=then.querySelectorAll('.pin')[i];if(y)for(const k of['class','aria-pressed','aria-expanded'])if(y.hasAttribute(k))x.setAttribute(k,y.getAttribute(k))});
   const l=row.querySelectorAll('button[data-town]'),m=next.querySelectorAll('button[data-town]');
   if(l.length==m.length&&[...l].every((x,i)=>x.dataset.town==m[i].dataset.town))l.forEach((x,i)=>x.setAttribute('aria-expanded',m[i].getAttribute('aria-expanded')));else row.replaceWith(next);
-  old.replaceWith(there);drawn=html;rollBack();
+  old.replaceWith(there);drawn=html;rollBack();discsGo();
   if(!atlas.town)return;
   if(onPin){const s=main.querySelector('.towns .strip'),i=[...s.children].findIndex(x=>x.firstChild.dataset.town==town),{per,end}=rowAt(s);rollTo(s,Math.min(end,Math.floor(i/per)*per))}
   const low=there.getBoundingClientRect().bottom+20-innerHeight,room=main.querySelector('.towns').getBoundingClientRect().top-90;if(low>0&&room>0)scrollBy({top:Math.min(low,room),behavior:calm()?'instant':'smooth'})}
@@ -590,6 +592,11 @@ const tuneTurn=14000,tuneAt=i=>performance.now()/tuneTurn+(25-i%25)*.04;
 const tuneEye=new IntersectionObserver(l=>l.forEach(x=>tuneGo(x.target,x.isIntersecting)));
 function tuneGo(li,on){const e=li.querySelector('.tdisc>span'),i=[...li.parentNode.children].indexOf(li);if(!e||i<0)return;if(!on){e.classList.remove('on');return}if(e.classList.contains('on'))return;
   e.style.animationDelay=`-${Math.round(tuneAt(i)%1*tuneTurn)}ms`;e.classList.add('on')}
+// Every record in a list turns as on the music wall, but only while it is on screen. This too goes by the clock.
+const discEye=new IntersectionObserver(l=>l.forEach(x=>discGo(x.target,x.isIntersecting)));
+function discGo(d,on){const e=d.firstElementChild;if(!e||e.classList.contains('on')==on)return;if(on)e.style.animationDelay=`-${Math.round((performance.now()+d.late)%5000)}ms`;e.classList.toggle('on',on)}
+const inSight=e=>{const r=e.getBoundingClientRect();return r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight};
+function discsGo(fresh){if(fresh)discEye.disconnect();const l=[...main.querySelectorAll('.lp:not(.gate) .disc')].filter(d=>d.late===undefined&&!d.closest('.box')),seen=l.map(inSight);l.forEach((d,i)=>{d.late=i%7*700;discGo(d,seen[i]);discEye.observe(d)})}
 function tunesGo(){tuneEye.disconnect();for(const li of main.querySelectorAll('.tunes>li')){tuneGo(li,true);tuneEye.observe(li)}}
 // The record goes on from where it was when the page is drawn again.
 const oneTurn=60000;let turned=0;
@@ -637,7 +644,7 @@ credits(){const c=credits();return`<section class="open" style="--c:var(--rose);
 <div><h1>Credits</h1><dl class="notes">${c.rows.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${c.end?`<p style="margin-top:18px">${esc(c.end)}</p>`:''}<div class="acts"><button class="btn line" data-intro>Play the intro</button>${edit?'<button class="btn line" data-credits>Edit credits</button>':''}</div></div></div></section>`},
 home(){const a=albums[cur],d=diary();return`<section class="crate on" id="albums-list" aria-label="Albums" style="--c:${a.c};--t:${a.t}"><h1 class="sr">Kody Records</h1><div class="arrows"><button data-go="-1" aria-label="Previous album">${arrow(-1)}</button><button data-go="1" aria-label="Next album">${arrow(1)}</button></div>
 <div class="belt" id="belt">${albums.map((x,i)=>`<a href="#${x.id}" draggable="false" data-i="${i}" class="${i==cur?'act':''}">${lp(x)}<div class="txt"><p class="cat">${x.kd}${count(x.id)?`, ${count(x.id)} record${count(x.id)>1?'s':''}`:''}</p><h2>${x.name}</h2><p>${esc(x.about)}</p></div></a>`).join('')}</div><div class="dip"><a class="btn" href="#crate">${crateSign}Dig in the crate</a></div></section>
-${fresh()}<section class="me" id="about-s">${drive()}<div><div class="signed"><div class="disc"><i></i><img src="${face}" width="480" height="480" alt="Cartoon portrait of Kody: messy dark brown hair, black glasses and a grey T-shirt"></div><span>${autograph()}</span></div><h2>Kody Lu</h2>${bio().split(/\n\s*\n/).map(x=>`<p>${esc(x.trim()).replace(/\n/g,'<br>')}</p>`).join('')}<div class="now"><a class="btn" href="mailto:me@kody.lu">Say hello</a><a class="btn line" href="#planet-nasa">Meet NASA</a></div></div></section>
+${fresh()}<section class="me" id="about-s">${drive()}<div><div class="signed"><div class="lp"><span class="disc">${pdisc('',false,face)}</span><div class="cover sleeve">${portrait}${autograph()}</div></div></div><h2>Kody Lu</h2>${bio().split(/\n\s*\n/).map(x=>`<p>${esc(x.trim()).replace(/\n/g,'<br>')}</p>`).join('')}<div class="now"><a class="btn" href="mailto:me@kody.lu">Say hello</a><a class="btn line" href="#planet-nasa">Meet NASA</a></div></div></section>
 <section class="flip" id="flip" data-side="${side}"><div class="wrap"><button class="rec" data-flip aria-label="Flip the record"><span><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#fff','Kody Records','A-Sides','#f28b9d','#d96a80')}</svg></i><i><svg viewBox="0 0 400 400" aria-hidden="true">${vinyl(200,200,200,'#a8d5ec','Kody Records','B-Sides','#f28b9d','#d96a80')}</svg></i></span></button>
 <div class="sides"><div class="side" data-s="a" ${side=='a'?'':'inert'}><h2>A-Sides</h2>${got.posts.length?`<ul class="rows">${got.posts.slice(0,4).map(p=>`<li><a href="#post-${esc(p.id)}">${sleeveOf(p)}<strong>${esc(p.title)}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:idle('a','The first A-Side isn’t out yet. It’s still warming up.')}${got.posts.length?'<a class="more" href="#a-sides">All A-Sides</a>':''}<div class="acts"><button class="btn line" data-flip>Flip to B-Sides</button></div></div>
 <div class="side" data-s="b" ${side=='b'?'':'inert'}><h2>B-Sides</h2>${d.length?`<ul class="rows">${d.slice(0,4).map(p=>`<li><a href="#day-${esc(p.id)}">${sleeveOf(p)}<strong>${esc(p.title||cut(bare(p),60)||day(p.date))}</strong><span>${day(p.date)}</span></a></li>`).join('')}</ul>`:idle('b','Nothing on the flip side yet, just crackle.')}${d.length?'<a class="more" href="#b-sides">All B-Sides</a>':''}<div class="acts"><button class="btn line" data-flip>Flip to A-Sides</button></div></div></div></div></section>
@@ -859,7 +866,7 @@ function render(){award();
   const crate=f?.belt?main.querySelector('.crate'):null,sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
   const old=home?main.querySelector('.open .gate:not(.over,.sealed)'):null,or=old?.getBoundingClientRect(),os=old?.querySelector('.sleeve').getBoundingClientRect(),oo=old?out(old):0;if(was>=0&&!a)cur=was;
   const html=links(a?pages.album(a):h.startsWith('rec-')?pages.record(h.slice(4)):setOf(h)?pages.set(...setOf(h)):h.startsWith('day-')?pages.day(h.slice(4)):h=='a-sides'?pages.blog():h.startsWith('post-')?pages.post(h.slice(5)):h.startsWith('mix-')?pages.mix(h.slice(4)):h=='b-sides'?pages.diary():h=='credits'?pages.credits():h=='nasa-on-tour'?pages.tour():leaves.includes(h)?pages.pair():monthOf(h)?pages.month(...monthOf(h)):h=='crate'?pages.crate():walls.includes(h)?pages.trio():h=='studio'?pages.studio():h=='visitors'&&own&&!web?pages.visitors():pages.home());
-  const same=html===drawn;if(!same){wheelTime();main.innerHTML=drawn=html;if(opening)main.querySelector('.open .gate')?.classList.remove('slid');spinOn();tunesGo();for(const i of['road','bus'])if($(i))eye.observe($(i));if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker()}
+  const same=html===drawn;if(!same){wheelTime();main.innerHTML=drawn=html;if(opening)main.querySelector('.open .gate')?.classList.remove('slid');spinOn();tunesGo();discsGo(true);for(const i of['road','bus'])if($(i))eye.observe($(i));if($('sig')){sign();if(!writing&&!wrote)pen.observe($('sig'))}settleSticker()}
   document.querySelectorAll('#menu-l a').forEach(n=>[h,h.startsWith('post-')?'a-sides':h.startsWith('day-')||h.startsWith('mix-')?'b-sides':h.startsWith('rec-')?findRecord(h.slice(4))?.album:setOf(h)?setOf(h)[0]:monthOf(h)?monthly[monthOf(h)[0]].up:walls.includes(h)?'music-wall':h=='albums'?'home':h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'));
   if(opening&&state!='wait'){opening=false;slideOut(f?400:220)}
   if(!same){place();fitAll();rollBack()}
@@ -938,7 +945,7 @@ main.addEventListener('scroll',e=>{const b=e.target;if(b.dataset?.strip){rolled[
 function redo(k,id){const t=document.createElement('template'),html=links(monthOf(last)?pages.month(...monthOf(last)):pages.pair()),at=q=>q.querySelector(`[data-list=${k}]`);t.innerHTML=html;const a=at(main),z=at(t.content),end=q=>q.nextElementSibling?.querySelector('[data-more]')?q.nextElementSibling:null;
   if(id)a.querySelector(`[data-item="${id}"]`).replaceWith(z.querySelector(`[data-item="${id}"]`));
   else{const more=end(z);if(!more)end(a)?.remove();a.append(...[...z.children].slice(a.children.length))}
-  drawn=html}
+  discsGo();  drawn=html}
 
 /* ---------- the needle on an A-Side ---------- */
 // It touches down when the text comes up, follows the reading, and lifts when the last line has been on screen.
@@ -977,8 +984,8 @@ const middle=i=>{const b=$('belt'),s=b.children[i];return s.offsetLeft-b.offsetL
 const slide=i=>$('belt').scrollTo({left:middle((i+4)%4),behavior:calm()?'instant':'smooth'});
 function place(){placeCrate();const b=$('belt');if(b){b.scrollTo({left:middle(cur),behavior:'instant'});follow()}}
 // Size, record and caption follow the finger instead of switching at the halfway point.
-function follow(){const b=$('belt');if(!b)return;const x=b.scrollLeft,m=albums.map((_,i)=>middle(i)),step=m[1]-m[0]||1,out=innerWidth<=480?27:38;
-  [...b.children].forEach((a,i)=>{const k=Math.max(0,1-Math.abs(m[i]-x)/step),l=a.firstElementChild;l.style.transform=`translateX(${-10*k}%) scale(${.82+.18*k})`;l.firstElementChild.style.transform=`translateX(${3+(out-3)*k}%)`;a.lastElementChild.style.opacity=Math.max(0,2*k-1)})}
+function follow(){const b=$('belt');if(!b)return;const x=b.scrollLeft,m=albums.map((_,i)=>middle(i)),step=m[1]-m[0]||1;
+  [...b.children].forEach((a,i)=>{const k=Math.max(0,1-Math.abs(m[i]-x)/step),l=a.firstElementChild;l.style.transform=`translateX(${-23.4*k}%) scale(${.82+.18*k})`;l.firstElementChild.style.transform=`translateX(${3+50*k}%)`;a.lastElementChild.style.opacity=Math.max(0,2*k-1)})}
 function pick(i){if(i==cur)return;cur=i;const a=albums[i],s=$('albums-list');s.style.setProperty('--c',a.c);s.style.setProperty('--t',a.t);
   [...$('belt').children].forEach((x,k)=>x.classList.toggle('act',k==i))}
 main.addEventListener('click',e=>{const a=e.target.closest('[data-g]');if(a)want=a.dataset.g}); // before the page it leads to is drawn
@@ -1030,7 +1037,7 @@ addEventListener('pointermove',e=>{const g=digging;if(!g||!e.isPrimary)return;co
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const g=digging;if(!g||!e.isPrimary)return;digging=null;$('bin')?.classList.remove('drag');if(!$('bin'))return;const v=e.timeStamp-g.lt>90?0:g.v;let to=Math.round(dig.pos+v*170);const d=dig.pos-g.from;if(dug&&to==g.from&&Math.abs(d)>.16)to+=Math.sign(d);digTo(dug?to:Math.round(dig.to))});
 main.addEventListener('wheel',e=>{if(!e.target.closest('#bin')||e.ctrlKey)return;const m=digMost(),d=e.deltaY*(e.deltaMode?30:1)/170;if((d<0&&dig.pos<=0)||(d>0&&dig.pos>=m))return;e.preventDefault();cancelAnimationFrame(dig.raf);dig.pos=Math.max(0,Math.min(m,dig.pos+Math.max(-1,Math.min(1,d))));dig.to=Math.round(dig.pos);stand();clearTimeout(rest);rest=setTimeout(()=>digTo(Math.round(dig.pos)),110)},{passive:false});
 main.addEventListener('click',e=>{const a=e.target.closest('.box>a');if(a&&(dug||+a.dataset.n!=dig.n)){e.preventDefault();from=null;if(!dug)digTo(+a.dataset.n);return}
-  if(e.target.closest('[data-pull]')){const l=$('bin').querySelector('.front .lp'),q=dig.l[dig.n];from={h:where(null,q.h),r:l.getBoundingClientRect(),out:0,belt:false}}});
+  if(e.target.closest('[data-pull]')){const l=$('bin').querySelector('.front .lp'),q=dig.l[dig.n];from={h:where(null,q.h),r:l.getBoundingClientRect(),out:out(l),belt:false}}});
 $('menu-l').innerHTML=links([['home','Home','#f28b9d',''],['about','About','#fff0c4',''],...albums.map(a=>[a.id,a.name,a.h,a.kd]),['crate','The Crate','#f6cf9c',''],['nasa-on-tour','NASA on Tour','#a8d5ec',''],['a-sides','A-Sides','#a8d5ec',''],['b-sides','B-Sides','#f6cf9c',''],['fan-mail','Fan Mail','#f9b4c0',''],['bootlegs','Bootlegs','#f6cf9c',''],['music-wall','The Listening Room','#ffe3a6',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join(''));
 $('menu-b').onclick=$('now-b').onclick=()=>$('menu').showModal();
 $('menu').addEventListener('click',e=>{const a=e.target.closest('#menu-l a');if(!a)return;$('menu').close();if(where(a)==where())last='-',render()});
