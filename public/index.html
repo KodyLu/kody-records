@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=745e2dbaa6" as="script">
+<link rel="preload" href="/app.js?v=000d9803f0" as="script">
 <script>if(location.pathname!='/admin')(window.early=fetch('/api/all')).catch(()=>{})</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -266,6 +266,10 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
 ul.strip{--e:min(var(--g),44px);display:flex;gap:calc(var(--e) + 12px);max-width:calc(820px + 2*var(--e));margin:-14px calc(var(--e)*-1) -20px;padding:14px var(--e) 20px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--e);scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
 .strip>li{flex:0 0 calc((100% - var(--e) - 12px)/2);min-width:0}.strip>li:nth-child(odd),.letters.strip>li{scroll-snap-align:start;scroll-snap-stop:always}.shelf .line{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.strip .wax{max-width:none}@media(max-width:430px){.strip h3:not(.zh){font-size:15px}}.pressings.solo{grid-template-columns:min(84%,380px)}.solo .wax{max-width:none}
 @media(max-width:700px){.letters.strip>li{flex-basis:100%}}@media(min-width:760px){.spots.strip>li{flex-basis:calc((100% - 3*(var(--e) + 12px))/4)}}
+/* inside a month there are four on a page, two above two, and on a wide screen all in one line. Each goes to the first free place in its line; the empty box at the end keeps the last page a whole one */
+ul.strip.four{display:grid;position:relative;grid-auto-flow:column dense;grid-template-columns:repeat(var(--two),calc((100% - var(--e) - 12px)/2));align-items:start;row-gap:30px;max-width:calc(640px + 2*var(--e))}.four::after{content:'';position:absolute;grid-area:1/-2/2/-1;inset:0 calc(var(--e)*-1) 0 0;pointer-events:none}
+.four>li:nth-child(4n+1),.four>li:nth-child(4n+2){grid-row:1}.four>li:nth-child(4n+3),.four>li:nth-child(4n+4){grid-row:2}.strip.four>li:nth-child(4n+3){scroll-snap-align:none}
+@media(min-width:1000px){ul.strip.four{grid-template-columns:repeat(var(--all),calc((100% - 3*(var(--e) + 12px))/4));max-width:none}.four>li:nth-child(n){grid-row:1}.haul .strip.four{flex:1 1 0}.four+.on-w{flex:0 0 200px}}
 .on-w[hidden]{display:none!important}.on-w{max-width:820px;margin-top:20px;text-align:right}.on-w .btn{gap:10px;font-variant-numeric:tabular-nums}.on-w svg{width:20px;flex:none}.on-w .end{flex-direction:row-reverse}.on-w .end svg{transform:scaleX(-1)}
 .haul+.haul{margin-top:clamp(34px,5vw,56px)}@media(min-width:1000px){.haul{display:flex;align-items:center;gap:24px}.haul .strip{flex:0 1 calc(820px + 2*var(--e));min-width:0}.on-w{flex:none;margin:0}}
 .page h2+.shelf{margin-top:22px}:is(.shelf,.haul)+h2{margin-top:clamp(44px,6vw,72px)}
@@ -624,4 +628,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=745e2dbaa6"></script></body></html>
+<script src="/app.js?v=000d9803f0"></script></body></html>
