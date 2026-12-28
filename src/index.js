@@ -925,7 +925,8 @@ export default {
       return new Response('Not found', { status: 404 });
     } catch (e) {
       console.error(e);
-      return json({ error: 'server' }, 500);
+      // The owner and the backup key are told what went wrong, such as a limit of Cloudflare's that is used up. Nobody else is.
+      return json({ error: 'server', ...(await mayRead(req, env).catch(() => false) ? { why: String(e?.message || e).slice(0, 300) } : {}) }, 500);
     }
   },
 };
