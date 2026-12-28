@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=1435dddbcb" as="script">
+<link rel="preload" href="/app.js?v=cb1489f79d" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -129,9 +129,11 @@ main{flex:1;display:flex;flex-direction:column}
 .going{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}.going>div{position:absolute;left:0;right:0;display:flex;flex-direction:column}.going>i{position:absolute;inset:0;background:var(--paper)}.going .fly{transform-origin:0 0}.going :is(.peel,.peek,.cue,.sticker){opacity:0;transition:opacity .15s}.now,.now *{transition:none!important}
 .belt .txt{text-align:center;margin:0 calc(var(--w)*-.2);padding-top:20px;opacity:0}
 .belt h2{white-space:nowrap;font-size:clamp(22px,2.6vw,32px);margin:2px 0 6px}
-.me{overflow-x:clip;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--paper)}
+.me{overflow-x:clip;background:var(--paper);padding:clamp(24px,4.4vw,64px) var(--g) clamp(26px,4.4vw,64px)}.me .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:1fr auto auto 1fr;gap:0 clamp(24px,6vw,88px)}.me .signed{grid-row:1/-1;align-self:center}.me h2{grid-row:2}.me .bio{grid-row:3;grid-column:2}
+/* the newest side, and next to it the car */
+.out{margin-bottom:-1px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.out>:only-child{grid-column:1/-1}.out .latest{display:grid;align-items:center}
 /* Kody's own record: the portrait is the cover, signed in silver marker */
-.signed{width:min(100%,470px);margin-bottom:26px}.signed .lp svg.face{display:block;width:100%;height:auto}.mine-too{position:absolute;inset:0;overflow:hidden}.mine-too .face{display:block;width:100%;height:auto}:is(.signed,.mine-too) .sig{position:absolute;inset:auto 3% 2% auto;width:47%;height:auto;overflow:visible}
+.signed{width:min(100%,470px)}.signed .lp svg.face{display:block;width:100%;height:auto}.mine-too{position:absolute;inset:0;overflow:hidden}.mine-too .face{display:block;width:100%;height:auto}:is(.signed,.mine-too) .sig{position:absolute;inset:auto 3% 2% auto;width:47%;height:auto;overflow:visible}
 .road{margin:0;position:relative;background:#8cc6e4}.road svg{width:100%;height:100%}
 .road :is(button,.rb){position:absolute;right:14px;bottom:14px;min-height:44px;padding:0 18px;border:2px solid #fff;border-radius:99px;background:#26140c;color:#fff;font-weight:700;text-decoration:none;cursor:pointer}.road :focus-visible{outline-color:#fff}
 .road :where(g[class],path[class]){animation:0s linear infinite paused}.road.moving g[class],.road.moving path[class]{animation-play-state:running}
@@ -153,7 +155,6 @@ main{flex:1;display:flex;flex-direction:column}
 @keyframes far{to{transform:translateX(-640px)}}@keyframes trees{to{transform:translateX(-900px)}}@keyframes dash{to{transform:translateX(-108px)}}
 @keyframes bounce{to{transform:translateY(-4px)}}@keyframes nod{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}@keyframes perk{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}@keyframes pant{to{transform:scaleY(1.16)}}
 @keyframes note{0%{transform:translate(0,60px) scale(.5);opacity:0}22%{opacity:1}70%{opacity:1}100%{transform:translate(-90px,-70px) rotate(-18deg);opacity:0}}
-.me>div{padding:clamp(28px,5vw,72px) var(--g) clamp(28px,5vw,72px) clamp(20px,5vw,72px);align-self:center}
 .me h2{font-size:clamp(42px,7vw,88px);line-height:1}.me p{font-size:19px;margin-top:16px;max-width:31em}.me .now{margin-top:26px}
 .now{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -161,7 +162,7 @@ main{flex:1;display:flex;flex-direction:column}
 .lp .cover{position:relative;box-shadow:var(--sx) var(--sy) 0 var(--sc)}
 .lp .disc{position:absolute;inset:3%;transform:translateX(53%)}.disc>*{display:block;width:100%;height:100%}.disc>.on{animation:spin 5s linear infinite}
 .cat{font-weight:800}
-.flip{background:var(--honey);padding:clamp(32px,5vw,72px) var(--g);transition:background .6s,color .6s}.flip[data-side=b]{background:var(--cocoa);color:#fff}
+.flip{position:relative;background:var(--honey);padding:clamp(32px,5vw,72px) var(--g);transition:background .6s,color .6s}.flip[data-side=b]{background:var(--cocoa);color:#fff}
 .flip .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:center}
 .both{display:block;width:100%;max-width:470px;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .flips,.flips>.disc,.flips .sleeve{display:block}.flips .disc{transition:transform .55s cubic-bezier(.3,.7,.1,1)}.flips.tuck .disc{transition:transform .2s cubic-bezier(.4,0,.5,1)}.flips.flat .turnover>span{transition:none}.flips .turnover svg{display:block;width:100%;height:100%}.flips .back{line-height:0}
@@ -180,8 +181,8 @@ main{flex:1;display:flex;flex-direction:column}
 @keyframes leg{from{transform:rotate(38deg)}to{transform:rotate(-42deg)}}@keyframes lope{from{transform:translateY(4px) rotate(-3deg)}to{transform:translateY(-8px) rotate(3deg)}}@keyframes wag{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
 .side h2,.top h1{font-size:clamp(32px,4.4vw,52px)}
 /* on a phone the side that is face down takes no room, so a short side leaves no gap under it */
-@media(max-width:760px){.sides{position:relative;overflow-y:clip}.side[inert]{position:absolute;inset:0 0 auto}}
-.idle{margin:20px 0 0;max-width:340px}.idle figcaption{margin-top:14px;text-wrap:balance}.side>p{margin-top:14px}@media(max-width:760px){.side .idle{max-width:270px}}.page .idle{margin:clamp(4px,3vw,36px) auto 0;max-width:400px;text-align:center;font-size:17px}
+/* both sides are always as tall as two rows with two-line titles, whatever is out, so nothing below moves when the record is flipped */.sides>.side{display:grid;grid-template-rows:auto 1fr auto}.sides .rows,.sides .idle{min-height:208px;margin-top:18px}.sides .rows{align-self:start}.sides .rows a{min-height:102px;align-content:center}.sides .idle{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:center;max-width:460px}.sides .idle figcaption{margin:0}.sides .acts{margin-top:18px}
+.idle{margin:20px 0 0;max-width:340px}.idle figcaption{margin-top:14px;text-wrap:balance}.side>p{margin-top:14px}.page .idle{margin:clamp(4px,3vw,36px) auto 0;max-width:400px;text-align:center;font-size:17px}
 .rows{list-style:none;margin:18px 0 0;padding:0}
 .rows li{border-top:2px solid currentColor}
 .rows a{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:0 18px;padding:14px 0;text-decoration:none}
@@ -507,6 +508,7 @@ body:not(.keys) :is(.frame,[data-star]):focus-visible{outline:0}body:not(.keys) 
 .latest .acts{margin:0}.latest .acts .btn{display:inline-flex;gap:0;border-color:#fff;background:none;color:#fff}.latest .acts .btn:hover{background:#fff;color:#26140c}
 /* no A-Side or B-Side yet: just the button */.latest.bare{padding-block:22px}
 @media(min-width:900px){.latest .wrap.on{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}.latest .on .acts{flex-direction:column;align-items:stretch}}
+@media(min-width:761px){.out .latest .wrap.on{display:block}.out .latest a{grid-template-columns:minmax(0,1fr);gap:clamp(20px,2.4vw,32px)}.out .latest a>:first-child{width:min(56%,270px)}.out .latest strong{font-size:clamp(24px,3vw,40px)}.out .latest .on .acts{margin-top:20px;padding:0;flex-direction:row;align-items:center}}
 @media(max-width:899px){.latest .acts{margin-top:18px;padding-left:calc(clamp(132px,38vw,320px) + clamp(18px,5vw,80px))}.latest.bare .acts{margin:0;padding:0}}
 footer p{margin-top:4px;font-weight:700;color:#f6cf9c;text-wrap:balance}footer p:empty{display:none}footer small{grid-column:1/-1;font-size:13px;line-height:1.5;color:#cdb9ab}
 @media(min-width:761px){.dig-c h2{height:1.3em}.dig-c h2 span{-webkit-line-clamp:1}.dig-c{max-width:760px}}
@@ -530,7 +532,7 @@ footer{color:var(--hdt);background:var(--hd);padding:32px var(--g)}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:center}footer nav{display:flex;gap:0 26px}
 footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;display:flex;align-items:center;font-weight:700;white-space:nowrap}
 @media(max-width:1180px){footer nav{display:grid;grid-template-columns:repeat(4,auto);gap:0 34px}footer :is([href^=mailto],.lights){grid-column:span 2}}@media(max-width:760px){footer .wrap{grid-template-columns:minmax(0,1fr)}footer nav{gap:0 12px;justify-content:space-between}}@media(max-width:345px){footer .lights{grid-column:1/-1}}
-@media(max-width:760px){.open .wrap,.flip .wrap,.me{grid-template-columns:minmax(0,1fr)}.open .lp{max-width:400px}.open:not(.month) .gate{width:81vw;margin:0 auto}.open:not(.month) .gate.over .turnover>span{transform:translate(0%,0%) scale(1.1) rotateY(180deg)}}
+@media(max-width:760px){.open .wrap,.flip .wrap,.out{grid-template-columns:minmax(0,1fr)}.me .wrap{grid-template-columns:minmax(0,58%) minmax(0,1fr);grid-template-rows:auto auto;gap:0 14px;align-items:center}.me .signed{grid-row:1}.me h2{grid-row:1;grid-column:2;font-size:clamp(34px,11.4vw,64px)}.me .bio{grid-row:2;grid-column:1/-1}.me p{font-size:18px;margin-top:14px}.me .now{margin-top:20px}.flip .both{width:64%}.open .lp{max-width:400px}.open:not(.month) .gate{width:81vw;margin:0 auto}.open:not(.month) .gate.over .turnover>span{transform:translate(0%,0%) scale(1.1) rotateY(180deg)}}
 @media(max-width:480px){#view{width:100vw;max-width:none;height:100dvh;max-height:none}#view .cap p{flex-basis:100%}.belt{--w:min(55vw,50vh);padding-inline:calc(50% - var(--w)*.61)}.belt a{width:calc(var(--w)*1.22);padding-inline:calc(var(--w)*.11)}.crate .arrows{display:none}}
 @media(prefers-reduced-motion:reduce){.road *,.disc>*,.al-disc>*,.wheel-a,.tdisc>span,.stop.lit{animation:none!important}.road button[data-road]{display:none}*{transition:none!important}}
 @media(max-width:375px){.order .addr{font-size:10.2vw}}
@@ -651,4 +653,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=1435dddbcb"></script></body></html>
+<script src="/app.js?v=cb1489f79d"></script></body></html>
