@@ -6,7 +6,6 @@
 // Apart from that, the site writes down each visit for the owner: see "the visitors' log".
 
 import { DurableObject } from 'cloudflare:workers';
-import { filed, follow as keepUp, shelf, shelve } from './shelf.js';
 import { forget, held, hold, looked, unseen } from './look.js';
 
 const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox', 'bootlegs', 'demos'];
@@ -148,7 +147,6 @@ export class Store extends DurableObject {
         else if (p.what === 'title of a drawing') Object.assign(now, { title: clip(told.get(p.zh), 80), titled: x.title });
         else now.en = told.get(p.zh);
       if (fits.length) this.rows('UPDATE docs SET data = ? WHERE list = ? AND id = ?', JSON.stringify(now), list, at);
-      if (fits.length && list === 'diary') this.keepUp(at, list, x);
     }
     return { filled: n, left: this.untranslated().filter(r => r.id === id).flatMap(r => wanting(r.list, JSON.parse(r.data))) };
   }
@@ -222,17 +220,10 @@ export class Store extends DurableObject {
     this.rows("INSERT INTO docs (list, id, data) VALUES ('demos', ?, ?)", crypto.randomUUID(), JSON.stringify(data));
     return '';
   }
-  // B-Sides with a photo and the albums, see shelf.js. One call is one transaction.
-  shelf() { return shelf(this, forVisitors); }
-  shelve(id, want) { return this.ctx.storage.transactionSync(() => shelve(this, id, want, forVisitors)); }
   // B-Sides whose photo nobody has looked at yet, see look.js.
   unseen() { return unseen(this); }
   looked(id, want) {
-    return this.ctx.storage.transactionSync(() => {
-      const { was, ...x } = looked(this, id, want);
-      if (x.ok) keepUp(this, id, 'diary', was, forVisitors, true);
-      return x;
-    });
+    return this.ctx.storage.transactionSync(() => looked(this, id, want));
   }
   // Photo files that nothing points to any more, not even a hidden list: what is left when a photo gets a new picture.
   unused() {
@@ -248,7 +239,6 @@ export class Store extends DurableObject {
     });
   }
   unside(list, id) { this.ctx.storage.transactionSync(() => { this.rows('DELETE FROM docs WHERE list = ? AND id = ?', list, id); forget(this, id); }); }
-  keepUp(id, list, was) { this.ctx.storage.transactionSync(() => keepUp(this, id, list, was, forVisitors)); }
   // A row holds at most 2 MB, so a photo is kept in 1 MB parts. One call is one transaction: a photo is saved whole or not at all.
   save(id, file) {
     for (let at = 0, part = 0; at < file.byteLength; at += 1e6, part++) this.ctx.storage.sql.exec('INSERT INTO files (id, part, data) VALUES (?, ?, ?)', id, part, file.slice(at, at + 1e6));
@@ -305,7 +295,7 @@ const chinese = x => chineseName(x) || chineseLetter(x) || chineseTitle(x);
 // What visitors get of something: null if it has no English yet, or a photo that nobody has looked at.
 function forVisitors(x) {
   if (chineseLetter(x) || chineseTitle(x) || held(x)) return null;
-  const { en, own, signed, titled, filed: _, seen: __, ...rest } = x;
+  const { en, own, signed, titled, filed: _, seen: __, ...rest } = x; // `filed` is from when B-Sides were also put into the albums; backups may still have it
   return { ...rest, ...(en ? { body: en } : {}), ...(chineseName(x) ? { name: '' } : {}) };
 }
 // A B-Side as it is about to be saved, next to what was there. English the owner changed becomes theirs. New Chinese under the site's own English gets new English.
@@ -514,8 +504,6 @@ async function api(req, env, url) {
     return path === 'cover' ? artwork(q('u'), !!q('big')) : id ? albumSongs(id, q('c')) : path === 'artists' ? artists(q('q')) : albums(q('q'));
   }
   if (path === 'songs' && !write) return owner || await mayRead(req, env) ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
-  // B-Sides whose photo has no place in an album yet, and the tracks there are.
-  if (path === 'shelf' && !write) return owner || await mayRead(req, env) ? json(await store(env).shelf()) : json({ error: 'signed_out' }, 401);
   if (path === 'unused' && !write) return owner || await mayRead(req, env) ? json(await store(env).unused()) : json({ error: 'signed_out' }, 401);
   // B-Sides whose photo is still to be looked at. The owner's sign-in says how that went, see look.js.
   if (path === 'look' && !write) return owner || await mayRead(req, env) ? json(await store(env).unseen()) : json({ error: 'signed_out' }, 401);
@@ -525,12 +513,6 @@ async function api(req, env, url) {
     const want = await req.json().catch(() => null);
     const x = want && typeof want === 'object' ? await store(env).looked(look[1], want) : { error: 'bad_data' };
     return json(x, x.error ? { not_found: 404, changed: 409 }[x.error] || 400 : 200);
-  }
-  const spot = path.match(/^shelf\/([A-Za-z0-9-]{1,63})$/);
-  if (spot && req.method === 'POST' && owner) {
-    const want = await req.json().catch(() => null);
-    const x = want && typeof want === 'object' ? await store(env).shelve(spot[1], want) : { error: 'bad_data' };
-    return json(x, x.error ? { not_found: 404, filed: 409 }[x.error] || 400 : 200);
   }
   if (!owner) return json({ error: 'signed_out' }, 401);
 
@@ -569,12 +551,10 @@ async function api(req, env, url) {
       const text = await req.text();
       let data; try { data = JSON.parse(text); } catch {}
       if (text.length > 500000 || !data || typeof data !== 'object' || Array.isArray(data)) return json({ error: 'bad_data' }, 400);
-      let side; // a B-Side as it was
       if (['diary', 'private'].includes(m[1])) {
         const was = (await rows(env, "SELECT data FROM docs WHERE list IN ('diary', 'private') AND id = ?", m[2]))[0];
-        side = was && JSON.parse(was.data);
-        data = settle(data, side);
-        if (filed(side)) data.filed = side.filed;
+        data = settle(data, was && JSON.parse(was.data));
+        delete data.filed;
       }
       if (PAGES.includes(m[1])) {
         const was = (await rows(env, 'SELECT data FROM docs WHERE list = ? AND id = ?', m[1], m[2]))[0];
@@ -582,7 +562,6 @@ async function api(req, env, url) {
       }
       if (['diary', 'private'].includes(m[1])) data = await store(env).side(m[1], m[2], data);
       else await rows(env, 'INSERT INTO docs (list, id, data) VALUES (?, ?, ?) ON CONFLICT (list, id) DO UPDATE SET data = excluded.data', m[1], m[2], JSON.stringify(data));
-      if (filed(side)) await store(env).keepUp(m[2], m[1], side);
       return json({ ok: true, data });
     }
   }

@@ -72,5 +72,5 @@ export function looked(s, id, want) {
   now.seen = assets(now);
   if (typeof want.loc === 'string') { if (text(want.loc)) now.loc = text(want.loc); else delete now.loc; }
   put(s, 'diary', id, now); keepOriginals(s, id, kept);
-  return { ok: true, data: now, was: x };
+  return { ok: true, data: now };
 }

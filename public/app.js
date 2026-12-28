@@ -79,13 +79,11 @@ const kinOf=x=>(hints.find(([,r])=>r.test(`${x.title||''} ${x.body||''}`))||['li
 const thing=id=>{const m=/^<path fill="([^"]+)"[^>]*>/.exec(sketch(id));return{bg:m[1],pic:sketch(id)}};
 const art0=id=>`<svg viewBox="0 0 400 400" aria-hidden="true">${sketch(id)}</svg>`,drawnDisc=x=>isLine(x)?lacArt(magnet(x),0,0,123):lacArt(sketch(x.id),200,200,170); // its sleeve, and its record
 // Everything Kody posts stands in a list like this: its photo is the sleeve, or drawn art when it has none, and the record shows at the side: black, with the same picture as its label.
-const sleeved=(x,img)=>{const w=wears(x,img);return`<div class="lp"><span class="disc">${w.img?pdisc(w.img):drawnDisc(x)}</span><div class="cover sleeve">${framed(w.x,w.img,true)}</div></div>`};
+const sleeved=(x,img)=>`<div class="lp"><span class="disc">${img?pdisc(img):drawnDisc(x)}</span><div class="cover sleeve">${framed(x,img,true)}</div></div>`;
 const sleeveOf=p=>sleeved(p,small(pics(p)[0])); // of an A-Side or a B-Side
-// A photo becomes a cover: each album has its own layout (the styles are at .ph). A B-Side with a photo wears the cover of the record it was filed as, so it looks the same everywhere.
-// What is in no album yet has the light layout.
+// A photo becomes a cover: each album has its own layout (the styles are at .ph).
+// What is in no album has the light layout.
 const layouts={'planet-nasa':'a','somewhere-else':'b','little-things':'c','in-good-company':'d'};
-const filed=p=>{const q=!p.album&&got.photos.find(q=>q.id=='p'+p.id);return q?got.records.find(x=>x.id==q.rec):null};
-const wears=(x,img)=>{const r=img&&filed(x);return r?{x:r,img:coverSm(r)||img}:{x,img}};
 // Which part of the photo to keep, where the middle would cut off a head (across and down, in %). By the last six characters of the record's id.
 const aims={'4dee74':'50 22','27fbd9':'50 0','ede004':'90 50','469ea2':'60 10','7387d7':'50 60','88afc0':'50 25','7b6b14':'50 20','2eacd9':'70 30','e54e56':'50 28','46d0b6':'50 10','9f7aa0':'75 50','f30312':'50 18','ae4dc5':'50 18','9fef38':'50 22','4kh4wv':'50 62','8b6f83':'50 5','d9411d':'50 12','e8bbf3':'50 22','db76db':'50 65','d45f9e':'50 15','f39b6c':'50 25','14b4fb':'50 22','6e8f55':'30 50','aed167':'30 50','519a86':'50 25','6f5ef9':'50 22','3cd8ff':'50 100'};
 // How wide the letters of the heading typeface are, from the space to ~, so the words fit before the typeface has arrived.
@@ -312,11 +310,6 @@ b:()=>`<svg viewBox="11 0 326 226" role="img" aria-label="NASA the border collie
 const idle=(k,t,plain)=>note()||plain?none(t):`<figure class="idle">${idles[k]()}<figcaption>${t}</figcaption></figure>`;
 const photosOf=rec=>got.photos.filter(p=>p.rec==rec.id||(rec.loose&&p.album==rec.album&&!got.records.some(x=>x.id==p.rec))).sort((a,b)=>(a.at||0)-(b.at||0));
 const recordsOf=id=>{const l=got.records.filter(x=>x.album==id),z={id:'loose-'+id,loose:true,album:id,title:'Loose photos',date:'',body:''};return photosOf(z).length?[...l,z]:l};
-// The photo of a B-Side is in an album as well (shelf.js on the server puts it there, under the B-Side's own id with an s or a p in front). It is one photo, so it is counted
-// once, as the B-Side, and lists that hold everything show it once, as the record in the album. Such a record counts for itself when Kody adds photos to it or deletes the B-Side.
-const flipOf=(id,c)=>id[0]==c?got.pub.find(p=>p.id==id.slice(1)):null;
-const samePhoto=p=>!!pics(flipOf(p.id,'p')).length,copied=x=>!!flipOf(x.id,'s')&&photosOf(x).every(samePhoto);
-const inAlbum=p=>!!pics(p).length&&got.photos.some(q=>q.id=='p'+p.id&&got.records.some(x=>x.id==q.rec));
 const findRecord=id=>got.records.find(x=>is(x,id))||albums.map(a=>recordsOf(a.id).find(x=>x.id==id)).find(Boolean);
 // Each photo is kept twice: full size, and a small copy (sm) for grids and covers.
 const small=x=>x?.sm||x?.asset;
@@ -528,7 +521,7 @@ const backRows=x=>[['Recorded',day(x.date)],['Where',placeOf(x)?.name||x.loc],['
 const turning='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" d="M4 11a8 8 0 0 1 14-4.500L20 9M20 3.500V9h-5.500M20 13a8 8 0 0 1-14 4.500L4 15M4 20.500V15h5.500"/></svg>';
 // What a page opens with: front lies on the sleeve, rec is the record that comes out of it, and peep waits behind the sleeve. It is written with the record out (slid); render puts it in first when the page has just been opened.
 const gate=({front,rec,back,stuck='',peep=''})=>`<div class="lp gate slid${picked?.h==where()?' pickd':''}"><button class="turnover" data-turn aria-label="Turn it over"><i class="al-rec"><span class="al-disc">${rec}</span>${peep}</i><span><span class="sleeve">${front}<span class="cue">${turning}</span></span>${back}</span></button><p class="sr" role="status"></p>${stuck}${sticker()}</div>`;
-const faceOf=(x,img0)=>{const{x:r,img}=wears(x,img0);return{front:framed(r,img),rec:img?pdisc(img,false):drawnDisc(x)}};
+const faceOf=(x,img)=>({front:framed(x,img),rec:img?pdisc(img,false):drawnDisc(x)});
 const jacket=(x,img,cat,n,line,stuck)=>{const t=String(x.line||line||x.title||day(x.date));return gate({...faceOf(x,img),stuck,back:`<span class="back"><span><em${t.length>44?' class="long"':''}>${esc(t)}</em>${backRows(x).map(([a,b])=>`<i><span>${a}</span><span>${esc(b)}</span></i>`).join('')}<small><span>Kody Records<br>${esc(cat)}${n?', '+plural(n,'photo'):''}</span>${bars(x.id)}</small></span></span>`})};
 // The back of an album or a month is a list of what is on it, like the backs in The Listening Room. The list is set when it is turned over, to fit (songList).
 let listed=[];
@@ -546,7 +539,7 @@ const engNote=x=>{if(!edit||x.loose)return'';const all=parts(x),wait=all.some(q=
 const engButtons=x=>{if(!edit||x.loose)return'';const all=parts(x);return all.some(q=>pieces(q).length)?`<button class="btn line" data-reword="${esc(x.id)}">${all.some(q=>untold(q).length)?'Write the English myself':'Edit the English'}</button>`:''};
 const lineOf=p=>p.title||cut(bare(p),90)||day(p.date);
 // What the arrows and NASA go through, each photo once. From a B-Side the arrows go to every other B-Side, also those that are in an album.
-const playlist=()=>{const on=where().startsWith('day-');return[...albums.flatMap(a=>recordsOf(a.id).filter(x=>x.loose||!on||!copied(x)).sort(byDate).map(x=>({h:'rec-'+x.id,g:a.name,t:x.title}))),...got.posts.map(p=>({h:'post-'+p.id,g:'A-Sides',t:p.title})),...diary().filter(p=>on||!inAlbum(p)).map(p=>({h:'day-'+p.id,g:'B-Sides',t:lineOf(p)}))]};
+const playlist=()=>[...albums.flatMap(a=>recordsOf(a.id).sort(byDate).map(x=>({h:'rec-'+x.id,g:a.name,t:x.title}))),...got.posts.map(p=>({h:'post-'+p.id,g:'A-Sides',t:p.title})),...diary().map(p=>({h:'day-'+p.id,g:'B-Sides',t:lineOf(p)}))];
 const spotIn=(l,h)=>{const[,k,id]=h.match(/^(rec|post|day)-(.+)$/)||[];return k?l.findIndex(q=>q.h.startsWith(k+'-')&&is({id:q.h.slice(k.length+1)},id)):-1};
 const beside=()=>spotIn(crateRun(),where())<0?playlist():crateRun();
 function neighbour(n){const h=where();const mix=mixOf(h);if(mix){const m=mixes(mix[0]).reverse(),i=m.findIndex(q=>q.k==mix[1]),q=i<0?null:m[i+n];return q?{h:mix[0]+'mix-'+q.k}:null}
@@ -581,7 +574,7 @@ const disk=p=>jacket(p,small(pics(p)[0]),p.priv?'B-Side, only me':catNo(p),pics(
 // The small print under them: from 2026 to the visitor's own year.
 const years=()=>{const y=new Date().getFullYear();return y>2026?'2026–'+y:'2026'};
 // The label's books, at the foot of every page. Only what visitors can see is counted; the last two never change.
-function books(){const n=got.records.filter(x=>!copied(x)).length,ph=got.photos.filter(p=>!samePhoto(p)).length+[...got.posts,...got.pub,...got.tour.filter(t=>!t.off)].reduce((k,p)=>k+pics(p).length,0),w=(k,t)=>k?plural(k,t):'';
+function books(){const n=got.records.length,ph=got.photos.length+[...got.posts,...got.pub,...got.tour.filter(t=>!t.off)].reduce((k,p)=>k+pics(p).length,0),w=(k,t)=>k?plural(k,t):'';
   $('years').textContent=years();
   $('so-far').textContent=state=='ok'?[w(n,'record'),w(got.posts.length,'A-Side'),w(got.pub.length,'B-Side'),w(ph,'photo'),hung().length&&w(hung().length,'album')+' worn thin',chartOf('artists').length&&w(chartOf('artists').length,'artist')+' in the carpool','1 dog','0 apologies'].filter(Boolean).map(x=>x.replace(' ','\u00a0')).join(', '):''}
 
