@@ -44,6 +44,8 @@ A B-Side with a photo that everyone can read also gets a place in one of the fou
 
 `GET /api/shelf` lists the ones that wait and the tracks of each album, and `POST /api/shelf/<id>` files one, with `{album, track, title, alt}`, `add: true` for a new track, and `place` for Cloud Nine (`somewhere-else`). The signed-in owner can do both, the backup key can read the list. All of it is in `src/shelf.js`.
 
+`GET /api/unused` lists the photo files that nothing points to any more, such as the old picture of a photo that got a new one. The signed-in owner and the backup key can read it. `DELETE /api/photo/<id>` takes one away for good.
+
 Inside an album, and inside each of its tracks, the records are kept on the sleeves of their months, such as `/planet-nasa/april-2022`, the newest first, with numbers like `KD–002–2204`. Opening a month shows its records. The months come from the records' own dates and nothing is stored for them; what has no date stands after them, as it is (`byMonth` in `public/app.js`).
 
 The sleeve of a month has its first three letters, the year, and one round thing that belongs to the month, on a colour of its own (`seasons` and `mixSleeve`). In an album it has the layout of that album (`monthArt`). Fan Mail is an envelope with that round thing on its stamp (`mailMonth`), Bootlegs are a sketchbook with it drawn in crayon (`bookMonth`), and A-Sides and B-Sides have NASA in headphones on the colour of the month (`sideMonth`). March is a birthday cake, September is a mooncake. No photos go on it.

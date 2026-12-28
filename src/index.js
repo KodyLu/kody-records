@@ -234,6 +234,11 @@ export class Store extends DurableObject {
       return x;
     });
   }
+  // Photo files that nothing points to any more, not even a hidden list: what is left when a photo gets a new picture.
+  unused() {
+    const all = this.rows('SELECT data FROM docs').map(r => r.data).join('\n');
+    return this.rows('SELECT id, sum(length(data)) AS bytes FROM files GROUP BY id').filter(f => !all.includes(f.id));
+  }
   // Saves a B-Side, and says what it is now.
   side(list, id, data) {
     return this.ctx.storage.transactionSync(() => {
@@ -511,6 +516,7 @@ async function api(req, env, url) {
   if (path === 'songs' && !write) return owner || await mayRead(req, env) ? songs(url.searchParams.get('q') || '') : json({ error: 'signed_out' }, 401);
   // B-Sides whose photo has no place in an album yet, and the tracks there are.
   if (path === 'shelf' && !write) return owner || await mayRead(req, env) ? json(await store(env).shelf()) : json({ error: 'signed_out' }, 401);
+  if (path === 'unused' && !write) return owner || await mayRead(req, env) ? json(await store(env).unused()) : json({ error: 'signed_out' }, 401);
   // B-Sides whose photo is still to be looked at. The owner's sign-in says how that went, see look.js.
   if (path === 'look' && !write) return owner || await mayRead(req, env) ? json(await store(env).unseen()) : json({ error: 'signed_out' }, 401);
   if (!write) return json({ error: 'not_found' }, 404);
