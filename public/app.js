@@ -278,7 +278,7 @@ const own=web||!!window.claude?.desk,newId=()=>Date.now().toString(36)+Math.rand
 let genre=null,want=null; // the genre chosen on A-Sides, and the one a link there asks for
 let spots={},entry='',hold=null,leaving=0;try{spots=JSON.parse(sessionStorage.getItem('kody-records-spots'))||{}}catch{}
 function visit(u,swap){history[swap?'replaceState':'pushState'](swap?history.state:{id:newId(),up:entry},'',u);render()}
-function keep(){if(!own||!entry||!last)return;delete spots[entry];spots[entry]={h:last,y:Math.round(scrollY),track,genre,cur,side,dig:Math.round(dig.pos)||0,fan,seen:{...seen},rolled:{...rolled},map:{...atlas},tour:{...tour}};
+function keep(){if(!own||!entry||!last)return;delete spots[entry];spots[entry]={h:last,y:Math.round(scrollY),track,genre,cur,side,dig:{seed:dig.seed,only:dig.only,h:dig.h,home:dig.home},fan,seen:{...seen},rolled:{...rolled},map:{...atlas},tour:{...tour}};
   for(const k of Object.keys(spots).slice(0,-60))delete spots[k];try{sessionStorage.setItem('kody-records-spots',JSON.stringify(spots))}catch{}}
 addEventListener('pagehide',keep);
 for(const t of['wheel','touchmove'])addEventListener(t,()=>{hold=null},{passive:true});
@@ -630,32 +630,43 @@ const crateBack='<svg viewBox="0 0 520 452" aria-hidden="true"><path fill="#4a26
 const crateFront=`<svg class="near" viewBox="0 0 520 452" aria-hidden="true"><path fill="#a8653c" d="M0 302h520v68H0zM0 378h520v74H0z"/><path fill="#c98a5a" d="M0 302h520v9H0zM0 378h520v7H0z"/><path fill="#8f5230" d="M0 311h34v59H0zM486 311h34v59h-34zM0 385h34v67H0zM486 385h34v67h-34z"/><g fill="#e0b48a"><circle cx="17" cy="326" r="4"/><circle cx="17" cy="354" r="4"/><circle cx="17" cy="402" r="4"/><circle cx="17" cy="434" r="4"/><circle cx="503" cy="326" r="4"/><circle cx="503" cy="354" r="4"/><circle cx="503" cy="402" r="4"/><circle cx="503" cy="434" r="4"/></g><rect x="205" y="326" width="110" height="29" rx="14.500" fill="#4a2617"/><text x="260" y="429" text-anchor="middle" ${T} font-size="31" fill="#fff0c4">Kody Records</text></svg>`;
 // The crate as a small sign, for the button under the albums on the first page.
 const crateSign='<svg viewBox="0 0 30 26" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"><path d="M6 11V4.500h11V11M20.500 11l1-7.500 4 .6-.9 6.900M11.500 4.500V1.500H17"/><path d="M1.500 11h27v13.500h-27zM1.500 17.700h27"/></g></svg>';
-const dig={pos:0,to:0,l:[],raf:0,n:-1,known:false};
+// It is shuffled anew each time someone walks in (seed), until a year or a month is picked (only): then just that part stands in the box, newest first.
+// h is the sleeve in front, and home the one that was in front of the shuffle when the part was picked. Those four are kept with the page, for Back.
+const dig={pos:0,to:0,all:[],l:[],raf:0,n:-1,known:false,seed:0,only:'',h:'',home:''};
+const newDeal=()=>({seed:1+Math.floor(Math.random()*2**31),only:'',h:'',home:''});
+// Every sleeve draws a number of its own from the seed, so one that is added later doesn't move the rest.
+const lot=h=>{let n=dig.seed;for(const c of h)n=Math.imul(n^c.charCodeAt(0),16777619);n=Math.imul(n^n>>>15,2246822507);return(n^n>>>13)>>>0};
+function packCrate(){dig.all=crateList();if(dig.only&&!inAge(dig.only))dig.only='';
+  dig.l=dig.only?dig.all.filter(q=>ageOf(q).startsWith(dig.only)):[...dig.all.filter(q=>!q.all).map(q=>[lot(q.h),q]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),...dig.all.filter(q=>q.all)]}
 const digMost=()=>Math.max(0,dig.l.length-1);
-// The timeline above the box. A year or a month leads to its newest sleeve; the covers at the back have no date, so there it points nowhere.
-const ageOf=q=>/^\d{4}-\d\d/.test(q?.date||'')?q.date.slice(0,7):'',spotOfAge=k=>k?dig.l.findIndex(q=>ageOf(q).startsWith(k)):-1;
-function ageLine(){const ys=[...new Set(dig.l.map(q=>ageOf(q).slice(0,4)).filter(Boolean))].reverse();
-  return new Set(dig.l.map(ageOf).filter(Boolean)).size<2?'':`<nav class="ages" id="ages" aria-label="Timeline"><div class="yrs">${ys.map(y=>`<button data-age="${y}"><span>${y}</span></button>`).join('')}</div><div class="mos">${months.map(m=>`<button data-age="">${m[0]}</button>`).join('')}<i hidden aria-hidden="true"></i></div></nav>`}
+const crateSlots=()=>dig.l.map((q,i)=>`<a href="#${esc(q.h)}" data-n="${i}" tabindex="-1" aria-hidden="true" draggable="false" data-k="${esc(q.k||'')}" hidden></a>`).join('');
+// The timeline above the box. It points at the date of the sleeve in front, faintly, and firmly at what is picked; the covers at the back have no date, so there it points nowhere.
+const ageOf=q=>/^\d{4}-\d\d/.test(q?.date||'')?q.date.slice(0,7):'',inAge=k=>!!k&&dig.all.some(q=>ageOf(q).startsWith(k));
+function ageLine(){const ys=[...new Set(dig.all.map(q=>ageOf(q).slice(0,4)).filter(Boolean))].reverse();
+  return new Set(dig.all.map(ageOf).filter(Boolean)).size<2?'':`<nav class="ages" id="ages" aria-label="Timeline"><div class="yr-l"><button data-shuffle aria-label="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="M2.500 7H6c5.500 0 6.500 10 12 10h3M2.500 17H6c2 0 3.400-1.300 4.500-3M13.500 10c1.100-1.700 2.500-3 4.500-3h3M18 3.500L21.500 7 18 10.500M18 13.500l3.500 3.500-3.500 3.500"/></svg></button><div class="yrs">${ys.map(y=>`<button data-age="${y}"><span>${y}</span></button>`).join('')}</div></div><div class="mos">${months.map(m=>`<button data-age="">${m[0]}</button>`).join('')}<i hidden aria-hidden="true"></i></div></nav>`}
 const flag=(b,k,v)=>v?b.setAttribute(k,v):b.removeAttribute(k);
 function showAge(k){const n=$('ages');if(!n)return;const ys=[...n.querySelectorAll('.yrs button')],y=k.slice(0,4)||n.dataset.y||ys.at(-1).dataset.age,ms=n.querySelectorAll('.mos button'),i=n.querySelector('i');
-  if(n.dataset.y!=y){n.dataset.y=y;ms.forEach((b,j)=>{const a=`${y}-${String(j+1).padStart(2,'0')}`,on=spotOfAge(a)>=0;b.dataset.age=on?a:'';b.tabIndex=on?0:-1;flag(b,'aria-disabled',!on);b.setAttribute('aria-label',`${months[j]} ${y}`)});
+  if(n.dataset.y!=y){n.dataset.y=y;ms.forEach((b,j)=>{const a=`${y}-${String(j+1).padStart(2,'0')}`,on=inAge(a);b.dataset.age=on?a:'';b.tabIndex=on?0:-1;flag(b,'aria-disabled',!on);b.setAttribute('aria-label',`${months[j]} ${y}`)});
     const r=n.querySelector('.yrs'),b=ys.find(b=>b.dataset.age==y);r.scrollTo({left:b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:calm()?'instant':'smooth'})}
   for(const b of ys)flag(b,'aria-current',b.dataset.age==y);ms.forEach(b=>flag(b,'aria-current',!!k&&b.dataset.age==k));
+  for(const b of n.querySelectorAll('button'))b.setAttribute('aria-pressed','shuffle' in b.dataset?!dig.only:!!dig.only&&b.dataset.age==dig.only);n.classList.toggle('y',!!dig.only);n.classList.toggle('m',dig.only.length>4);
   i.hidden=!k;if(k){i.style.setProperty('--m',k.slice(5)-1);i.textContent=months[k.slice(5)-1].slice(0,3)}}
-// Far away, it skips what lies between and only flicks through the last few.
-function digFar(n){if(n<0)return;const d=n-dig.pos;if(Math.abs(d)>6&&!calm())dig.pos=n-Math.sign(d)*5;digTo(n)}
+// Puts a year or a month in the box, or with '' the shuffle again, where it was left. What is new flicks past on its way.
+function pickAge(k){if(k&&!inAge(k))return;if(k&&!dig.only)dig.home=dig.h;dig.h=k?'':dig.home;dig.only=k;repack()}
+function repack(){drawn=links(pages.crate());const b=$('bin').firstElementChild;b.querySelectorAll(':scope>a').forEach(a=>a.remove());b.lastElementChild.insertAdjacentHTML('beforebegin',links(crateSlots()));
+  placeCrate();if(!calm()){const n=dig.to;dig.pos=digMost()>n?Math.min(digMost(),n+3):Math.max(0,n-.34);digTo(n)}}
 // Where a finger is on the months: the nearest one that has something in it.
-function slideAge(x){const l=[...main.querySelectorAll('.mos [data-age]:not([data-age=""])')].map(b=>{const r=b.getBoundingClientRect();return[Math.abs(x-(r.left+r.right)/2),b.dataset.age]}).sort((a,b)=>a[0]-b[0])[0];if(l&&l[1]!=ageOf(dig.l[Math.round(dig.to)]))digFar(spotOfAge(l[1]))}
+function slideAge(x){const l=[...main.querySelectorAll('.mos [data-age]:not([data-age=""])')].map(b=>{const r=b.getBoundingClientRect();return[Math.abs(x-(r.left+r.right)/2),b.dataset.age]}).sort((a,b)=>a[0]-b[0])[0];if(l&&l[1]!=dig.only)pickAge(l[1])}
 // Where each sleeve stands: behind the front one it steps back into the box; flicked, it tips forward over the edge.
 function stand(){const b=$('bin');if(!b)return;const el=b.querySelectorAll('.box>a'),z=b.firstElementChild.offsetWidth/1.3||300;
-  el.forEach((a,i)=>{const d=i-dig.pos,on=d>-1&&d<6.8;if(!a.near&&d>-5&&d<12){a.near=true;a.innerHTML=links(dig.l[i].s())}if(a.hidden==on)a.hidden=!on;if(!on)return;a.style.zIndex=1000-i;
+  el.forEach((a,i)=>{const d=i-dig.pos,on=d>-1&&d<6.8;if(!a.near&&d>-3&&d<9){a.near=true;a.innerHTML=links(dig.l[i].s())}if(a.hidden==on)a.hidden=!on;if(!on)return;a.style.zIndex=1000-i;
     a.style.transform=d<0?`translateY(${-d*z*.03}px) rotateX(${d*92}deg)`:`translateY(${-d*z*.045}px) translateZ(${-d*z*.15}px)`;a.style.setProperty('--sh',d<0?-d*.3:Math.min(.26,d*.036));a.style.opacity=d>5.8?6.8-d:1});
   const n=Math.max(0,Math.min(digMost(),Math.round(dig.pos)));if(n!=dig.n){dig.n=n;digText()}}
-function digText(){const q=dig.l[dig.n],c=$('dig-t');if(!q||!c)return;showAge(ageOf(digging?q:dig.l[Math.round(dig.to)]));c.innerHTML=links(`<p class="meta">${esc(q.c)}</p><h2 class="zh"><span>${esc(q.t)}</span></h2><a class="btn" href="#${esc(q.h)}" data-pull>${q.all?'Open it':'Pull it out'}</a>`);fit(c.querySelectorAll('h2 span'));$('dig-a').disabled=!dig.n;$('dig-z').disabled=dig.n==digMost();
+function digText(){const q=dig.l[dig.n],c=$('dig-t');if(!q||!c)return;dig.h=q.h;showAge(ageOf(digging?q:dig.l[Math.round(dig.to)]));c.innerHTML=links(`<p class="meta">${esc(q.c)}</p><h2 class="zh"><span>${esc(q.t)}</span></h2><a class="btn" href="#${esc(q.h)}" data-pull>${q.all?'Open it':'Pull it out'}</a>`);fit(c.querySelectorAll('h2 span'));$('dig-a').disabled=!dig.n;$('dig-z').disabled=dig.n==digMost();
   $('bin').querySelectorAll('.box>a').forEach((a,i)=>a.classList.toggle('front',i==dig.n))}
 function digTo(n){dig.to=Math.max(0,Math.min(digMost(),n));cancelAnimationFrame(dig.raf);if(calm()){dig.pos=dig.to;return stand()}let was=performance.now();
   const step=t=>{const k=1-Math.exp(-Math.min(50,t-was)/95);was=t;dig.pos+=(dig.to-dig.pos)*k;if(Math.abs(dig.to-dig.pos)<.002)dig.pos=dig.to;stand();if(dig.pos!=dig.to&&$('bin'))dig.raf=requestAnimationFrame(step)};dig.raf=requestAnimationFrame(step)}
-function placeCrate(){if(!$('bin')){cancelAnimationFrame(dig.raf);return}dig.n=-1;dig.pos=dig.to=Math.min(Math.round(dig.pos),digMost());stand();
+function placeCrate(){if(!$('bin')){cancelAnimationFrame(dig.raf);return}dig.n=-1;dig.pos=dig.to=Math.max(0,dig.l.findIndex(q=>q.h==dig.h));stand();
   if(!dig.known&&!calm()){dig.known=true;setTimeout(()=>{if($('bin')&&dig.pos==0&&!digging){dig.pos=.34;digTo(0)}},700)}} // the front one wobbles once: it moves
 
 /* ---------- the music wall ---------- */
@@ -735,9 +746,9 @@ return`<section class="chart"><div class="wrap"><h1>${chartName.songs}</h1><p>${
 wall(){const l=hung(),bare=!l.length,h=heartFor(l.length);shown=[];
 return`<section class="gallery"><div class="wrap"><h1>${chartName.wall}</h1><p>${bare?note()||'The frames are up. The records are still in the post.':'Records that knew me before you did.'}</p>${edit?`<div class="acts"><button class="btn" data-hang>${bare?'Add albums':'Edit the albums'}</button></div>`:''}
 <div class="hang"><ul style="--n:${h.cols}">${bare&&state=='wait'?'':[...l,...Array(Math.max(0,h.n-l.length)).fill({})].map((x,i)=>`<li${i<h.big?' class="big"':''} style="grid-area:${h.spot(i)}"><button class="frame" data-lift="${i}" aria-label="${!x.asset?'An empty frame':esc([x.t,x.a].filter(Boolean).join(', ')||'An album')}">${!x.asset?noCover(i<h.big):`<img${i>9?' loading="lazy"':''} alt="" src="/_blob/${esc(i>=h.big&&x.xs||small(x))}">`}</button></li>`).join('')}</ul></div></div>${wallFloor()}</section>`},
-crate(){if(state=='wait')return`<section class="dig"><div class="dig-h wrap"><h1>The Crate</h1></div><div class="wrap" style="padding:20px var(--g)">${none('')}</div></section>`;dig.l=crateList();
+crate(){if(state=='wait')return`<section class="dig"><div class="dig-h wrap"><h1>The Crate</h1></div><div class="wrap" style="padding:20px var(--g)">${none('')}</div></section>`;packCrate();
 const ages=ageLine(); // a sleeve is made when it comes near the front (stand): hundreds at once are slow
-return`<section class="dig"><div class="dig-h wrap${ages?' aged':''}"><h1>The Crate</h1>${ages}${playlist().length?'<button class="btn line" data-pick>NASA picks</button>':''}</div><div class="stage" id="bin"><div class="box">${crateBack}${dig.l.map((q,i)=>`<a href="#${esc(q.h)}" data-n="${i}" tabindex="-1" aria-hidden="true" draggable="false" data-k="${esc(q.k||'')}" hidden></a>`).join('')}${crateFront}</div></div>
+return`<section class="dig"><div class="dig-h wrap${ages?' aged':''}"><h1>The Crate</h1>${ages}${playlist().length?'<button class="btn line" data-pick>NASA picks</button>':''}</div><div class="stage" id="bin"><div class="box">${crateBack}${crateSlots()}${crateFront}</div></div>
 <div class="dig-c"><button id="dig-a" data-dig="-1" aria-label="Back one sleeve">${chev(-1)}</button><div id="dig-t" aria-live="polite"></div><button id="dig-z" data-dig="1" aria-label="Next sleeve">${chev(1)}</button></div></section>`},
 studio(){
   const top='<section class="top" style="background:var(--rose)"><div class="wrap"><h1>The studio</h1></div></section><section class="page"><div class="wrap">',end='</div></section>',desk=window.claude?.desk;
@@ -997,8 +1008,9 @@ function render(){award();const aside=pulledTo,step=shift;pulledTo=shift=null;if
   let spot=null; // set when this is a page to come back to, not one that was just opened
   const before0=entry;
   if(own){if(!history.state?.id)history.replaceState({id:newId()},'');const id=history.state.id;if(id!=entry){keep();entry=id;spot=spots[id]?.h==h?spots[id]:null}}
-  if(spot&&!last){({cur,side,fan}=spot);dig.pos=spot.dig;Object.assign(tour,spot.tour);Object.assign(seen,spot.seen)}
+  if(spot&&!last){({cur,side,fan}=spot);Object.assign(tour,spot.tour);Object.assign(seen,spot.seen)}
   if(moved&&!spot&&(leaves.includes(h)||monthOf(h))){Object.assign(seen,few);opened.clear()}
+  if(moved&&h=='crate'&&(own||!dig.seed))Object.assign(dig,spot?.dig?.seed?spot.dig:newDeal());
   // A track chosen in an album stays chosen in its months.
   if(moved){rolled={...spot?.rolled};atlas={town:'',pin:'',...spot?.map};const q=setOf(h)?.[0];track=spot?spot.track:q&&(q==last||q==setOf(last)?.[0])?track:null;genre=spot?spot.genre||null:h=='a-sides'?want:null}want=null;if(picked&&picked.h!=h)picked=null;
   const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,left=go&&!f&&last;if(moved){opening=!spot&&!swiped&&!step&&!still();quietTill=performance.now()+700}from=null;swiped=false;
@@ -1614,7 +1626,8 @@ document.addEventListener('click',e=>{
   else if('share' in d)share(b);
   else if(d.over){if(b.classList.contains('go'))return;const at=where();b.classList.add('go');turnSides(b.querySelector('.flips'),()=>'b').then(()=>{if(where()==at)go(d.over)})}
   else if('pick' in d)nasaPicks();
-  else if('age' in d){if(!dug)digFar(spotOfAge(d.age))}
+  else if('age' in d){if(!dug)pickAge(d.age==dig.only?'':d.age)}
+  else if('shuffle' in d){if(dig.only)pickAge('');else{Object.assign(dig,newDeal());repack()}}
   else if(d.dig)digTo(Math.round(dig.to)+ +d.dig);
   else if('older' in d){log.n+=30;render()}
   else if('treat' in d)feed();
