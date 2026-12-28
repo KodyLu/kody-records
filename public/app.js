@@ -570,10 +570,10 @@ const shareB=p=>p.priv||!(web||window.claude?.desk)?'':'<button class="btn line 
 async function share(b){const h=where(),x=mixOf(h)?{t:`${mixName(mixOf(h)[1])}, the ${mixOf(h)[0]?'A':'B'}-Sides`}:setOf(h)?{t:mixName(setOf(h)[1])+', '+albums.find(a=>a.id==setOf(h)[0]).name}:monthOf(h)?{t:mixName(monthOf(h)[1])+', '+monthly[monthOf(h)[0]].name}:playlist()[spotIn(playlist(),h)],link=location.origin+(address(h)||'/');if(!x)return;
   if(navigator.share)try{return await navigator.share({title:x.t,url:link})}catch(e){if(e?.name=='AbortError')return}
   const was=b.innerHTML;if(b.t)return;b.style.width=b.getBoundingClientRect().width+'px';try{await navigator.clipboard.writeText(link);b.textContent='Copied'}catch{b.textContent='Try again'}b.t=setTimeout(()=>{b.innerHTML=was;b.style.width='';b.t=0},2000)}
-// NASA picks: any record, A-Side or B-Side but the one that is open, with a note stuck to its sleeve.
+// NASA picks: any record, A-Side or B-Side but the one that is open, and from the crate only what stands in it, with a note stuck to its sleeve.
 const reasons=['Smelled right.','It was the closest one.','She sat on it first.','She won’t say why.','It fell over when she ran past.','She thought it was food.','You looked at another one, so no.','She buried this one once.'];
 let picked=null,reason=Math.floor(Math.random()*reasons.length);
-function nasaPicks(){const l=playlist().filter(q=>!q.h.includes('-loose-')),i=spotIn(l,where()),pool=l.filter((q,k)=>k!=i),q=pool[Math.floor(Math.random()*pool.length)]||l[0];if(!q)return;
+function nasaPicks(){const l=(where()=='crate'||outOf()?crateList().filter(q=>!q.all):playlist()).filter(q=>!q.h.includes('-loose-')),i=spotIn(l,where()),pool=l.filter((q,k)=>k!=i),q=pool[Math.floor(Math.random()*pool.length)]||l[0];if(!q)return;
   reason=(reason+1+Math.floor(Math.random()*(reasons.length-1)))%reasons.length;const h=where(null,q.h);picked={h,why:reasons[reason]};if(h==where())render();else go(q.h,i>=0)}
 const nasaHead=()=>`<svg viewBox="-34 -66 104 104" aria-hidden="true">${pup()}</svg>`;
 const sticker=()=>picked?.h==where()?`<button class="sticker" data-pick>${nasaHead()}<span><span>NASA picks</span><strong>${esc(picked.why)}</strong><u>Pick again</u></span></button>`:'';
@@ -622,11 +622,9 @@ const peek=`<span class="peek" aria-hidden="true"><svg viewBox="-34 -66 104 118"
 // Everything anyone has pressed here, the newest at the front, and the big covers at the back so the box is never empty.
 // Each stands there the way it does in a list, a sleeve with its record at the side.
 const crated=(front,rec)=>`<div class="lp"><span class="disc">${rec}</span><div class="cover sleeve">${front}</div></div>`;
-const sideSleeve=k=>crated(sideCover(k),sideDisc(k));
-const crateList=()=>[...[...albums.flatMap(a=>recordsOf(a.id).filter(x=>!x.loose).map(x=>({h:'rec-'+x.id,date:x.date,at:x.at,k:coverSm(x),c:`${catNo(x)}, ${a.name}`,g:a.name,t:x.title,s:()=>sleeved(x,coverSm(x))}))),
-  ...got.posts.map(p=>({h:'post-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,g:'A-Sides',t:p.title,s:()=>sleeveOf(p)})),
-  ...got.pub.filter(p=>!inAlbum(p)).map(p=>({h:'day-'+p.id,date:p.date,at:p.at,c:`${catNo(p)}, ${day(p.date)}`,g:'B-Sides',t:lineOf(p),s:()=>sleeveOf(p)}))].sort(byDate),
-  ...albums.map(a=>({h:a.id,c:a.kd,t:a.name,all:1,s:()=>crated(cover(a).replace('class="cover" ',''),albumDisc(a))})),{h:'a-sides',c:'The longer ones',t:'A-Sides',all:1,s:()=>sideSleeve('a')},{h:'b-sides',c:'One line each',t:'B-Sides',all:1,s:()=>sideSleeve('b')}];
+// What stands in the crate: the records of the four albums, and the albums themselves at the back. A-Sides and B-Sides stay out of it.
+const crateList=()=>[...albums.flatMap(a=>recordsOf(a.id).filter(x=>!x.loose).map(x=>({h:'rec-'+x.id,date:x.date,at:x.at,k:coverSm(x),c:`${catNo(x)}, ${a.name}`,g:a.name,t:x.title,s:()=>sleeved(x,coverSm(x))}))).sort(byDate),
+  ...albums.map(a=>({h:a.id,c:a.kd,t:a.name,all:1,s:()=>crated(cover(a).replace('class="cover" ',''),albumDisc(a))}))];
 const crateBack='<svg viewBox="0 0 520 452" aria-hidden="true"><path fill="#4a2617" d="M84 138h352v230H84zM6 364h508v20H6z"/><path fill="#7e4a2c" d="M4 306L84 138v230L4 446zM516 306l-80-168v230l80 78z"/><path fill="#6b3a22" d="M4 372L84 250v10L4 384zM516 372l-80-122v10l80 124z"/><path fill="none" stroke="#c98a5a" stroke-width="9" stroke-linejoin="round" d="M4 306L84 138h352l80 168"/></svg>';
 const crateFront=`<svg class="near" viewBox="0 0 520 452" aria-hidden="true"><path fill="#a8653c" d="M0 302h520v68H0zM0 378h520v74H0z"/><path fill="#c98a5a" d="M0 302h520v9H0zM0 378h520v7H0z"/><path fill="#8f5230" d="M0 311h34v59H0zM486 311h34v59h-34zM0 385h34v67H0zM486 385h34v67h-34z"/><g fill="#e0b48a"><circle cx="17" cy="326" r="4"/><circle cx="17" cy="354" r="4"/><circle cx="17" cy="402" r="4"/><circle cx="17" cy="434" r="4"/><circle cx="503" cy="326" r="4"/><circle cx="503" cy="354" r="4"/><circle cx="503" cy="402" r="4"/><circle cx="503" cy="434" r="4"/></g><rect x="205" y="326" width="110" height="29" rx="14.500" fill="#4a2617"/><text x="260" y="429" text-anchor="middle" ${T} font-size="31" fill="#fff0c4">Kody Records</text></svg>`;
 // The crate as a small sign, for the button under the albums on the first page.
@@ -754,7 +752,7 @@ return`<section class="gallery"><div class="wrap"><h1>${chartName.wall}</h1><p>$
 <div class="hang"><ul style="--n:${h.cols}">${bare&&state=='wait'?'':[...l,...Array(Math.max(0,h.n-l.length)).fill({})].map((x,i)=>`<li${i<h.big?' class="big"':''} style="grid-area:${h.spot(i)}"><button class="frame" data-lift="${i}" aria-label="${!x.asset?'An empty frame':esc([x.t,x.a].filter(Boolean).join(', ')||'An album')}">${!x.asset?noCover(i<h.big):`<img${i>9?' loading="lazy"':''} alt="" src="/_blob/${esc(i>=h.big&&x.xs||small(x))}">`}</button></li>`).join('')}</ul></div></div>${wallFloor()}</section>`},
 crate(){if(state=='wait')return`<section class="dig"><div class="dig-h wrap"><h1>The Crate</h1></div><div class="wrap" style="padding:20px var(--g)">${none('')}</div></section>`;packCrate();
 const ages=ageLine(); // a sleeve is made when it comes near the front (stand): hundreds at once are slow
-return`<section class="dig"><div class="dig-h wrap${ages?' aged':''}"><h1>The Crate</h1>${ages}${playlist().length?'<button class="btn line" data-pick>NASA picks</button>':''}</div><div class="stage" id="bin"><div class="box">${crateBack}${crateSlots()}${crateFront}</div></div>
+return`<section class="dig"><div class="dig-h wrap${ages?' aged':''}"><h1>The Crate</h1>${ages}${dig.all.some(q=>!q.all)?'<button class="btn line" data-pick>NASA picks</button>':''}</div><div class="stage" id="bin"><div class="box">${crateBack}${crateSlots()}${crateFront}</div></div>
 <div class="dig-c"><button id="dig-a" data-dig="-1" aria-label="Back one sleeve">${chev(-1)}</button><div id="dig-t" aria-live="polite"></div><button id="dig-z" data-dig="1" aria-label="Next sleeve">${chev(1)}</button></div></section>`},
 studio(){
   const top='<section class="top" style="background:var(--rose)"><div class="wrap"><h1>The studio</h1></div></section><section class="page"><div class="wrap">',end='</div></section>',desk=window.claude?.desk;
