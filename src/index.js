@@ -826,11 +826,12 @@ function find(docs, path) {
   const month = x => String(x.data.date || '').slice(0, 7), early = (x, y) => (x.data.at ?? 0) - (y.data.at ?? 0);
   if (!b) return { title: album[0], text: of('tracklists').find(x => x.id === a)?.data.en || album[1], path: '/' + roadTo(a), ...sleeve(a, album[0] + ' album cover') };
   const gone = { ...HOME, missing: true };
-  // A month of B-Sides, /b-sides/december-2026: made from their dates, as in the page.
-  const [, name, year] = (a === 'b-sides' && b.match(/^([a-z]+)-(\d{4})$/)) || [], m = MONTHS.findIndex(x => x.toLowerCase() === name);
+  // A month of A-Sides or B-Sides, /b-sides/december-2026: made from their dates, as in the page.
+  const [, name, year] = (['a-sides', 'b-sides'].includes(a) && b.match(/^([a-z]+)-(\d{4})$/)) || [], m = MONTHS.findIndex(x => x.toLowerCase() === name);
   if (m >= 0) {
-    const l = of('diary').filter(x => month(x) === `${year}-${String(m + 1).padStart(2, '0')}`).map(x => forVisitors(x.data)).filter(Boolean);
-    return l.length ? { title: `${MONTHS[m]} ${year}`, text: `A month of B-Sides, ${l.length} track${l.length > 1 ? 's' : ''}.`, path, ...sleeve('b-sides', 'A pink record labelled B-Sides') } : gone;
+    const long = a === 'a-sides', name = long ? 'A-Sides' : 'B-Sides';
+    const l = of(long ? 'posts' : 'diary').filter(x => month(x) === `${year}-${String(m + 1).padStart(2, '0')}`).map(x => (long ? inItsEnglish : forVisitors)(x.data)).filter(Boolean);
+    return l.length ? { title: `${MONTHS[m]} ${year}`, text: `A month of ${name}, ${l.length} track${l.length > 1 ? 's' : ''}.`, path, ...sleeve(a, `A pink record labelled ${name}`) } : gone;
   }
   // A month of letters or labels, /fan-mail/december-2026. Which month a day belongs to depends on the visitor's own clock, so the ends are taken wide.
   const post = { 'fan-mail': ['letters', 'Letters to Kody and NASA.', 'NASA the border collie carrying a letter in her mouth'], bootlegs: ['bootlegs', 'Record covers drawn by visitors.', 'NASA the border collie drawing a record cover with a pen in her mouth'] };
