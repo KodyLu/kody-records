@@ -100,7 +100,7 @@ The sleeves throw their shadow away from the sun or moon on the front page: long
 
 The front page goes from Kody (the signed cover, the name and the bio) to the four albums, "Latest pressing", the car, the A-Sides and B-Sides, NASA's treats with Fan Mail and Bootlegs, and the email address (`home` in `public/app.js`). On a wide screen "Latest pressing" and the car stand side by side.
 
-"Latest pressing" on the front page is the newest A-Side or B-Side that everyone can read, never something from the albums (`fresh` in `public/app.js`). Until there is one, only "NASA picks" is there. It says how long ago the thing was added to the site, in the visitor's own days, such as "Pressed 2 days ago". A long title stops after three lines with "…"; the whole of it is on its own page. The date Kody gave it is on its own page.
+"Latest pressing" on the front page is the newest A-Side or B-Side that everyone can read, never something from the albums (`fresh` in `public/app.js`). Until there is one, only "NASA picks" is there. It says how long ago the thing was added to the site, in the visitor's own days, such as "Pressed 2 days ago". A long title stops after three lines with "…", after a whole word (`fit`); the whole of it is on its own page. The date Kody gave it is on its own page.
 
 Kody's signature, on the cover with the portrait on the front page (`portrait`), is traced from the real one. The credits have the same cover, with the signature already on it (`signedCover`). It writes itself in one stroke the first time it is seen, and only what the pen has been over is drawn; for visitors who ask for less motion it is simply there. `strokes` in `public/app.js` holds where the pen was at even moments and how thick the ink is there, and `ink` draws it.
 

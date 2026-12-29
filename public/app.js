@@ -329,8 +329,8 @@ const sees=x=>String(x?.alt||x?.cap||'');
 const bare=p=>pics(p).length?p.body.replace(/\s*\[photo \d+\]\s*/g,' ').trim():p.body;
 // Long lines end after a whole word.
 const dots3=t=>t.replace(/[\s.,:;–-]+$/,'')+'…',cut=(t,n)=>t.length>n?dots3(t.slice(0,n).replace(/\s\S{0,15}$/,'')):t;
-// The same for a title that has more words than its two lines hold. The styles alone would cut in the middle of a word.
-const fit=l=>l.forEach(e=>{e.textContent=e.full??=e.textContent;const w=e.full.split(' '),over=()=>e.scrollHeight>e.clientHeight+8;while(over()&&w.length>1){w.pop();e.textContent=dots3(w.join(' '))}if(w.length<2)e.textContent=e.full}),fitAll=()=>fit(document.querySelectorAll('.along strong,.dig-c h2 span'));
+// The same for a title that has more words than its lines hold. The styles alone would cut in the middle of a word.
+const fit=l=>l.forEach(e=>{e.textContent=e.full??=e.textContent;const w=e.full.split(' '),over=()=>e.scrollHeight>e.clientHeight+8;while(over()&&w.length>1){w.pop();e.textContent=dots3(w.join(' '))}if(w.length<2)e.textContent=e.full}),fitAll=()=>fit(document.querySelectorAll('.along strong,.latest strong,.dig-c h2 span'));
 const thumb=(x,i)=>`<button data-view="${i}" style="--r:${Math.min(3,Math.max(.4,(+x.w/+x.h)||1))}" aria-label="View photo ${esc(sees(x)||day(x.date)||i+1)}"><img loading="lazy" alt="${esc(sees(x))}" src="/_blob/${esc(small(x))}">${x.cap?`<span>${esc(x.cap)}</span>`:''}</button>`;
 function written(p){shown=pics(p);if(!shown.length)return`<div class="text">${esc(p.body)}</div>`;const put=new Set();
   const text=p.body.split(/\[photo (\d+)\]/).map((t,i)=>{if(i%2==0)return t.trim()?`<div class="text">${esc(t.trim())}</div>`:'';
