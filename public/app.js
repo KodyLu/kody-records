@@ -535,7 +535,6 @@ const jacket=(x,img,cat,n,line,stuck)=>{const t=String(x.line||line||x.title||da
 let listed=[];
 const listBack=(name,by,rows,l,no)=>{listed=l;return`<span class="back sheet"><span><em>${esc(name)}</em>${by?`<span class="by">${esc(by)}</span>`:''}<span class="rows">${rows.filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}</span><span class="trk"></span><small><span>Kody Records<br>${no}</span>${bars(no)}</small></span></span>`};
 const yearsOf=l=>{const y=l.map(x=>(x.date||'').slice(0,4)).filter(Boolean).sort();return!y.length?'':y[0]==y.at(-1)?y[0]:`${y[0]}–${y.at(-1)}`};
-// Everything in playing order: the four albums, then A-Sides, then B-Sides, so the last one of a kind leads on to the next kind.
 // Claude writes the English of what is in Chinese (README.md), and looks every 6 hours.
 const foreign=p=>!p.priv&&!p.en&&han(p.body),waits=p=>edit&&!p.priv&&(!!p.wait||foreign(p)); // waits: a B-Side that visitors can't see yet, since it isn't in English or its photo hasn't been looked at
 const waitNote=p=>`<p class="notyet" role="status">Saved, but only you can see it so far. Claude ${[p.wait&&'checks the photo',foreign(p)&&'puts it into English'].filter(Boolean).join(' and ')}, usually within 6 hours, and then it’s out.</p>`;
@@ -546,15 +545,18 @@ const parts=x=>[x,...(got.records.includes(x)?photosOf(x):[])],muted=x=>edit&&un
 const engNote=x=>{if(!edit||x.loose)return'';const all=parts(x),wait=all.some(q=>untold(q).length);return wait?`<p class="notyet">${muted(x)?`Saved, but only you can see it so far. Claude puts it into English, usually within 6 hours, and then it’s out.`:`Some of it isn’t in English yet, so visitors don’t see that part. Claude does it, usually within 6 hours.`}</p>`:all.some(q=>pieces(q).length)?'<p class="notyet">Visitors read this in English.</p>':''};
 const engButtons=x=>{if(!edit||x.loose)return'';const all=parts(x);return all.some(q=>pieces(q).length)?`<button class="btn line" data-reword="${esc(x.id)}">${all.some(q=>untold(q).length)?'Write the English myself':'Edit the English'}</button>`:''};
 const lineOf=p=>p.title||cut(bare(p),90)||day(p.date);
-// What the arrows and NASA go through, each photo once. From a B-Side the arrows go to every other B-Side, also those that are in an album.
+// Everything, for NASA to pick from: the four albums, then A-Sides, then B-Sides.
 const playlist=()=>[...albums.flatMap(a=>recordsOf(a.id).sort(byDate).map(x=>({h:'rec-'+x.id,g:a.name,t:x.title}))),...got.posts.map(p=>({h:'post-'+p.id,g:'A-Sides',t:p.title})),...diary().map(p=>({h:'day-'+p.id,g:'B-Sides',t:lineOf(p)}))];
 const spotIn=(l,h)=>{const[,k,id]=h.match(/^(rec|post|day)-(.+)$/)||[];return k?l.findIndex(q=>q.h.startsWith(k+'-')&&is({id:q.h.slice(k.length+1)},id)):-1};
-const beside=()=>spotIn(crateRun(),where())<0?playlist():crateRun();
+// What lies on either side of an opened one. The records run through the four albums, one after the other. A-Sides and B-Sides are one run of their own, by when they were put up, the newest first as in Latest pressing, and never lead into an album (Kody's choice).
+const isSide=h=>/^(post|day)-/.test(h);
+const sideRun=()=>{const at=new Map([...got.posts.map(p=>['post-'+p.id,p.at]),...diary().map(p=>['day-'+p.id,p.at])]);return playlist().filter(q=>isSide(q.h)).sort((a,b)=>(at.get(b.h)||0)-(at.get(a.h)||0))};
+const beside=()=>spotIn(crateRun(),where())>=0?crateRun():isSide(where())?sideRun():playlist().filter(q=>!isSide(q.h));
 function neighbour(n){const h=where();const mix=mixOf(h);if(mix){const m=mixes(mix[0]).reverse(),i=m.findIndex(q=>q.k==mix[1]),q=i<0?null:m[i+n];return q?{h:mix[0]+'mix-'+q.k}:null}
   const set=setOf(h);if(set){const a=albums.find(q=>q.id==set[0]),m=setsOf(a,inTrack(a,recordsOf(a.id))).reverse(),i=m.findIndex(q=>q.k==set[1]),q=i<0?null:m[i+n];return q?{h:`set-${a.id}-${q.k}`}:null}
   const by=monthOf(h);if(by){const m=monthsOf(by[0]).reverse(),i=m.findIndex(q=>q.k==by[1]),q=i<0?null:m[i+n];return q?{h:by[0]+'-'+q.k}:null}
   const l=beside(),i=spotIn(l,where());return i<0?null:l[i+n]}
-const nth=()=>{const l=beside(),q=l[spotIn(l,where())],own=!q?[]:l==run?l:l.filter(z=>z.g==q.g);return own.length>1?`${own.indexOf(q)+1} of ${own.length}`:''};
+const nth=()=>{const l=beside(),q=l[spotIn(l,where())],own=!q?[]:l==run||isSide(q.h)?l:l.filter(z=>z.g==q.g);return own.length>1?`${own.indexOf(q)+1} of ${own.length}`:''};
 const along=bareTop=>{const l=beside(),i=spotIn(l,where()),q=l[i],a=l[i-1],z=l[i+1];if(!q||l.length<2)return'';
   const to=(x,d)=>`<a href="#${esc(x.h)}"${d>0?' class="fwd"':''}><span>${d<0?arrow(-1):''}${x.g==q.g?(d<0?'Previous':'Next'):`<i class="sr">${d<0?'Previous':'Next'}, in</i>${esc(x.g)}`}${d>0?arrow(1):''}</span><strong class="zh">${esc(x.t)}</strong></a>`;
   return`<nav class="along${bareTop?' bare':''}" aria-label="More records"><div class="wrap">${a?to(a,-1):''}${nth()?`<p${[a,z].some(x=>x&&x.g!=q.g&&x.g.length>9)?' class="far"':''}>${nth()}</p>`:''}${z?to(z,1):`<button class="fwd" data-pick><span>That was the last one</span><strong>Let NASA pick</strong></button>`}</div></nav>`};
