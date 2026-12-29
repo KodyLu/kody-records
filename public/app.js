@@ -130,11 +130,13 @@ const stepOf=b=>{const c=b.children,n=isFour(b)?4:1;return c[n]?(c[n].offsetLeft
 // how many are on screen, the first one that is, and the last one that can be the first
 const rowAt=b=>{const w=stepOf(b)||1;if(isFour(b)){const end=Math.max(0,Math.ceil(b.children.length/4)-1)*4;return{per:4,end,i:Math.max(0,Math.min(end,Math.round(b.scrollLeft/w/4)*4))}}const per=Math.max(1,Math.round(b.clientWidth/w)),end=Math.max(0,b.children.length-per);return{per,end,i:Math.max(0,Math.min(end,Math.round(b.scrollLeft/w)))}};
 function rollSay(b){const{per,end,i}=rowAt(b),w=b.nextElementSibling?.querySelector('[data-on]');if(!w)return;w.parentNode.hidden=!end;const t=moreOf(b.children.length-per-i,b.dataset.from,b.dataset.one);if(w.firstChild.textContent!=t){w.firstChild.textContent=t;w.classList.toggle('end',i==end)}}
-function rollBack(){main.querySelectorAll('[data-strip]').forEach(b=>{const i=rolled[b.dataset.strip];if(i)b.scrollTo({left:i*stepOf(b),behavior:'instant'});rollSay(b)})}
+// Where a row lies when i comes first. The photos of a record rest a little further in than the margin they start at, so that the one before shows.
+const restOf=(b,i)=>{const s=getComputedStyle(b);return Math.max(0,Math.min(b.scrollWidth-b.clientWidth,i*stepOf(b)-(parseFloat(s.scrollPaddingLeft)-parseFloat(s.paddingLeft)||0)))};
+function rollBack(){main.querySelectorAll('[data-strip]').forEach(b=>{const i=rolled[b.dataset.strip];if(i)b.scrollTo({left:restOf(b,i),behavior:'instant'});rollSay(b)})}
 // The next ones, or the ones before. The page moves the row itself: a snap that is on meanwhile would pull against it.
 const pageOf=(b,by,i=rowAt(b).i)=>{const{per,end}=rowAt(b);return by>0?Math.min(end,(Math.floor(i/per)+1)*per):Math.max(0,(Math.ceil(i/per)-1)*per)};
 const rollStop=b=>{if(b?.raf){cancelAnimationFrame(b.raf);b.raf=0;b.style.scrollSnapType=''}};
-function rollTo(b,i){rollStop(b);const from=b.scrollLeft,way=Math.min(i*stepOf(b),b.scrollWidth-b.clientWidth)-from,t0=performance.now(),end=()=>{b.raf=0;b.scrollLeft=from+way;b.style.scrollSnapType=''};if(calm()||Math.abs(way)<1)return end();
+function rollTo(b,i){rollStop(b);const from=b.scrollLeft,way=restOf(b,i)-from,t0=performance.now(),end=()=>{b.raf=0;b.scrollLeft=from+way;b.style.scrollSnapType=''};if(calm()||Math.abs(way)<1)return end();
   b.style.scrollSnapType='none';const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/420));if(k==1||!b.isConnected)return end();b.scrollLeft=from+way*(1-(1-k)**3);b.raf=requestAnimationFrame(step)};b.raf=requestAnimationFrame(step)}
 function rollOn(w){const b=w.closest('.on-w').previousElementSibling,{end,i}=rowAt(b);rollTo(b,i<end?pageOf(b,1):0)}
 // Months stand in rows by year, the newest first, and so do A-Sides. A page with a single month shows it large.
@@ -802,7 +804,7 @@ shown=photosOf(x);
 return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${jacket(x,coverSm(x),catNo(x),shown.length,cut(x.body.replace(/\s+/g,' ').trim(),140)||a.en,sticky(x.loose?a.kd.at(-1)*2:noOf(x)+a.kd.at(-1)*2))}<div><p class="cat">${catNo(x)}, ${a.name}</p><h1 class="zh">${esc(x.title)}</h1><p class="meta">${[esc(placeOf(x)?.name||x.loc||''),esc(trackName(a,x.track)||''),day(x.date).replace(/ /g,'\u00a0')].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}${engNote(x)}
 <div class="acts">${backBtn(homeOf(x),homeOf(x)==a.id?'the album':mixName(monthIn(x)))}${muted(x)?'':shareB(x)}${engButtons(x)}${edit&&!x.loose?`<button class="btn line" data-write="record" data-id="${esc(x.id)}">Edit</button><button class="btn line" data-del="record" data-id="${esc(x.id)}">Delete</button>`:''}</div></div></div></section>
 <section class="shots"><div class="wrap"><div class="bar"><h2>Photos</h2>${edit&&!x.loose?'<button class="btn" data-add>Add photos</button>':''}</div>
-${shown.length?`<div class="grid">${shown.map(thumb).join('')}</div>`:none(edit?'A very quiet record. Give it some photos.':'A very quiet record. No photos yet.')}</div></section>${along()}`},
+${shown.length>1?rowOf('',shown.map((p,i)=>`<li>${thumb(p,i)}</li>`),'Photos',{kind:'reel',one:'photo'}):shown.length?`<div class="grid">${thumb(shown[0],0)}</div>`:none(edit?'A very quiet record. Give it some photos.':'A very quiet record. No photos yet.')}</div></section>${along()}`},
 tour(){const l=stops(),years=[...new Set(l.map(t=>t.date.slice(0,4)))],off=edit?got.tour.filter(t=>t.off&&homeRecs().some(x=>x.id==t.rec)):[];
 shown=l.filter(t=>!t.x&&pics(t)[0]).map(t=>({...pics(t)[0],cap:[stopName(t),t.body.replace(/\.$/,'')].filter(Boolean).join('. '),date:t.date,stop:t.id}));
 const sum=q=>{const past=q.filter(t=>t.date<=today()),rest=past.filter(t=>!t.x&&!pics(t)[0]).length;return[plural(q.length,'stop'),rest&&plural(rest,'rest day')].filter(Boolean).join(', ')};
@@ -1855,7 +1857,7 @@ $('p-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('p-
   try{await db.doc('photos/'+id).set(q);strip[i]={...q,id};$('pc').close();caption()}catch(y){$('p-err').textContent=why(y)}
   busy=false;$('p-save').disabled=false};
 $('v-del').onclick=()=>{const p=strip[at];ask('Delete this photo?',async()=>{await db.doc('photos/'+p.id).delete();$('view').close();await drop(p)})};
-$('view').addEventListener('close',()=>{if(history.state?.photo)history.back();const y=scrollY;render();scrollTo(0,y)}); // show changes made while a photo was open
+$('view').addEventListener('close',()=>{if(history.state?.photo)history.back();const y=scrollY;render();scrollTo(0,y);const b=main.querySelector('.reel');if(b){const{per,i}=rowAt(b);if(at<i||at>=i+per)b.scrollTo({left:restOf(b,at),behavior:'instant'})}}); // show changes made while a photo was open, and bring a record's row to the photo that was looked at last
 $('view').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();turn(n)}});
 for(const i of['write','ts','add','ask','tl','mw','cr','gn','bio','pc','im','fm','dw'])$(i).addEventListener('cancel',e=>{if(busy)e.preventDefault()});
 $('k-form').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;try{await asking();$('ask').close()}catch(x){$('k-err').textContent='That didn’t delete. Try again.'}busy=false};
