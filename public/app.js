@@ -124,17 +124,21 @@ const black=`<circle cx="200" cy="200" r="197" fill="#26140c" stroke="#7d5744" s
 // rolled is how far each row on the page has been moved, so that Back, and a change to the page, leave it where it was.
 let rolled={};
 const moreOf=(left,k,one='record')=>left>0?`${left} more ${k?'from '+k:one+(left>1?'s':'')}`:'Rewind';
-const rowOf=(k,l,name,{kind='shelf',list='',one='record',side='',four}={})=>{const per=four?4:kind=='letters'?1:2,pages=Math.ceil(l.length/4);return l.length?`<div class="haul"><ul class="${kind} strip${four?' four':''}"${four?` style="--two:${pages*2};--all:${pages*4}"`:''} data-strip="${side}${k||'x'}" data-from="${k}" data-one="${one}"${list?` data-list="${list}"`:''}${name||k?` aria-label="${name||k}"`:''}>${l.join('')}</ul>${l.length>per?`<div class="on-w"><button class="btn line" data-on><span>${moreOf(l.length-per,k,one)}</span>${arrow(1)}</button></div>`:''}</div>`:''};
+const rowOf=(k,l,name,{kind='shelf',list='',one='record',side='',four}={})=>{const per=four?4:kind=='letters'||kind=='reel'?1:2,pages=Math.ceil(l.length/4);return l.length?`<div class="haul"><ul class="${kind} strip${four?' four':''}"${four?` style="--two:${pages*2};--all:${pages*4}"`:''} data-strip="${side}${k||'x'}" data-from="${k}" data-one="${one}"${list?` data-list="${list}"`:''}${name||k?` aria-label="${name||k}"`:''}>${l.join('')}</ul>${l.length>per?`<div class="on-w"><button class="btn line" data-on><span>${moreOf(l.length-per,k,one)}</span>${arrow(1)}</button></div>`:''}</div>`:''};
 const isFour=b=>b.classList.contains('four');
 const stepOf=b=>{const c=b.children,n=isFour(b)?4:1;return c[n]?(c[n].offsetLeft-c[0].offsetLeft)/n:0};
 // how many are on screen, the first one that is, and the last one that can be the first
-const rowAt=b=>{const w=stepOf(b)||1;if(isFour(b)){const end=Math.max(0,Math.ceil(b.children.length/4)-1)*4;return{per:4,end,i:Math.max(0,Math.min(end,Math.round(b.scrollLeft/w/4)*4))}}const per=Math.max(1,Math.round(b.clientWidth/w)),end=Math.max(0,b.children.length-per);return{per,end,i:Math.max(0,Math.min(end,Math.round(b.scrollLeft/w)))}};
-function rollSay(b){const{per,end,i}=rowAt(b),w=b.nextElementSibling?.querySelector('[data-on]');if(!w)return;w.parentNode.hidden=!end;const t=moreOf(b.children.length-per-i,b.dataset.from,b.dataset.one);if(w.firstChild.textContent!=t){w.firstChild.textContent=t;w.classList.toggle('end',i==end)}}
-// Where a row lies when i comes first. The photos of a record rest a little further in than the margin they start at, so that the one before shows.
-const restOf=(b,i)=>{const s=getComputedStyle(b);return Math.max(0,Math.min(b.scrollWidth-b.clientWidth,i*stepOf(b)-(parseFloat(s.scrollPaddingLeft)-parseFloat(s.paddingLeft)||0)))};
+// The photos of a record are not equally wide, so their row goes by where each one lies: reelStops is where the row stops for each, and seenTo is the last one that is whole on screen when it lies at x.
+const isReel=b=>b.classList.contains('reel');
+const reelStops=b=>{const c=[...b.children],o=c[0].offsetLeft,mid=getComputedStyle(c[0]).scrollSnapAlign=='center',max=b.scrollWidth-b.clientWidth;return c.map(l=>Math.max(0,Math.min(max,mid?l.offsetLeft-b.offsetLeft+(l.offsetWidth-b.clientWidth)/2:l.offsetLeft-o)))};
+const seenTo=(b,x)=>[...b.children].findLastIndex(l=>l.offsetLeft-b.offsetLeft+l.offsetWidth<=x+b.clientWidth+2);
+const rowAt=b=>{if(isReel(b)){const at=reelStops(b),x=b.scrollLeft,n=at.length-1,i=at.reduce((m,r,k)=>Math.abs(r-x)<Math.abs(at[m]-x)-1?k:m,0),end=at.findIndex(r=>seenTo(b,r)>=n);return{per:Math.max(1,seenTo(b,x)-i+1),end:end<0?n:end,i}}const w=stepOf(b)||1;if(isFour(b)){const end=Math.max(0,Math.ceil(b.children.length/4)-1)*4;return{per:4,end,i:Math.max(0,Math.min(end,Math.round(b.scrollLeft/w/4)*4))}}const per=Math.max(1,Math.round(b.clientWidth/w)),end=Math.max(0,b.children.length-per);return{per,end,i:Math.max(0,Math.min(end,Math.round(b.scrollLeft/w)))}};
+function rollSay(b){const{per,end,i}=rowAt(b),w=b.nextElementSibling?.querySelector('[data-on]');if(!w)return;w.parentNode.hidden=!end;const t=moreOf(b.children.length-per-i,b.dataset.from,b.dataset.one);if(w.firstChild.textContent!=t){w.firstChild.textContent=t;w.classList.toggle('end',i>=end)}}
+// Where a row lies when i comes first
+const restOf=(b,i)=>isReel(b)?reelStops(b)[i]??0:Math.max(0,Math.min(b.scrollWidth-b.clientWidth,i*stepOf(b)));
 function rollBack(){main.querySelectorAll('[data-strip]').forEach(b=>{const i=rolled[b.dataset.strip];if(i)b.scrollTo({left:restOf(b,i),behavior:'instant'});rollSay(b)})}
 // The next ones, or the ones before. The page moves the row itself: a snap that is on meanwhile would pull against it.
-const pageOf=(b,by,i=rowAt(b).i)=>{const{per,end}=rowAt(b);return by>0?Math.min(end,(Math.floor(i/per)+1)*per):Math.max(0,(Math.ceil(i/per)-1)*per)};
+const pageOf=(b,by,i=rowAt(b).i)=>{const{per,end}=rowAt(b);if(isReel(b)){const at=reelStops(b);if(by>0)return Math.min(end,Math.max(i+1,seenTo(b,at[i])+1));const k=at.findIndex((r,j)=>j<i&&seenTo(b,r)>=i-1);return k<0?Math.max(0,i-1):k}return by>0?Math.min(end,(Math.floor(i/per)+1)*per):Math.max(0,(Math.ceil(i/per)-1)*per)};
 const rollStop=b=>{if(b?.raf){cancelAnimationFrame(b.raf);b.raf=0;b.style.scrollSnapType=''}};
 function rollTo(b,i){rollStop(b);const from=b.scrollLeft,way=restOf(b,i)-from,t0=performance.now(),end=()=>{b.raf=0;b.scrollLeft=from+way;b.style.scrollSnapType=''};if(calm()||Math.abs(way)<1)return end();
   b.style.scrollSnapType='none';const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/420));if(k==1||!b.isConnected)return end();b.scrollLeft=from+way*(1-(1-k)**3);b.raf=requestAnimationFrame(step)};b.raf=requestAnimationFrame(step)}
@@ -333,7 +337,8 @@ const bare=p=>pics(p).length?p.body.replace(/\s*\[photo \d+\]\s*/g,' ').trim():p
 const dots3=t=>t.replace(/[\s.,:;–-]+$/,'')+'…',cut=(t,n)=>t.length>n?dots3(t.slice(0,n).replace(/\s\S{0,15}$/,'')):t;
 // The same for a title that has more words than its lines hold. The styles alone would cut in the middle of a word.
 const fit=l=>l.forEach(e=>{e.textContent=e.full??=e.textContent;const w=e.full.split(' '),over=()=>e.scrollHeight>e.clientHeight+8;while(over()&&w.length>1){w.pop();e.textContent=dots3(w.join(' '))}if(w.length<2)e.textContent=e.full}),fitAll=()=>fit(document.querySelectorAll('.along strong,.latest strong,.dig-c h2 span'));
-const thumb=(x,i)=>`<button data-view="${i}" style="--r:${Math.min(3,Math.max(.4,(+x.w/+x.h)||1))}" aria-label="View photo ${esc(sees(x)||day(x.date)||i+1)}"><img loading="lazy" alt="${esc(sees(x))}" src="/_blob/${esc(small(x))}">${x.cap?`<span>${esc(x.cap)}</span>`:''}</button>`;
+const ratio=x=>Math.min(3,Math.max(.4,(+x.w/+x.h)||1));
+const thumb=(x,i)=>`<button data-view="${i}" style="--r:${ratio(x)}" aria-label="View photo ${esc(sees(x)||day(x.date)||i+1)}"><img loading="lazy" alt="${esc(sees(x))}" src="/_blob/${esc(small(x))}">${x.cap?`<span>${esc(x.cap)}</span>`:''}</button>`;
 function written(p){shown=pics(p);if(!shown.length)return`<div class="text">${esc(p.body)}</div>`;const put=new Set();
   const text=p.body.split(/\[photo (\d+)\]/).map((t,i)=>{if(i%2==0)return t.trim()?`<div class="text">${esc(t.trim())}</div>`:'';
     const k=shown.findIndex(x=>x.n==t),x=shown[k];if(!x||put.has(k))return'';put.add(k);return`<button class="pic" data-view="${k}" aria-label="View photo ${esc(sees(x)||k+1)}"><img loading="lazy" width="${x.w}" height="${x.h}" style="width:auto" alt="${esc(sees(x))}" src="/_blob/${esc(x.asset)}">${x.cap?`<span>${esc(x.cap)}</span>`:''}</button>`}).join('');
@@ -804,7 +809,7 @@ shown=photosOf(x);
 return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${jacket(x,coverSm(x),catNo(x),shown.length,cut(x.body.replace(/\s+/g,' ').trim(),140)||a.en,sticky(x.loose?a.kd.at(-1)*2:noOf(x)+a.kd.at(-1)*2))}<div><p class="cat">${catNo(x)}, ${a.name}</p><h1 class="zh">${esc(x.title)}</h1><p class="meta">${[esc(placeOf(x)?.name||x.loc||''),esc(trackName(a,x.track)||''),day(x.date).replace(/ /g,'\u00a0')].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}${engNote(x)}
 <div class="acts">${backBtn(homeOf(x),homeOf(x)==a.id?'the album':mixName(monthIn(x)))}${muted(x)?'':shareB(x)}${engButtons(x)}${edit&&!x.loose?`<button class="btn line" data-write="record" data-id="${esc(x.id)}">Edit</button><button class="btn line" data-del="record" data-id="${esc(x.id)}">Delete</button>`:''}</div></div></div></section>
 <section class="shots"><div class="wrap"><div class="bar"><h2>Photos</h2>${edit&&!x.loose?'<button class="btn" data-add>Add photos</button>':''}</div>
-${shown.length>1?rowOf('',shown.map((p,i)=>`<li>${thumb(p,i)}</li>`),'Photos',{kind:'reel',one:'photo'}):shown.length?`<div class="grid">${thumb(shown[0],0)}</div>`:none(edit?'A very quiet record. Give it some photos.':'A very quiet record. No photos yet.')}</div></section>${along()}`},
+${shown.length>1?rowOf('',shown.map((p,i)=>`<li style="--r:${ratio(p)}">${thumb(p,i)}</li>`),'Photos',{kind:'reel',one:'photo'}):shown.length?`<div class="grid">${thumb(shown[0],0)}</div>`:none(edit?'A very quiet record. Give it some photos.':'A very quiet record. No photos yet.')}</div></section>${along()}`},
 tour(){const l=stops(),years=[...new Set(l.map(t=>t.date.slice(0,4)))],off=edit?got.tour.filter(t=>t.off&&homeRecs().some(x=>x.id==t.rec)):[];
 shown=l.filter(t=>!t.x&&pics(t)[0]).map(t=>({...pics(t)[0],cap:[stopName(t),t.body.replace(/\.$/,'')].filter(Boolean).join('. '),date:t.date,stop:t.id}));
 const sum=q=>{const past=q.filter(t=>t.date<=today()),rest=past.filter(t=>!t.x&&!pics(t)[0]).length;return[plural(q.length,'stop'),rest&&plural(rest,'rest day')].filter(Boolean).join(', ')};
@@ -1290,7 +1295,7 @@ main.addEventListener('click',e=>{const a=e.target.closest('.beside,.along a,.sh
   const n=a.dataset.n?+a.dataset.n:a.matches('.fwd,.turn a:last-child')?1:-1;const to=besideOf(n)?.h;if(!to||where(null,to)!=where(a))return;e.preventDefault();stepTo(n)});
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1,...($('bin')?{ArrowUp:-1,ArrowDown:1}:{})}[e.key];if(!n)return;if($('bin')){e.preventDefault();return digTo(Math.round(dig.to)+n)}if(besideOf(n))return stepTo(n);if($('belt')){e.preventDefault();slide(cur+n)}});
 document.fonts?.ready.then(()=>fitAll());
-addEventListener('resize',()=>{if(aloft)songList(albumAt(aloft.i).tr||[]);fitAll();place();deal();if(aloft)dealAl();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
+addEventListener('resize',()=>{main.querySelectorAll('.reel').forEach(rollSay);if(aloft)songList(albumAt(aloft.i).tr||[]);fitAll();place();deal();if(aloft)dealAl();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
 // Digging: a finger or the mouse pulls sleeves forward, a flick goes through several, and it always settles on one.
 let digging=null,dug=false,rest=0,aging=null;
 main.addEventListener('pointerdown',e=>{if(!e.button&&e.isPrimary&&e.target.closest('.mos'))aging={x:e.clientX,on:false}});

@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=2660b994a1" as="script">
+<link rel="preload" href="/app.js?v=b014dcbd59" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -265,10 +265,10 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
 ul.strip{--e:min(var(--g),44px);display:flex;gap:calc(var(--e) + 12px);max-width:calc(820px + 2*var(--e));margin:-14px calc(var(--e)*-1) -20px;padding:14px var(--e) 20px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--e);scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
 .strip>li{flex:0 0 calc((100% - var(--e) - 12px)/2);min-width:0}.strip>li:nth-child(odd),.letters.strip>li{scroll-snap-align:start;scroll-snap-stop:always}.shelf .line{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}@media(max-width:430px){.strip h3:not(.zh){font-size:15px}}.pressings.solo{grid-template-columns:min(84%,380px)}@media(max-width:430px){.shelf.strip .meta.tag{font-size:13px;gap:0 6px}}@media(max-width:760px){.shelf.strip>li{--by:calc((var(--e) - 10px)/2)}.shelf.strip>li>*{width:calc(100% + var(--by))}.shelf.strip>li:nth-child(even)>*{margin-left:calc(var(--by)*-1)}}
 @media(max-width:700px){.letters.strip>li{flex-basis:100%}}@media(min-width:760px){.spots.strip>li{flex-basis:calc((100% - 3*(var(--e) + 12px))/4)}}
-/* the photos of a record: one at a time on a phone and up to three on a wide screen, whole, with a little of the one before and the one after at the sides. The first and the last lie at the page's margin */
-ul.strip.reel{--e:var(--g);--in:clamp(34px,9.2vw,72px);list-style:none;gap:10px;align-items:center;max-width:none;margin:0 calc(var(--e)*-1);padding:0 var(--e);scroll-padding-inline:var(--in)}.strip.reel>li{flex:0 0 calc(100% + 2*var(--e) - 2*var(--in));scroll-snap-align:start;scroll-snap-stop:always}
-.reel button{display:block;width:min(100%,var(--r)*min(80vh,620px));margin:0 auto;padding:0;border:0;background:#8883;cursor:zoom-in;text-align:left}.reel img{display:block;width:100%;aspect-ratio:var(--r);object-fit:cover}.reel span{display:block;background:var(--paper);padding:6px 0 4px;font-size:14px}
-@media(min-width:760px){ul.strip.reel{--e:min(var(--g),44px);--in:var(--e);gap:14px}.strip.reel>li{flex-basis:calc((100% - 14px)/2)}}@media(min-width:1000px){.strip.reel:has(>li:nth-child(3))>li{flex-basis:calc((100% - 28px)/3)}}.haul:has(>.reel){display:block}.haul>.reel+.on-w{max-width:none;margin-top:20px}
+/* the photos of a record: a row in which all are equally tall and whole, so an upright one is narrower than one on its side. On a phone two upright ones are as wide as the page and the one looked at rests in the middle; on a wide screen three on their side fit, or two when there are only two. One too wide for the page is less tall and lies halfway */
+.haul:has(>.reel){display:block;container-type:inline-size}ul.strip.reel{--e:var(--g);--h:calc((100cqw - 10px)/1.5);list-style:none;gap:10px;align-items:flex-start;max-width:none;margin:0 calc(var(--e)*-1);padding:0 var(--e);scroll-padding-inline:var(--e)}.strip.reel>li{flex:none;width:min(100cqw,var(--r)*var(--h));scroll-snap-align:center;scroll-snap-stop:always}
+.reel button{display:block;width:100%;margin:max(0px,(var(--h) - 100cqw/var(--r))/2) 0 0;padding:0;border:0;background:#8883;cursor:zoom-in;text-align:left}.reel img{display:block;width:100%;aspect-ratio:var(--r);object-fit:cover}.reel span{display:block;background:var(--paper);padding:6px 0 4px;font-size:14px}
+@media(min-width:760px){ul.strip.reel{--e:min(var(--g),44px);--h:min(80vh,(100cqw - 14px)*.375);gap:14px}.strip.reel>li{scroll-snap-align:start}}@media(min-width:1000px){ul.strip.reel:has(>li:nth-child(3)){--h:min(80vh,(100cqw - 28px)/4)}}.haul>.reel+.on-w{max-width:none;margin-top:20px}
 /* inside a month there are four on a page, two above two, and on a wide screen all in one line. Each goes to the first free place in its line; the empty box at the end keeps the last page a whole one */
 ul.strip.four{display:grid;position:relative;grid-auto-flow:column dense;grid-template-columns:repeat(var(--two),calc((100% - var(--e) - 12px)/2));align-items:start;row-gap:30px;max-width:calc(640px + 2*var(--e))}.four::after{content:'';position:absolute;grid-area:1/-2/2/-1;inset:0 calc(var(--e)*-1) 0 0;pointer-events:none}
 .four>li:nth-child(4n+1),.four>li:nth-child(4n+2){grid-row:1}.four>li:nth-child(4n+3),.four>li:nth-child(4n+4){grid-row:2}.strip.four>li:nth-child(4n+3){scroll-snap-align:none}
@@ -657,4 +657,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=2660b994a1"></script></body></html>
+<script src="/app.js?v=b014dcbd59"></script></body></html>
