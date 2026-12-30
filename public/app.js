@@ -532,7 +532,7 @@ function area(){
   return`<section class="world area"><div class="wrap">${head}<div class="map" style="--ar:${(1/ar).toFixed(4)}"><svg class="terrain" viewBox="${[x0,y0,vw,vh].map(v=>v.toFixed(2)).join(' ')}" preserveAspectRatio="none" aria-hidden="true"></svg>${names}${pinsOf(pins.map(p=>({...p,x:p.x/W*100,y:p.y/W/ar*100})),l)}</div>${townsUnder(pins,l,true)}</div></section>`}
 // The land and the rivers are two files, fetched the first time the map is opened.
 let lands='';const chart=()=>{const c=main.querySelector('.terrain');if(!c)return;if(lands){c.innerHTML=lands;return}
-  Promise.all(['/world.svg','/rivers.svg'].map(u=>fetch(u).then(r=>r.ok?r.text():Promise.reject()))).then(l=>{lands=l.map(t=>t.match(/<path[^>]+>/)[0]).join('');chart()}).catch(()=>{})};
+  const get=u=>fetch((web?'/':'')+u).then(r=>r.ok?r.text():Promise.reject()).then(t=>t.match(/<path[^>]+>/)[0]);Promise.all([get('world.svg'),get('rivers.svg').catch(()=>'')]).then(l=>{lands=l.join('');chart()}).catch(()=>{})};
 // Opens a city or shuts it again, or does the same with a shared pin, and leaves the rest of the page as it is.
 function roam(b){const{town,pin}=b.dataset,onPin=b.classList.contains('pin'),t=document.createElement('template');
   if(town!==undefined){atlas.town=atlas.town==town?'':town;if(onPin)atlas.pin=''}else{atlas.pin=atlas.pin==pin?'':pin;atlas.town='';rolled['town-x']=0}
