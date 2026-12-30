@@ -518,30 +518,75 @@ function world(a,all){
 const pinOn=pins=>pins.find(k=>k.l[1]&&k.l[0].key==atlas.pin),townOn=l=>l.find(t=>t.key==atlas.town),opens=(t,open)=>`data-town="${esc(t.key)}" aria-expanded="${t==open}"`;
 const pinsOf=(pins,l)=>{const pin=pinOn(pins),open=townOn(l);return pins.map(k=>{const at=`style="left:${k.x}%;top:${k.y}%"`,t=k.l[0];return k.l[1]?`<button class="pin many${k.l.includes(open)?' on':''}" ${at} data-pin="${esc(t.key)}" aria-pressed="${k.l[0]==pin?.l[0]}" aria-label="${k.l.length} places around ${esc(t.name)}"><i>${k.l.length}</i></button>`:`<button class="pin" ${at} ${opens(t,open)} title="${esc(t.name)}" aria-label="${esc(t.name)}, ${plural(t.l.length,'record')}"><i></i></button>`}).join('')};
 const townsUnder=(pins,l,four)=>{const open=townOn(l);return`${l.length?`<div class="towns">${rowOf('',(pinOn(pins)?.l||l).map(t=>`<li><button ${opens(t,open)}><b>${esc(t.name)}</b><span>${plural(t.l.length,'record')}</span></button></li>`),'Places',{kind:'spots',one:'place',side:'town-'})}</div><div class="there">${open?rowOf(esc(open.name),open.l.map(recTile),'',{side:'in-',four:four&&open.l.length>2}):''}</div>`:''}<p class="src">Map: Natural Earth. Place names: <a href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>`};
-// On Location: every record that says where it was made, on the same map drawn in to where they are, so it grows as they spread. A small pin at the foot of the page leads here (Kody's choice: nowhere else).
+// On Location: every record that says where it was made. It opens drawn in to where the records are, so it grows as they spread, and can be dragged and zoomed, out to the whole world. A small pin at the foot of the page leads here (Kody's choice: nowhere else).
+// A scene is a view: the middle of what shows and how wide that is, on the 1000 by 470 of the map. atlas.at is the one that was chosen by hand, and is kept with the page for Back.
+let sites=[],scene=null;const nearest=12,mapW=()=>Math.min(1240,innerWidth*.9),mapAr=()=>mapW()<700?.95:.42,widest=()=>Math.max(1000,470/mapAr()),spotOn=t=>[(t.lng+180)/.36,(84-t.lat)/.3];
+const reined=v=>{const w=Math.max(nearest,Math.min(widest(),v.w)),in1=(c,size,all)=>size>=all?all/2:Math.max(size/2,Math.min(all-size/2,c));return{w,x:in1(v.x,w,1000),y:in1(v.y,w*mapAr(),470)}};
+const framing=(l,least=24)=>{const[a,b]=[0,1].map(i=>{const q=l.map(t=>spotOn(t)[i]),lo=Math.min(...q),hi=Math.max(...q);return{mid:(lo+hi)/2,span:hi-lo}});
+  // If the buttons would lie on one of them, everything goes above the buttons.
+  const W=mapW(),H=W*mapAr(),v=reined({x:a.mid,y:b.mid,w:Math.max(least,a.span*1.35,b.span*1.35/mapAr())}),k=W/v.w,under=l.some(t=>{const[x,y]=spotOn(t);return(x-v.x)*k+W/2>W-170&&(y-v.y)*k+H/2>H-78});if(!under)return v;
+  const room=H-66,w=Math.max(least,a.span*1.35,b.span*1.25*W/room);return reined({x:a.mid,y:b.mid+33*w/W,w})};
+const boxOn=v=>{const h=v.w*mapAr();return[v.x-v.w/2,v.y-h/2,v.w,h].map(n=>n.toFixed(3)).join(' ')},isWhole=v=>v.w>widest()-1;
+const pinsAt=v=>{const W=mapW(),H=W*mapAr(),k=W/v.w,pins=[];for(const t of sites){const[a,b]=spotOn(t),x=(a-v.x)*k+W/2,y=(b-v.y)*k+H/2,near=pins.find(p=>Math.hypot(p.x-x,p.y-y)<28);near?near.l.push(t):pins.push({x,y,l:[t]})}return pins};
+function pinned(v){const W=mapW(),H=W*mapAr(),pins=pinsAt(v).filter(p=>p.x>-20&&p.x<W+20&&p.y>-20&&p.y<H+20);
+  // A name goes beside its pin, on whichever side it is clear of the others and of the buttons, and is left out where there is no room. The row under the map has them all.
+  const taken=[[W-146,H-58,W,H],...pins.map(p=>[p.x-14,p.y-14,p.x+14,p.y+14])],names=pins.filter(p=>!p.l[1]).map(p=>{const w=p.l[0].name.length*7.6+4,c=[['17px',17,0],['calc(-100% - 17px)',-17-w,0],['-50%',-w/2,24],['-50%',-w/2,-24]].map(([dx,a,b])=>({dx,b,box:[p.x+a,p.y+b-7,p.x+a+w,p.y+b+7]})).find(({box:b})=>b[0]>4&&b[1]>4&&b[2]<W-4&&b[3]<H-4&&!taken.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]));if(!c)return'';taken.push(c.box);return`<span aria-hidden="true" style="--dx:${c.dx};left:${(p.x/W*100).toFixed(2)}%;top:calc(${(p.y/H*100).toFixed(2)}% + ${c.b}px)">${esc(p.l[0].name)}</span>`}).join('');
+  return names+pinsOf(pins.map(p=>({...p,x:p.x/W*100,y:p.y/H*100})),sites)}
+const zooms=v=>[['in','Zoom in',v.w<=nearest,'<path d="M10 3v14M3 10h14"/>'],['out','Zoom out',isWhole(v),'<path d="M3 10h14"/>'],['all',isWhole(v)?'Back to the records':'See the whole world',false,isWhole(v)?'<path d="M10 18.500c-3-4-6-6.500-6-10.500a6 6 0 0 1 12 0c0 4-3 6.500-6 10.500zM10 7.900v.2"/>':'<path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM2 10h16M10 2c-5 5-5 11 0 16 5-5 5-11 0-16z"/>']].map(([k,t,off,d])=>`<button data-zoom="${k}" aria-label="${t}" title="${t}"${off?' disabled':''}><svg viewBox="0 0 20 20" aria-hidden="true">${d}</svg></button>`).join('');
+const riverWide=v=>Math.min(1.6,.3+mapW()/v.w*.15).toFixed(2);
 function area(){
-  const spots=locSpots(),at=x=>{const p=placeOf(x);if(p)return p;const n=String(x.loc||'').trim(),q=n&&spots.get(flat(n));return q?{name:n,...q}:null},all=[...got.records].sort(byDate),l=townsOf(all,at),
+  const spots=locSpots(),at=x=>{const p=placeOf(x);if(p)return p;const n=String(x.loc||'').trim(),q=n&&spots.get(flat(n));return q?{name:n,...q}:null},
     lost=[...new Set(got.records.filter(x=>!placeOf(x)&&x.loc).map(x=>flat(String(x.loc).trim())))].filter(n=>n&&!spots.has(n));if(lost.length)findSpots(lost);
-  const n=l.reduce((n,t)=>n+t.l.length,0),W=Math.min(1240,innerWidth*.9),head=`<h1>On Location</h1><p>${n?`${plural(n,'record')}, ${plural(l.length,'place')}.`:note()||'No record says where it was made yet.'}</p>`;
+  sites=townsOf([...got.records].sort(byDate),at);const n=sites.reduce((n,t)=>n+t.l.length,0),head=`<h1>On Location</h1><p>${n?`${plural(n,'record')}, ${plural(sites.length,'place')}.`:note()||'No record says where it was made yet.'}</p>`;
   if(!n)return`<section class="world area"><div class="wrap">${head}</div></section>`;
-  const xy=l.map(t=>[(t.lng+180)/.36,(84-t.lat)/.3]),[xs,ys]=[0,1].map(i=>xy.map(p=>p[i])),mid=a=>(Math.min(...a)+Math.max(...a))/2,span=a=>Math.max(...a)-Math.min(...a);
-  let ar=W<700?.95:.42;const vw=Math.min(1000,Math.max(24,span(xs)*1.35,span(ys)*1.35/ar));ar=Math.min(ar,470/vw);const vh=vw*ar,x0=Math.max(0,Math.min(1000-vw,mid(xs)-vw/2)),y0=Math.max(0,Math.min(470-vh,mid(ys)-vh/2)),k=W/vw,pins=[];
-  l.forEach((t,i)=>{const x=(xy[i][0]-x0)*k,y=(xy[i][1]-y0)*k,near=pins.find(p=>Math.hypot(p.x-x,p.y-y)<28);near?near.l.push(t):pins.push({x,y,l:[t]})});
-  // A name goes beside its pin, on whichever side it is clear of the others, and is left out where there is no room. The buttons have them all.
-  const taken=pins.map(p=>[p.x-14,p.y-14,p.x+14,p.y+14]),names=pins.filter(p=>!p.l[1]).map(p=>{const w=p.l[0].name.length*7.6+4,c=[['17px',17,0],[`calc(-100% - 17px)`,-17-w,0],['-50%',-w/2,24],['-50%',-w/2,-24]].map(([dx,a,b])=>({dx,b,box:[p.x+a,p.y+b-7,p.x+a+w,p.y+b+7]})).find(({box:b})=>b[0]>4&&b[1]>4&&b[2]<W-4&&b[3]<W*ar-4&&!taken.some(q=>q!=null&&b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]));if(!c)return'';taken.push(c.box);return`<span aria-hidden="true" style="--dx:${c.dx};left:${(p.x/W*100).toFixed(2)}%;top:calc(${(p.y/W/ar*100).toFixed(2)}% + ${c.b}px)">${esc(p.l[0].name)}</span>`}).join('');
-  return`<section class="world area"><div class="wrap">${head}<div class="map" style="--ar:${(1/ar).toFixed(4)}"><svg class="terrain" viewBox="${[x0,y0,vw,vh].map(v=>v.toFixed(2)).join(' ')}" preserveAspectRatio="none" aria-hidden="true"></svg>${names}${pinsOf(pins.map(p=>({...p,x:p.x/W*100,y:p.y/W/ar*100})),l)}</div>${townsUnder(pins,l,true)}</div></section>`}
+  const v=scene=atlas.at?reined(atlas.at):framing(sites);
+  return`<section class="world area"><div class="wrap">${head}<div class="map${isWhole(v)?' whole':''}" style="--ar:${(1/mapAr()).toFixed(4)};--r:${riverWide(v)}px"><svg class="terrain" viewBox="${boxOn(v)}" preserveAspectRatio="none" aria-hidden="true"></svg><div class="pins">${pinned(v)}</div><div class="zoom" role="group" aria-label="Zoom">${zooms(v)}</div></div>${townsUnder(pinsAt(v),sites,true)}</div></section>`}
 // The land and the rivers are two files, fetched the first time the map is opened.
 let lands='';const chart=()=>{const c=main.querySelector('.terrain');if(!c)return;if(lands){c.innerHTML=lands;return}
-  const get=u=>fetch((web?'/':'')+u).then(r=>r.ok?r.text():Promise.reject()).then(t=>t.match(/<path[^>]+>/)[0]);Promise.all([get('world.svg'),get('rivers.svg').catch(()=>'')]).then(l=>{lands=l.join('');chart()}).catch(()=>{})};
+  const get=u=>fetch((web?'/':'')+u).then(r=>r.ok?r.text():Promise.reject()).then(t=>t.match(/<path[^>]+>/)[0]);Promise.all([get('land.svg').catch(()=>get('world.svg')),get('rivers.svg').catch(()=>'')]).then(l=>{lands=l.join('');chart()}).catch(()=>{})};
+// Moving the map changes only the map. Once it rests, the page as it now is counts as drawn, so the next render leaves it alone.
+let zooming=0,resting=0;
+function showView(v){const m=main.querySelector('.area .map');if(!m)return false;scene=atlas.at=reined(v);const z=m.querySelector('.zoom'),was=z.contains(document.activeElement)&&document.activeElement.dataset.zoom;
+  m.classList.toggle('whole',isWhole(scene));m.style.setProperty('--r',riverWide(scene)+'px');m.querySelector('.terrain').setAttribute('viewBox',boxOn(scene));
+  if(m.matches('.held')&&!m.querySelector('.were')){const p=m.querySelector('.pins');p.className='were';p.insertAdjacentHTML('afterend','<div class="pins"></div>')} // a phone may lose a finger when what it came down on goes away, so that stays, unseen, until the finger lifts
+  m.querySelector('.pins').innerHTML=pinned(scene);
+  const html=zooms(scene);if(z.dataset.now!=html){z.dataset.now=html;z.innerHTML=html;if(was)(z.querySelector(`[data-zoom=${was}]:enabled`)||z.querySelector('button:enabled')).focus({preventScroll:true})}return true}
+const mapRests=()=>{if(where()=='on-location')drawn=links(area())};
+function glideTo(to){cancelAnimationFrame(zooming);const a=scene,b=reined(to),q=Math.log(b.w/a.w),t0=performance.now();if(calm()){showView(b);mapRests();return}
+  const step=now=>{const t=Math.min(1,Math.max(0,(now-t0)/420)),e=t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2,w=a.w*Math.exp(q*e),u=Math.abs(q)<.01?e:(w-a.w)/(b.w-a.w);
+    if(!showView(t<1?{w,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u}:b))return;if(t<1)zooming=requestAnimationFrame(step);else mapRests()};zooming=requestAnimationFrame(step)}
+// The spot of the map that was under (x0, y0) comes to lie under (x1, y1), with the map f times as wide as before.
+function movedBy(f,x0,y0,x1=x0,y1=y0){const b=main.querySelector('.area .map').getBoundingClientRect(),w=Math.max(nearest,Math.min(widest(),scene.w*f)),k=scene.w/b.width,j=w/b.width,mx=b.left+b.width/2,my=b.top+b.height/2;return{w,x:scene.x+(x0-mx)*k-(x1-mx)*j,y:scene.y+(y0-my)*k-(y1-my)*j}}
+const zoomTo=k=>glideTo(k=='all'?isWhole(scene)?framing(sites):{...scene,w:widest()}:{...scene,w:scene.w*(k=='in'?.45:2.2)});
+{const hands=new Map;let panned=false,tap={t:0},due=0,pinch=1;const mapOf=e=>e.target.closest?.('.area .map');
+const mean=()=>{const l=[...hands.values()],x=l.reduce((n,h)=>n+h.x,0)/l.length,y=l.reduce((n,h)=>n+h.y,0)/l.length;return{x,y,d:l[1]?Math.hypot(l[0].x-l[1].x,l[0].y-l[1].y):0}};
+const grab=m=>{panned=true;m.classList.add('held');for(const id of hands.keys())try{m.setPointerCapture(id)}catch{}};
+const paint=()=>{due||=requestAnimationFrame(()=>{due=0;if(scene)showView(scene)})},soon=()=>{clearTimeout(resting);resting=setTimeout(mapRests,200)};
+main.addEventListener('pointerdown',e=>{if(e.isPrimary){hands.clear();panned=false}const m=mapOf(e);if(!m||e.button||e.target.closest('.zoom')||!hands.size&&byEdge(e)||hands.size>1)return;cancelAnimationFrame(zooming);hands.set(e.pointerId,{x:e.clientX,y:e.clientY});if(hands.size>1)grab(m)});
+main.addEventListener('pointermove',e=>{const h=hands.get(e.pointerId),m=h&&main.querySelector('.area .map');if(!m)return;
+  if(!panned){if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<7)return;grab(m);h.x=e.clientX;h.y=e.clientY;return}
+  const a=mean();h.x=e.clientX;h.y=e.clientY;const b=mean();scene=reined(movedBy(a.d&&b.d?a.d/b.d:1,a.x,a.y,b.x,b.y));paint()});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const h=hands.get(e.pointerId);if(!h)return;hands.delete(e.pointerId);if(hands.size)return;main.querySelector('.held')?.classList.remove('held');main.querySelector('.were')?.remove();
+  if(panned)return soon();if(t=='pointercancel'||e.target.closest?.('button'))return;
+  const again=e.timeStamp-tap.t<320&&Math.hypot(tap.x-e.clientX,tap.y-e.clientY)<30;tap=again?{t:0}:{t:e.timeStamp,x:e.clientX,y:e.clientY};if(again)glideTo(movedBy(.45,e.clientX,e.clientY))});
+main.addEventListener('click',e=>{if(panned&&e.detail&&mapOf(e)){e.stopPropagation();e.preventDefault()}},true); // the end of a drag is not a tap on the pin under it
+main.addEventListener('touchmove',e=>{if(e.touches.length>1&&mapOf(e)&&e.cancelable)e.preventDefault()},{passive:false});
+// A trackpad pinches with ctrl and the wheel, and in Safari with events of its own. The plain wheel goes on scrolling the page.
+const zoomAt=(f,e)=>{cancelAnimationFrame(zooming);scene=reined(movedBy(f,e.clientX,e.clientY));paint();soon()};
+main.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey)||!mapOf(e))return;e.preventDefault();zoomAt(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.01),e)},{passive:false});
+for(const t of['gesturestart','gesturechange'])main.addEventListener(t,e=>{if(!mapOf(e))return;e.preventDefault();if(t=='gesturestart'){pinch=1;return}if(!hands.size)zoomAt(pinch/e.scale,e);pinch=e.scale},{passive:false})}
 // Opens a city or shuts it again, or does the same with a shared pin, and leaves the rest of the page as it is.
-function roam(b){const{town,pin}=b.dataset,onPin=b.classList.contains('pin'),t=document.createElement('template');
+// On Location a shared pin draws the map in until its cities come apart, and a city that is out of sight comes into it.
+function roam(b){const{town,pin}=b.dataset,onPin=b.classList.contains('pin'),t=document.createElement('template'),far=where()=='on-location';
+  if(far&&pin!==undefined){const k=pinsAt(scene).find(k=>k.l[0].key==pin),v=k&&framing(k.l,nearest);if(v&&v.w<scene.w*.8){glideTo(v);return}}
   if(town!==undefined){atlas.town=atlas.town==town?'':town;if(onPin)atlas.pin=''}else{atlas.pin=atlas.pin==pin?'':pin;atlas.town='';rolled['town-x']=0}
-  const html=links(where()=='on-location'?area():pages.album(albums.find(a=>a.id==where())));t.innerHTML=html;const at=k=>[main.querySelector(k),t.content.querySelector(k)],[now,then]=at('.map'),[row,next]=at('.towns'),[old,there]=at('.there');
+  const html=links(far?area():pages.album(albums.find(a=>a.id==where())));t.innerHTML=html;const at=k=>[main.querySelector(k),t.content.querySelector(k)],[now,then]=at('.map'),[row,next]=at('.towns'),[old,there]=at('.there');
   [...now.querySelectorAll('.pin')].forEach((x,i)=>{const y=then.querySelectorAll('.pin')[i];if(y)for(const k of['class','aria-pressed','aria-expanded'])if(y.hasAttribute(k))x.setAttribute(k,y.getAttribute(k))});
   const l=row.querySelectorAll('button[data-town]'),m=next.querySelectorAll('button[data-town]');
   if(l.length==m.length&&[...l].every((x,i)=>x.dataset.town==m[i].dataset.town))l.forEach((x,i)=>x.setAttribute('aria-expanded',m[i].getAttribute('aria-expanded')));else row.replaceWith(next);
   old.replaceWith(there);drawn=html;rollBack();discsGo();
   if(!atlas.town)return;
+  if(far){const q=sites.find(t=>t.key==atlas.town),[x,y]=spotOn(q),h=scene.w*mapAr();if(Math.abs(x-scene.x)>scene.w*.46||Math.abs(y-scene.y)>h*.46)glideTo({...scene,x,y})}
   if(onPin){const s=main.querySelector('.towns .strip'),i=[...s.children].findIndex(x=>x.firstChild.dataset.town==town),{per,end}=rowAt(s);rollTo(s,Math.min(end,Math.floor(i/per)*per))}
   const low=there.getBoundingClientRect().bottom+20-innerHeight,room=main.querySelector('.towns').getBoundingClientRect().top-90;if(low>0&&room>0)scrollBy({top:Math.min(low,room),behavior:calm()?'instant':'smooth'})}
 // The inner sleeve. Kody can edit it in the page; it is kept in tracklists/credits.
@@ -1656,6 +1701,7 @@ document.addEventListener('click',e=>{
     if(innerWidth<=760){const to=box.offsetHeight,y=box.getBoundingClientRect().top;if(to!=h&&!calm())box.animate([{height:h+'px'},{height:to+'px'}],{duration:450,easing:'ease'});if(y<0)scrollBy({top:y-16,behavior:calm()?'instant':'smooth'})}
     if(was)$('flip').querySelector(`[data-s=${side}] [data-flip]`).focus({preventScroll:true})}
   else if('town' in d||'pin' in d)roam(b);
+  else if('zoom' in d)zoomTo(d.zoom);
   else if('turn' in d){const l=b.closest('.lp'),on=!l.on,t=b.querySelector('em');l.classList.add('slid');if(b.querySelector('.trk')){if(on)songList(listed,b.querySelector('.trk'))}else if(on){t.style.fontSize='';for(let z=parseFloat(getComputedStyle(t).fontSize);z>12&&t.scrollHeight>t.clientHeight+1;)t.style.fontSize=(z-=.5)+'px'}turnOver(l,on);b.setAttribute('aria-label',on?'Turn it back to the front':'Turn it over');l.querySelector('.sr').textContent=on?[...b.querySelectorAll('.back em,.back i,.back .by,.back .rows>span,.trk>span,.back small span')].map(x=>[...x.childNodes].map(y=>y.textContent).join(' ')).join('. '):''}
   else if('share' in d)share(b);
   else if(d.over){if(b.classList.contains('go'))return;const at=where();b.classList.add('go');turnSides(b.querySelector('.flips'),()=>'b').then(()=>{if(where()==at)go(d.over)})}
