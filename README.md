@@ -227,6 +227,15 @@ On the front page, scrolling up folds the portrait and the name into a slim bar 
 - At the treat jar NASA's tail shows behind her and wags after each treat, faster the more she has had that day (`tailGo`).
 - One record a day is a limited pressing on coloured vinyl, with a line saying so on its page. Which record and which colour come from the date (`rareHere`, `rareHue`), so everyone finds the same one.
 
+### More small things
+
+- A sleeve has a gleam that crosses it as it goes up the screen (`cellophane`), where the browser can tie an animation to a scroll. It is not tied to tilting the phone: an iPhone asks permission for that with a pop-up.
+- What falls on the road, petals or leaves or snow, gets out of the way of a finger or the mouse.
+- The lunar year turns on its own day (`cnyOff`): on the eve NASA still wears last year's animal, and on the day the old one flies off and the new one lands, once, and she says which year it is.
+- Three quick taps on the Closed sign are a knock: she looks in at the corner and says “We’re closed. Fine, come in.” (`peekSay`).
+- When she is full for the day a tips jar shows under the buttons: “Tips: she accepts belly rubs.” A tap and she comes and rolls over.
+- The foot of every page says how long the shop has been open: “Open since 31 December 2026. Day N.”
+
 ### Small things on the clock
 
 - Every record has a "Play another" button beside Share: any other record takes its place, so Back still leads out (`playAnother` in `public/app.js`).
