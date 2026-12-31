@@ -900,9 +900,61 @@ async function page(req, env, url) {
   return out;
 }
 
+// ---------- a song for each album and each artist ----------
+// An album on the wall and an artist on the chart each play half a minute of one song when a visitor lifts them out (README, "Hearing a song"). In tracklists/wall and
+// tracklists/artists, `id` is the album or the artist at Apple Music, for the link under the name, and `pid` the song there. The studio brings `id` along when one is picked
+// from Apple and drops both when the name changes. Whatever is missing is found here on the songs chart's clock, a few at a time: an album plays its first song of two
+// minutes or more, an artist the first of the songs named on the back that Apple has under their name, or else the first song on their page there.
+const flat = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+const bare = s => String(s || '').replace(/\s*[(\[][^)\]]*[)\]]/g, '').trim();
+const by = (a, b) => { a = flat(herName(a)); b = flat(herName(b)); return !a || (!!b && (a.includes(b) || b.includes(a))); };
+async function tuneFor(kind, x) {
+  let { id, pid } = x;
+  if (kind === 'wall') {
+    if (!id) {
+      const l = itemsOf(await lookFor(`${x.a || ''} ${bare(x.t)}`.trim()), 'squareLockup', '- album').map(i => ({ id: idOf(i), t: named(i.titleLinks), a: named(i.subtitleLinks) })).filter(i => i.id && by(x.a, i.a));
+      id = (l.find(i => flat(i.t) === flat(x.t)) || l.find(i => flat(bare(i.t)) === flat(bare(x.t))))?.id;
+    }
+    if (id) {
+      const tr = (await applePage(`au/album/${id}`)).filter(p => p.itemKind === 'trackLockup' && String(p.id).startsWith('track-list')).flatMap(p => p.items || []).filter(idOf).sort((a, b) => a.discNumber - b.discNumber || a.trackNumber - b.trackNumber);
+      pid = idOf(tr.find(i => i.duration >= 120000) || tr[0] || {});
+    }
+  } else {
+    if (!id) id = idOf(itemsOf(await lookFor(x.t), 'bubbleLockup', '- artist').find(i => flat(herName(i.title)) === flat(herName(x.t))) || {});
+    if (id) {
+      for (const want of (x.tr || []).slice(0, 2)) {
+        const hit = itemsOf(await lookFor(`${x.t} ${bare(want)}`), 'trackLockup', '- song').find(i => idOf(i) && flat(bare(i.title)) === flat(bare(want)) && named(i.subtitleLinks) && by(x.t, named(i.subtitleLinks)));
+        if (hit) { pid = idOf(hit); break; }
+      }
+      pid ||= idOf((await applePage(`au/artist/${id}`)).filter(p => p.itemKind === 'artistFeaturedContentAndTracks').flatMap(p => p.items || []).flatMap(i => i.tracks || []).find(idOf) || {});
+    }
+  }
+  const ok = v => /^\d{1,20}$/.test(v || '') ? String(v) : '';
+  return { id: ok(String(id || '')), pid: ok(String(pid || '')) };
+}
+async function tunes(env, most = 4) {
+  let found = 0;
+  for (const kind of ['wall', 'artists']) {
+    const read = async () => (await rows(env, "SELECT data FROM docs WHERE list = 'tracklists' AND id = ?", kind))[0]?.data, name = x => `${x.t || ''}|${x.a || ''}`, got = new Map();
+    const lacking = (JSON.parse(await read() || '{}').list || []).filter(x => !(x.pid && x.id) && String(x.t || '').trim()), from = lacking.length && new Date().getUTCHours() % lacking.length;
+    for (const x of [...lacking.slice(from), ...lacking.slice(0, from)]) { // not always the same few first, should Apple not have one of them
+      if (found >= most) break;
+      found++;
+      try { got.set(name(x), await tuneFor(kind, x)); } catch (e) { console.error(e); }
+    }
+    if (![...got.values()].some(v => v.id || v.pid)) continue;
+    const data = JSON.parse(await read() || '{}'); // looking takes a few seconds: only what is still missing is filled in, on the list as it is now
+    let n = 0;
+    for (const x of data.list || []) { const v = got.get(name(x)); if (!v) continue; if (v.id && !x.id) { x.id = v.id; n++; } if (v.pid && !x.pid && (x.id || '') === v.id) { x.pid = v.pid; n++; } }
+    if (n) await rows(env, "UPDATE docs SET data = ? WHERE list = 'tracklists' AND id = ?", JSON.stringify(data), kind);
+  }
+  return found;
+}
+
 export default {
   // Set off by the clock (triggers in wrangler.jsonc).
   async scheduled(event, env) {
+    try { const n = await tunes(env); if (n) console.log(`Looked for a song for ${n} albums or artists`); } catch (e) { console.error('No songs found for the albums and artists:', e); }
     try { const d = await follow(env); console.log(d ? `The songs chart has ${d.list.length} songs` : 'The songs chart follows no playlist'); }
     catch (e) { console.error('The songs chart stays as it was:', e); }
   },
