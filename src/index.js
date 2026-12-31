@@ -849,11 +849,11 @@ function find(docs, path) {
     const home = Object.hasOwn(ALBUMS, p.album) ? p.album : a, name = ALBUMS[home][0];
     const l = of('photos').filter(x => x.data.rec === found.id).sort(early).map(x => inItsEnglish(x.data));
     const pic = l.find(x => x.asset === p.cover) || l[0];
-    return { title: p.title || name, text: clip(p.body, 160) || [name, p.place?.name, day(p.date)].filter(Boolean).join(', '), path: at(roadTo(home), p.title), ...(pic ? cover(pic, p.title) : sleeve(home, name + ' album cover')) };
+    return { title: p.title || name, text: clip(p.body, 160) || [name, p.place?.name, day(p.date)].filter(Boolean).join(', '), path: at(roadTo(home), p.title), day: p.date, spot: p.loc || p.place?.name, ...(pic ? cover(pic, p.title) : sleeve(home, name + ' album cover')) };
   }
   const pic = Array.isArray(p.photos) && p.photos.find(x => x?.asset), line = words(p);
-  if (list === 'posts') return { title: p.title || 'A-Side', text: clip(line, 160) || `A-Side, ${day(p.date)}`, path: at(a, p.title), ...(pic ? cover(pic, p.title) : sleeve(a, 'A pink record labelled A-Sides')) };
-  return { title: p.title || clip(line, 90) || 'B-Side', text: ['B-Side', day(p.date)].filter(Boolean).join(', '), path: at(a, p.title || line), ...(pic ? cover(pic, p.title || clip(line, 90)) : sleeve(a, 'A pink record labelled B-Sides')) };
+  if (list === 'posts') return { title: p.title || 'A-Side', text: clip(line, 160) || `A-Side, ${day(p.date)}`, path: at(a, p.title), day: p.date, ...(pic ? cover(pic, p.title) : sleeve(a, 'A pink record labelled A-Sides')) };
+  return { title: p.title || clip(line, 90) || 'B-Side', text: ['B-Side', day(p.date)].filter(Boolean).join(', '), path: at(a, p.title || line), day: p.date, ...(pic ? cover(pic, p.title || clip(line, 90)) : sleeve(a, 'A pink record labelled B-Sides')) };
 }
 // Every address a visitor can open, for /sitemap.xml: the pages, the albums, and each record, A-Side and B-Side that `find` would show them, with its day.
 // Whatever `find` keeps back (a private B-Side, a record not in English yet) is not listed either, because each address comes from `find` itself.
@@ -877,14 +877,22 @@ const head = (c, url) => ({
   },
 });
 
+// What a search engine is told about a page, in its own format (schema.org): the site on the front page, and for a record, an A-Side or a B-Side its title, text, picture, day and town.
+// It is data in the head, not a script that runs.
+function card(c, h) {
+  const d = c.path === '/' ? { '@type': 'WebSite', name: HOME.title, url: h.url, description: c.text }
+    : /^\d{4}-\d\d-\d\d/.test(c.day || '') ? { '@type': 'BlogPosting', headline: c.title, description: c.text, image: [h.tags['og:image']], datePublished: c.day.slice(0, 10), url: h.url, mainEntityOfPage: h.url,
+      author: { '@type': 'Person', name: 'Kody' }, publisher: { '@type': 'Organization', name: HOME.title }, ...(c.spot ? { contentLocation: { '@type': 'Place', name: String(c.spot) } } : {}) } : null;
+  return d && `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...d }).replace(/</g, '\\u003c')}</script>`;
+}
 async function page(req, env, url) {
   // If the store can't answer, the page still opens, with the site's own preview.
   const c = await preview(env, url.pathname).catch(e => { console.error(e); return HOME; });
   if (!c) return null;
-  const h = head(c, url), front = url.pathname === '/';
+  const h = head(c, url), front = url.pathname === '/', ld = !c.missing && card(c, h);
   const found = await env.ASSETS.fetch(front ? req : new Request(url.origin + '/', { method: req.method }));
   const out = new HTMLRewriter()
-    .on('head > title', { element(e) { e.setInnerContent(h.title); } })
+    .on('head > title', { element(e) { e.setInnerContent(h.title); if (ld) e.after(ld, { html: true }); } })
     .on('head > link[rel="canonical"]', { element(e) { e.setAttribute('href', h.url); } })
     .on('head > meta', { element(e) { const v = h.tags[e.getAttribute('property') || e.getAttribute('name')]; if (v !== undefined) e.setAttribute('content', v); } })
     .transform(new Response(found.body, { status: c.missing ? 404 : found.status, headers: found.headers }));

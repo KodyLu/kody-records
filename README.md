@@ -180,6 +180,8 @@ A browser that has been to the site before keeps what visitors were sent last ti
 
 `/sitemap.xml` lists every address a visitor can open: the pages, the albums, and each record, A-Side and B-Side with its day (`atlas` in `src/index.js`). It is written out from the store when asked for and kept for an hour. Each address comes from the same `find` that makes the previews, so what `find` keeps back is not listed. `robots.txt` is Cloudflare's own and does not name it; give the address to a search engine by hand.
 
+The front page and every record, A-Side and B-Side also carry a short description for search engines in their head, in schema.org's format: title, text, picture, day and town (`card` in `src/index.js`). It is written in by the server with the preview, and nothing on the page reads it.
+
 ### Fetch
 
 In Planet NASA, under the tour poster, there is a ball on the grass (`yardBand` in `public/app.js`). Fling it with a finger, or tap it, and she runs after it and brings it back (`yardStep`). About one time in five she keeps it until she is tapped. The count is kept in the browser. With motion turned down on the device, a tap only adds one and says so.
