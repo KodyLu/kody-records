@@ -90,7 +90,7 @@ export class Store extends DurableObject {
     const { open, covers } = this.everyone();
     return open.has(id) ? { cover: covers.has(id), parts: this.rows('SELECT data FROM files WHERE id = ? ORDER BY part', id).map(x => x.data) } : null;
   }
-  find(path) { return find(this.everyone().docs, path); }
+  find(path, lang) { return find(this.everyone().docs, path, lang); }
   map() { return atlas(this.everyone().docs); }
   // How often one network may do something in a day. Turned-away requests write nothing, and old rows, addresses included, go after a day.
   allow(who, most) {
@@ -815,10 +815,10 @@ async function preview(env, path, lang) {
     return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
   if (!album && !['a-sides', 'b-sides', 'fan-mail', 'bootlegs'].includes(a)) return null;
-  return store(env).find(path);
+  return store(env).find(path, lang);
 }
 // The addresses that need the store. docs is what `everyone` keeps there: the public lists, as they were saved.
-function find(docs, path) {
+function find(docs, path, lang) {
   const [first, b] = path.slice(1).split('/'), a = albumAt(first) || first, album = Object.hasOwn(ALBUMS, a) && ALBUMS[a], of = list => docs[list] || [];
   const month = x => String(x.data.date || '').slice(0, 7), early = (x, y) => (x.data.at ?? 0) - (y.data.at ?? 0);
   if (!b) return { title: album[0], text: of('tracklists').find(x => x.id === a)?.data.en || album[1], path: '/' + roadTo(a), ...sleeve(a, album[0] + ' album cover') };
