@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=eef15fecd4" as="script">
+<link rel="preload" href="/app.js?v=509b5b1d5b" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -159,6 +159,17 @@ main{flex:1;display:flex;flex-direction:column}
 @keyframes note{0%{transform:translate(0,60px) scale(.5);opacity:0}22%{opacity:1}70%{opacity:1}100%{transform:translate(-90px,-70px) rotate(-18deg);opacity:0}}
 .me h2{font-size:clamp(42px,7vw,88px);line-height:1}.me p{font-size:19px;margin-top:16px;max-width:31em}.me .now{margin-top:26px}
 .now{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* Now spinning: the chart's first song under the buttons on the front page, and a tap plays its preview */
+.ns{display:flex;align-items:center;gap:12px;width:100%;max-width:31em;margin-top:20px;padding:18px 0 0;border:0;border-top:2px solid color-mix(in srgb,var(--ink) 12%,transparent);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ns .rec{width:46px;height:46px;flex:none;border-radius:50%;background:#26140c;display:grid;place-items:center;box-shadow:0 0 0 1px #26140c}.night .ns .rec{box-shadow:0 0 0 1px #fbeedf66}
+.ns .rec img{width:24px;height:24px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 2px #fff6ea}
+.ns .tx{flex:1;line-height:1.25}.ns .k{display:flex;align-items:center;gap:7px;font-weight:800;font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+.ns .t{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ns .t b{font-weight:700}
+.ns .eq{display:none;align-items:flex-end;gap:2px;height:11px}.ns .eq i{width:3px;height:100%;background:#d8452f;border-radius:1px;transform-origin:bottom;animation:ns-eq .9s ease-in-out infinite alternate}.night .ns .eq i{background:var(--err)}
+.ns .eq i:nth-child(1){animation-delay:-.2s}.ns .eq i:nth-child(2){animation-delay:-.6s}.ns .eq i:nth-child(3){animation-delay:-.4s}.ns .eq i:nth-child(4){animation-delay:-.75s}@keyframes ns-eq{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.ns .go{width:44px;height:44px;flex:none;border-radius:50%;background:var(--ink);color:var(--on);display:grid;place-items:center}.ns .go svg{width:18px;height:18px;fill:currentColor}.ns .go svg+svg,.ns.on .go svg{display:none}.ns.on .go svg+svg{display:block}
+.ns.on .eq{display:inline-flex}.ns.on .rec{animation:spin 3s linear infinite}.ns:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.ns.on .rec,.ns .eq i{animation:none}.ns .eq i:nth-child(odd){transform:scaleY(.55)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .lp{position:relative;margin-right:32%}
 .lp .cover{position:relative;box-shadow:var(--sx) var(--sy) 0 var(--sc)}
@@ -671,4 +682,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=eef15fecd4"></script></body></html>
+<script src="/app.js?v=509b5b1d5b"></script></body></html>
