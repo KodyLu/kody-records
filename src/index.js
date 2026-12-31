@@ -907,8 +907,14 @@ export default {
       if (id && read && was !== roadTo(id)) return new Response(null, { status: 302, headers: { location: url.origin + '/' + roadTo(id) + (rest || '') + url.search, 'cache-control': 'no-store' } });
       const found = read && await page(req, env, url);
       if (found) return found;
-      // A mistyped page address goes home.
-      if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(url.origin + '/', 302);
+      // A mistyped page address gets the page too, which shows that the needle skipped (`lost` in the page), and says 404 to whoever asked.
+      // Not an address with a dot in it: that is something looking for a file, and gets the short answer below.
+      if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html') && !url.pathname.includes('.')) {
+        const found = await env.ASSETS.fetch(new Request(url.origin + '/')), h = head({ ...HOME, title: 'Skipped a groove', path: '/' }, url);
+        const out = new HTMLRewriter().on('head > title', { element(e) { e.setInnerContent(h.title); } }).transform(new Response(found.body, { status: 404, headers: found.headers }));
+        out.headers.delete('etag'); out.headers.set('cache-control', 'no-store'); out.headers.set('x-robots-tag', 'noindex');
+        return out;
+      }
       return new Response('Not found', { status: 404 });
     } catch (e) {
       console.error(e);
