@@ -92,9 +92,9 @@ A swipe to the right from the left edge goes back on every page, with the page b
 
 A B-Side also says the weekday and the time it was posted, such as "Friday 25 December 2026, 23:40". That is the time on the clock where it was written, kept with it as `local`, so visitors everywhere read the same. If its date is changed to another day, the time is left out.
 
-Every month with a B-Side visitors can see gets a compilation by itself, such as `/b-sides/december-2026`, with the sleeve of that month and a number like `KD–C2612`. The B-Sides page shows these months, and each month has its B-Sides in a row, the newest first. In the studio that page also has "New B-Side" and, under "Only me", the private ones. Nothing is stored for them: change a B-Side's date and it moves to the other month.
+Every month with a B-Side visitors can see gets a compilation by itself, such as `/b-sides/december-2026`, with the sleeve of that month and a number like `KD–B2612`. The B-Sides page shows these months, and each month has its B-Sides in a row, the newest first. In the studio that page also has "New B-Side" and, under "Only me", the private ones. Nothing is stored for them: change a B-Side's date and it moves to the other month.
 
-A-Sides are kept by month in the same way (`/a-sides/december-2026`, `KD–E2612`). Choosing a genre lists the A-Sides themselves.
+A-Sides are kept by month in the same way (`/a-sides/december-2026`, `KD–A2612`). Choosing a genre lists the A-Sides themselves.
 
 A-Sides can have genres, such as "Slow songs". Pick them, or type a new one, when you write an A-Side; rename, reorder or remove them under "Genres" in the studio. Visitors can filter by the ones in use, once there are two A-Sides.
 
@@ -104,7 +104,7 @@ The sleeves throw their shadow away from the sun or moon on the front page: long
 
 The front page goes from Kody (the signed cover, the name and the bio) to the four albums, "Latest pressing", the car, the A-Sides and B-Sides, NASA's treats with Fan Mail and Bootlegs, and the email address (`home` in `public/app.js`). On a wide screen "Latest pressing" and the car stand side by side.
 
-"Latest pressing" on the front page is the newest A-Side or B-Side that everyone can read, never something from the albums (`fresh` in `public/app.js`). Until there is one, only "NASA picks" is there. It says how long ago the thing was added to the site, in the visitor's own days, such as "Pressed 2 days ago". A long title stops after three lines with "…", after a whole word (`fit`); the whole of it is on its own page. The date Kody gave it is on its own page.
+"Latest pressing" on the front page is the newest A-Side or B-Side that everyone can read, never something from the albums (`fresh` in `public/app.js`). An A-Side keeps the place for a week after it was added, whatever B-Sides come after it (`newestSide`). Until there is one, only "NASA picks" is there. It says how long ago the thing was added to the site, in the visitor's own days, such as "Pressed 2 days ago". A long title stops after three lines with "…", after a whole word (`fit`); the whole of it is on its own page. The date Kody gave it is on its own page.
 
 Kody's signature, on the cover with the portrait on the front page (`portrait`), is traced from the real one. The credits have the same cover, with the signature already on it (`signedCover`). It writes itself in one stroke the first time it is seen, and only what the pen has been over is drawn; for visitors who ask for less motion it is simply there. `strokes` in `public/app.js` holds where the pen was at even moments and how thick the ink is there, and `ink` draws it.
 
@@ -187,3 +187,5 @@ The front page and every record, A-Side and B-Side also carry a short descriptio
 In Planet NASA, under the tour poster, there is a ball on the grass (`yardBand` in `public/app.js`). Fling it with a finger, or tap it, and she runs after it and brings it back (`yardStep`). About one time in five she keeps it until she is tapped. The count is kept in the browser. With motion turned down on the device, a tap only adds one and says so.
 
 On an iPhone, holding a link down opens Safari's own preview of it. Links that are a picture or a button don't do that here (`-webkit-touch-callout` in `public/index.html`), because sleeves and records are held on purpose; links in a line of text still do.
+
+The crate can also be searched in Chinese for a place: `zhPlaces` in `public/app.js` gives each place on the site its Chinese name, with the province or country. A new town needs a row there. A month of A-Sides is numbered KD–A2612 and a month of B-Sides KD–B2612, with the same letter as their singles (`mixNo`). NASA on Tour has a button for each year above the dates, which scrolls to it.
