@@ -112,7 +112,14 @@ Tap NASA in the car and she looks at you; tap again and she turns away. Left alo
 
 While an A-Side is being read, a tone arm moves across a record: in a bar at the top on phones and tablets, next to the text on wide screens. It starts at the edge, reaches the middle at the last line, then lifts. If the whole text fits on the screen, it goes by the clock instead.
 
-NASA dresses up by herself, by the visitor's own date: a Santa hat all December, a top hat on New Year's Eve and New Year's Day, a red scarf from Chinese New Year's Eve to the Lantern Festival, a party hat on her birthday, 3 April, rabbit ears for the Mid-Autumn Festival with the day before and after, and a witch's hat on Halloween. The drawings are in `wear` in `public/app.js`, and the days in `occasion`. Chinese New Year comes from a list up to 2060, `newYears`, because the calendar built into browsers puts some years a day late; the Mid-Autumn Festival has a list like it, `moons`.
+NASA dresses up by herself, by the visitor's own date, and says a word of her own that day when she is tapped. The drawings are in `wear` in `public/app.js`, and the days in `occasion`:
+
+- All December a Santa hat; on New Year's Eve and New Year's Day a top hat; on her birthday, 3 April, a party hat; on Halloween a witch's hat.
+- From Chinese New Year's Eve to the Lantern Festival a red scarf, with the animal of that year on her head (`zodiac`): mouse ears, ox horns, tiger ears, rabbit ears, dragon horns, a small snake, horse ears, goat horns, monkey ears, a rooster's comb, a crown in her own year, pig ears. On the Lantern Festival she asks for tangyuan.
+- Qingming a willow wreath, the Dragon Boat Festival a zongzi, Qixi a magpie, the Mid-Autumn Festival rabbit ears, the Double Ninth a chrysanthemum, the winter solstice a dumpling, Laba a bowl. The Dragon Boat and Mid-Autumn Festivals last three days, the day itself and the ones before and after; the others one day.
+- Australia Day a cork hat, Good Friday to Easter Monday an Easter egg, Anzac Day a poppy, the King's Birthday a crown (Queensland's, the first Monday of October), the Melbourne Cup a fascinator.
+
+A day of its own comes before a longer stretch it falls in, and her birthday before everything. The days that move with the moon or the sun are lists up to 2060, like `newYears` (`feastDays`, `labas`), because the calendar built into browsers puts some years a day late; Easter and the Mondays and Tuesdays are worked out. A new hat is drawn round the middle of where it rests on her head, once (`hat1`) or as a pair of ears or horns on a band (`hat2`), and shows from the side and from the front by itself. Her speech bubble moves up to clear a hat, and a long word is set smaller so it fits.
 
 Contact is a slip to cut out, with Kody's email address on it. The address opens an empty email.
 
