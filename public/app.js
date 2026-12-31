@@ -301,12 +301,14 @@ function leave(){if(Date.now()-leaving<500)return;leaving=Date.now();history.go(
 function up(h){if(before()&&spots[before()]?.h==h)leave();else go(h,true)}
 $('back-b').onclick=()=>{if(before())leave();else go(parentOf(where())||'home',true)};
 // Browsers share what the page's head says, not only the address bar, so the head follows along.
+// While the page is behind another tab, its tab says that she is waiting. The real title (`leftAt`) comes back with the visitor.
+let leftAt=null;if(web)document.addEventListener('visibilitychange',()=>{if(document.hidden){if(leftAt==null){leftAt=document.title;document.title='NASA is waiting by the door'}}else if(leftAt!=null){document.title=leftAt;leftAt=null}});
 const canon=document.querySelector('link[rel=canonical]');let told=canon?new URL(canon.href).pathname:'';
 function settle(h){
   const u=url(h);if(!web||!u)return;
   if(location.pathname+location.hash!=u)history.replaceState(history.state,'',u+location.search);
   if(u==told)return;told=u;
-  fetch('/api/page?at='+encodeURIComponent(u)).then(r=>r.ok?r.json():null).then(p=>{if(!p||told!=u)return;document.title=p.title;canon.href=p.url;
+  fetch('/api/page?at='+encodeURIComponent(u)).then(r=>r.ok?r.json():null).then(p=>{if(!p||told!=u)return;if(leftAt!=null)leftAt=p.title;else document.title=p.title;canon.href=p.url;
     for(const k in p.tags)document.querySelector(`meta[property="${k}"],meta[name="${k}"]`)?.setAttribute('content',p.tags[k])}).catch(()=>{})}
 
 /* ---------- pages ---------- */
@@ -509,6 +511,11 @@ const sign=()=>{if(calm())wrote=1;$('ink')?.setAttribute('d',ink(wrote))};
 const pen=new IntersectionObserver(l=>{if(writing||wrote||!$('intro').hidden||!l.some(x=>x.isIntersecting))return;writing=true;pen.disconnect();let was=0;
   const step=t=>{wrote=Math.min(1,wrote+(was?Math.min(50,t-was):0)/3400);was=t;sign();if(wrote<1)requestAnimationFrame(step);else writing=false};setTimeout(()=>requestAnimationFrame(step),250)},{threshold:.4});
 // The sky follows the visitor's own clock.
+// The moon over the car is tonight's own: how far it is through its 29.53 days, counted from the new moon of 6 January 2000. Lit on the right while it grows, as in the north.
+// A new moon is still drawn as a thin one, so there is something to see and to tap.
+const lunar=()=>((Date.now()/864e5-10962.76)/29.530588853%1+1)%1,fullMoon=()=>Math.cos(2*Math.PI*lunar())<-.97;
+const moonlit=()=>{const p=lunar(),c=Math.min(.8,Math.cos(2*Math.PI*p)),x=270,y=110,R=46,grow=p<.5,rx=(R*Math.abs(c)).toFixed(1);
+  return `<circle cx="${x}" cy="${y}" r="${R}" fill="#fff0c4" opacity=".13"/><path data-sky fill="#fff0c4" d="M${x} ${y-R}A${R} ${R} 0 0 ${grow?1:0} ${x} ${y+R}A${rx} ${R} 0 0 ${(c>0)==grow?0:1} ${x} ${y-R}z"/>`};
 const phase=()=>{const h=new Date().getHours();return h<5||h>=20?'night':h<8?'dawn':h<17?'day':'dusk'};
 // Night pressing: the whole site goes dark when the visitor's device does. The button turns it off or on, and that is remembered until it is pressed back to what the device uses. The sky keeps to the clock.
 const root=document.documentElement,choice={key:'kody-records-lights',v:'',get(){try{return localStorage.getItem(this.key)||''}catch{return this.v}},set(v){this.v=v;try{v?localStorage.setItem(this.key,v):localStorage.removeItem(this.key)}catch{}}};
@@ -545,7 +552,7 @@ ${[160,484].map(x=>`<path fill="#1c0e08" d="M${x-52} 470a52 52 0 0 1 104 0z"/><g
 // The bubble moves up to make room for a hat.
 const woof=()=>`<g transform="translate(0 ${outfit()?.lift||0})"><g class="say" id="say"><path fill="#fff" d="M74 172h112a22 22 0 0 1 22 22v18a22 22 0 0 1-22 22h-4l14 28-40-28H74a22 22 0 0 1-22-22v-18a22 22 0 0 1 22-22z"/><text x="130" y="213" text-anchor="middle" ${T} font-size="26" fill="#26140c">Woof!</text></g></g>`;
 const drive=()=>{const now=phase(),k=skies[now],trees=tree.replace('#4a2a1b',k.tree[0]).replace('#8f7fd6',k.tree[1]).replace('#b3a6ea',k.tree[2]);return`<figure class="road${moving?' moving':''}" id="road" data-phase="${now}" data-wear="${garb()}" style="background:${k.sky[0]}"><svg preserveAspectRatio="xMidYMax meet" viewBox="0 0 640 600" role="group" aria-label="A pink Cadillac CT5 driving ${now=='night'?'under the stars ':now=='dusk'?'at sunset ':now=='dawn'?'at sunrise ':''}past jacaranda trees, with Kody in glasses at the wheel, NASA the brown border collie leaning out of the back window, and music drifting out"><defs><linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${k.sky[0]}"/><stop offset="1" stop-color="${k.sky[1]}"/></linearGradient>${beams(k)}</defs>
-<path fill="url(#d1)" d="M0 0h640v420H0z"/>${now=='night'?`<g fill="#fff">${stars.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g><path data-sky fill="#fff0c4" d="M272 62a48 48 0 1 0 34 82 40 40 0 0 1-34-82z"/><circle data-sky cx="268" cy="108" r="50" fill="none" pointer-events="all"/>`:now=='dusk'?'<circle data-sky cx="452" cy="300" r="104" fill="#ffd98f"/>':now=='dawn'?'<circle cx="150" cy="306" r="150" fill="#fff0c4" opacity=".4"/><circle data-sky cx="150" cy="306" r="84" fill="#fff0c4"/>':'<circle data-sky cx="452" cy="250" r="92" fill="#fff0c4"/>'}
+<path fill="url(#d1)" d="M0 0h640v420H0z"/>${now=='night'?`<g fill="#fff">${stars.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>${moonlit()}<circle data-sky cx="268" cy="108" r="50" fill="none" pointer-events="all"/>`:now=='dusk'?'<circle data-sky cx="452" cy="300" r="104" fill="#ffd98f"/>':now=='dawn'?'<circle cx="150" cy="306" r="150" fill="#fff0c4" opacity=".4"/><circle data-sky cx="150" cy="306" r="84" fill="#fff0c4"/>':'<circle data-sky cx="452" cy="250" r="92" fill="#fff0c4"/>'}
 <g class="far">${twice(640,`<path fill="${k.far}" d="M0 330c90-70 170-60 260-20s230-40 381 20v110H0z"/>`)}</g><g class="near">${twice(640,`<path fill="${k.near}" d="M0 372c120-40 200 0 330-10s200-30 311 10v70H0z"/>`)}</g>
 <g class="trees">${twice(900,trees+`<g transform="translate(640 147) scale(.65)">${trees}</g>`)}</g>
 <path fill="${k.road[0]}" d="M0 420h640v180H0z"/><path fill="${k.road[1]}" d="M0 420h640v12H0z"/><path class="dash" stroke="#ffe3a6" stroke-width="9" stroke-dasharray="64 44" d="M0 556h800"/><ellipse cx="330" cy="511" rx="272" ry="12" fill="#1c0e08"/>
@@ -1994,9 +2001,12 @@ function bark(){try{mic??=new AudioContext();mic.resume();const t=mic.currentTim
   out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(.5,t+.018);out.gain.exponentialRampToValueAtTime(.0001,t+.2);f.connect(out).connect(mic.destination);
   const o=mic.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(470,t+.035);o.frequency.exponentialRampToValueAtTime(170,t+.19);o.connect(f);o.start(t);o.stop(t+.21);
   const b=mic.createBuffer(1,mic.sampleRate*.2,mic.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.45;const n=mic.createBufferSource();n.buffer=b;n.connect(f);n.start(t)}catch{}}
+// She knows a regular: the fifth, twentieth, fiftieth and hundredth visit from one browser each get a line, once. A visit is a page opened half an hour or more after the last.
+const visits=(()=>{let v={n:0,at:0,said:0};try{v={...v,...JSON.parse(localStorage.getItem('kody-records-visits'))}}catch{}if(web&&Date.now()-v.at>18e5){v.n++;v.at=Date.now();try{localStorage.setItem('kody-records-visits',JSON.stringify(v))}catch{}}return v})();
+const regular=()=>{const m=web&&[[100,'Basically family.'],[50,'Fifty visits. Sit.'],[20,'A regular.'],[5,'You again.']].find(x=>visits.n>=x[0]&&visits.said<x[0]);if(!m)return'';visits.said=m[0];try{localStorage.setItem('kody-records-visits',JSON.stringify(visits))}catch{}return m[1]};
 const snubs=['Hmph.','No.','Busy.','Still no.','Ask Kody.'];let snubbed=0,alone=0;
 function pose(to){const c=$('pet')?.classList;if(!c)return;c.remove('look','away');clearTimeout(alone);if(to){c.add(to);alone=setTimeout(pose,to=='look'?7000:4500)}}
-function hey(say){const no=$('pet').classList.contains('away'),l=[outfit()?.word,'Woof!','Treat?','Walk?'].filter(Boolean),w=say||(no?snubs[snubbed++%snubs.length]:l[says++%l.length]);{const t=$('say').querySelector('text');t.setAttribute('font-size',26);t.textContent=w;const wide=t.getComputedTextLength();if(wide>132)t.setAttribute('font-size',Math.max(13,26*132/wide).toFixed(1))}$('said').textContent=(no?'NASA looks away: ':'NASA says: ')+w;const c=$('pet').classList;c.remove('hey');void $('pet').getBoundingClientRect();c.add('hey');$('say').classList.add('on');if(!no)bark();clearTimeout(hush);hush=setTimeout(()=>{$('pet')?.classList.remove('hey');$('say')?.classList.remove('on')},1700)}
+function hey(say){const no=$('pet').classList.contains('away'),l=[phase()=='night'&&fullMoon()&&'Awoooo.',outfit()?.word,'Woof!','Treat?','Walk?'].filter(Boolean),w=say||(no?snubs[snubbed++%snubs.length]:regular()||l[says++%l.length]);{const t=$('say').querySelector('text');t.setAttribute('font-size',26);t.textContent=w;const wide=t.getComputedTextLength();if(wide>132)t.setAttribute('font-size',Math.max(13,26*132/wide).toFixed(1))}$('said').textContent=(no?'NASA looks away: ':'NASA says: ')+w;const c=$('pet').classList;c.remove('hey');void $('pet').getBoundingClientRect();c.add('hey');$('say').classList.add('on');if(!no)bark();clearTimeout(hush);hush=setTimeout(()=>{$('pet')?.classList.remove('hey');$('say')?.classList.remove('on')},1700)}
 // Five quick taps and she is out of the window.
 let taps=0,tapped=0,loose=false;
 const paw=(x,y,c,o)=>`<g class="leg${o?' o':''}" style="transform-origin:${x}px ${y}px"><path fill="${c}" d="M${x-11} ${y-8}h23c2 16-1 30-4 42l9 7c3 4 1 8-3 8h-15c-4 0-6-3-6-7 1-16-1-34-4-50z"/></g>`;
@@ -2019,7 +2029,12 @@ let typed='';
 async function dash(){if(loose||calm())return;const p=$('pet')?.querySelector('.side-on')?.getBoundingClientRect();if(p&&p.bottom>0&&p.top<innerHeight)return escape();loose=true;bark();
   const el=document.createElement('div'),W=Math.min(260,innerWidth*.46),H=W*215/270,floor=innerHeight-H-6;el.id='run';el.style.width=W+'px';el.innerHTML=runner();document.body.append(el);
   try{await el.animate([{transform:`translate(${-W-30}px,${floor}px)`},{transform:`translate(${innerWidth+30}px,${floor}px)`}],{duration:Math.max(900,innerWidth*1.1),fill:'forwards'}).finished}catch{}el.remove();loose=false}
-addEventListener('keydown',e=>{if(e.key.length!=1||e.altKey||e.metaKey||e.ctrlKey||e.target.closest?.('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]')){typed='';return}typed=(typed+e.key.toLowerCase()).slice(-4);if(typed=='woof'){typed='';dash()}});
+// "sit", "paw" and "roll over" bring her to the middle of the foot of the screen, where she does it and trots off again.
+async function trick(k){if(loose||calm())return;loose=true;const el=document.createElement('div'),W=Math.min(260,innerWidth*.46),H=W*215/270,floor=innerHeight-H-6,mid=(innerWidth-W)/2;el.id='run';el.style.width=W+'px';el.innerHTML=runner();document.body.append(el);
+  const go=(a,b)=>el.animate([{transform:`translate(${a}px,${floor}px)`},{transform:`translate(${b}px,${floor}px)`}],{duration:Math.max(450,Math.abs(b-a)*1.1),fill:'forwards'}).finished,wait=ms=>new Promise(z=>setTimeout(z,ms));
+  try{await go(-W-30,mid);el.classList.add('still',k);await wait(k=='roll'?1150:1700);el.classList.remove('still',k);await go(mid,innerWidth+30)}catch{}el.remove();loose=false}
+addEventListener('keydown',e=>{if(e.key.length!=1||e.altKey||e.metaKey||e.ctrlKey||e.target.closest?.('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]')){typed='';return}if(e.key==' '&&typed.endsWith('roll'))e.preventDefault();typed=(typed+e.key.toLowerCase()).slice(-9);
+  const k=['woof','sit','paw','roll over'].find(w=>typed.endsWith(w));if(!k)return;typed='';k=='woof'?dash():trick(k.slice(0,4).trim())});
 main.addEventListener('keydown',e=>{if(e.target.id=='pet'&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)pat()}});
 const sky=()=>{const f=$('road');if(f&&!loose&&(f.dataset.phase!=phase()||f.dataset.wear!=garb())&&!f.contains(document.activeElement)){f.outerHTML=drive();eye.observe($('road'))}};
 const tick=()=>{lights();sky();const t=main.querySelector('[data-pressed]');if(t)t.textContent=pressed(+t.dataset.pressed)};lights();system.addEventListener?.('change',lights);setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
