@@ -909,17 +909,18 @@ async function page(req, env, url) {
 }
 
 // ---------- the weather on the road ----------
-// The front page's road has the weather of the city Kody lives in: rain there is rain here, and snow is snow. Asked of Open-Meteo, which wants no key, with nothing of the
-// visitor's in the question, and kept for a quarter of an hour, so however many people open the site it is asked a few times an hour. No answer means fair weather.
-const WEATHER_AT = 'https://api.open-meteo.com/v1/forecast?latitude=30.67&longitude=104.07&current=weather_code'; // Chengdu, to the city and no closer
+// The front page's road has the weather of the city Kody lives in, as it is now: clear, cloud, overcast, fog, haze, rain, storm or snow. Asked of Open-Meteo, which wants
+// no key, with nothing of the visitor's in the question, and kept for a quarter of an hour, so however many people open the site it is asked a few times an hour.
+// Haze is not weather to a forecast, so the air is asked about too: a US air quality index of 150 or more on a dry day is haze. No answer means fair weather.
+const WHERE = 'latitude=30.67&longitude=104.07'; // Chengdu, to the city and no closer
 async function weather(req) {
   const key = new Request(new URL('/api/weather', req.url)), kept = await caches.default.match(key);
   if (kept) return kept;
-  let sky = '';
-  try {
-    const r = await fetch(WEATHER_AT, { signal: AbortSignal.timeout(6000) }), c = r.ok ? (await r.json()).current?.weather_code : null; // a WMO weather code
-    if (Number.isInteger(c)) sky = c >= 95 || (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c === 45 || c === 48 ? 'fog' : c <= 1 ? 'clear' : 'cloud';
-  } catch (e) { console.error(e); }
+  const ask = async u => { try { const r = await fetch(u, { signal: AbortSignal.timeout(6000) }); return r.ok ? (await r.json()).current : null; } catch (e) { console.error(e); return null; } };
+  const [now, air] = await Promise.all([ask(`https://api.open-meteo.com/v1/forecast?${WHERE}&current=weather_code`), ask(`https://air-quality-api.open-meteo.com/v1/air-quality?${WHERE}&current=us_aqi`)]);
+  const c = now?.weather_code; // a WMO weather code
+  let sky = !Number.isInteger(c) ? '' : c >= 95 ? 'storm' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c === 45 || c === 48 ? 'fog' : c === 3 ? 'overcast' : c === 2 ? 'cloud' : 'clear';
+  if (['clear', 'cloud', 'overcast', 'fog'].includes(sky) && air?.us_aqi >= 150) sky = 'haze';
   const out = new Response(JSON.stringify({ sky }), { headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', 'cache-control': `public, max-age=${sky ? 900 : 120}` } });
   await caches.default.put(key, out.clone());
   return out;

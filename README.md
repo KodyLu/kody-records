@@ -194,7 +194,7 @@ The crate can also be searched in Chinese for a place: `zhPlaces` in `public/app
 
 ### The weather on the road
 
-The road on the front page has the weather of the city Kody lives in. The server asks Open-Meteo for it (`weather` in `src/index.js`: no key, nothing of the visitor's is sent, kept for fifteen minutes) and `/api/weather` says rain, snow or neither. In rain the sky dulls, rain falls past the car and NASA has a small umbrella at the window; in snow it snows whatever the season (`weatherGo`, `brolly`, `rainFall` in `public/app.js`). The city is set by the coordinates in `WEATHER_AT`, to the city and no closer.
+The road on the front page has the weather of the city Kody lives in, as it is now. The server asks Open-Meteo for the weather and for the air (`weather` in `src/index.js`: no key, nothing of the visitor's is sent, kept for fifteen minutes) and `/api/weather` answers with one word: clear, cloud, overcast, fog, haze, rain, storm or snow. Haze is a US air quality index of 150 or more on a dry day. On the road (`weatherGo`, `cloudsUp`, `veil`, `murk`, `brolly`, `rainFall` in `public/app.js`): white clouds cross the sky; overcast has more of them, grey, under a dull sky; fog and haze lie over everything, haze the yellower; rain falls past the car and NASA has a small umbrella at the window; a storm is rain with lightning; snow snows whatever the season. The city is set by the coordinates in `WHERE`, to the city and no closer.
 
 ### Small things on the clock
 
