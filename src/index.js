@@ -909,19 +909,28 @@ async function page(req, env, url) {
 }
 
 // ---------- the weather on the road ----------
-// The front page's road has the weather of the city Kody lives in, as it is now: clear, cloud, overcast, fog, haze, rain, storm or snow. Asked of Open-Meteo, which wants
+// The front page's road has the weather of the city Kody lives in, as it is now: clear, cloud, overcast, fog, rain, storm or snow. Asked of Open-Meteo, which wants
 // no key, with nothing of the visitor's in the question, and kept for a quarter of an hour, so however many people open the site it is asked a few times an hour.
-// Haze is not weather to a forecast, so the air is asked about too: a US air quality index of 150 or more on a dry day is haze. No answer means fair weather.
+// No answer means fair weather. There is no haze: Kody didn't want it on the road.
 const WHERE = 'latitude=30.67&longitude=104.07'; // Chengdu, to the city and no closer
+// Every weather code Open-Meteo gives (WMO 4677) has its picture, and how much of it: 0 clear, 1 mainly clear (one cloud), 2 partly cloudy, 3 overcast, 45 and 48 fog,
+// 51 to 57 drizzle (light rain), 61 to 67 and 80 to 82 rain by its strength, 71 to 77 and 85, 86 snow by its strength, 95 thunderstorm, 96 and 99 thunderstorm with hail.
+// The rest of the WMO table is placed too, should one of those ever come: smoke, dust and haze (4 to 9) are a grey sky, mist (10) and 40 to 49 are fog, and so on by the tens.
+function skyOf(c) {
+  if (!Number.isInteger(c) || c < 0 || c > 99) return ['', ''];
+  const by = { 0: ['clear', ''], 1: ['cloud', 'light'], 2: ['cloud', ''], 3: ['overcast', ''], 45: ['fog', ''], 48: ['fog', ''], 51: ['rain', 'light'], 53: ['rain', 'light'], 55: ['rain', 'light'], 56: ['rain', 'light'], 57: ['rain', 'light'],
+    61: ['rain', 'light'], 63: ['rain', ''], 65: ['rain', 'heavy'], 66: ['rain', 'light'], 67: ['rain', 'heavy'], 71: ['snow', 'light'], 73: ['snow', ''], 75: ['snow', 'heavy'], 77: ['snow', 'light'],
+    80: ['rain', 'light'], 81: ['rain', ''], 82: ['rain', 'heavy'], 85: ['snow', 'light'], 86: ['snow', 'heavy'], 95: ['storm', ''], 96: ['storm', 'heavy'], 99: ['storm', 'heavy'] }[c];
+  return by || (c <= 3 ? ['clear', ''] : c <= 9 ? ['overcast', ''] : c <= 12 ? ['fog', ''] : c <= 16 ? ['cloud', ''] : c === 17 ? ['storm', ''] : c <= 19 ? ['overcast', ''] : c <= 21 ? ['rain', 'light'] : c === 22 ? ['snow', 'light'] : c <= 27 ? ['rain', 'light'] : c === 28 ? ['fog', '']
+    : c === 29 ? ['storm', ''] : c <= 35 ? ['overcast', ''] : c <= 39 ? ['snow', ''] : c <= 49 ? ['fog', ''] : c <= 59 ? ['rain', 'light'] : c <= 69 ? ['rain', ''] : c <= 79 ? ['snow', ''] : c <= 84 ? ['rain', ''] : c <= 86 ? ['snow', ''] : c <= 90 ? ['storm', 'heavy'] : ['storm', '']);
+}
 async function weather(req) {
   const key = new Request(new URL('/api/weather', req.url)), kept = await caches.default.match(key);
   if (kept) return kept;
   const ask = async u => { try { const r = await fetch(u, { signal: AbortSignal.timeout(6000) }); return r.ok ? (await r.json()).current : null; } catch (e) { console.error(e); return null; } };
-  const [now, air] = await Promise.all([ask(`https://api.open-meteo.com/v1/forecast?${WHERE}&current=weather_code`), ask(`https://air-quality-api.open-meteo.com/v1/air-quality?${WHERE}&current=us_aqi`)]);
-  const c = now?.weather_code; // a WMO weather code
-  let sky = !Number.isInteger(c) ? '' : c >= 95 ? 'storm' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c === 45 || c === 48 ? 'fog' : c === 3 ? 'overcast' : c === 2 ? 'cloud' : 'clear';
-  if (['clear', 'cloud', 'overcast', 'fog'].includes(sky) && air?.us_aqi >= 150) sky = 'haze';
-  const out = new Response(JSON.stringify({ sky }), { headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', 'cache-control': `public, max-age=${sky ? 900 : 120}` } });
+  const now = await ask(`https://api.open-meteo.com/v1/forecast?${WHERE}&current=weather_code`);
+  const [sky, much] = skyOf(now?.weather_code);
+  const out = new Response(JSON.stringify({ sky, much }), { headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', 'cache-control': `public, max-age=${sky ? 900 : 120}` } });
   await caches.default.put(key, out.clone());
   return out;
 }

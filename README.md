@@ -194,7 +194,26 @@ The crate can also be searched in Chinese for a place: `zhPlaces` in `public/app
 
 ### The weather on the road
 
-The road on the front page has the weather of the city Kody lives in, as it is now. The server asks Open-Meteo for the weather and for the air (`weather` in `src/index.js`: no key, nothing of the visitor's is sent, kept for fifteen minutes) and `/api/weather` answers with one word: clear, cloud, overcast, fog, haze, rain, storm or snow. Haze is a US air quality index of 150 or more on a dry day. On the road (`weatherGo`, `cloudsUp`, `veil`, `murk`, `brolly`, `rainFall` in `public/app.js`): white clouds cross the sky; overcast has more of them, grey, under a dull sky; fog and haze lie over everything, haze the yellower; rain falls past the car and NASA has a small umbrella at the window; a storm is rain with lightning; snow snows whatever the season. The city is set by the coordinates in `WHERE`, to the city and no closer.
+The road on the front page has the weather of the city Kody lives in, as it is now. The server asks Open-Meteo (`weather` and `skyOf` in `src/index.js`: no key, nothing of the visitor's is sent, kept for fifteen minutes) and `/api/weather` answers with what it is and how much: clear, cloud, overcast, fog, rain, storm or snow, light or heavy. Every code Open-Meteo gives has its picture:
+
+| Code | Open-Meteo calls it | On the road |
+| --- | --- | --- |
+| 0 | Clear sky | As it always is |
+| 1 | Mainly clear | One white cloud |
+| 2 | Partly cloudy | Three white clouds |
+| 3 | Overcast | Six grey clouds under a dull sky |
+| 45, 48 | Fog, rime fog | White fog over the whole road |
+| 51, 53, 55, 56, 57 | Drizzle, freezing drizzle | Light rain, and NASA's umbrella |
+| 61, 66, 80 | Slight rain, light freezing rain, slight showers | Light rain, umbrella |
+| 63, 81 | Moderate rain, moderate showers | Rain, umbrella |
+| 65, 67, 82 | Heavy rain, heavy freezing rain, violent showers | Heavy rain, umbrella |
+| 71, 77, 85 | Slight snow, snow grains, slight snow showers | Light snow |
+| 73 | Moderate snow | Snow |
+| 75, 86 | Heavy snow, heavy snow showers | Heavy snow |
+| 95 | Thunderstorm | Dark sky, rain, lightning, umbrella |
+| 96, 99 | Thunderstorm with hail | The same with heavy rain |
+
+There is no haze: Kody didn't want it. The drawing is in `public/app.js` (`weatherGo`, `cloudsUp`, `veil`, `murk`, `brolly`, `rainFall`). The city is set by the coordinates in `WHERE`, to the city and no closer.
 
 ### Small things on the clock
 
