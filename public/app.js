@@ -289,7 +289,7 @@ const own=web||!!window.claude?.desk,newId=()=>Date.now().toString(36)+Math.rand
 let genre=null,want=null; // the genre chosen on A-Sides, and the one a link there asks for
 let spots={},entry='',hold=null,leaving=0;try{spots=JSON.parse(sessionStorage.getItem('kody-records-spots'))||{}}catch{}
 function visit(u,swap){history[swap?'replaceState':'pushState'](swap?history.state:{id:newId(),up:entry},'',u);render()}
-function keep(){if(!own||!entry||!last)return;delete spots[entry];spots[entry]={h:last,y:Math.round(scrollY),track,genre,cur,side,dig:{seed:dig.seed,only:dig.only,h:dig.h,home:dig.home},fan,seen:{...seen},rolled:{...rolled},map:{...atlas},tour:{...tour}};
+function keep(){if(!own||!entry||!last)return;delete spots[entry];spots[entry]={h:last,y:Math.round(scrollY),track,genre,cur,side,dig:{seed:dig.seed,only:dig.only,q:dig.q,h:dig.h,home:dig.home},fan,seen:{...seen},rolled:{...rolled},map:{...atlas},tour:{...tour}};
   for(const k of Object.keys(spots).slice(0,-60))delete spots[k];try{sessionStorage.setItem('kody-records-spots',JSON.stringify(spots))}catch{}}
 addEventListener('pagehide',keep);
 for(const t of['wheel','touchmove'])addEventListener(t,()=>{hold=null},{passive:true});
@@ -698,18 +698,23 @@ const peek=`<span class="peek" aria-hidden="true"><svg viewBox="-34 -66 104 118"
 // Everything anyone has pressed here, the newest at the front, and the big covers at the back so the box is never empty.
 // Each stands there the way it does in a list, a sleeve with its record at the side.
 // What stands in the crate: the records of the four albums, and nothing else.
-const crateList=()=>albums.flatMap(a=>recordsOf(a.id).filter(x=>!x.loose).map(x=>({h:'rec-'+x.id,date:x.date,at:x.at,k:coverSm(x),c:`${catNo(x)}, ${a.name}`,g:a.name,t:x.title,s:()=>sleeved(x,coverSm(x))}))).sort(byDate);
+const crateList=()=>albums.flatMap(a=>recordsOf(a.id).filter(x=>!x.loose).map(x=>({h:'rec-'+x.id,date:x.date,at:x.at,k:coverSm(x),c:`${catNo(x)}, ${a.name}`,g:a.name,t:x.title,x,s:()=>sleeved(x,coverSm(x))}))).sort(byDate);
 const crateBack='<svg viewBox="0 0 520 452" aria-hidden="true"><path fill="#4a2617" d="M84 138h352v230H84zM6 364h508v20H6z"/><path fill="#7e4a2c" d="M4 306L84 138v230L4 446zM516 306l-80-168v230l80 78z"/><path fill="#6b3a22" d="M4 372L84 250v10L4 384zM516 372l-80-122v10l80 124z"/><path fill="none" stroke="#c98a5a" stroke-width="9" stroke-linejoin="round" d="M4 306L84 138h352l80 168"/></svg>';
 const crateFront=`<svg class="near" viewBox="0 0 520 452" aria-hidden="true"><path fill="#a8653c" d="M0 302h520v68H0zM0 378h520v74H0z"/><path fill="#c98a5a" d="M0 302h520v9H0zM0 378h520v7H0z"/><path fill="#8f5230" d="M0 311h34v59H0zM486 311h34v59h-34zM0 385h34v67H0zM486 385h34v67h-34z"/><g fill="#e0b48a"><circle cx="17" cy="326" r="4"/><circle cx="17" cy="354" r="4"/><circle cx="17" cy="402" r="4"/><circle cx="17" cy="434" r="4"/><circle cx="503" cy="326" r="4"/><circle cx="503" cy="354" r="4"/><circle cx="503" cy="402" r="4"/><circle cx="503" cy="434" r="4"/></g><rect x="205" y="326" width="110" height="29" rx="14.500" fill="#4a2617"/><text x="260" y="429" text-anchor="middle" ${T} font-size="31" fill="#fff0c4">Kody Records</text></svg>`;
 // The crate as a small sign, for the button under the albums on the first page.
 const crateSign='<svg viewBox="0 0 30 26" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"><path d="M6 11V4.500h11V11M20.500 11l1-7.500 4 .6-.9 6.900M11.500 4.500V1.500H17"/><path d="M1.500 11h27v13.500h-27zM1.500 17.700h27"/></g></svg>';
 // It is shuffled anew each time someone walks in (seed), until a year or a month is picked (only): then just that part stands in the box, newest first.
 // h is the sleeve in front, and home the one that was in front of the shuffle when the part was picked. Those four are kept with the page, for Back.
-const dig={pos:0,to:0,all:[],l:[],raf:0,n:-1,known:false,seed:0,only:'',h:'',home:''};
-const newDeal=()=>({seed:1+Math.floor(Math.random()*2**31),only:'',h:'',home:''});
+const dig={pos:0,to:0,all:[],l:[],raf:0,n:-1,known:false,seed:0,only:'',q:'',h:'',home:''};
+const newDeal=()=>({seed:1+Math.floor(Math.random()*2**31),only:'',q:'',h:'',home:''});
 // Every sleeve draws a number of its own from the seed, so one that is added later doesn't move the rest.
 const lot=(h,seed)=>{let n=seed;for(const c of h)n=Math.imul(n^c.charCodeAt(0),16777619);n=Math.imul(n^n>>>15,2246822507);return(n^n>>>13)>>>0};
-const dealt=(all,d)=>d.only?all.filter(q=>ageOf(q).startsWith(d.only)):all.map(q=>[lot(q.h,d.seed),q]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
+// Searching the crate: every word typed has to be somewhere in what a record says about itself: its title and text, the city, its album and track, the month and year, its number.
+const lowly=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLowerCase();
+const saysOf=q=>q.say??=(x=>{const a=albums.find(b=>b.id==x.album),[y,m]=String(x.date||'').split('-');return lowly([x.title,x.body,x.loc,x.place?.name,x.where,x.line,q.c,a&&trackName(a,x.track),months[m-1],y].filter(Boolean).join(' '))})(q.x);
+const foundIn=(all,t)=>{const w=lowly(t).split(/\s+/).filter(Boolean);return all.filter(q=>w.every(k=>saysOf(q).includes(k)))};
+let seekOn=false; // the search field is out
+const dealt=(all,d)=>d.q?foundIn(all,d.q):d.only?all.filter(q=>ageOf(q).startsWith(d.only)):all.map(q=>[lot(q.h,d.seed),q]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);
 function packCrate(){dig.all=crateList();if(dig.only&&!inAge(dig.only))dig.only='';dig.l=dealt(dig.all,dig)}
 // A sleeve that was pulled out of the crate has the crate's own next to it, in the order they stand there, and leads back into it. This is how that crate was left, or null.
 const outOf=()=>{const s=own&&spots[before()];return s?.h=='crate'&&s.dig?.seed?s.dig:null};
@@ -721,16 +726,21 @@ const crateSlots=()=>dig.l.map((q,i)=>`<a href="#${esc(q.h)}" data-n="${i}" tabi
 // The timeline above the box. It points at the date of the sleeve in front, faintly, and firmly at what is picked.
 const ageOf=q=>/^\d{4}-\d\d/.test(q?.date||'')?q.date.slice(0,7):'',inAge=k=>!!k&&dig.all.some(q=>ageOf(q).startsWith(k));
 function ageLine(){const ys=[...new Set(dig.all.map(q=>ageOf(q).slice(0,4)).filter(Boolean))].reverse();
-  return new Set(dig.all.map(ageOf).filter(Boolean)).size<2?'':`<nav class="ages" id="ages" aria-label="Timeline"><div class="yr-l"><button data-shuffle aria-label="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="M2.500 7H6c5.500 0 6.500 10 12 10h3M2.500 17H6c2 0 3.400-1.300 4.500-3M13.500 10c1.100-1.700 2.500-3 4.500-3h3M18 3.500L21.500 7 18 10.500M18 13.500l3.500 3.500-3.500 3.500"/></svg></button><div class="yrs">${ys.map(y=>`<button data-age="${y}"><span>${y}</span></button>`).join('')}</div></div><div class="mos">${months.map(m=>`<button data-age="">${m[0]}</button>`).join('')}<i hidden aria-hidden="true"></i></div></nav>`}
+  return new Set(dig.all.map(ageOf).filter(Boolean)).size<2?'':`<nav class="ages${seekOn?' q':''}" id="ages" aria-label="Timeline"><div class="yr-l"><button data-shuffle aria-label="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="M2.500 7H6c5.500 0 6.500 10 12 10h3M2.500 17H6c2 0 3.400-1.300 4.500-3M13.500 10c1.100-1.700 2.500-3 4.500-3h3M18 3.500L21.500 7 18 10.500M18 13.500l3.500 3.500-3.500 3.500"/></svg></button><div class="yrs">${ys.map(y=>`<button data-age="${y}"><span>${y}</span></button>`).join('')}</div><button data-seek aria-label="Search the crate" aria-expanded="${seekOn}"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><circle class="s0" cx="10.500" cy="10.500" r="6"/><path class="s0" d="M15 15l5.500 5.500"/><path class="s1" d="M5 5l14 14M19 5L5 19"/></g></svg></button></div><div class="seek"><input id="seek" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Title, city, month…" aria-label="Search the crate" value="${esc(dig.q)}"><output id="seek-n" for="seek">${dig.q?dig.l.length:''}</output></div><div class="mos">${months.map(m=>`<button data-age="">${m[0]}</button>`).join('')}<i hidden aria-hidden="true"></i></div></nav>`}
 const flag=(b,k,v)=>v?b.setAttribute(k,v):b.removeAttribute(k);
 function showAge(k){const n=$('ages');if(!n)return;const ys=[...n.querySelectorAll('.yrs button')],y=k.slice(0,4)||n.dataset.y||ys.at(-1).dataset.age,ms=n.querySelectorAll('.mos button'),i=n.querySelector('i');
   if(n.dataset.y!=y){n.dataset.y=y;ms.forEach((b,j)=>{const a=`${y}-${String(j+1).padStart(2,'0')}`,on=inAge(a);b.dataset.age=on?a:'';b.tabIndex=on?0:-1;flag(b,'aria-disabled',!on);b.setAttribute('aria-label',`${months[j]} ${y}`)});
     const r=n.querySelector('.yrs'),b=ys.find(b=>b.dataset.age==y);r.scrollTo({left:b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:calm()?'instant':'smooth'})}
   for(const b of ys)flag(b,'aria-current',b.dataset.age==y);ms.forEach(b=>flag(b,'aria-current',!!k&&b.dataset.age==k));
-  for(const b of n.querySelectorAll('button'))b.setAttribute('aria-pressed','shuffle' in b.dataset?!dig.only:!!dig.only&&b.dataset.age==dig.only);n.classList.toggle('y',!!dig.only);n.classList.toggle('m',dig.only.length>4);
+  for(const b of n.querySelectorAll('button')){if('seek' in b.dataset)continue;b.setAttribute('aria-pressed','shuffle' in b.dataset?!dig.only&&!dig.q:!!dig.only&&b.dataset.age==dig.only)}n.classList.toggle('y',!!dig.only);n.classList.toggle('m',dig.only.length>4);
   i.hidden=!k;if(k){i.style.setProperty('--m',k.slice(5)-1);i.textContent=months[k.slice(5)-1].slice(0,3)}}
 // Puts a year or a month in the box, or with '' the shuffle again, where it was left. What is new flicks past on its way.
-function pickAge(k){if(k&&!inAge(k))return;if(k&&!dig.only)dig.home=dig.h;dig.h=k?'':dig.home;dig.only=k;repack()}
+function pickAge(k){if(k&&!inAge(k))return;if(k&&!dig.only&&!dig.q)dig.home=dig.h;dig.h=k?'':dig.home;dig.only=k;dig.q='';seekShown(false);repack()}
+// The search field takes the place of the months. What is typed leaves only the sleeves that say it, newest first; emptied or put away, the crate is as it was left.
+function seekShown(on){seekOn=on;const n=$('ages');if(!n)return;n.classList.toggle('q',on);n.querySelector('[data-seek]').setAttribute('aria-expanded',on);n.querySelector('[data-seek]').setAttribute('aria-label',on?'Close the search':'Search the crate');if(!on){$('seek').value='';$('seek-n').textContent=''}}
+function seekFor(t){t=t.trim().slice(0,40);if(t==dig.q)return;if(t&&!dig.q&&!dig.only)dig.home=dig.h;dig.h=t?'':dig.home;dig.only='';dig.q=t;repack();if($('seek-n'))$('seek-n').textContent=t?dig.l.length:''}
+main.addEventListener('input',e=>{if(e.target.id=='seek')seekFor(e.target.value)});
+main.addEventListener('keydown',e=>{if(e.target.id!='seek')return;if(e.key=='Enter')e.target.blur();else if(e.key=='Escape'){seekFor('');seekShown(false);main.querySelector('[data-seek]')?.focus()}});
 function repack(){drawn=links(pages.crate());const b=$('bin').firstElementChild;b.querySelectorAll(':scope>a').forEach(a=>a.remove());b.lastElementChild.insertAdjacentHTML('beforebegin',links(crateSlots()));
   placeCrate();if(!calm()){const n=dig.to;dig.pos=digMost()>n?Math.min(digMost(),n+3):Math.max(0,n-.34);digTo(n)}}
 // Where a finger is on the months: the nearest one that has something in it.
@@ -740,7 +750,7 @@ function stand(){const b=$('bin');if(!b)return;const el=b.querySelectorAll('.box
   el.forEach((a,i)=>{const d=i-dig.pos,on=d>-1&&d<6.8;if(!a.near&&d>-3&&d<9){a.near=true;a.innerHTML=links(dig.l[i].s())}if(a.hidden==on)a.hidden=!on;if(!on)return;a.style.zIndex=1000-i;
     a.style.transform=d<0?`translateY(${-d*z*.03}px) rotateX(${d*92}deg)`:`translateY(${-d*z*.045}px) translateZ(${-d*z*.15}px)`;a.style.setProperty('--sh',d<0?-d*.3:Math.min(.26,d*.036));a.style.opacity=d>5.8?6.8-d:1});
   const n=Math.max(0,Math.min(digMost(),Math.round(dig.pos)));if(n!=dig.n){dig.n=n;digText()}}
-function digText(){const q=dig.l[dig.n],c=$('dig-t');if(!q||!c)return;dig.h=q.h;showAge(ageOf(digging?q:dig.l[Math.round(dig.to)]));c.innerHTML=links(`<p class="meta">${esc(q.c)}</p><h2 class="zh"><span>${esc(q.t)}</span></h2><a class="btn" href="#${esc(q.h)}" data-pull>Pull it out</a>`);fit(c.querySelectorAll('h2 span'));$('dig-a').disabled=!dig.n;$('dig-z').disabled=dig.n==digMost();
+function digText(){const q=dig.l[dig.n],c=$('dig-t');if(!q&&c&&dig.q){c.innerHTML='<p class="meta">Nothing filed under that</p><h2 class="zh"><span>NASA checked twice.</span></h2><span class="btn" style="visibility:hidden">Pull it out</span>';$('dig-a').disabled=$('dig-z').disabled=true;showAge('')}if(!q||!c)return;dig.h=q.h;showAge(ageOf(digging?q:dig.l[Math.round(dig.to)]));c.innerHTML=links(`<p class="meta">${esc(q.c)}</p><h2 class="zh"><span>${esc(q.t)}</span></h2><a class="btn" href="#${esc(q.h)}" data-pull>Pull it out</a>`);fit(c.querySelectorAll('h2 span'));$('dig-a').disabled=!dig.n;$('dig-z').disabled=dig.n==digMost();
   $('bin').querySelectorAll('.box>a').forEach((a,i)=>a.classList.toggle('front',i==dig.n))}
 function digTo(n){dig.to=Math.max(0,Math.min(digMost(),n));cancelAnimationFrame(dig.raf);if(calm()){dig.pos=dig.to;return stand()}let was=performance.now();
   const step=t=>{const k=1-Math.exp(-Math.min(50,t-was)/95);was=t;dig.pos+=(dig.to-dig.pos)*k;if(Math.abs(dig.to-dig.pos)<.002)dig.pos=dig.to;stand();if(dig.pos!=dig.to&&$('bin'))dig.raf=requestAnimationFrame(step)};dig.raf=requestAnimationFrame(step)}
@@ -816,18 +826,18 @@ const monthPage=({c,t='var(--ink)',m,kind,k,cat,from,plain=from,titles,count='',
   return`<section class="open month" style="--c:${c};--t:${t}"><div class="wrap on">${gate({...mixSleeve(m,kind,true),back:listBack(mixName(k),plain,[cat.replace(/^.*, /,''),count],titles,cat.replace(/, .*$/,'')),stuck:sticky(+k.slice(5)+stuck)})}<div><p class="cat">${cat.replace(/^[^,]+,/,'<span>$&</span>')}</p><h1>${mixName(k)}</h1><p>${from}${mixing(k)?'. More to come.':''}</p></div><div class="acts">${acts}</div></div></section>
 <section class="${room}"><div class="wrap">${body}</div></section>${p||z?`<nav class="along" aria-label="More months"><div class="wrap">${step(p,-1)}${step(z,1)}</div></nav>`:''}`};
 const pages={
-trio(){return`<div class="pair-h trio"><div class="wrap"><div role="group" aria-label="Choose a page"><button data-slide="0">Albums</button><button data-slide="1">Artists</button><button data-slide="2">Songs</button></div></div></div><div class="slides pair" id="pair">${[pages.wall(),pages.stars(),pages.chart()].map(p=>`<div>${p.replace(/ (src|href)="(?=\/_blob\/)/g,' data-$1="')}</div>`).join('')}</div>`},
+trio(){return`<div class="pair-h trio"><div class="wrap"><div role="group" aria-label="Choose a page"><button data-slide="0">Albums</button><button data-slide="1">Artists</button><button data-slide="2">Songs</button></div></div></div><div class="slides pair" id="pair">${[pages.wall(),pages.stars(),pages.chart()].map(p=>`<div>${p.replace(/ (srcset|src|href)="(?=\/_blob\/)/g,' data-$1="')}</div>`).join('')}</div>`},
 stars(){const l=chartOf('artists'),wait=!l.length&&state=='wait';
 return`<section class="pressed"><div class="wrap"><h1>${chartName.artists}</h1><p>${l.length?'<span class="ln">Everyone who has sung me home.</span> <span class="ln">Tap a face, they don’t bite.</span>':note()||'Nobody in the car yet.'}</p>${edit?`<div class="acts"><button class="btn" data-hang="artists">${l.length?'Edit the artists':'Add artists'}</button></div>`:''}${wait?'<div class="vinyl"></div>':bigRecord(l)}</div></section>`},
 chart(){const l=chartOf('songs').slice(0,places),live=l.length&&songsFrom();
 return`<section class="chart"><div class="wrap"><h1>${chartName.songs}</h1><p>${l.length?'<span class="ln">'+(live?'It changes when I do.':'I can’t get these out of my head.')+'</span> <span class="ln">Tap one to read the label.</span>':note()||'Nothing stuck in my head yet.'}</p>${edit?`<div class="acts"><button class="btn" data-hang="songs">${l.length?'Edit the songs':'Add songs'}</button></div>`:''}${l.length?tuneList(l):''}</div></section>`},
 wall(){const l=hung(),bare=!l.length,h=heartFor(l.length);shown=[];
 return`<section class="gallery"><div class="wrap"><h1>${chartName.wall}</h1><p>${bare?note()||'The frames are up. The records are still in the post.':'Records that knew me before you did.'}</p>${edit?`<div class="acts"><button class="btn" data-hang>${bare?'Add albums':'Edit the albums'}</button></div>`:''}
-<div class="hang"><ul style="--n:${h.cols}">${bare&&state=='wait'?'':[...l,...Array(Math.max(0,h.n-l.length)).fill({})].map((x,i)=>`<li${i<h.big?' class="big"':''} style="grid-area:${h.spot(i)}"><button class="frame" data-lift="${i}" aria-label="${!x.asset?'An empty frame':esc([x.t,x.a].filter(Boolean).join(', ')||'An album')}">${!x.asset?noCover(i<h.big):`<img${i>9?' loading="lazy"':''} alt="" src="/_blob/${esc(i>=h.big&&x.xs||small(x))}">`}</button></li>`).join('')}</ul></div></div>${wallFloor()}</section>`},
+<div class="hang"><ul style="--n:${h.cols}">${bare&&state=='wait'?'':[...l,...Array(Math.max(0,h.n-l.length)).fill({})].map((x,i)=>`<li${i<h.big?' class="big"':''} style="grid-area:${h.spot(i)}"><button class="frame" data-lift="${i}" aria-label="${!x.asset?'An empty frame':esc([x.t,x.a].filter(Boolean).join(', ')||'An album')}">${!x.asset?noCover(i<h.big):`<img${i>9?' loading="lazy"':''} alt=""${i<h.big&&x.xs&&small(x)!=x.xs?` srcset="/_blob/${esc(x.xs)} 240w, /_blob/${esc(small(x))} 640w" sizes="20vw"`:''} src="/_blob/${esc(i>=h.big&&x.xs||small(x))}">`}</button></li>`).join('')}</ul></div></div>${wallFloor()}</section>`},
 crate(){if(state=='wait')return`<section class="dig"><div class="dig-h wrap"><h1>The Crate</h1></div><div class="wrap" style="padding:20px var(--g)">${none('')}</div></section>`;packCrate();
 const ages=ageLine(); // a sleeve is made when it comes near the front (stand): hundreds at once are slow
-return`<section class="dig"><div class="dig-h wrap${ages?' aged':''}"><h1>The Crate</h1>${ages}${dig.l.length?'<button class="btn line" data-pick>NASA picks</button>':''}</div><div class="stage" id="bin"><div class="box">${crateBack}${crateSlots()}${crateFront}</div></div>
-${dig.l.length?`<div class="dig-c"><button id="dig-a" data-dig="-1" aria-label="Back one sleeve">${chev(-1)}</button><div id="dig-t" aria-live="polite"></div><button id="dig-z" data-dig="1" aria-label="Next sleeve">${chev(1)}</button></div>`:`<div class="wrap bare-c">${none('Nothing to dig through yet. NASA is guarding the empty crate.')}</div>`}</section>`},
+return`<section class="dig"><div class="dig-h wrap${ages?' aged':''}"><h1>The Crate</h1>${ages}${dig.all.length?'<button class="btn line" data-pick>NASA picks</button>':''}</div><div class="stage" id="bin"><div class="box">${crateBack}${crateSlots()}${crateFront}</div></div>
+${dig.all.length?`<div class="dig-c"><button id="dig-a" data-dig="-1" aria-label="Back one sleeve">${chev(-1)}</button><div id="dig-t" aria-live="polite"></div><button id="dig-z" data-dig="1" aria-label="Next sleeve">${chev(1)}</button></div>`:`<div class="wrap bare-c">${none('Nothing to dig through yet. NASA is guarding the empty crate.')}</div>`}</section>`},
 studio(){
   const top='<section class="top" style="background:var(--rose)"><div class="wrap"><h1>The studio</h1></div></section><section class="page"><div class="wrap">',end='</div></section>',desk=window.claude?.desk;
   if(!edit)return top+(state=='wait'?'<p>Dropping the needle…</p>':none('This room is for Kody. NASA has asked for a key too.')+'<a class="btn" href="#home">Back to the records</a>')+end;
@@ -1089,7 +1099,7 @@ function render(){run=null;award();const aside=pulledTo,step=shift;pulledTo=shif
   if(own){if(!history.state?.id)history.replaceState({id:newId()},'');const id=history.state.id;if(id!=entry){keep();entry=id;spot=spots[id]?.h==h?spots[id]:null}}
   if(spot&&!last){({cur,side,fan}=spot);Object.assign(tour,spot.tour);Object.assign(seen,spot.seen)}
   if(moved&&!spot&&(leaves.includes(h)||monthOf(h))){Object.assign(seen,few);opened.clear()}
-  if(moved&&h=='crate'&&(own||!dig.seed))Object.assign(dig,spot?.dig?.seed?spot.dig:newDeal());
+  if(moved&&h=='crate'&&(own||!dig.seed))Object.assign(dig,spot?.dig?.seed?{q:'',...spot.dig}:newDeal());if(moved)seekOn=h=='crate'&&!!dig.q;
   // A track chosen in an album stays chosen in its months.
   if(moved){rolled={...spot?.rolled};atlas={town:'',pin:'',...spot?.map};const q=setOf(h)?.[0];track=spot?spot.track:q&&(q==last||q==setOf(last)?.[0])?track:null;genre=spot?spot.genre||null:h=='a-sides'?want:null}want=null;if(picked&&picked.h!=h)picked=null;
   const go=moved&&last&&!still()&&!swiped,f=go&&from?.h==h?from:null,was=moved?albums.findIndex(x=>x.id==last):-1,left=go&&!f&&last;if(moved){opening=!spot&&!swiped&&!step&&!still();quietTill=performance.now()+700}from=null;swiped=false;
@@ -1131,7 +1141,7 @@ const sized=new ResizeObserver(()=>{const b=slides();if(!b||!main.contains(b))re
 // The three pages of The Listening Room hold a hundred pictures. The page on screen gets its own first, and the others follow when those are in, the nearest first.
 // A swipe doesn't wait for that. With a data saver on, the others only come with the swipe.
 let bringing=null;
-const pictures=x=>{const l=[...x.querySelectorAll('[data-src],[data-href]')];for(const e of l)for(const k of['src','href'])if(e.dataset[k]){e.setAttribute(k,e.dataset[k]);delete e.dataset[k]}return l};
+const pictures=x=>{const l=[...x.querySelectorAll('[data-src],[data-href]')];for(const e of l)for(const k of['srcset','src','href'])if(e.dataset[k]){e.setAttribute(k,e.dataset[k]);delete e.dataset[k]}return l};
 const arrived=l=>Promise.all(l.filter(e=>e.getBoundingClientRect().top<innerHeight*1.5).map(e=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=e.getAttribute('src')||e.getAttribute('href')})));
 async function bring(){const b=$('pair'),me=bringing={};if(!b?.querySelector('[data-src],[data-href]'))return;const i=sideOf(b);
   for(const x of[...b.children].map((x,k)=>[Math.abs(k-i),x]).sort((p,q)=>p[0]-q[0]).map(q=>q[1])){if(bringing!=me||!b.isConnected)return;await arrived(pictures(x));if(navigator.connection?.saveData)return}}
@@ -1242,6 +1252,24 @@ function carry(k){const t=three,sec=main.querySelector('.open');scrollTo(0,k.y);
   if(getComputedStyle(sec).backgroundColor!=k.bg)sec.animate([{backgroundColor:k.bg},{}],{duration:ms*.8,easing:'ease-out'});fade(rests(t),300,flick?70:170);fade(t.l.querySelectorAll('.cue,.peek'),200,ms-140)}
 // One finger, or the mouse on a sleeve. Up and down is left to the page (touch-action).
 let haul=null,hauled=false;
+// A finger on the record. Held still on a record that is out and turning, a finger (or the mouse) stops it, as it would a real one. Moved round, the record turns with it, backwards too, and let go it picks up speed again.
+// A swipe or a scroll moves sooner than the record takes to stop, so neither is in its way. Only the record of an opened page and Kody's own on the front page do this: the ones in lists are links.
+let scratch=null,rubbed=0;
+main.addEventListener('pointerdown',e=>{if(scratch){clearTimeout(scratch.t);if(scratch.on)return;scratch=null}if(!e.isPrimary||e.button||calm())return;const d=e.target.closest('.gate.slid:not(.tuck):not(.over) .al-disc,.signed .disc');if(!d||d.closest('.beside'))return;
+  const a=d.firstElementChild?.getAnimations().find(a=>a.animationName=='spin'),r=d.getBoundingClientRect();if(!a||Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)>r.width/2)return;
+  const s=scratch={d,a,id:e.pointerId,x:e.clientX,y:e.clientY,on:false,v:0};
+  s.t=setTimeout(()=>{if(scratch!=s||!d.isConnected)return;const r=d.getBoundingClientRect();s.cx=r.left+r.width/2;s.cy=r.top+r.height/2;s.ang=Math.atan2(s.y-s.cy,s.x-s.cx);s.per=+a.effect?.getComputedTiming().duration||5000;
+    try{s.at=(+a.currentTime||0)%s.per+s.per*1e4;a.playbackRate=1;a.pause()}catch{scratch=null;return}s.on=true;s.pt=performance.now();haul=null;edge=null;d.classList.add('rub');getSelection()?.removeAllRanges()},230)});
+addEventListener('pointermove',e=>{const s=scratch;if(!s||e.pointerId!=s.id)return;if(!s.on){if(Math.hypot(e.clientX-s.x,e.clientY-s.y)>8){clearTimeout(s.t);scratch=null}return}
+  const ang=Math.atan2(e.clientY-s.cy,e.clientX-s.cx);let da=ang-s.ang;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;s.ang=ang;const dt=e.timeStamp-s.pt;s.pt=e.timeStamp;if(dt>0)s.v=s.v*.5+da/dt*.5;
+  s.at+=da/(2*Math.PI)*s.per;try{s.a.currentTime=s.at}catch{}});
+for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{const s=scratch;if(!s||e.pointerId!=s.id)return;clearTimeout(s.t);scratch=null;if(!s.on)return;rubbed=performance.now();s.d.classList.remove('rub');
+  // it comes away at the speed of the finger, and is back at its own within a second
+  const from=Math.max(-4,Math.min(4,e.timeStamp-s.pt>90?0:s.v*s.per/(2*Math.PI))),t0=performance.now();
+  const up=now=>{if(!s.d.isConnected||scratch?.a==s.a)return;const k=Math.min(1,(now-t0)/900),rate=from+(1-from)*(1-(1-k)**3);try{s.a.playbackRate=Math.abs(rate)<.02?.02:rate;if(!k)s.a.play()}catch{return}if(k<1)requestAnimationFrame(up);else s.a.playbackRate=1};up(t0)});
+document.addEventListener('touchmove',e=>{if(scratch?.on&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
+addEventListener('contextmenu',e=>{if(scratch&&e.target.closest?.('.al-disc,.signed .disc'))e.preventDefault()});
+addEventListener('click',e=>{if(performance.now()-rubbed<350){e.stopImmediatePropagation();e.preventDefault()}},true);
 const byEdge=e=>e.pointerType!='mouse'&&e.clientX<=edgeWide; // from there a swipe goes back
 main.addEventListener('pointerdown',e=>{hauled=false;if(!e.isPrimary||e.button||!three||stepping||!e.target.closest('.open')||e.target.closest('.peel')||byEdge(e)&&!$('back-b').hidden||e.pointerType=='mouse'&&!e.target.closest('.gate,.beside'))return;haul={t:three,x:e.clientX,y:e.clientY,v:0}});
 $('al').addEventListener('pointerdown',e=>{hauled=false;if(!e.isPrimary||e.button||!threeAl||!aloft||aloft.busy||aloft.shut||byEdge(e)||e.target.closest('.ring'))return;haul={t:threeAl,x:e.clientX,y:e.clientY,v:0}});
@@ -1359,7 +1387,7 @@ for(const t of['pointerup','pointercancel'])main.addEventListener(t,e=>{const p=
 main.addEventListener('click',e=>{const b=e.target.closest('.peel');if(!b||b.busy||Date.now()-pulled<350)return;b.classList.contains('open-s')?stickBack(b):peelOff(b)});
 main.addEventListener('click',e=>{const a=e.target.closest('.beside,.along a,.shots .turn a');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   const n=a.dataset.n?+a.dataset.n:a.matches('.fwd,.turn a:last-child')?1:-1;const to=besideOf(n)?.h;if(!to||where(null,to)!=where(a))return;e.preventDefault();stepTo(n)});
-addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey)return;const n={ArrowLeft:-1,ArrowRight:1,...($('bin')?{ArrowUp:-1,ArrowDown:1}:{})}[e.key];if(!n)return;if($('bin')){e.preventDefault();return digTo(Math.round(dig.to)+n)}if(besideOf(n))return stepTo(n);if($('belt')){e.preventDefault();slide(cur+n)}});
+addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.altKey||e.metaKey||e.ctrlKey||e.target.id=='seek')return;const n={ArrowLeft:-1,ArrowRight:1,...($('bin')?{ArrowUp:-1,ArrowDown:1}:{})}[e.key];if(!n)return;if($('bin')){e.preventDefault();return digTo(Math.round(dig.to)+n)}if(besideOf(n))return stepTo(n);if($('belt')){e.preventDefault();slide(cur+n)}});
 document.fonts?.ready.then(()=>fitAll());
 addEventListener('resize',()=>{main.querySelectorAll('.reel').forEach(rollSay);if(aloft)songList(albumAt(aloft.i).tr||[]);fitAll();place();deal();if(aloft)dealAl();if($('view').open)$('v-belt').scrollTo({left:at*$('v-belt').clientWidth,behavior:'instant'})});
 // Digging: a finger or the mouse pulls sleeves forward, a flick goes through several, and it always settles on one.
@@ -1707,7 +1735,8 @@ document.addEventListener('click',e=>{
   else if(d.over){if(b.classList.contains('go'))return;const at=where();b.classList.add('go');turnSides(b.querySelector('.flips'),()=>'b').then(()=>{if(where()==at)go(d.over)})}
   else if('pick' in d)nasaPicks();
   else if('age' in d){if(!dug)pickAge(d.age==dig.only?'':d.age)}
-  else if('shuffle' in d){if(dig.only)pickAge('');else{Object.assign(dig,newDeal());repack()}}
+  else if('shuffle' in d){if(dig.only||dig.q)pickAge('');else{seekShown(false);Object.assign(dig,newDeal());repack()}}
+  else if('seek' in d){if(seekOn){if(dig.q)pickAge('');else seekShown(false)}else{seekShown(true);$('seek').focus({preventScroll:true})}}
   else if(d.dig)digTo(Math.round(dig.to)+ +d.dig);
   else if('older' in d){log.n+=30;render()}
   else if('treat' in d)feed();
@@ -1850,7 +1879,7 @@ function eat(dt){const n=nasaIs,m=meal,q=n.turn,hurry=m.left||m.air?1.7+Math.min
     if(k==1){m.air=null;m.full={c:0,bit:0,go:[]};q.v+=70;n.py.v+=14;n.jaw.to=.32;bitten(0)}}
   else if(m.left){look=[107,6];pose='wait'}
   if(f&&pose!='open'){const was=f.c;f.c+=dt*hurry;for(const[i,b]of[.3,.6].entries())if(was<b&&f.c>=b){q.v+=46;bitten(i+1)}
-    if(f.c<1.2)pose='chew';else if(f.c<1.56)pose=m.air||m.left?pose:'gulp';else if(!m.air&&!m.left){if(f.c<2.150)pose='lick';else{m.full=null;m.rest=0}}else m.full=null}
+    if(f.c<1.2)pose='chew';else if(f.c<1.56)pose=m.air||m.left?pose:'gulp';else if(!m.air&&!m.left){if(f.c<2.150)pose='lick';else{m.full=null;m.rest=0;if(ate.n>=most&&!m.burped){m.burped=true;burp()}}}else m.full=null}
   m.rest+=dt;if(pose=='rest'&&m.rest<.7)look=[107,8]; // a glance at the jar, in case there is more
   const[ex,ey]=spin(15,-5),dx=look[0]-ex,dy=look[1]-ey,far=Math.hypot(dx,dy)||1,up=Math.atan2(dy,dx)*180/Math.PI,c=f?.c||0,set=(turn,px,py,jaw,tongue,shut,perk)=>Object.entries({turn,px,py,jaw,tongue,shut,perk}).forEach(([k,v])=>n[k].to=v);
   if(pose=='rest')set(0,0,0,1,1,0,0);
@@ -1890,7 +1919,11 @@ function dine(now){const r=rigUp();if(!r){Object.assign(meal,{on:0,left:0,air:nu
 // The sound has to be allowed by the tap itself, or an iPhone stays silent.
 function toss(line){if(calm()){for(let k=0;k<3;k++)crunch(k,k*.17);tellTill(line);return}try{mic??=new AudioContext();mic.resume()}catch{}
   const t={line};meal.left++;meal.said.push(t);if(!meal.on){meal.on=1;meal.t=0;requestAnimationFrame(now=>{meal.at=now;dine(now)})}return t}
-async function feed(){if(!mail||state!='ok'||ate.n>=most)return;ate.n++;fed.out++;const was=plate(treats()-1)[1],now=plate(treats())[1],up=now!=was;tellTill(up?`She just went ${now}!`:'');const t=toss(up?'':bites[bite++%bites.length]);
+// The last treat of the day comes back up a little: her head kicks, her jaw drops, and she says so.
+function burp(){const n=nasaIs;n.turn.v-=95;n.jaw.v+=30;n.py.v-=16;n.perk.v+=40;tellTill('Burp. She regrets nothing.');
+  try{const t=mic.currentTime+.02,o=mic.createOscillator(),f=mic.createBiquadFilter(),g=mic.createGain();o.type='sawtooth';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(62,t+.3);f.type='lowpass';f.frequency.value=520;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.connect(f).connect(g).connect(mic.destination);o.start(t);o.stop(t+.36)}catch{}}
+async function feed(){if(!mail||state!='ok'||ate.n>=most)return;meal.burped=false;ate.n++;fed.out++;const was=plate(treats()-1)[1],now=plate(treats())[1],up=now!=was;tellTill(up?`She just went ${now}!`:'');const t=toss(up?'':bites[bite++%bites.length]);
   try{const r=await mail.treat();fed.out--;fed.n=Math.max(fed.n,+r.n||0);if($('t-n'))$('t-n').innerHTML=number(treats());award()}
   catch(z){fed.out--;if(t)t.line='';if(z?.code=='full'){ate.n=most;tellTill()}else{ate.n=Math.max(0,ate.n-1);tellTill('That one rolled under the sofa. Try again.')}}}
 // Tap NASA and she looks round at you, barks and gives her opinion. Tap again and she turns her back on you, and nothing brings her round until she is left alone for a bit.
