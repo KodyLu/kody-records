@@ -70,6 +70,8 @@
 html{height:100%}
 body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:16px/1.65 "Hanken Grotesk","PingFang SC","Microsoft YaHei","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
 a{color:inherit}
+/* An iPhone opens a preview of a link that is held down. Sleeves, records and buttons are held on purpose here (to turn a record, to drag), so links that are a picture or a button don't; links in a line of text still do. */
+a:has(img,svg,picture,canvas),a.btn,.gate,.gate a,.scene,#yard{-webkit-touch-callout:none}
 h1,h2,h3{font-family:var(--d);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 .zh{font-weight:900;font-synthesis:none}
 p{margin:0;text-wrap:pretty}svg{display:block;width:100%;height:auto}
