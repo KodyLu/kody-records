@@ -998,7 +998,7 @@ return monthPage({c:a.c,t:a.t,m,k,cat:`${setNo(m)}, ${plural(n,'record')}`,from:
 acts:back+shareB({})+(whole.l.length>n?`<button class="btn line" data-track="all">Show all of ${mixName(k).split(' ')[0]}</button>`:''),body:`<h2 class="sr">Records</h2>${n==1?`<ul class="shelf solo">${l[0]}</ul>`:rowOf('',l,'Records',{four:true})}`,p,z,to:'set-'+id})},
 record(id){const x=findRecord(id),a=x&&albums.find(b=>b.id==x.album);if(!a){shown=[];if(web&&state=='ok')return pages.lost();return`<section class="page"><div class="wrap">${none('That record isn’t here. Someone must have borrowed it.')}<a class="btn" data-up href="#home">Back to the albums</a></div></section>`}
 shown=photosOf(x);
-return`<section class="open" style="--c:${a.c};--t:${a.t}"><div class="wrap on">${jacket(x,coverSm(x),catNo(x),shown.length,cut(x.body.replace(/\s+/g,' ').trim(),140)||a.en,sticky(x.loose?a.kd.at(-1)*2:noOf(x)+a.kd.at(-1)*2))}<div><p class="cat">${catNo(x)}, ${a.name}</p><h1 class="zh">${esc(x.title)}</h1><p class="meta">${[esc(placeOf(x)?.name||x.loc||''),esc(trackName(a,x.track)||''),day(x.date).replace(/ /g,'\u00a0')].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}${engNote(x)}
+const ltd=!x.loose&&rareIs();return`<section class="open${ltd?' rare':''}" style="--c:${a.c};--t:${a.t}${ltd?`;--hue:${rareHue()}deg`:''}"><div class="wrap on">${jacket(x,coverSm(x),catNo(x),shown.length,cut(x.body.replace(/\s+/g,' ').trim(),140)||a.en,sticky(x.loose?a.kd.at(-1)*2:noOf(x)+a.kd.at(-1)*2))}<div><p class="cat">${catNo(x)}, ${a.name}</p><h1 class="zh">${esc(x.title)}</h1>${ltd?'<p class="ltd"><span>Limited pressing</span>Coloured vinyl, today only.</p>':''}<p class="meta">${[esc(placeOf(x)?.name||x.loc||''),esc(trackName(a,x.track)||''),day(x.date).replace(/ /g,'\u00a0')].filter(Boolean).join(', ')}</p>${x.body?`<p class="text">${esc(x.body)}</p>`:''}${engNote(x)}
 <div class="acts">${backBtn(homeOf(x),homeOf(x)==a.id?'the album':mixName(monthIn(x)))}${muted(x)?'':shareB(x)}${x.loose?'':'<button class="btn line" data-another>Play another</button>'}${engButtons(x)}${edit&&!x.loose?`<button class="btn line" data-write="record" data-id="${esc(x.id)}">Edit</button><button class="btn line" data-del="record" data-id="${esc(x.id)}">Delete</button>`:''}</div></div></div></section>
 <section class="shots"><div class="wrap"><div class="bar"><h2>Photos</h2>${edit&&!x.loose?'<button class="btn" data-add>Add photos</button>':''}</div>
 ${shown.length>1?rowOf('',shown.map((p,i)=>`<li style="--r:${ratio(p)}">${thumb(p,i)}</li>`),'Photos',{kind:'reel',one:'photo'}):shown.length?`<div class="grid">${thumb(shown[0],0)}</div>`:none(edit?'A very quiet record. Give it some photos.':'A very quiet record. No photos yet.')}</div></section>${along()}`},
@@ -1136,7 +1136,7 @@ async function fanSave(){const{art,text}=fanCard(),k=2,c=document.createElement(
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))try{return await navigator.share({files:[file]})}catch(e){if(e?.name=='AbortError')return}
     const u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download=file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch{}}
 const counter=(more='')=>{const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most();return`<div class="feed" id="feed"><button class="scene" data-treat tabindex="-1" aria-hidden="true"><svg viewBox="0 0 560 330"><defs><clipPath id="t-top"><path d="M0-40h560v366H0z"/></clipPath></defs><g clip-path="url(#t-top)"><circle id="t-wax" cx="215" cy="196" r="184" fill="${wax}"/><g id="t-cut" fill="none" stroke="${cut}" stroke-width="1.600">${[176,168,160,152].map(q=>`<circle cx="215" cy="196" r="${q}"/>`).join('')}</g><circle cx="215" cy="196" r="143" fill="#fff0c4"/></g>
-<g clip-path="url(#t-top)"><g transform="translate(212 200) scale(2.35)"><path fill="#fff" d="M-23 48h61v8h-61z"/><g class="nod" id="t-nod">${pup()}</g></g></g><path fill="#7e4a2c" d="M-2000 324h5000v8h-5000z"/>
+<g clip-path="url(#t-top)"><g class="ttail" id="t-tail"><g transform="translate(160 0) scale(-1 1)"><path fill="#70442c" d="M36 332c6-44 26-92 62-126 13-12 30-3 25 15-9 38-30 78-52 111z"/><path fill="#fff" stroke="#e3d8cf" stroke-width="2" d="M98 206c13-12 30-3 25 15-3 11-7 21-11 31-14-4-25-15-31-31 5-6 11-11 17-15z"/></g></g><g transform="translate(212 200) scale(2.35)"><path fill="#fff" d="M-23 48h61v8h-61z"/><g class="nod" id="t-nod">${pup()}</g></g></g><path fill="#7e4a2c" d="M-2000 324h5000v8h-5000z"/>
 <g transform="translate(212 200) scale(2.554) translate(-226 -319)" fill="#fff" stroke="#e3d8cf" stroke-width="1.300"><path d="M204 362c0-9 24-9 25 0v8c0 8-25 8-25 0zM236 362c0-9 24-9 25 0v8c0 8-25 8-25 0z"/><path fill="none" stroke-linecap="round" d="M212 369v5M220 369v5M244 369v5M252 369v5"/></g>
 <g transform="translate(410 200)"><path fill="#fff" fill-opacity=".55" d="M8 18h94c8 6 12 14 12 26v66c0 10-4 14-14 14H10c-10 0-14-4-14-14V44c0-12 4-20 12-26z"/>${[[24,108,-8],[62,110,6],[90,100,-62],[36,90,18],[70,88,-14],[18,76,64],[50,70,4],[88,68,24],[34,54,-24],[68,52,10]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${bone}</g>`).join('')}<path fill="none" stroke="#fff" stroke-width="5" d="M8 18h94c8 6 12 14 12 26v66c0 10-4 14-14 14H10c-10 0-14-4-14-14V44c0-12 4-20 12-26z"/><path fill="#fff" d="M14 66h82v32H14z"/><text x="55" y="88" text-anchor="middle" ${T} font-size="18" fill="#26140c">Treats</text>
 <g class="lid" id="t-lid"><path fill="#d9435f" d="M2 2h106a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H2a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z"/><circle cx="55" cy="-6" r="9" fill="#d9435f"/></g></g><g id="t-fly"></g></svg></button>
@@ -1278,7 +1278,7 @@ function render(){run=null;award();const aside=pulledTo,step=shift;pulledTo=shif
   if(opening&&state!='wait'){opening=false;slideOut(f?400:220)}
   $('stuck').hidden=state!='slow';
   if(!same){place();fitAll();rollBack()}
-  if($('slim')){slimAt=null;slimSay()}if($('road'))weatherGo();
+  if($('slim')){slimAt=null;slimSay()}titleDrop(moved);if($('road'))weatherGo();
   if($('ns')){spinSay();firstGo()}else spinStop();if(state=='ok'&&(moved||!partied))party();
   lay();bring();
   if(step&&moved&&main.querySelector('.open .gate'))carry(step);
@@ -1438,6 +1438,27 @@ for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{const s=scrat
   const up=now=>{if(!s.d.isConnected||scratch?.a==s.a)return;const k=Math.min(1,(now-t0)/900),rate=from+(1-from)*(1-(1-k)**3);try{s.a.playbackRate=Math.abs(rate)<.02?.02:rate;if(!k)s.a.play()}catch{return}if(k<1)requestAnimationFrame(up);else s.a.playbackRate=1};up(t0)});
 document.addEventListener('touchmove',e=>{if(scratch?.on&&e.cancelable)e.preventDefault()},{capture:true,passive:false});
 addEventListener('contextmenu',e=>{if(scratch&&e.target.closest?.('.al-disc,.signed .disc'))e.preventDefault()});
+// A record's title lands a letter at a time when the record is opened, and is plain text again once the last one is down. If the page is drawn again meanwhile, it carries on from where it was.
+var titleAt=null;
+function titleDrop(moved){const h=main.querySelector('.open h1'),here=where();if(moved)titleAt=h&&web&&!calm()?{h:here,t:performance.now()}:null;if(!h||!titleAt||titleAt.h!=here||h.children.length)return;
+  const t=h.textContent,past=performance.now()-titleAt.t,n=[...t].length;if(!t.trim()||n>48||past>160+n*34+440){titleAt=null;return}
+  let i=0;h.setAttribute('aria-label',t);h.style.setProperty('--o',-Math.round(past)+'ms');h.innerHTML=t.split(/(\s+)/).map(w=>/^\s*$/.test(w)?w&&' ':`<span class="w" aria-hidden="true">${[...w].map(c=>`<span class="ch" style="--i:${i++}">${esc(c)}</span>`).join('')}</span>`).join('');
+  h.lastElementChild?.lastElementChild?.addEventListener('animationend',()=>{if(h.isConnected&&h.querySelector('.ch')){h.textContent=t;h.removeAttribute('aria-label')}titleAt=null},{once:true})}
+// Pulling the front page down: a record comes out of the top and turns faster the further it is pulled. Letting go sends it back up.
+var tug={y0:null,d:0,a:0,on:0};
+function pullEl(){let e=$('pull');if(!e){e=document.createElement('div');e.id='pull';e.setAttribute('aria-hidden','true');e.innerHTML=`<svg viewBox="0 0 400 400">${black}<circle cx="200" cy="200" r="77" fill="#f28b9d"/><path fill="#fff6ea" d="M150 196h100v8H150z"/><circle cx="200" cy="200" r="10" fill="#26140c"/></svg>`;document.body.append(e)}return e}
+function pullStep(){if(!tug.on)return;const e=pullEl();tug.a=(tug.a+tug.d*.22)%360;e.style.transform=`translate(-50%,${tug.d.toFixed(1)}px)`;e.firstChild.style.transform=`rotate(${tug.a.toFixed(1)}deg)`;requestAnimationFrame(pullStep)}
+addEventListener('touchstart',e=>{tug.y0=where()=='home'&&scrollY<=0&&e.touches.length==1&&!calm()&&!document.querySelector('dialog[open]')&&!$('intro')?e.touches[0].clientY:null},{passive:true});
+addEventListener('touchmove',e=>{if(tug.y0==null)return;const d=scrollY>0?0:Math.max(0,e.touches[0].clientY-tug.y0);tug.d=Math.min(150,d*.55);if(tug.d>2&&!tug.on){tug.on=1;requestAnimationFrame(pullStep)}},{passive:true});
+function pullEnd(){tug.y0=null;if(!tug.on)return;tug.on=0;const e=pullEl(),from=e.style.transform;tug.d=0;e.style.transform='translate(-50%,0)';e.animate([{transform:from},{transform:'translate(-50%,0)'}],{duration:460,easing:'cubic-bezier(.3,1.45,.5,1)'});e.firstChild.animate([{},{transform:`rotate(${(tug.a+220).toFixed(1)}deg)`}],{duration:460,easing:'ease-out'})}
+addEventListener('touchend',pullEnd,{passive:true});addEventListener('touchcancel',pullEnd,{passive:true});
+// Her tail at the treat jar wags for a while after each treat, and faster the more she has had today.
+var tailT=0;
+function tailGo(){const t=$('t-tail');if(!t)return;t.style.setProperty('--wag',Math.max(.1,.36-.026*ate.n).toFixed(3)+'s');t.classList.add('on');clearTimeout(tailT);tailT=setTimeout(()=>$('t-tail')?.classList.remove('on'),2600)}
+// One record a day is a limited pressing, on coloured vinyl: which one, and in what colour, comes from the date, so everyone finds the same one.
+function rareHere(){const l=playlist().filter(q=>q.h.startsWith('rec-')&&!q.h.includes('-loose-')).map(q=>q.h).sort();return l.length?l[pickOf('limited '+today(),l.length)]:''}
+function rareIs(){const h=rareHere();return!!h&&where(null,h)==where()}
+function rareHue(){return[0,140,200,260,320][pickOf('colour '+today(),5)]}
 // The front page's top folds away as the page is scrolled: the portrait and the name travel into a slim bar that stays put, and come back out on the way down.
 var slimAt=null;
 function slimRow(){return`<div id="slim"><i class="sp"></i><i class="sn"></i><button type="button" aria-haspopup="dialog" tabindex="-1">Menu<svg viewBox="0 0 26 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3.4" d="M0 3h26M0 10h26M0 17h26"/></svg></button></div>`}
@@ -2156,7 +2177,7 @@ function toss(line){if(calm()){for(let k=0;k<3;k++)crunch(k,k*.17);tellTill(line
 function burp(){const n=nasaIs;n.turn.v-=95;n.jaw.v+=30;n.py.v-=16;n.perk.v+=40;tellTill('Burp. She regrets nothing.');
   try{const t=mic.currentTime+.02,o=mic.createOscillator(),f=mic.createBiquadFilter(),g=mic.createGain();o.type='sawtooth';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(62,t+.3);f.type='lowpass';f.frequency.value=520;
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.connect(f).connect(g).connect(mic.destination);o.start(t);o.stop(t+.36)}catch{}}
-async function feed(){if(!mail||state!='ok'||ate.n>=most())return;meal.burped=false;ate.n++;fed.out++;const was=plate(treats()-1)[1],now=plate(treats())[1],up=now!=was;tellTill(up?`She just went ${now}!`:'');const t=toss(up?'':bites[bite++%bites.length]);
+async function feed(){if(!mail||state!='ok'||ate.n>=most())return;meal.burped=false;ate.n++;tailGo();fed.out++;const was=plate(treats()-1)[1],now=plate(treats())[1],up=now!=was;tellTill(up?`She just went ${now}!`:'');const t=toss(up?'':bites[bite++%bites.length]);
   try{const r=await mail.treat();fed.out--;fed.n=Math.max(fed.n,+r.n||0);if(+r.n)fanUp(+r.n);if(+r.n&&r.n%100==0&&!up){const round=`That was treat number ${(+r.n).toLocaleString('en')}. She counted.`;if(t&&meal.said.includes(t))t.line=round;else tellTill(round)}if($('t-n'))$('t-n').innerHTML=number(treats());award()}
   catch(z){fed.out--;if(t)t.line='';if(z?.code=='full'){ate.n=most();tellTill()}else{ate.n=Math.max(0,ate.n-1);tellTill('That one rolled under the sofa. Try again.')}}}
 // Tap NASA and she looks round at you, barks and gives her opinion. Tap again and she turns her back on you, and nothing brings her round until she is left alone for a bit.

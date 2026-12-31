@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=013b48d7a0" as="script">
+<link rel="preload" href="/app.js?v=7972e3df02" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -160,6 +160,20 @@ main{flex:1;display:flex;flex-direction:column}
 .me h2{font-size:clamp(42px,7vw,88px);line-height:1}.me p{font-size:19px;margin-top:16px;max-width:31em}.me .now{margin-top:26px}
 .now{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 /* After midnight the shop hangs out its sign, and lets everyone in anyway. On the hour NASA looks in at the corner. Paper falls on her birthday. */
+/* A record's title is set a letter at a time when the record is opened. */
+.open h1 .w{display:inline-block;white-space:nowrap}.open h1 .ch{display:inline-block;animation:chdrop .44s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(160ms + var(--i)*34ms + var(--o,0ms))}
+@keyframes chdrop{from{opacity:0;transform:translateY(-.6em) rotate(-7deg)}}
+/* The photos in the viewer turn like the pages of a booklet: the one coming and the one going lean away. */
+@keyframes pageturn{0%{transform:perspective(1100px) rotateY(-32deg) scale(.86);opacity:.4}50%{transform:none;opacity:1}100%{transform:perspective(1100px) rotateY(32deg) scale(.86);opacity:.4}}
+@supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){#v-belt>div{animation:pageturn linear both;animation-timeline:view(inline)}}}
+/* Pulling the front page down brings a record out of the top, and the further it is pulled the faster it turns. */
+#pull{position:fixed;left:50%;top:-70px;width:60px;height:60px;z-index:60;pointer-events:none;transform:translate(-50%,0);filter:drop-shadow(0 3px 8px #0006)}#pull svg{display:block;width:100%;height:100%}
+/* Her tail, behind her at the treat jar: it wags when she is fed, faster the more she has had today. */
+.ttail{transform-box:view-box;transform-origin:100px 328px;transform:rotate(-4deg)}.ttail.on{animation:twag var(--wag,.3s) ease-in-out infinite alternate}@keyframes twag{from{transform:rotate(9deg)}to{transform:rotate(-17deg)}}
+@media(prefers-reduced-motion:reduce){.ttail.on{animation:none}}
+/* One record a day is pressed on coloured vinyl. */
+.open.rare .al-disc .pdisc>svg:first-child{filter:invert(1) sepia(1) saturate(5) hue-rotate(var(--hue,0deg)) brightness(.95)}
+.ltd{margin:0 0 12px;font-size:14px;font-weight:700}.ltd span{display:inline-block;margin-right:8px;padding:3px 10px;border-radius:99px;background:var(--t,var(--ink));color:var(--c,var(--paper));font-size:12px;letter-spacing:.08em;text-transform:uppercase}
 .me{position:relative}
 /* Scrolling up, the portrait and the name fold into a slim bar that stays at the top; scrolling back down they unfold. */
 #slim{position:fixed;left:0;right:0;top:0;z-index:18;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--g) 0;display:flex;align-items:center;gap:12px;color:var(--hdt);pointer-events:none;-webkit-tap-highlight-color:transparent}
@@ -724,4 +738,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=013b48d7a0"></script></body></html>
+<script src="/app.js?v=7972e3df02"></script></body></html>

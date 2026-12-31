@@ -219,6 +219,14 @@ There is no haze: Kody didn't want it. The drawing is in `public/app.js` (`weath
 
 On the front page, scrolling up folds the portrait and the name into a slim bar that stays at the top, with Menu in it; scrolling back down unfolds them. It follows the scroll, so it stops where the finger stops. A tap on the bar goes back to the top. It is `slimRow` and `slimSay` in `public/app.js`, and only the front page has it.
 
+### Small movements
+
+- A record's title lands a letter at a time when the record is opened (`titleDrop`), and is plain text again once the last one is down.
+- In the photo viewer the photos turn like the pages of a booklet (`pageturn`), where the browser can tie an animation to a scroll.
+- Pulling the front page down on a phone brings a small record out of the top, turning faster the further it is pulled (`tug`, `pullStep`).
+- At the treat jar NASA's tail shows behind her and wags after each treat, faster the more she has had that day (`tailGo`).
+- One record a day is a limited pressing on coloured vinyl, with a line saying so on its page. Which record and which colour come from the date (`rareHere`, `rareHue`), so everyone finds the same one.
+
 ### Small things on the clock
 
 - Every record has a "Play another" button beside Share: any other record takes its place, so Back still leads out (`playAnother` in `public/app.js`).
