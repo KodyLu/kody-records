@@ -215,6 +215,10 @@ The road on the front page has the weather of the city Kody lives in, as it is n
 
 There is no haze: Kody didn't want it. The drawing is in `public/app.js` (`weatherGo`, `cloudsUp`, `veil`, `murk`, `brolly`, `rainFall`). The city is set by the coordinates in `WHERE`, to the city and no closer.
 
+### The folding top
+
+On the front page, scrolling up folds the portrait and the name into a slim bar that stays at the top, with Menu in it; scrolling back down unfolds them. It follows the scroll, so it stops where the finger stops. A tap on the bar goes back to the top. It is `slimRow` and `slimSay` in `public/app.js`, and only the front page has it.
+
 ### Small things on the clock
 
 - Every record has a "Play another" button beside Share: any other record takes its place, so Back still leads out (`playAnother` in `public/app.js`).
