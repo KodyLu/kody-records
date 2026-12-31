@@ -219,6 +219,10 @@ There is no haze: Kody didn't want it. The drawing is in `public/app.js` (`weath
 
 On the front page, scrolling up folds the portrait and the name into a slim bar that stays at the top, with Menu in it; scrolling back down unfolds them. It follows the scroll, so it stops where the finger stops. A tap on the bar goes back to the top. It is `slimRow` and `slimSay` in `public/app.js`, and only the front page has it.
 
+### An A-Side in Chinese
+
+An A-Side that was written in Chinese first can keep that text beside its English: `cn: {title, body}` on the post. Its page then has a 中文 button that turns the title and the text to it, and back; the page always opens in English, and the share preview stays English. The server leaves `cn` alone (it is not put into English), and the studio keeps it when the A-Side is edited there. It is set from outside the studio.
+
 ### Small movements
 
 - A record's title lands a letter at a time when the record is opened (`titleDrop`), and is plain text again once the last one is down.
