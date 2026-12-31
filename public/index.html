@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=c130f3ab24" as="script">
+<link rel="preload" href="/app.js?v=1dd23c3d69" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -245,7 +245,7 @@ main{flex:1;display:flex;flex-direction:column}
 article{max-width:42em;margin:0 auto}
 article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywhere}
 .text{font-size:17px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
-.pic{display:block;width:100%;margin:28px 0;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:zoom-in}.pic img{display:block;max-width:100%;max-height:80vh;height:auto}.pic span{display:block;font-size:14px;padding-top:6px}article .grid{margin-top:28px}article>.pic:first-child,article>.grid:first-child{margin-top:0}
+.pic{display:block;width:100%;margin:28px 0;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:zoom-in}.pic img{display:block;max-width:100%;max-height:80vh;height:auto}.pic span{display:block;font-size:14px;padding-top:6px}article .grid{margin-top:28px;align-self:stretch;width:100%}article .grid button:only-child{flex:0 1 calc(var(--r)*560px);max-width:100%}article>.pic:first-child,article>.grid:first-child{margin-top:0}
 .w-ph{display:grid;grid-template-columns:72px minmax(0,1fr) 46px;gap:6px 10px;align-items:center;margin-bottom:12px}.w-ph img{width:72px;height:72px;object-fit:cover;grid-row:span 2}.w-ph input{grid-column:2/4}.w-ph button{min-height:44px;border:2px solid var(--ink);background:var(--field);font-weight:700;cursor:pointer;padding:0 12px}.w-ph [data-rm]{padding:0;display:grid;place-items:center}.w-ph svg{width:18px}.w-ph:not(.one) img{grid-row:span 3}.w-ph.one{grid-template-columns:72px minmax(0,1fr)}.w-ph.one input{grid-column:2}.w-ph.one button{padding:0 16px;justify-self:start}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 /* opening: the sleeve slides off Kody's record, the needle comes down and the label goes round once. An iPhone shows a still picture of the first moment while the site loads (start.mjs draws it from this),
@@ -548,7 +548,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px
 footer a.pinned{position:relative;display:inline-block;min-height:0;margin-left:4px;color:var(--rose);vertical-align:-4px}footer .pinned::before{content:"";position:absolute;inset:-14px}.pinned svg{display:block;width:16px;height:19px;transition:transform .2s}@media(hover:hover){.pinned:hover svg{transform:translateY(-3px)}}
 footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;display:flex;align-items:center;font-weight:700;white-space:nowrap}
 @media(max-width:1180px){footer nav{display:grid;grid-template-columns:repeat(4,auto);gap:0 34px}footer :is([href^=mailto],.lights){grid-column:span 2}}@media(max-width:760px){footer .wrap{grid-template-columns:minmax(0,1fr)}footer nav{gap:0 12px;justify-content:space-between}}@media(max-width:345px){footer .lights{grid-column:1/-1}}
-@media(max-width:760px){.open .wrap,.flip .wrap,.out{grid-template-columns:minmax(0,1fr)}.me .wrap{grid-template-columns:minmax(0,58%) minmax(0,1fr);grid-template-rows:auto auto;gap:0 14px;align-items:center}.me .signed{grid-row:1}.me h2{grid-row:1;grid-column:2;font-size:clamp(34px,11.4vw,64px)}.me .bio{grid-row:2;grid-column:1/-1}.me p{font-size:18px;margin-top:14px}.me .now{margin-top:20px}.flip .both{width:64%}.open .lp{max-width:400px}.open:not(.month) .gate{width:81vw;margin:0 auto}.open:not(.month) .gate.over .turnover>span{transform:translate(0%,0%) scale(1.1) rotateY(180deg)}}
+@media(max-width:760px){.open .wrap,.flip .wrap,.out{grid-template-columns:minmax(0,1fr)}.me .wrap{grid-template-columns:minmax(0,58%) minmax(0,1fr);grid-template-rows:auto auto;gap:0 14px;align-items:center}.me .signed{grid-row:1}.me h2{grid-row:1;grid-column:2;font-size:clamp(34px,11.4vw,64px)}.me .bio{grid-row:2;grid-column:1/-1}.me p{font-size:18px;margin-top:14px}.me .now{margin-top:20px}.flip .both{width:64%}.open .lp{max-width:400px}.open:not(.month) .gate{width:81vw;margin:0 auto;transition:margin .3s}.open:not(.month) .gate.over{margin:4.1vw auto}.open:not(.month) .gate.over .turnover>span{transform:translate(0%,0%) scale(1.1) rotateY(180deg)}}
 @media(max-width:480px){#view{width:100vw;max-width:none;height:100dvh;max-height:none}#view .cap p{flex-basis:100%}.belt{--w:min(55vw,50vh);padding-inline:calc(50% - var(--w)*.61)}.belt a{width:calc(var(--w)*1.22);padding-inline:calc(var(--w)*.11)}.crate .arrows{display:none}}
 @media(prefers-reduced-motion:reduce){.road *,.disc>*,.al-disc>*,.wheel-a,.tdisc>span,.stop.lit{animation:none!important}.road button[data-road]{display:none}*{transition:none!important}}
 @media(max-width:375px){.order .addr{font-size:10.2vw}}
@@ -670,4 +670,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=c130f3ab24"></script></body></html>
+<script src="/app.js?v=1dd23c3d69"></script></body></html>

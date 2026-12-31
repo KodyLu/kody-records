@@ -813,7 +813,7 @@ function find(docs, path) {
   const [first, b] = path.slice(1).split('/'), a = albumAt(first) || first, album = Object.hasOwn(ALBUMS, a) && ALBUMS[a], of = list => docs[list] || [];
   const month = x => String(x.data.date || '').slice(0, 7), early = (x, y) => (x.data.at ?? 0) - (y.data.at ?? 0);
   if (!b) return { title: album[0], text: of('tracklists').find(x => x.id === a)?.data.en || album[1], path: '/' + roadTo(a), ...sleeve(a, album[0] + ' album cover') };
-  const gone = { ...HOME, missing: true };
+  const gone = { ...HOME, title: 'Skipped a groove', missing: true };
   // A month of A-Sides or B-Sides, /b-sides/december-2026: made from their dates, as in the page.
   const [, name, year] = (['a-sides', 'b-sides'].includes(a) && b.match(/^([a-z]+)-(\d{4})$/)) || [], m = MONTHS.findIndex(x => x.toLowerCase() === name);
   if (m >= 0) {
