@@ -185,3 +185,7 @@ The front page and every record, A-Side and B-Side also carry a short descriptio
 ### Fetch
 
 In Planet NASA, under the tour poster, there is a ball on the grass (`yardBand` in `public/app.js`). Fling it with a finger, or tap it, and she runs after it and brings it back (`yardStep`). About one time in five she keeps it until she is tapped. The count is kept in the browser. With motion turned down on the device, a tap only adds one and says so.
+
+### Hidden Tracks
+
+`/hidden-tracks`, linked from the footer, lists what the site doesn't tell anyone about, as a track list (`hides` and `pages.hidden` in `public/app.js`). Until a browser has set one off, it shows a row of dots and a hint; after that its name, what it is, and a tick. `unearth` is called where each one happens, keeps the list in the browser only, and shows a line at the foot of the screen for five seconds that leads to the page. The two that need a keyboard are bonus tracks, so a phone can find the whole album; whoever has, is a "Completist" on their fan club card. A new hidden thing needs a row in `hides` and one call of `unearth`.

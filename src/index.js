@@ -802,6 +802,7 @@ async function preview(env, path) {
     if (a === 'music-wall') return { title: 'The Listening Room', text: 'Records that knew me before you did.', path: '/music-wall', ...sleeve(a, 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'top-artists') return { title: 'The Carpool', text: 'Everyone who has sung me home.', path: '/top-artists', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'top-songs') return { title: 'Still Humming', text: 'It changes when I do.', path: '/top-songs', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
+    if (a === 'hidden-tracks') return { ...HOME, title: 'Hidden Tracks', text: 'The ones nobody listed.', path: '/hidden-tracks' };
     if (a === 'credits') return { title: 'Credits', text: 'Who did what on this record.', path: '/credits', ...sleeve(a, 'A cartoon portrait of Kody on a signed record sleeve, with the record sliding out') };
     return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
