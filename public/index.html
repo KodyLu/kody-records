@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=c82e6ffbc0" as="script">
+<link rel="preload" href="/app.js?v=3fc96187f2" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -159,6 +159,13 @@ main{flex:1;display:flex;flex-direction:column}
 @keyframes note{0%{transform:translate(0,60px) scale(.5);opacity:0}22%{opacity:1}70%{opacity:1}100%{transform:translate(-90px,-70px) rotate(-18deg);opacity:0}}
 .me h2{font-size:clamp(42px,7vw,88px);line-height:1}.me p{font-size:19px;margin-top:16px;max-width:31em}.me .now{margin-top:26px}
 .now{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* After midnight the shop hangs out its sign, and lets everyone in anyway. On the hour NASA looks in at the corner. Paper falls on her birthday. */
+.me{position:relative}.shut{position:absolute;z-index:2;top:0;right:var(--g);width:84px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 0;animation:shut-sway 3.6s ease-in-out infinite alternate;-webkit-tap-highlight-color:transparent}.shut svg{display:block;width:100%;overflow:visible}
+.shut text{font:400 15px var(--d)}.shut .b,.shut.in .a{display:none}.shut.in .b{display:inline}@keyframes shut-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+#chime{position:fixed;right:10px;bottom:10px;z-index:60;display:flex;align-items:flex-end;gap:6px;pointer-events:none;animation:chime-in .35s cubic-bezier(.3,1.4,.5,1) both;transition:opacity .5s,transform .5s}#chime.off{opacity:0;transform:translateY(30px)}
+#chime span{margin-bottom:26px;padding:8px 14px;border-radius:16px 16px 4px 16px;background:#fff;color:#26140c;font-weight:700;box-shadow:0 3px 12px #0004}#chime svg{width:72px;height:72px;overflow:visible;filter:drop-shadow(0 3px 6px #0004)}@keyframes chime-in{from{opacity:0;transform:translateY(40px)}}
+#party{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}#party i{position:absolute;top:-24px;width:9px;height:15px;border-radius:2px;animation:party-fall linear both}@keyframes party-fall{to{transform:translate3d(var(--dx),112vh,0) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.shut,#chime{animation:none}}
 /* Release Calendar and Year-End Chart */
 .cal,.yec{background:var(--cream);flex:1;padding:clamp(28px,4vw,56px) var(--g) clamp(44px,6vw,84px)}.cal .lede,.yec .lede{margin:6px 0 18px;max-width:31em;font-size:18px}
 .cal-k{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-weight:700;margin-bottom:18px}.cal-k i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--a);margin-right:6px;vertical-align:-2px}
@@ -703,4 +710,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=c82e6ffbc0"></script></body></html>
+<script src="/app.js?v=3fc96187f2"></script></body></html>

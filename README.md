@@ -192,6 +192,13 @@ On an iPhone, holding a link down opens Safari's own preview of it. Links that a
 
 The crate can also be searched in Chinese for a place: `zhPlaces` in `public/app.js` gives each place on the site its Chinese name, with the province or country. A new town needs a row there. A month of A-Sides is numbered KD–A2612 and a month of B-Sides KD–B2612, with the same letter as their singles (`mixNo`). NASA on Tour has a button for each year above the dates, which scrolls to it.
 
+### Small things on the clock
+
+- Every record has a "Play another" button beside Share: any other record takes its place, so Back still leads out (`playAnother` in `public/app.js`).
+- From midnight to five, while NASA sleeps in the car, a Closed sign hangs at the top of the front page. A tap turns it round to "Come in" (`closedSign`).
+- On the hour she looks in at the bottom corner and barks the time, once, when the page is in front. Not between one and five, when she is asleep (`chime`).
+- On her birthday, 3 April, paper falls when the site opens and when a page is turned, and each visitor may give her twenty treats instead of ten (`party`, `most`).
+
 ### Release Calendar and Year-End Chart
 
 The Release Calendar (`/release-calendar`, `pages.calendar` in `public/app.js`) lays out the days of one year. A day with a record is a dot in its album's colour, with a small number when it has more than one, and a tap lists that day's records from every year under its month. The Year-End Chart (`/year-end-2026`, one page for each year that has a record, `/year-end` for the newest; `pages.yearEnd`) counts a year up: records, photos, towns, days, the towns ranked, a bar for each month, the albums with their fullest track, the first and last record, and the A-Sides and B-Sides. NASA's treats are only counted in total, so they appear on the newest year alone. Both are worked out from the records as they stand, link to each other, and are reached from the footer. The server knows both addresses for titles, previews and the sitemap (`preview` and `atlas` in `src/index.js`).
