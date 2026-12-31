@@ -467,6 +467,21 @@ async function api(req, env, url) {
   if (path === 'treat' && req.method === 'POST') return treat(req, env);
   if (path === 'visit' && req.method === 'POST') return visit(req, env, url);
 
+  // The thirty seconds Apple lets anyone hear of each song on the chart: its open lookup (itunes.apple.com) is asked for all of them at once, in the playlist's own shop,
+  // and only addresses on Apple's own preview host are passed on. Kept for an hour, so a song that joins the playlist has its preview soon after the chart has it.
+  if (path === 'previews' && !write) {
+    const out = {};
+    try {
+      const d = JSON.parse((await rows(env, "SELECT data FROM docs WHERE list = 'tracklists' AND id = 'songs'"))[0]?.data || '{}');
+      const ids = (Array.isArray(d.list) ? d.list : []).map(x => x.id).filter(id => /^\d{1,20}$/.test(id || '')).slice(0, 50), shop = String(d.from || '').match(/com\/([a-z]{2})\//)?.[1] || 'au';
+      if (ids.length) {
+        const r = await fetch(`https://itunes.apple.com/lookup?id=${ids.join(',')}&country=${shop}`, { signal: AbortSignal.timeout(8000), cf: { cacheTtlByStatus: { '200-299': 21600, '300-599': 0 }, cacheEverything: true } });
+        if (r.ok) for (const x of (await r.json()).results || []) if (ids.includes(String(x.trackId)) && /^https:\/\/audio-ssl\.itunes\.apple\.com\/[\w.\/%-]+$/.test(x.previewUrl || '')) out[x.trackId] = x.previewUrl;
+      }
+    } catch (e) { console.error('No previews', e); }
+    return json(out, 200, { 'cache-control': Object.keys(out).length ? 'public, max-age=3600' : 'no-store' });
+  }
+
   if (path === 'page' && !write) {
     const c = await preview(env, url.searchParams.get('at') || '/');
     return c ? json(head(c, url)) : json({ error: 'not_found' }, 404);

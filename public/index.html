@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=c7f407fcd1" as="script">
+<link rel="preload" href="/app.js?v=1b039bcd5b" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -472,7 +472,7 @@ body:not(.keys) :is(.frame,[data-star]):focus-visible{outline:0}body:not(.keys) 
 #al{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;background:none;color:var(--ink);overflow:hidden;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}#al::backdrop{background:none}#al .turnover:focus-visible{outline:0}body.keys #al .turnover:focus-visible :is(.sleeve,.back){outline:3px solid;outline-offset:5px}
 #al[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 #al-bg{position:absolute;inset:0;background:var(--pink)}#al.who #al-bg{background:var(--honey)}#al.tune #al-bg{background:var(--sky)}#al>:not(#al-bg){position:relative}
-.al-top{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}.al-top p{font-weight:700}
+.al-top{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}.al-top p{font-weight:700;margin-right:auto}#al-snd[hidden]{display:none!important}#al-snd .x,#al-snd.off .w{display:none}#al-snd.off .x{display:inline}#al-cap .am{margin-top:8px;font-weight:700;text-decoration:underline;text-underline-offset:3px;align-self:center;color:inherit;-webkit-touch-callout:default}
 #al .ring{width:48px;height:48px;flex:none;padding:0;border:2px solid;border-radius:50%;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}#al .ring svg{width:20px}@media(hover:hover){#al .ring:hover{background:var(--ink);color:var(--on)}}
 #al-s{container-type:size;display:grid;place-items:center;min-height:0;cursor:grab}
 #al-held{--s:.68;width:min(81vw,91cqh,560px);aspect-ratio:1;will-change:transform}
@@ -630,7 +630,7 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <p class="err" id="a-err" role="alert"></p>
 <div class="acts" style="margin:0"><button class="btn" id="a-save">Upload</button><button type="button" class="btn line" data-close>Cancel</button></div></form></dialog>
 
-<dialog id="al" aria-label="Album"><div id="al-bg"></div><div class="al-top"><p id="al-n"></p><button class="ring" data-shut aria-label="Hang it back up"><svg viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M3 3l14 14M17 3L3 17"/></svg></button></div><div id="al-s"><div id="al-held"></div></div><div class="al-b"><button class="ring" id="al-p" aria-label="Previous album"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M13 3l-7 7 7 7"/></svg></button><p id="al-cap" aria-live="polite"></p><button class="ring" id="al-f" aria-label="Next album"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M7 3l7 7-7 7"/></svg></button></div></dialog>
+<dialog id="al" aria-label="Album"><div id="al-bg"></div><div class="al-top"><p id="al-n"></p><button class="ring" id="al-snd" hidden aria-pressed="true" aria-label="Turn the preview off"><svg viewBox="0 0 22 20" aria-hidden="true"><path fill="currentColor" d="M2 7h4l5-4.500v15L6 13H2z"/><path class="w" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="M14.500 6.500a5 5 0 0 1 0 7M17 3.500a9 9 0 0 1 0 13"/><path class="x" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="M14.500 7l5 6M19.500 7l-5 6"/></svg></button><button class="ring" data-shut aria-label="Hang it back up"><svg viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M3 3l14 14M17 3L3 17"/></svg></button></div><div id="al-s"><div id="al-held"></div></div><div class="al-b"><button class="ring" id="al-p" aria-label="Previous album"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M13 3l-7 7 7 7"/></svg></button><p id="al-cap" aria-live="polite"></p><button class="ring" id="al-f" aria-label="Next album"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M7 3l7 7-7 7"/></svg></button></div></dialog>
 
 <dialog id="view" aria-label="Photo"><div id="v-belt" tabindex="-1"></div><div class="cap"><p id="v-cap" aria-live="polite"></p><button class="btn line" id="v-prev">Previous</button><button class="btn line" id="v-next">Next</button><button class="btn line" id="v-cov" hidden>Use as cover</button><button class="btn line" id="v-ed" hidden>Edit</button><button class="btn line" id="v-del" hidden>Delete</button><button class="btn line" data-close>Close</button></div></dialog>
 
@@ -671,4 +671,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=c7f407fcd1"></script></body></html>
+<script src="/app.js?v=1b039bcd5b"></script></body></html>

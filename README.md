@@ -189,3 +189,7 @@ In Planet NASA, under the tour poster, there is a ball on the grass (`yardBand` 
 On an iPhone, holding a link down opens Safari's own preview of it. Links that are a picture or a button don't do that here (`-webkit-touch-callout` in `public/index.html`), because sleeves and records are held on purpose; links in a line of text still do.
 
 The crate can also be searched in Chinese for a place: `zhPlaces` in `public/app.js` gives each place on the site its Chinese name, with the province or country. A new town needs a row there. A month of A-Sides is numbered KD–A2612 and a month of B-Sides KD–B2612, with the same letter as their singles (`mixNo`). NASA on Tour has a button for each year above the dates, which scrolls to it.
+
+### Hearing a song
+
+A song on the chart (Still Humming) plays Apple's own thirty-second preview while it is held up, and has an "Open in Apple Music" link under its name (`tuneIn` in `public/app.js`). The previews are not kept: `/api/previews` asks Apple's open lookup for whatever songs the chart holds now, so a song that joins the playlist has its preview and its link without anyone doing anything. The sound comes straight from Apple's preview host, the only one the page may play from (`media-src` in `public/_headers`). It starts with the tap that lifts the song, stops when the song goes back or the next comes up, and the button at the top turns it off for good in that browser. Nothing else on the site makes music.
