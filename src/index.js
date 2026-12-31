@@ -91,6 +91,7 @@ export class Store extends DurableObject {
     return open.has(id) ? { cover: covers.has(id), parts: this.rows('SELECT data FROM files WHERE id = ? ORDER BY part', id).map(x => x.data) } : null;
   }
   find(path) { return find(this.everyone().docs, path); }
+  map() { return atlas(this.everyone().docs); }
   // How often one network may do something in a day. Turned-away requests write nothing, and old rows, addresses included, go after a day.
   allow(who, most) {
     const now = Math.floor(Date.now() / 1000);
@@ -854,6 +855,18 @@ function find(docs, path) {
   if (list === 'posts') return { title: p.title || 'A-Side', text: clip(line, 160) || `A-Side, ${day(p.date)}`, path: at(a, p.title), ...(pic ? cover(pic, p.title) : sleeve(a, 'A pink record labelled A-Sides')) };
   return { title: p.title || clip(line, 90) || 'B-Side', text: ['B-Side', day(p.date)].filter(Boolean).join(', '), path: at(a, p.title || line), ...(pic ? cover(pic, p.title || clip(line, 90)) : sleeve(a, 'A pink record labelled B-Sides')) };
 }
+// Every address a visitor can open, for /sitemap.xml: the pages, the albums, and each record, A-Side and B-Side that `find` would show them, with its day.
+// Whatever `find` keeps back (a private B-Side, a record not in English yet) is not listed either, because each address comes from `find` itself.
+function atlas(docs) {
+  const of = list => docs[list] || [], out = ['/', ...Object.keys(ALBUMS).map(id => '/' + roadTo(id)), '/a-sides', '/b-sides', '/crate', '/on-location', '/nasa-on-tour', '/music-wall', '/top-artists', '/top-songs', '/fan-mail', '/bootlegs', '/credits'].map(path => ({ path }));
+  const day = x => /^\d{4}-\d\d-\d\d/.test(x.data.date || '') ? x.data.date.slice(0, 10) : undefined;
+  for (const [list, dir] of [['records', x => Object.hasOwn(ALBUMS, x.data.album) && roadTo(x.data.album)], ['posts', () => 'a-sides'], ['diary', () => 'b-sides']]) for (const x of of(list)) {
+    const d = dir(x);
+    const at = d && find(docs, `/${d}/${x.id.slice(-6)}`);
+    if (at && !at.missing) out.push({ path: at.path, day: day(x) });
+  }
+  return out;
+}
 // Only a request knows the site's own domain, and previews need full addresses.
 const head = (c, url) => ({
   title: c.title === HOME.title ? c.title : c.title + ' | ' + HOME.title,
@@ -900,6 +913,12 @@ export default {
         const found = await env.ASSETS.fetch(new Request(url.origin + '/')), page = new Response(found.body, found);
         page.headers.set('cache-control', 'no-store'); page.headers.delete('etag'); page.headers.set('x-robots-tag', 'noindex');
         return page;
+      }
+      // For search engines: every public address, written out from the store each time it is asked for, and kept for an hour.
+      if (url.pathname === '/sitemap.xml' && read) {
+        const l = await store(env).map(), esc = t => t.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+        return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${l.map(x => `<url><loc>${esc(url.origin + encodeURI(x.path))}</loc>${x.day ? `<lastmod>${x.day}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`,
+          { headers: { 'content-type': 'application/xml; charset=utf-8', 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=3600' } });
       }
       // The car radio made room for the music wall.
       if (url.pathname === '/radio' && read) return Response.redirect(url.origin + '/music-wall', 301);

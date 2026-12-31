@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=d7cc9b4ffc" as="script">
+<link rel="preload" href="/app.js?v=7cf82a62f1" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -178,7 +178,7 @@ main{flex:1;display:flex;flex-direction:column}
 .area{flex:1}.area h1{font:400 clamp(30px,7vw,46px)/1.1 var(--d);margin-bottom:6px}.area .map{margin-top:18px;overflow:hidden;border-radius:18px;aspect-ratio:var(--ar)}.terrain{position:absolute;inset:0;width:100%;height:100%}.area .pin{z-index:1}.area .pin[aria-expanded=true]{z-index:2}.terrain path{vector-effect:non-scaling-stroke}.terrain path+path{stroke:var(--sea);stroke-width:var(--r);opacity:.45}.area .map{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}.area .map.whole{touch-action:pan-y;cursor:auto}.area .map.held,.held .pin{cursor:grabbing}.zoom{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;border-radius:22px;background:#26140c;box-shadow:0 2px 6px #0005}.zoom button{width:44px;height:44px;padding:12px;border:0;background:none;color:#fff;cursor:pointer}.zoom button:disabled{opacity:.35;cursor:default}.zoom svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.were{visibility:hidden}.area .pins>span{position:absolute;transform:translate(var(--dx),-50%);font-weight:700;font-size:13px;line-height:1;color:#26140c;text-shadow:0 0 2px #fff0c4,0 0 2px #fff0c4,0 0 3px #fff0c4,0 0 4px #fff0c4;white-space:nowrap;pointer-events:none}
 .world :focus-visible{outline-color:#fff}
 #w-map{cursor:crosshair;margin-top:10px}#w-map .pin{pointer-events:none}#w-hits{display:grid}#w-hits button{min-height:44px;border:2px solid var(--ink);border-top:0;background:var(--field);text-align:left;padding:6px 12px;cursor:pointer}#w-hits button:hover{background:var(--pop)}
-.pet:focus:not(:focus-visible){outline:none}.road.empty .tilt,.road.empty .paws{visibility:hidden}
+.pet:focus:not(:focus-visible){outline:none}.road.empty .tilt,.road.empty .paws{visibility:hidden}.road [data-sky]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #road[data-wear$=asleep] .pet:not(.look,.away) .side-on{opacity:0;transform:scaleX(.6);transition:transform .13s ease-in,opacity .06s .07s}#road[data-wear$=asleep] .pet:not(.look,.away) .doze{opacity:1;transform:none;transition:transform .34s .1s cubic-bezier(.3,1.7,.5,1),opacity .06s .08s}
 #road[data-wear$=asleep] .pet:not(.look,.away,.hey) .tilt{transform:rotate(17deg) translate(3px,5px)}.zs text{opacity:0;animation:zed 3.6s ease-in var(--d) infinite}.road.empty .zs,#road:has(.pet:is(.look,.away)) .zs{visibility:hidden}@keyframes zed{0%{opacity:0;transform:translate(-8px,10px)}25%{opacity:.9}70%{opacity:.9}100%{opacity:0;transform:translate(8px,-12px)}}#run{position:fixed;left:0;top:0;z-index:50;pointer-events:none;transform-origin:0 100%}#run svg{display:block;width:100%;overflow:visible}
 #run .leg{animation:leg .3s ease-in-out infinite alternate}#run .leg.o{animation-direction:alternate-reverse}#run .bod{animation:lope .3s ease-in-out infinite alternate}#run .tail{transform-origin:-116px 44px;animation:wag .2s ease-in-out infinite alternate}
@@ -664,4 +664,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=d7cc9b4ffc"></script></body></html>
+<script src="/app.js?v=7cf82a62f1"></script></body></html>

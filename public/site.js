@@ -17,15 +17,32 @@
     const now = () => { if (!document.hidden && Date.now() - from > 3000) end(); }, t = setTimeout(end, ms);
     addEventListener('online', now); document.addEventListener('visibilitychange', now);
   });
+  // A browser that has been here before keeps what visitors got last time (`kept`), and the page is drawn from that at once. The answer from the store follows,
+  // and only the lists that are different by then are drawn again. Never in the studio, and nothing is kept there: this is only what every visitor is sent.
+  const kept = {
+    key: 'kody-records-all',
+    get() { try { const j = JSON.parse(localStorage.getItem(this.key)); return j && j.v === 1 && j.all && Array.isArray(j.all.records) ? j.all : null; } catch { return null; } },
+    set(j) { try { localStorage.setItem(this.key, JSON.stringify({ v: 1, all: j })); } catch { try { localStorage.removeItem(this.key); } catch {} } },
+  };
+  if (!editing) all = kept.get();
+  const before = !!all;
   const load = (async () => {
     for (let n = 0; ; n++) {
-      try { return (all = await (editing ? call('all?edit') : call('all', 'GET', undefined, n ? undefined : window.early))); }
-      catch { if (n) { window.claude.stuck = true; window.claude.onstuck?.(); } }
+      try {
+        const j = await (editing ? call('all?edit') : call('all', 'GET', undefined, n ? undefined : window.early));
+        if (!editing) kept.set(j);
+        if (!before) return (all = j);
+        const was = all; all = j;
+        for (const k in j) if (Array.isArray(j[k]) && JSON.stringify(j[k]) !== JSON.stringify(was[k])) tell(k);
+        return j;
+      }
+      catch { if (n && !before) { window.claude.stuck = true; window.claude.onstuck?.(); } }
       await pause(n ? Math.min(300e3, 5e3 * 2 ** (n - 1)) * (.8 + Math.random() * .4) : 1000);
     }
   })();
+  const ready = before ? Promise.resolve() : load;
   const key = p => p.startsWith('data/users/') ? 'private' : p;
-  const snap = k => ({ docs: all[k].map(x => ({ id: x.id, data: () => x.data })), metadata: { fromCache: false } });
+  const snap = k => ({ docs: (all[k] || []).map(x => ({ id: x.id, data: () => x.data })), metadata: { fromCache: false } });
   const tell = k => subs.filter(s => s.k === k).forEach(s => s.next(snap(k)));
   const doc = (k, id) => ({
     async set(data) { const r = await call(`doc/${k}/${id}`, 'PUT', JSON.stringify(data)); all[k] = [...all[k].filter(x => x.id !== id), { id, data: r.data || data }]; tell(k); },
@@ -36,10 +53,10 @@
     return {
       doc: id => doc(k, id),
       add: data => doc(k, crypto.randomUUID()).set(data),
-      onSnapshot(next) { load.then(() => { subs.push({ k, next }); next(snap(k)); }); },
+      onSnapshot(next) { ready.then(() => { subs.push({ k, next }); next(snap(k)); }); },
     };
   };
-  const owner = () => load.then(j => j.owner);
+  const owner = () => editing ? load.then(j => j.owner) : Promise.resolve(false); // the site itself is the visitor's, whoever is signed in
 
   // The visitors' log (README.md). A page counts once it has been on screen for a moment, so flicking past isn't a visit to each one.
   // A visit lasts until half an hour passes without a new page. Its number is random, stays in this tab, and says nothing about who it is.
