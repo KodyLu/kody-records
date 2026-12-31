@@ -1441,13 +1441,20 @@ addEventListener('contextmenu',e=>{if(scratch&&e.target.closest?.('.al-disc,.sig
 // The front page's top folds away as the page is scrolled: the portrait and the name travel into a slim bar that stays put, and come back out on the way down.
 var slimAt=null;
 function slimRow(){return`<div id="slim"><i class="sp"></i><i class="sn"></i><button type="button" aria-haspopup="dialog" tabindex="-1">Menu<svg viewBox="0 0 26 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3.4" d="M0 3h26M0 10h26M0 17h26"/></svg></button></div>`}
+// Where the browser can tie an animation to the scroll itself, the whole trip is handed to it as keyframes, so it runs as smoothly as the scrolling does: the portrait and the words are fixed on the screen and the keyframes say where each is at every step of the way.
+var slimSheet=null;
+function slimLay(sec,lp,nms){const m=slimAt;m.css=!!(window.CSSStyleSheet&&document.adoptedStyleSheets&&CSS.supports?.('animation-timeline','scroll()')&&CSS.supports('animation-range','0px 100px'));sec.classList.toggle('slimmed',m.css);if(!m.css)return;
+  if(!slimSheet){slimSheet=new CSSStyleSheet();document.adoptedStyleSheets=[...document.adoptedStyleSheets,slimSheet]}
+  const N=32,all=[[lp,m.lp,'a'],...nms.map((x,i)=>[x,m.nms[i],'n'+i])],range=`animation-timeline:scroll(root);animation-range:0px ${m.end.toFixed(1)}px`;
+  slimSheet.replaceSync(all.map(([x,o,n])=>`@keyframes slim-${n}{${Array.from({length:N+1},(_,i)=>{const p=i/N,e=p*p*(3-2*p);return`${(p*100).toFixed(3)}%{transform:translate(${(e*(o.tx-o.x)).toFixed(2)}px,${((1-e)*(o.y-p*m.end)+e*o.ty).toFixed(2)}px) scale(${(1+(o.k-1)*e).toFixed(4)})${o.dip?`;opacity:${Math.max(0,Math.abs(2*e-1)*2-1).toFixed(2)}`:''}}`}).join('')}}.me.slimmed .slim-${n}{position:fixed;left:${o.x.toFixed(2)}px;top:0;width:${o.w.toFixed(2)}px;animation:slim-${n} linear both,slim-ink linear both;${range}}`).join('')+`.me.slimmed #slim::before,.me.slimmed #slim button{animation:slim-bg linear both;${range}}`);
+  all.forEach(([x,,n])=>x.classList.add('slim-'+n))}
 function slimSay(){const b=$('slim');if(!b)return;const sec=b.parentNode,lp=sec.querySelector('.signed .lp'),nms=[...sec.querySelectorAll('h2>span')],h2=nms[0]?.parentNode;if(!lp||!h2)return;
   if(document.querySelector('.ed')){b.hidden=true;return}
-  const clear=x=>{x.style.position=x.style.left=x.style.top=x.style.width=x.style.transform=x.style.opacity=''};
+  const clear=x=>{x.style.position=x.style.left=x.style.top=x.style.width=x.style.transform=x.style.opacity=x.style.animation=''};
   if(!slimAt||slimAt.w!=innerWidth){[lp,...nms].forEach(clear);lp.parentNode.style.minHeight=h2.style.minHeight='';const hw=document.querySelector('header .wrap')?.getBoundingClientRect(),hp=parseFloat(getComputedStyle(document.querySelector('header .wrap')).paddingLeft)||0;if(hw?.width)b.style.paddingLeft=b.style.paddingRight=hw.left+hp+'px';const y=scrollY,a=lp.getBoundingClientRect(),p=b.querySelector('.sp').getBoundingClientRect(),n=b.querySelector('.sn').getBoundingClientRect();if(!a.width)return;let tx=n.left;
     slimAt={w:innerWidth,lp:{x:a.left,y:a.top+y,w:a.width,k:p.width/a.width,tx:p.left,ty:p.top},nms:nms.map((x,i)=>{const c=x.getBoundingClientRect(),k=n.height/c.height,o={x:c.left,y:c.top+y,w:c.width,k,tx,ty:n.top,dip:i>0&&c.top>nms[0].getBoundingClientRect().bottom-4};tx+=(c.width+c.height*.26)*k;return o}),end:Math.max(110,a.bottom+y-b.offsetHeight)};
-    lp.parentNode.style.minHeight=a.height+'px';h2.style.minHeight=h2.getBoundingClientRect().height+'px'}
-  const m=slimAt,p=Math.min(1,Math.max(0,scrollY/m.end)),e=p*p*(3-2*p),on=p>=1;sec.style.setProperty('--p',Math.max(0,(e-.35)/.65).toFixed(3));b.classList.toggle('on',on);b.lastChild.tabIndex=on?0:-1;
+    lp.parentNode.style.minHeight=a.height+'px';h2.style.minHeight=h2.getBoundingClientRect().height+'px';slimLay(sec,lp,nms)}
+  const m=slimAt,p=Math.min(1,Math.max(0,scrollY/m.end)),e=p*p*(3-2*p),on=p>=1;if(m.css){b.classList.toggle('on',on);b.lastChild.tabIndex=on?0:-1;return}sec.style.setProperty('--p',Math.max(0,(e-.35)/.65).toFixed(3));b.classList.toggle('on',on);b.lastChild.tabIndex=on?0:-1;
   for(const[x,o]of[[lp,m.lp],...nms.map((x,i)=>[x,m.nms[i]])]){if(on){x.style.position='fixed';x.style.left=o.tx+'px';x.style.top=o.ty+'px';x.style.width=o.w+'px';x.style.transform=`scale(${o.k})`;x.style.opacity=''}
     else{x.style.position=x.style.left=x.style.top=x.style.width='';x.style.transform=e?`translate(${(e*(o.tx-o.x)).toFixed(1)}px,${(e*(o.ty+scrollY-o.y)).toFixed(1)}px) scale(${(1+(o.k-1)*e).toFixed(4)})`:'';x.style.opacity=o.dip&&e?Math.max(0,Math.abs(2*e-1)*2-1).toFixed(2):''}}}
 addEventListener('scroll',slimSay,{passive:true});addEventListener('resize',()=>{slimAt=null;slimSay()});
