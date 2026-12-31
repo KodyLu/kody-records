@@ -802,6 +802,13 @@ async function preview(env, path) {
     if (a === 'music-wall') return { title: 'The Listening Room', text: 'Records that knew me before you did.', path: '/music-wall', ...sleeve(a, 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'top-artists') return { title: 'The Carpool', text: 'Everyone who has sung me home.', path: '/top-artists', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'top-songs') return { title: 'Still Humming', text: 'It changes when I do.', path: '/top-songs', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
+    if (a === 'release-calendar') return { ...HOME, title: 'Release Calendar', text: 'Every day of the year that has a record, and what was pressed on it.', path: '/release-calendar' };
+    const year = a.match(/^year-end-(\d{4})$/)?.[1];
+    if (year || a === 'year-end') { // a page for each year that has a record; /year-end is the newest
+      const y = year || (await rows(env, "SELECT max(substr(json_extract(data, '$.date'), 1, 4)) AS y FROM docs WHERE list = 'records' AND json_extract(data, '$.date') GLOB '[0-9][0-9][0-9][0-9]-*'"))[0]?.y;
+      if (!y || !(await rows(env, "SELECT 1 FROM docs WHERE list = 'records' AND json_extract(data, '$.date') LIKE ? LIMIT 1", y + '-%')).length) return null;
+      return { ...HOME, title: `Year-End Chart ${y}`, text: `${y}, counted up: the records, the towns and the busiest month.`, path: '/year-end-' + y };
+    }
     if (a === 'credits') return { title: 'Credits', text: 'Who did what on this record.', path: '/credits', ...sleeve(a, 'A cartoon portrait of Kody on a signed record sleeve, with the record sliding out') };
     return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
@@ -858,7 +865,7 @@ function find(docs, path) {
 // Every address a visitor can open, for /sitemap.xml: the pages, the albums, and each record, A-Side and B-Side that `find` would show them, with its day.
 // Whatever `find` keeps back (a private B-Side, a record not in English yet) is not listed either, because each address comes from `find` itself.
 function atlas(docs) {
-  const of = list => docs[list] || [], out = ['/', ...Object.keys(ALBUMS).map(id => '/' + roadTo(id)), '/a-sides', '/b-sides', '/crate', '/on-location', '/nasa-on-tour', '/music-wall', '/top-artists', '/top-songs', '/fan-mail', '/bootlegs', '/credits'].map(path => ({ path }));
+  const of = list => docs[list] || [], out = ['/', ...Object.keys(ALBUMS).map(id => '/' + roadTo(id)), '/a-sides', '/b-sides', '/crate', '/release-calendar', ...[...new Set(of('records').map(x => String(x.data.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().map(y => '/year-end-' + y), '/on-location', '/nasa-on-tour', '/music-wall', '/top-artists', '/top-songs', '/fan-mail', '/bootlegs', '/credits'].map(path => ({ path }));
   const day = x => /^\d{4}-\d\d-\d\d/.test(x.data.date || '') ? x.data.date.slice(0, 10) : undefined;
   for (const [list, dir] of [['records', x => Object.hasOwn(ALBUMS, x.data.album) && roadTo(x.data.album)], ['posts', () => 'a-sides'], ['diary', () => 'b-sides']]) for (const x of of(list)) {
     const d = dir(x);
