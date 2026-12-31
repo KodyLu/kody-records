@@ -234,6 +234,8 @@ On the front page, scrolling up folds the portrait and the name into a slim bar 
 - On the hour she looks in at the bottom corner and barks the time, once, when the page is in front. Not between one and five, when she is asleep (`chime`).
 - On her birthday, 3 April, paper falls when the site opens and when a page is turned, and each visitor may give her twenty treats instead of ten (`party`, `most`).
 
+At midnight on New Year's Eve, by the visitor's own clock, whoever has the site open (or opens it in the half hour after) gets fireworks over the whole page and the new year in big figures, once a visit (`nyWatch`, `newYear`). A tap ends it.
+
 ### Release Calendar and Year-End Chart
 
 The Release Calendar (`/release-calendar`, `pages.calendar` in `public/app.js`) lays out the days of one year. A day with a record is a dot in its album's colour, with a small number when it has more than one, and a tap lists that day's records from every year under its month. The Year-End Chart (`/year-end-2026`, one page for each year that has a record, `/year-end` for the newest; `pages.yearEnd`) counts a year up: records, photos, towns, days, the towns ranked, a bar for each month, the albums with their fullest track, the first and last record, and the A-Sides and B-Sides. NASA's treats are only counted in total, so they appear on the newest year alone. Both are worked out from the records as they stand, link to each other, and are reached from the footer. The server knows both addresses for titles, previews and the sitemap (`preview` and `atlas` in `src/index.js`).

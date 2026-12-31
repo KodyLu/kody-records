@@ -1459,6 +1459,21 @@ function tailGo(){const t=$('t-tail');if(!t)return;t.style.setProperty('--wag',M
 function rareHere(){const l=playlist().filter(q=>q.h.startsWith('rec-')&&!q.h.includes('-loose-')).map(q=>q.h).sort();return l.length?l[pickOf('limited '+today(),l.length)]:''}
 function rareIs(){const h=rareHere();return!!h&&where(null,h)==where()}
 function rareHue(){return[0,140,200,260,320][pickOf('colour '+today(),5)]}
+// Midnight on New Year's Eve, by the visitor's own clock: whoever has the site open then, or opens it in the half hour after, gets fireworks over the whole page and the new year in big figures. Once a visit; a tap ends it.
+var nyT=0;
+function nyWatch(){if(!web)return;const n=new Date(),y=n.getFullYear(),next=new Date(y+1,0,1),ms=next-n;clearTimeout(nyT);
+  if(n.getMonth()==0&&n.getDate()==1&&n.getHours()==0&&n.getMinutes()<30)return newYear(y);if(ms<2e9)nyT=setTimeout(nyWatch,ms+150)}
+function newYear(y){let seen;try{seen=sessionStorage.getItem('ny')==y;sessionStorage.setItem('ny',y)}catch{}if(seen||$('ny')||document.hidden)return;
+  const o=document.createElement('div');o.id='ny';o.setAttribute('role','status');o.innerHTML=`<canvas aria-hidden="true"></canvas><div><b>Happy New Year</b><span>${y}</span><small>From Kody and NASA</small></div>`;document.body.append(o);requestAnimationFrame(()=>o.classList.add('on'));
+  const end=()=>{o.classList.remove('on');setTimeout(()=>o.remove(),650)};o.onclick=end;setTimeout(end,calm()?6000:14000);if(calm())return;
+  const c=o.firstChild,x=c.getContext('2d'),k=Math.min(2,devicePixelRatio||1),inks=['#f28b9d','#ffe3a6','#a8d5ec','#d9435f','#fff6ea','#f6b26b'],bits=[],ups=[];let W=0,H=0,last=performance.now(),due=0,t0=last;
+  const size=()=>{W=o.clientWidth;H=o.clientHeight;c.width=W*k;c.height=H*k;x.setTransform(k,0,0,k,0,0)};size();
+  const step=now=>{if(!o.isConnected)return;if(o.clientWidth!=W||o.clientHeight!=H)size();const dt=Math.min(.05,(now-last)/1000);last=now;x.clearRect(0,0,W,H);
+    if(now>due&&now-t0<12000){due=now+260+Math.random()*420;ups.push({x:W*(.12+Math.random()*.76),y:H+10,vy:-(H*.9+Math.random()*H*.35),to:H*(.14+Math.random()*.32),ink:inks[Math.floor(Math.random()*inks.length)]})}
+    for(let i=ups.length-1;i>=0;i--){const u=ups[i];u.y+=u.vy*dt;x.fillStyle=u.ink;x.fillRect(u.x-1.5,u.y,3,14);if(u.y<=u.to){ups.splice(i,1);const n=46+Math.floor(Math.random()*30),sp=110+Math.random()*130;for(let j=0;j<n;j++){const a=j/n*Math.PI*2,v=sp*(.55+Math.random()*.6);bits.push({x:u.x,y:u.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,ink:Math.random()<.2?'#fff6ea':u.ink})}}}
+    for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.vx*=1-1.4*dt;b.vy=b.vy*(1-1.4*dt)+150*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt*.62;if(b.life<=0){bits.splice(i,1);continue}x.globalAlpha=Math.min(1,b.life*1.6);x.fillStyle=b.ink;x.beginPath();x.arc(b.x,b.y,2.4,0,7);x.fill()}
+    x.globalAlpha=1;requestAnimationFrame(step)};requestAnimationFrame(step)}
+addEventListener('visibilitychange',()=>{if(!document.hidden)nyWatch()});setTimeout(nyWatch,1500);
 // The front page's top folds away as the page is scrolled: the portrait and the name travel into a slim bar that stays put, and come back out on the way down.
 var slimAt=null;
 function slimRow(){return`<div id="slim"><i class="sp"></i><i class="sn"></i><button type="button" aria-haspopup="dialog" tabindex="-1">Menu<svg viewBox="0 0 26 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3.4" d="M0 3h26M0 10h26M0 17h26"/></svg></button></div>`}
