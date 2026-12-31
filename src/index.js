@@ -100,7 +100,8 @@ export class Store extends DurableObject {
     return true;
   }
   treat(net) {
-    if (!this.allow('treat:' + net, 60)) return 0;
+    // Ten a day each is kept by the visitor's own browser. This only stops a machine: a thousand a day from one network is far more than a houseful or an office of people give.
+    if (!this.allow('treat:' + net, 1000)) return 0;
     const was = this.kept, { n } = this.rows(`INSERT INTO docs (list, id, data) VALUES ('tracklists', 'treats', '{"n":1}')
       ON CONFLICT (list, id) DO UPDATE SET data = json_object('n', coalesce(json_extract(data, '$.n'), 0) + 1) RETURNING json_extract(data, '$.n') AS n`)[0];
     // A treat only changes this number, so the copy in memory can stay.
