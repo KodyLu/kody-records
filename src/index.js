@@ -467,6 +467,7 @@ async function api(req, env, url) {
   if (path === 'treat' && req.method === 'POST') return treat(req, env);
   if (path === 'visit' && req.method === 'POST') return visit(req, env, url);
 
+  if (path === 'weather' && !write) return weather(req);
   if (path === 'page' && !write) {
     const c = await preview(env, url.searchParams.get('at') || '/');
     return c ? json(head(c, url)) : json({ error: 'not_found' }, 404);
@@ -904,6 +905,23 @@ async function page(req, env, url) {
     .on('head > meta', { element(e) { const v = h.tags[e.getAttribute('property') || e.getAttribute('name')]; if (v !== undefined) e.setAttribute('content', v); } })
     .transform(new Response(found.body, { status: c.missing ? 404 : found.status, headers: found.headers }));
   if (!front) out.headers.delete('etag'); // the file is the same for every address, what is written into it isn't
+  return out;
+}
+
+// ---------- the weather on the road ----------
+// The front page's road has the weather of the city Kody lives in: rain there is rain here, and snow is snow. Asked of Open-Meteo, which wants no key, with nothing of the
+// visitor's in the question, and kept for a quarter of an hour, so however many people open the site it is asked a few times an hour. No answer means fair weather.
+const WEATHER_AT = 'https://api.open-meteo.com/v1/forecast?latitude=30.67&longitude=104.07&current=weather_code'; // Chengdu, to the city and no closer
+async function weather(req) {
+  const key = new Request(new URL('/api/weather', req.url)), kept = await caches.default.match(key);
+  if (kept) return kept;
+  let sky = '';
+  try {
+    const r = await fetch(WEATHER_AT, { signal: AbortSignal.timeout(6000) }), c = r.ok ? (await r.json()).current?.weather_code : null; // a WMO weather code
+    if (Number.isInteger(c)) sky = c >= 95 || (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c === 45 || c === 48 ? 'fog' : c <= 1 ? 'clear' : 'cloud';
+  } catch (e) { console.error(e); }
+  const out = new Response(JSON.stringify({ sky }), { headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', 'cache-control': `public, max-age=${sky ? 900 : 120}` } });
+  await caches.default.put(key, out.clone());
   return out;
 }
 

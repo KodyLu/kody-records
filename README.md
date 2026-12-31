@@ -192,6 +192,10 @@ On an iPhone, holding a link down opens Safari's own preview of it. Links that a
 
 The crate can also be searched in Chinese for a place: `zhPlaces` in `public/app.js` gives each place on the site its Chinese name, with the province or country. A new town needs a row there. A month of A-Sides is numbered KD–A2612 and a month of B-Sides KD–B2612, with the same letter as their singles (`mixNo`). NASA on Tour has a button for each year above the dates, which scrolls to it.
 
+### The weather on the road
+
+The road on the front page has the weather of the city Kody lives in. The server asks Open-Meteo for it (`weather` in `src/index.js`: no key, nothing of the visitor's is sent, kept for fifteen minutes) and `/api/weather` says rain, snow or neither. In rain the sky dulls, rain falls past the car and NASA has a small umbrella at the window; in snow it snows whatever the season (`weatherGo`, `brolly`, `rainFall` in `public/app.js`). The city is set by the coordinates in `WEATHER_AT`, to the city and no closer.
+
 ### Small things on the clock
 
 - Every record has a "Play another" button beside Share: any other record takes its place, so Back still leads out (`playAnother` in `public/app.js`).
