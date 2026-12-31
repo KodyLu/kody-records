@@ -1760,11 +1760,12 @@ $('w-files').onchange=async()=>{const fs=[...$('w-files').files],me=editing;if(!
 $('write').addEventListener('close',()=>{editing.fresh.splice(0).forEach(drop)}); // cancelled: don't keep photos nobody will see
 /* taking an album off the wall, or an artist off the record: it grows out of its place, the record slides out, and a tap turns it over */
 let aloft=null;
-// A song from the chart plays its thirty seconds of preview while it is held up: Apple's own, from Apple's own address, asked for through /api/previews when a chart page opens
+// A song from the chart plays its thirty seconds of preview while it is held up: Apple's own, from Apple's own address, asked for from Apple's open lookup (itunes.apple.com) when a chart page opens, for whatever songs the chart holds then,
 // so that the tap which lifts the song can also start it (a phone only lets sound start from a tap). One at a time; it stops when the song goes back or another comes up.
 // The button at the top turns the sound off and on, and that is remembered.
 let previews=null,deck=null;const hushed={get on(){try{return localStorage.getItem('kody-records-quiet')=='1'}catch{return!!this.v}},set on(v){this.v=v;try{v?localStorage.setItem('kody-records-quiet','1'):localStorage.removeItem('kody-records-quiet')}catch{}}};
-const previewsGo=()=>previews||=fetch('/api/previews').then(r=>r.ok?r.json():{}).then(j=>previews=j).catch(()=>(previews=null,{}));
+const previewsGo=()=>{const ids=chartOf('songs').map(x=>x.id).filter(Boolean),key=ids.join();if(!ids.length)return Promise.resolve({});if(previews?.key==key)return previews.then?previews:Promise.resolve(previews);
+  const p=fetch(`https://itunes.apple.com/lookup?id=${key}&country=${shopOf()}`).then(r=>r.ok?r.json():{}).then(j=>{const m={key};for(const x of j.results||[])if(ids.includes(String(x.trackId))&&/^https:\/\/audio-ssl\.itunes\.apple\.com\/[\w.\/%-]+$/.test(x.previewUrl||''))m[x.trackId]=x.previewUrl;return previews=m}).catch(()=>(previews=null,{}));p.key=key;return previews=p};
 const shopOf=()=>String(got.lists.find(l=>l.id=='songs')?.from||'').match(/com\/([a-z]{2})\//)?.[1]||'au';
 const sndSay=()=>{const b=$('al-snd'),u=deck?.want;b.hidden=!u;b.setAttribute('aria-pressed',String(!hushed.on));b.setAttribute('aria-label',hushed.on?'Turn the preview on':'Turn the preview off');b.classList.toggle('off',hushed.on)};
 function tuneOut(){if(deck){deck.want='';try{deck.pause()}catch{}}sndSay()}
