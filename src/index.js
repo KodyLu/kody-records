@@ -469,7 +469,7 @@ async function api(req, env, url) {
 
   if (path === 'weather' && !write) return weather(req);
   if (path === 'page' && !write) {
-    const c = await preview(env, url.searchParams.get('at') || '/');
+    const c = await preview(env, url.searchParams.get('at') || '/', url.searchParams.get('lang'));
     return c ? json(head(c, url)) : json({ error: 'not_found' }, 404);
   }
 
@@ -789,7 +789,8 @@ function cover(x, title) {
 
 // What one address shows when it is shared. null: no such page. missing: the page exists, but the record is gone.
 // Private B-Sides are never looked up, so their addresses say nothing.
-async function preview(env, path) {
+// An A-Side that keeps its Chinese (`cn`) has a second address, the same with ?lang=zh, whose preview is in Chinese: a link shared from the Chinese page opens in Chinese.
+async function preview(env, path, lang) {
   const [first, b, more] = path.slice(1).split('/'), a = albumAt(first) || first, album = Object.hasOwn(ALBUMS, a) && ALBUMS[a];
   if (more !== undefined) return null;
   if (!b && !album) {
@@ -860,6 +861,8 @@ function find(docs, path) {
     return { title: p.title || name, text: clip(p.body, 160) || [name, p.place?.name, day(p.date)].filter(Boolean).join(', '), path: at(roadTo(home), p.title), day: p.date, spot: p.loc || p.place?.name, ...(pic ? cover(pic, p.title) : sleeve(home, name + ' album cover')) };
   }
   const pic = Array.isArray(p.photos) && p.photos.find(x => x?.asset), line = words(p);
+  if (list === 'posts' && lang === 'zh' && typeof found.data.cn?.body === 'string' && found.data.cn.body.trim()) { const cn = found.data.cn, t = String(cn.title || p.title);
+    return { title: t, text: clip(cn.body.replace(/\s+/g, ''), 80), path: at(a, p.title) + '?lang=zh', day: p.date, ...(pic ? cover(pic, t) : sleeve(a, 'A pink record labelled A-Sides')) }; }
   if (list === 'posts') return { title: p.title || 'A-Side', text: clip(line, 160) || `A-Side, ${day(p.date)}`, path: at(a, p.title), day: p.date, ...(pic ? cover(pic, p.title) : sleeve(a, 'A pink record labelled A-Sides')) };
   return { title: p.title || clip(line, 90) || 'B-Side', text: ['B-Side', day(p.date)].filter(Boolean).join(', '), path: at(a, p.title || line), day: p.date, ...(pic ? cover(pic, p.title || clip(line, 90)) : sleeve(a, 'A pink record labelled B-Sides')) };
 }
@@ -895,7 +898,7 @@ function card(c, h) {
 }
 async function page(req, env, url) {
   // If the store can't answer, the page still opens, with the site's own preview.
-  const c = await preview(env, url.pathname).catch(e => { console.error(e); return HOME; });
+  const c = await preview(env, url.pathname, url.searchParams.get('lang')).catch(e => { console.error(e); return HOME; });
   if (!c) return null;
   const h = head(c, url), front = url.pathname === '/', ld = !c.missing && card(c, h);
   const found = await env.ASSETS.fetch(front ? req : new Request(url.origin + '/', { method: req.method }));

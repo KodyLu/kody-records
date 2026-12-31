@@ -221,7 +221,7 @@ On the front page, scrolling up folds the portrait and the name into a slim bar 
 
 ### An A-Side in Chinese
 
-An A-Side that was written in Chinese first can keep that text beside its English: `cn: {title, body}` on the post. Its page then has a 中文 button that turns the title and the text to it, and back; the page always opens in English, and the share preview stays English. The server leaves `cn` alone (it is not put into English), and the studio keeps it when the A-Side is edited there. It is set from outside the studio.
+An A-Side that was written in Chinese first can keep that text beside its English: `cn: {title, body}` on the post. Its page then has a 中文 button that turns the title and the text to it, and back; which of the two is showing is in the address (`?lang=zh`), so a link shared or copied from the Chinese page opens in Chinese, with a Chinese preview, and one from the English page opens in English. The server leaves `cn` alone (it is not put into English), and the studio keeps it when the A-Side is edited there. It is set from outside the studio.
 
 ### Small movements
 
