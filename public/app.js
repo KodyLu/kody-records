@@ -724,11 +724,13 @@ async function share(b){const h=where(),x=mixOf(h)?{t:`${mixName(mixOf(h)[1])}, 
   const was=b.innerHTML;if(b.t)return;b.style.width=b.getBoundingClientRect().width+'px';try{await navigator.clipboard.writeText(link);b.textContent='Copied'}catch{b.textContent='Try again'}b.t=setTimeout(()=>{b.innerHTML=was;b.style.width='';b.t=0},2000)}
 // NASA picks: any record, A-Side or B-Side but the one that is open, and from the crate only what stands in it, with a note stuck to its sleeve.
 const reasons=['Smelled right.','It was the closest one.','She sat on it first.','She won’t say why.','It fell over when she ran past.','She thought it was food.','You looked at another one, so no.','She buried this one once.'];
+// On this day: a record pressed on today's date in an earlier year comes first, once each, under a Reissue note. After those she picks as she always does.
+const reissued=new Set(),dateOfPick=q=>q.h.startsWith('rec-')&&findRecord(q.h.slice(4))?.date||'',reissues=l=>{const t=today();return l.filter(q=>{const d=dateOfPick(q);return d.slice(5)==t.slice(5)&&d.slice(0,4)<t.slice(0,4)&&!reissued.has(q.h)})};
 let picked=null,reason=Math.floor(Math.random()*reasons.length);
-function nasaPicks(){const l=(where()=='crate'||outOf()?crateList():playlist()).filter(q=>!q.h.includes('-loose-')),i=spotIn(l,where()),pool=l.filter((q,k)=>k!=i),q=pool[Math.floor(Math.random()*pool.length)]||l[0];if(!q)return;
-  reason=(reason+1+Math.floor(Math.random()*(reasons.length-1)))%reasons.length;const h=where(null,q.h);picked={h,why:reasons[reason]};if(h==where())render();else go(q.h,i>=0)}
+function nasaPicks(){const l=(where()=='crate'||outOf()?crateList():playlist()).filter(q=>!q.h.includes('-loose-')),i=spotIn(l,where()),pool=l.filter((q,k)=>k!=i),old=reissues(pool),q=old[Math.floor(Math.random()*old.length)]||pool[Math.floor(Math.random()*pool.length)]||l[0];if(!q)return;if(old.includes(q))reissued.add(q.h);
+  reason=(reason+1+Math.floor(Math.random()*(reasons.length-1)))%reasons.length;const h=where(null,q.h);picked=old.includes(q)?{h,why:`On this day, ${dateOfPick(q).slice(0,4)}.`,re:true}:{h,why:reasons[reason]};if(h==where())render();else go(q.h,i>=0)}
 const nasaHead=()=>`<svg viewBox="-34 -66 104 104" aria-hidden="true">${pup()}</svg>`;
-const sticker=()=>picked?.h==where()?`<button class="sticker" data-pick>${nasaHead()}<span><span>NASA picks</span><strong>${esc(picked.why)}</strong><u>Pick again</u></span></button>`:'';
+const sticker=()=>picked?.h==where()?`<button class="sticker" data-pick>${nasaHead()}<span><span>${picked.re?'Reissue':'NASA picks'}</span><strong>${esc(picked.why)}</strong><u>Pick again</u></span></button>`:'';
 const disk=p=>jacket(p,small(pics(p)[0]),p.priv?'B-Side, only me':catNo(p),pics(p).length,cut(bare(p).replace(/\s+/g,' ').trim(),140),sticky(p.priv?pickOf(p.id,9):noOf(p)+3));
 // The small print under them: from 2026 to the visitor's own year.
 const years=()=>{const y=new Date().getFullYear();return y>2026?'2026–'+y:'2026'};
