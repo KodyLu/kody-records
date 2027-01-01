@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=a389c29cdd" as="script">
+<link rel="preload" href="/app.js?v=a3f60f77c6" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -665,15 +665,17 @@ body{line-height:1.55}
 header{position:relative;z-index:18;background:none;color:var(--ink);height:var(--top);margin-bottom:calc(var(--top)*-1);padding:env(safe-area-inset-top) var(--g) 0;pointer-events:none}header .wrap{height:100%}header :is(a,button){pointer-events:auto}header .logo{font-size:19px;letter-spacing:0}
 header.sub{position:sticky;top:0}.ed~header.sub{top:56px}header.sub .wrap{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:0 10px}header.sub .logo{display:none}
 #back-b{width:44px;height:44px;padding:0 2px 0 0;justify-content:center;gap:0;font-size:0;border-radius:50%}#back-b,#tabs{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:inset 0 1px 1px #fff9,0 0 0 .5px #26140c17,0 6px 22px #26140c2b}.night :is(#back-b,#tabs){box-shadow:inset 0 .5px 0 #fff4,0 0 0 .5px #fff2,0 8px 26px #000a}#back-b svg{width:11px}
-header.sub #now-b{justify-content:center;margin:0;font-size:17px;text-align:center;visibility:hidden;opacity:0}header.sub #now-b span{display:none}header.sub #now-b b{font-weight:700}
-header.sub::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:color-mix(in srgb,var(--paper) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 .5px 0 var(--l)}
-@supports (animation-timeline:scroll()){header.sub::before,header.sub #now-b{animation:bar-in linear both;animation-timeline:scroll(root);animation-range:300px 400px}@keyframes bar-in{0%{opacity:0;visibility:hidden}1%{visibility:visible}100%{opacity:1;visibility:visible}}}
+header.sub #now-b{display:block;width:100%;height:44px;margin:0;pointer-events:none}header.sub #now-b.in{pointer-events:auto}header.sub #now-b :is(span,b){display:none}
+header.sub::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .2s;background:color-mix(in srgb,var(--paper) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 .5px 0 var(--l)}header.sub:has(#now-b.in)::before{opacity:1}
+#ttl{position:fixed;inset:0 0 auto;z-index:19;height:0;color:var(--ink);pointer-events:none}#ttl>i{position:absolute;left:0;top:0;display:block;white-space:pre;font-style:normal;transform-origin:0 0;will-change:transform}
+#ttl>b,#slim .sl{position:absolute;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 20px/44px var(--d);opacity:0;transform:translateY(16px);transition:opacity .22s,transform .3s cubic-bezier(.2,.9,.3,1)}#ttl>b.in,#slim .sl.in{opacity:1;transform:none}
+#slim .sl{top:calc(env(safe-area-inset-top) + 6px)}.me h2>span{transition:visibility .15s}.me.past h2>span{visibility:hidden}
 #slim{color:var(--ink);height:var(--top)}#slim::before{background:color-mix(in srgb,var(--paper) 80%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 .5px 0 var(--l)}@keyframes slim-ink{0%,100%{color:currentColor}}.me h2>span{color:inherit}
 /* the tabs: at the foot of a phone, at the head of anything wider */
 #tabs{position:fixed;z-index:30;left:max(18px,50% - 210px);right:max(18px,50% - 210px);bottom:calc(14px + env(safe-area-inset-bottom)*.5);height:62px;padding:4px;border-radius:31px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #tabs>*{display:grid;place-content:center;justify-items:center;gap:1px;padding:0;border:0;border-radius:27px;background:none;color:inherit;font:600 11.5px/1.25 "Hanken Grotesk",sans-serif;text-decoration:none;cursor:pointer;transition:background-color .25s}#tabs .on{background:var(--fill);font-weight:800}#tabs>:active{background:var(--fill)}#tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 footer{padding-bottom:calc(112px + env(safe-area-inset-bottom)*.5)}#chime{bottom:92px}
-@media(min-width:761px){#tabs{top:8px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);height:44px;padding:3px;grid-template-columns:none;grid-auto-flow:column}#tabs>*{padding:0 18px;font-size:15px}#tabs svg{display:none}#chime{bottom:10px}footer{padding-bottom:44px}.ed~#tabs{top:64px}header.sub #now-b{display:none}}
+@media(min-width:761px){#tabs{top:8px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);height:44px;padding:3px;grid-template-columns:none;grid-auto-flow:column}#tabs>*{padding:0 18px;font-size:15px;white-space:nowrap}#tabs svg{display:none}#chime{bottom:10px}footer{padding-bottom:44px}.ed~#tabs{top:64px}}
 /* buttons */
 .btn{border:0;min-height:48px;padding:9px 22px}.btn.line,.latest .acts .btn{background:var(--fill);color:inherit}.latest .acts .btn:hover{background:var(--fill);color:inherit}
 :is(.arrows,.pn,.dig-c,.c-h) button,#al .ring{border:0;background:var(--fill)}.pn svg{width:20px}
@@ -744,7 +746,7 @@ footer{background:none;color:var(--ink);padding-top:30px}footer p{font-weight:50
 @media(min-width:761px){.me{padding-inline:var(--g)}.me .wrap{padding:36px}.latest,.flip,.fans,.contact{padding-inline:var(--g)}.road:not(.bus){margin-right:var(--g)}.flip .wrap{padding:36px}.out{align-items:stretch}.out .latest{padding-right:0}}
 /* where a page starts under the glass */
 :is(.open,.top,.hail,.gallery,.pressed,.chart,.lost,.dig,.cal,.yec,.world,.tour,.wall,.page):not(main>:first-child){padding-top:clamp(24px,4vw,52px)}
-header.sub #now-b{justify-self:center;max-width:100%}.pair-h .wrap [aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #26140c29}.night .pair-h .wrap [aria-pressed=true]{background:#5a4437}
+.pair-h .wrap [aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #26140c29}.night .pair-h .wrap [aria-pressed=true]{background:#5a4437}
 .pair-h{padding-top:calc(var(--top) + 4px)}.pair-h [aria-pressed=true],.pair-h [aria-selected=true],.pair-h [aria-current]{color:var(--ink)}
 :is(.top,.hail,.open.month,.gallery,.lost,.pressed){background-image:linear-gradient(transparent 15%,var(--paper))!important}
 .open [data-up]{display:none}.open [data-another]{background:var(--ink);color:var(--on)}
@@ -762,7 +764,7 @@ header.sub #now-b{justify-self:center;max-width:100%}.pair-h .wrap [aria-pressed
 </style></head><body>
 <a class="sr hop" id="hop" href="#main">Skip to content</a>
 <div id="clock" aria-hidden="true"></div>
-<header><div class="wrap"><button id="back-b" hidden><svg viewBox="0 0 12 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.4" d="M10.500 1.500L2.500 10l8 8.500"/></svg>Back</button><a class="logo" href="#home"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 15a15 15 0 1 0 30 0a15 15 0 1 0-30 0zM9 15a6 6 0 1 1 12 0a6 6 0 1 1-12 0z"/><circle cx="15" cy="15" r="1.8" fill="currentColor"/></svg><span>Kody Records</span></a><button id="now-b" aria-haspopup="dialog" hidden><span>Now on</span><b></b></button>
+<header><div class="wrap"><button id="back-b" hidden><svg viewBox="0 0 12 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.4" d="M10.500 1.500L2.500 10l8 8.500"/></svg>Back</button><a class="logo" href="#home"><svg viewBox="0 0 30 30" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 15a15 15 0 1 0 30 0a15 15 0 1 0-30 0zM9 15a6 6 0 1 1 12 0a6 6 0 1 1-12 0z"/><circle cx="15" cy="15" r="1.8" fill="currentColor"/></svg><span>Kody Records</span></a><button id="now-b" hidden><span>Now on</span><b></b></button>
 <button id="menu-b" aria-haspopup="dialog">Menu<svg viewBox="0 0 26 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3.4" d="M0 3h26M0 10h26M0 17h26"/></svg></button></div></header>
 <div id="intro" hidden aria-hidden="true"><div class="i-art"><svg viewBox="0 0 440 400"><g class="plate"><circle cx="200" cy="200" r="196" fill="#26140c"/><g fill="none" stroke="#4a3025" stroke-width="1.6"><circle cx="200" cy="200" r="178"/><circle cx="200" cy="200" r="160"/><circle cx="200" cy="200" r="142"/><circle cx="200" cy="200" r="124"/><circle cx="200" cy="200" r="106"/><circle cx="200" cy="200" r="88"/></g><g fill="#fff" opacity=".14"><path d="M200 200L59 65A196 196 0 0 1 118 24z"/><path d="M200 200L341 335A196 196 0 0 1 282 376z"/></g><circle cx="200" cy="200" r="77" fill="#fff6ea"/><clipPath id="i-cut"><circle cx="200" cy="200" r="73.6"/></clipPath><image id="i-me" x="126" y="126" width="148" height="148" clip-path="url(#i-cut)"/><circle cx="200" cy="200" r="7" fill="#fff6ea"/></g>
 <g class="needle"><path fill="none" stroke="#26140c" stroke-opacity=".25" stroke-width="12" d="M400 48v150q0 30-24 46l-58 40"/><path fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" d="M392 40v150q0 30-24 46l-54 38"/><path fill="#fff" d="M324 256l12 18-40 28-13-19z"/><circle cx="392" cy="40" r="26" fill="#fff"/><circle cx="392" cy="40" r="11" fill="#26140c"/></g></svg>
@@ -876,4 +878,4 @@ header.sub #now-b{justify-self:center;max-width:100%}.pair-h .wrap [aria-pressed
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=a389c29cdd"></script></body></html>
+<script src="/app.js?v=a3f60f77c6"></script></body></html>
