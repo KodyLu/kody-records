@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="/fonts/allo-own-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=818fd875f3" as="script">
+<link rel="preload" href="/app.js?v=ad2f94af3e" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png?v=5">
@@ -129,7 +129,7 @@ main{flex:1;display:flex;flex-direction:column}
 .belt a{flex:none;width:calc(var(--w)*1.44);scroll-snap-align:center;scroll-snap-stop:always;padding:0 calc(var(--w)*.22);text-decoration:none;user-select:none;-webkit-user-drag:none;outline-offset:-3px}
 .belt .lp{margin:0;transform:scale(.82);will-change:transform}
 .belt .lp .disc{transform:translateX(3%);will-change:transform}
-.fly{position:relative;z-index:4;will-change:transform}.ghost{position:fixed!important;left:0;z-index:2;pointer-events:none;background:none!important}.ghost .act .lp{visibility:hidden}
+.fly{position:relative;z-index:4!important;will-change:transform}.ghost{position:fixed!important;left:0;z-index:2;pointer-events:none;background:none!important}.ghost .act .lp{visibility:hidden}
 .going{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}.going>div{position:absolute;left:0;right:0;display:flex;flex-direction:column}.going>i{position:absolute;inset:0;background:var(--paper)}.going .fly{transform-origin:0 0}.going :is(.peel,.peek,.cue,.sticker){opacity:0;transition:opacity .15s}.atonce,.atonce *{transition:none!important}
 .belt .txt{text-align:center;margin:0 calc(var(--w)*-.2);padding-top:20px;opacity:0}
 .belt h2{white-space:nowrap;font-size:clamp(22px,2.6vw,32px);margin:2px 0 6px}
@@ -563,7 +563,7 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 /* in the dark nothing under the sleeve is brighter than it */.night .dig-m .btn[data-pull]{background:#506478;color:#f4eadb}
 @media(min-width:1000px){.dig{--s:clamp(190px,34dvh,360px)}}
 @media(max-width:389px){.dig .dig-m{gap:8px}.dig .dig-m .btn{padding-inline:13px;font-size:15px}}
-.dig .box>a.k-up{--rise:.5}.dig .box>a.k-go{transition:transform .26s cubic-bezier(.3,.9,.4,1)}
+/* the front of the box alone, over a sleeve on its way out or in */.k-over{position:fixed;z-index:5;pointer-events:none}.k-over .dig.dig{display:block;background:none;padding:0;overflow:visible}.k-over .stage.stage{margin:0}.going .box>.front{visibility:hidden}
 .dig .mons{grid-area:3/1/4/-1;justify-self:center;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));width:100%;max-width:520px;margin:0;box-sizing:border-box}.dig .ages.q .mons{display:none}.dig .mons button{position:relative;min-height:34px;padding:0;color:inherit;font-size:16px;font-weight:600}.mons button::after{content:"";position:absolute;inset:-7px 0}.mons button:disabled{opacity:.3;cursor:default}
 @media(min-width:1000px){.dig .mons{grid-area:2/2/3/3}}
 .dig-c{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;width:100%;max-width:520px;margin:18px auto 0;padding:0 var(--g);text-align:center}.dig-c>button{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer}.dig-c>button svg{width:20px}.dig-c button:disabled{opacity:.3;cursor:default}
@@ -731,7 +731,7 @@ dialog:not(#al,#view)[open]::backdrop{animation:t-fade .28s ease-out}dialog:not(
 .contact{background:none;padding:16px 16px 20px}
 /* an album, a record, a page of its own: its colour at the top, running out into the ground */
 :is(.open,.top,.hail,.gallery,.pressed,.chart,.credits,.lost,.dig){color:var(--ink);background-image:linear-gradient(transparent,color-mix(in srgb,var(--paper) 38%,transparent) 300px,var(--paper) 580px)}
-:is(.open,.top,.hail,.dates0,.gallery,.pressed,.chart,.lost,.dig,.cal,.yec,.world,.tour,main>.wall,main>.page:first-child){padding-top:calc(var(--top) + clamp(8px,2vw,28px))}.pair>* :is(.gallery,.pressed,.chart,.hail){padding-top:12px}
+:is(.open,.top,.hail,.dates0,.gallery,.pressed,.chart,.lost,.dig,.cal,.yec,.world,.tour,main>.wall,main>.page:first-child,:where(.going>div)>.wall,:where(.going>div)>.page:first-child){padding-top:calc(var(--top) + clamp(8px,2vw,28px))}.pair>* :is(.gallery,.pressed,.chart,.hail){padding-top:12px}
 :root:not(.night) .open[style*="--choc"]{--c:#c9a088!important}
 .open .wrap{gap:clamp(0px,5vw,72px)}.open h1{margin:2px 0 6px}.open .big{font-weight:400;font-size:17px;color:var(--mut)}.open .meta{font-weight:500;font-size:15.5px;color:var(--mut)}.open .text{font-size:17px;line-height:1.55;background:var(--card);border-radius:var(--rc);padding:16px 18px}.open .meta+.text{margin-top:18px}
 .open .acts .btn:not(.line){background:var(--ink);color:var(--on)}
@@ -780,7 +780,7 @@ footer{background:none;color:var(--ink);padding-top:30px}footer p{font-weight:50
 @media(max-width:760px){.me .now,.open .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.me h2{font-size:clamp(32px,10vw,60px)}.open .wrap>div:not(.gate){text-align:center}.open .text,.open .notes,.tracks{text-align:left}.open .acts>:nth-child(odd):last-child{grid-column:1/-1}}
 @media(min-width:761px){.me{padding-inline:var(--g)}.me .wrap{padding:36px}.latest,.flip,.flip[data-side=b],.fans,.contact{padding-inline:var(--g)}.fans,.contact{padding-inline:max(var(--g),calc((100% - 1240px)/2))}.road:not(.bus){margin-right:var(--g)}.outnow{padding-inline:max(0px,calc((100% - 1240px)/2 - var(--g)))}.flip .wrap{padding:36px}.outnow{align-items:stretch}.outnow .latest{padding-right:0}}
 /* where a page starts under the glass */
-:is(.open,.top,.hail,.gallery,.pressed,.chart,.lost,.dig,.cal,.yec,.world,.tour,.wall,.page):not(main>:first-child){padding-top:clamp(24px,4vw,52px)}
+:is(.open,.top,.hail,.gallery,.pressed,.chart,.lost,.dig,.cal,.yec,.world,.tour,.wall,.page):not(main>:first-child,:where(.going>div)>:first-child){padding-top:clamp(24px,4vw,52px)}
 .pair-h .wrap [aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #26140c29}.night .pair-h .wrap [aria-pressed=true]{background:#506478}
 .pair-h{padding-top:calc(var(--top) + 4px)}.pair-h [aria-pressed=true],.pair-h [aria-selected=true],.pair-h [aria-current]{color:var(--ink)}
 :is(.top,.hail,.gallery,.lost,.pressed){background-image:linear-gradient(transparent 15%,var(--paper))!important}
@@ -964,4 +964,4 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=818fd875f3"></script></body></html>
+<script src="/app.js?v=ad2f94af3e"></script></body></html>

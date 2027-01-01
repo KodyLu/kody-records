@@ -754,19 +754,17 @@ function seekFor(t){t=t.trim().slice(0,40);if(t==dig.q)return;if(t&&!dig.q)dig.h
 main.addEventListener('input',e=>{if(e.target.id=='seek')seekFor(e.target.value)});
 main.addEventListener('keydown',e=>{if(e.target.id!='seek')return;if(e.key=='Enter')e.target.blur();else if(e.key=='Escape'){seekFor('');seekShown(false);main.querySelector('[data-seek]')?.focus()}});
 function repack(){drawn=links(pages.crate());const b=$('bin').firstElementChild;b.querySelectorAll(':scope>a').forEach(a=>a.remove());b.lastElementChild.insertAdjacentHTML('beforebegin',links(crateSlots()));
-  placeCrate(false);if(!calm()){const n=dig.to;dig.pos=digMost()>n?Math.min(digMost(),n+3):Math.max(0,n-.34);digTo(n)}}
+  placeCrate();if(!calm()){const n=dig.to;dig.pos=digMost()>n?Math.min(digMost(),n+3):Math.max(0,n-.34);digTo(n)}}
 // Every record stands on the shelf with its spine out. The one that is looked at (pos, or a place between two while it moves) comes up a little, and its sleeve is above the shelf. Only what is on the screen is there, and only the sleeves next to it are made.
 function stand(){const b=$('bin');if(!b)return;
   b.querySelectorAll('.box>a').forEach((a,i)=>{const d=i-dig.pos,u=Math.abs(d),on=d<5.6&&d>-5.5;if(a.hidden==on)a.hidden=!on;if(!on)return;if(!a.near&&u<10){a.near=true;a.insertAdjacentHTML('afterbegin',`<span class="k-fl">${links(dig.l[i].s())}<i class="k-bk"></i></span>`)}
     a.style.setProperty('--at',d.toFixed(3));a.style.setProperty('--u',u.toFixed(3))});
   const n=Math.max(0,Math.min(digMost(),Math.round(dig.pos)));if(n!=dig.n){dig.n=n;digText()}}
 function digText(){const q=dig.l[dig.n],c=$('dig-t');showAge();if(!q&&c&&dig.q){c.className='none';c.innerHTML='<p class="meta">Nothing filed under that</p><h2>NASA checked twice.</h2>';$('dig-a').disabled=$('dig-z').disabled=true}if(!q||!c)return;dig.h=q.h;c.className='';c.innerHTML=links(`<p class="sr">${esc(q.t)}, ${esc(q.c)}</p><a class="btn" href="#${esc(q.h)}" data-pull>Pull it out</a>`);$('dig-a').disabled=!dig.n;$('dig-z').disabled=dig.n==digMost();
-  $('bin').querySelectorAll('.box>a').forEach((a,i)=>{a.classList.toggle('front',i==dig.n);a.classList.toggle('k-gone',i<dig.n);if(i!=dig.n)a.classList.remove('k-up','k-go')})}
+  $('bin').querySelectorAll('.box>a').forEach((a,i)=>{a.classList.toggle('front',i==dig.n);a.classList.toggle('k-gone',i<dig.n)})}
 function digTo(n,goal=false){dig.goal=goal;dig.to=Math.max(0,Math.min(digMost(),n));cancelAnimationFrame(dig.raf);if(calm()){dig.pos=dig.to;return stand()}let was=performance.now();
   const step=t=>{const k=1-Math.exp(-Math.min(50,t-was)/95);was=t;dig.pos+=(dig.to-dig.pos)*k;if(Math.abs(dig.to-dig.pos)<.002)dig.pos=dig.to;stand();if(dig.pos!=dig.to&&$('bin'))dig.raf=requestAnimationFrame(step)};dig.raf=requestAnimationFrame(step)}
-function placeCrate(fresh=true){if(!$('bin')){cancelAnimationFrame(dig.raf);return}dig.n=-1;const at=dig.l.findIndex(q=>q.h==dig.h);dig.pos=dig.to=Math.max(0,at);stand();
-  if(fresh&&!calm()){const a=inBox().querySelector('.front');a?.classList.add('k-up');setTimeout(()=>sitDown(a),720)}}
-const inBox=()=>$('bin').firstElementChild,sitDown=a=>{if(!a?.isConnected)return;a.classList.add('k-go');a.classList.remove('k-up');setTimeout(()=>a.classList.remove('k-go'),280)}; // the one in front sits down in the box
+function placeCrate(){if(!$('bin')){cancelAnimationFrame(dig.raf);return}dig.n=-1;const at=dig.l.findIndex(q=>q.h==dig.h);dig.pos=dig.to=Math.max(0,at);stand();}
 
 /* ---------- the music wall ---------- */
 // Kody's favourite albums, kept in tracklists/wall as {list: [{asset, sm, w, h, t: album, a: artist, line}]}, in the order they hang.
@@ -1159,11 +1157,12 @@ const fade=(l,ms=360,delay=0,y=0)=>[...l].forEach(x=>x.animate([{opacity:0,...(y
 const slip=(l,a,b,ms,fill='none')=>l.querySelector('.al-disc')?.animate([{transform:`translateX(${a}%)`},{transform:`translateX(${b}%)`}],{duration:ms,easing:ease,fill});
 // Where a box goes when the sleeve in it is to lie on another place: r is that place, n the box and s the sleeve, as they are now.
 const onto=(r,n,s)=>{const k=r.width/s.width;return`translate(${r.left-n.left-k*(s.left-n.left)}px,${r.top-n.top-k*(s.top-n.top)}px) scale(${k})`};
-main.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"],a[href^="/"]'),l=a?.querySelector('.lp');from=l&&(!a.dataset.i||(!dragged&&+a.dataset.i==cur))?{h:where(a),r:l.getBoundingClientRect(),out:out(l),rad:radAt(l),belt:!!a.dataset.i}:null});
+main.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"],a[href^="/"]'),l=a?.querySelector('.lp');from=l&&(!a.dataset.i||(!dragged&&+a.dataset.i==cur))?{h:where(a),r:l.getBoundingClientRect(),out:out(l),rad:radAt(l),belt:!!a.dataset.i,lid:l.closest('#bin')?lidOf():null}:null});
 // The corners of a sleeve that is scaled on its way, drawn so that they look the same at both ends: rad is how round they look at home, where it is wide across.
 function cornersGo(sleeve,rad,wide,home,o){if(!(wide>0))return;const far=rad*sleeve.offsetWidth/wide+'px';for(const e of[sleeve,...sleeve.querySelectorAll(':scope>:is(img,svg,.ph)')]){const k=[{borderRadius:far},{borderRadius:getComputedStyle(e).borderTopLeftRadius}];e.animate(home?k.reverse():k,o)}}
 const radAt=l=>{const c=l.querySelector('.cover'),w=c?.getBoundingClientRect().width;return w?radOf(c,c.offsetWidth)*w/c.offsetWidth:0};
-function grow(f,crate,x,top){const l=main.querySelector('.open .gate'),sec=main.querySelector('.open');if(!l)return;const ms=f.belt?520:460;
+function grow(f,crate,x,top){const l=main.querySelector('.open .gate'),sec=main.querySelector('.open');if(!l)return;const ms=f.belt?520:f.lid?560:460;
+  if(f.lid){main.after(f.lid);f.lid.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:260,fill:'forwards'}).finished.finally(()=>f.lid.remove())}
   l.classList.add('fly');if(crate){crate.removeAttribute('id');const b=crate.querySelector('.belt');b.removeAttribute('id');crate.classList.add('ghost');crate.style.top=top+'px';crate.style.width='100%';sec.prepend(crate);b.scrollLeft=x;crate.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'}).finished.then(()=>crate.remove(),()=>{})}
   else sec.animate([{backgroundColor:getComputedStyle(document.body).backgroundColor},{}],{duration:260});
   l.querySelectorAll('img').forEach(i=>{i.loading='eager';i.decoding='sync'});
@@ -1195,8 +1194,9 @@ function goHome(g,h){const l=g.querySelector('.gate'),sleeve=l.querySelector('.s
   if(s.bottom<66||s.top>innerHeight){setTimeout(()=>g.remove(),270);return}
   l.turn=(l.turn||0)+1;l.classList.add('fly','tuck');if(back){l.classList.add('sealed');l.classList.remove('over');facing(l)}
   if(!t){gone(l,240,200);l.animate([{transform:'none'},{transform:onto({left:s.left+s.width*.1,top:s.top+s.height*.1,width:s.width*.8},n,s)}],{duration:320,delay:120,easing:'ease-in',fill:'forwards'}).finished.finally(()=>g.remove());return}
-  const rad=radAt(t);t.style.visibility='hidden';const late=back?160:140;cornersGo(sleeve,rad,to.width,true,{duration:back?500:440,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
-  l.animate([{transform:'none'},{transform:onto(to,n,s)}],{duration:back?500:440,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}).finished.finally(()=>{t.style.visibility='';if(t.isConnected)popOut(t.querySelector('.disc'));g.remove()})}
+  const seat=t.closest('.k-fl')||t,lid=seat!=t&&lidOf();if(lid){g.after(lid);lid.animate([{opacity:0},{opacity:1}],{duration:170,easing:'ease-out',fill:'backwards'})}
+  const rad=radAt(t);seat.style.visibility='hidden';const late=back?160:140;cornersGo(sleeve,rad,to.width,true,{duration:back?500:440,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
+  l.animate([{transform:'none'},{transform:onto(to,n,s)}],{duration:back?500:440,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}).finished.finally(()=>{seat.style.visibility='';if(lid)lid.remove();if(t.isConnected)popOut(t.querySelector('.disc'));g.remove()})}
 let last='',drawn='',rise=false;
 // The frames go up one after another, from the top, all at the same pace however many there are, and swing on their nail for a moment.
 // They start when the first few have their pictures, and a frame whose picture isn't there yet holds up those after it. After two and a half seconds the rest go up as they are, and their pictures come in when they arrive.
@@ -1677,10 +1677,10 @@ addEventListener('pointermove',e=>{const g=digging;if(!g||!e.isPrimary)return;co
   let p=g.p+d/g.z;const m=digMost();if(p<0)p=Math.max(-.3,p*.3);if(p>m)p=Math.min(m+.3,m+(p-m)*.3);dig.pos=p;stand()});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const g=digging;if(!g||!e.isPrimary)return;digging=null;$('bin')?.classList.remove('drag');if(!$('bin'))return;const v=e.timeStamp-g.lt>90?0:g.v;let to=Math.round(dig.pos+v*170);const d=dig.pos-g.from;if(dug&&to==g.from&&Math.abs(d)>.16)to+=Math.sign(d);digTo(dug?to:Math.round(dig.to))});
 main.addEventListener('wheel',e=>{if(!e.target.closest('#bin')||e.ctrlKey)return;const m=digMost(),d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?30:1)/60;if((d<0&&dig.pos<=0)||(d>0&&dig.pos>=m))return;e.preventDefault();cancelAnimationFrame(dig.raf);dig.goal=false;dig.pos=Math.max(0,Math.min(m,dig.pos+Math.max(-1,Math.min(1,d))));dig.to=Math.round(dig.pos);stand();clearTimeout(rest);rest=setTimeout(()=>digTo(Math.round(dig.pos)),110)},{passive:false});
-const riseOf=e=>{if(!$('bin')||calm()||e.metaKey||e.ctrlKey||e.shiftKey)return false;const t=e.target.closest('[data-pull],.box>.front'),f=t&&inBox().querySelector('.front');if(!f||f.classList.contains('k-up'))return false;f.classList.add('k-go','k-up');setTimeout(()=>{if(t.isConnected)t.click();setTimeout(()=>{if(where()=='crate')sitDown(f)},500)},210);return true};
+// A copy of the front of the box, where it is now. A sleeve that flies out of the box or into it goes behind this.
+const lidOf=()=>{const b=$('bin');if(!b)return null;const r=b.getBoundingClientRect(),g=document.createElement('div'),d=document.createElement('div'),e=document.createElement('div');g.className='k-over';d.className='dig';e.className='stage';g.inert=true;Object.assign(g.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px'});e.append(b.querySelector('.k-nr').cloneNode(true));d.append(e);g.append(d);return g};
 main.addEventListener('click',e=>{const a=e.target.closest('.box>a');if(a&&(dug||+a.dataset.n!=dig.n)){e.preventDefault();from=null;if(!dug)digTo(+a.dataset.n);return}
-  const up=riseOf(e);if(up){e.preventDefault();e.stopImmediatePropagation();return}
-  if(e.target.closest('[data-pull]')){const l=$('bin').querySelector('.front .lp'),q=dig.l[dig.n];from={h:where(null,q.h),r:l.getBoundingClientRect(),out:out(l),rad:radAt(l),belt:false}}});
+  if(e.target.closest('[data-pull]')){const l=$('bin').querySelector('.front .lp'),q=dig.l[dig.n];from={h:where(null,q.h),r:l.getBoundingClientRect(),out:out(l),rad:radAt(l),belt:false,lid:lidOf()}}});
 $('menu-l').innerHTML=links([['home','Home','#f28b9d',''],['about','About','#fff0c4',''],['albums','Albums','#a8d5ec',''],['crate','The Crate','#f6cf9c',''],['nasa-on-tour','NASA on Tour','#a8d5ec',''],['a-sides','A-Sides','#cbbdea',''],['b-sides','B-Sides','#b4d4ae',''],['fan-mail','Fan Mail','#f9b4c0',''],['bootlegs','Bootlegs','#f6cf9c',''],['music-wall','The Listening Room','#ffe3a6',''],['release-calendar','Release Calendar','#a8d5ec',''],['year-end','Year-End Chart','#f6cf9c',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join(''));
 $('now-b').onclick=()=>scrollTo({top:0,behavior:calm()?'auto':'smooth'});$('menu-b').onclick=document.querySelector('#tabs button').onclick=()=>menuUp();
 // On a phone every window is a sheet that comes up from the foot. A finger that pulls it down takes it along, and letting go far enough or fast enough puts it away. One with something written in it gives a little and comes back; that one is closed with its button.
