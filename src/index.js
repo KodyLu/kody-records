@@ -834,6 +834,10 @@ function find(docs, path, lang) {
   const post = { 'fan-mail': ['letters', 'Letters to Kody and NASA.', 'NASA the border collie carrying a letter in her mouth'], bootlegs: ['bootlegs', 'Record covers drawn by visitors.', 'NASA the border collie drawing a record cover with a pen in her mouth'] };
   if (Object.hasOwn(post, a)) {
     const [, word, y] = b.match(/^([a-z]+)-(\d{4})$/) || [], n = MONTHS.findIndex(x => x.toLowerCase() === word), [list, text, alt] = post[a];
+    // One letter on a page of its own, /fan-mail/letter-9810f8: only from 'letters', the ones the owner has put up. One still waiting in 'inbox' is not found.
+    const [, six] = (a === 'fan-mail' && b.match(/^letter-(.{6})$/)) || [];
+    if (six) { const l = of('letters').find(x => x.id.slice(-6) === six), v = l && forVisitors(l.data);
+      return v ? { title: `A letter to ${v.to === 'nasa' ? 'NASA' : 'Kody'}`, text, path: '/fan-mail/letter-' + six, ...sleeve(a, alt) } : gone; }
     if (n < 0) return null;
     const from = Date.UTC(y, n, 1) - 14 * 36e5, to = Date.UTC(y, n + 1, 1) + 12 * 36e5;
     return of(list).some(x => x.data.at >= from && x.data.at < to) ? { title: `${MONTHS[n]} ${y}, ${a === 'bootlegs' ? 'Bootlegs' : 'Fan Mail'}`, text, path, ...sleeve(a, alt) } : gone;
