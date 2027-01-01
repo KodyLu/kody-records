@@ -2580,15 +2580,23 @@ function justOpened(){
 const putAway=()=>{if(!fromIcon())return;awayAt=Date.now();try{localStorage.setItem(awayKey,awayAt)}catch{}};
 const broughtBack=()=>{const t=awayAt;if(document.hidden||!t)return;awayAt=0;if(Date.now()-t>=aMinute&&location.pathname!='/admin'&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea'))intro(true)};
 document.addEventListener('visibilitychange',()=>document.hidden?putAway():broughtBack());addEventListener('pagehide',putAway);addEventListener('pageshow',broughtBack);
+// The end of the opening: on the front page the bare record shrinks into its place behind the portrait while the page comes up around it. Anywhere else, or when it is skipped with the sleeve still there, it only fades.
+function introOut(el,played){
+  const art=el.querySelector('.i-art'),d=main.querySelector('.signed .disc')?.getBoundingClientRect(),H=innerHeight,fade=(e,duration,delay=0)=>e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration,delay,easing:'ease-in-out',fill:'both'});
+  if(!(played>1700)||!d?.width||d.top<0||d.bottom>H||document.querySelector('dialog[open]'))return[fade(el,300)];
+  const r=art.getBoundingClientRect(),u=r.width*1.055/440,ox=r.width*.0205+200*u,k=d.width/2/(196*u);art.style.transformOrigin=`${ox}px ${ox}px`;
+  return[art.animate([{transform:'none'},{transform:`translate(${d.left+d.width/2-r.left-ox}px,${d.top+d.height/2-r.top-ox}px) scale(${k})`}],{duration:620,easing:'cubic-bezier(.45,0,.2,1)',fill:'both'}),fade(el.querySelector('.i-cover'),1),fade(el.querySelector('.needle'),160),fade(el.querySelector('strong'),220),fade(el.querySelector('small'),160),fade(el,340,400)];
+}
 function intro(again){
   const el=$('intro'),key='kody-records-intro';let seen=false;try{seen=!!localStorage.getItem(key);localStorage.setItem(key,'1')}catch{}
   const go=!calm()&&el.hidden&&(again||justOpened()||!seen&&where()=='home'&&!window.claude?.hot?.data);
   if(!go)return root.classList.remove('opening');
-  el.classList.remove('on','off');aimIntro();el.classList.add('play');el.hidden=false;root.classList.remove('opening');let t=0,over=false;
-  const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',end,true);el.classList.add('off');setTimeout(()=>{el.hidden=true;el.classList.remove('on','off','play');if($('sig')&&!wrote&&!writing){pen.unobserve($('sig'));pen.observe($('sig'))}},520)};
+  if(again)root.classList.remove('from-icon'); // no still picture comes before it then
+  el.classList.remove('on','off');aimIntro();el.classList.add('play');el.hidden=false;root.classList.remove('opening');let t=0,over=false,began=Infinity;
+  const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',end,true);el.classList.add('off');const a=introOut(el,performance.now()-began);Promise.allSettled(a.map(x=>x.finished)).then(()=>{el.hidden=true;el.classList.remove('on','off','play');a.forEach(x=>x.cancel());if($('sig')&&!wrote&&!writing){pen.unobserve($('sig'));pen.observe($('sig'))}})};
   el.onclick=end;addEventListener('keydown',end,true);
   const me=$('i-me'),pic=new Image();if(!me.hasAttribute('href'))me.setAttribute('href',face);pic.src=face;
-  Promise.race([Promise.all([document.fonts?.load?.('40px "Bowlby One"'),pic.decode()]).catch(()=>{}),new Promise(r=>setTimeout(r,700))]).then(()=>{if(!over){el.classList.add('on');t=setTimeout(end,3100)}});
+  Promise.race([Promise.all([document.fonts?.load?.('40px "Bowlby One"'),pic.decode()]).catch(()=>{}),new Promise(r=>setTimeout(r,700))]).then(()=>{if(!over){began=performance.now();el.classList.add('on');t=setTimeout(end,3100)}});
 }
 render();intro();
 (async()=>{
