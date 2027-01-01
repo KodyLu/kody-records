@@ -1128,8 +1128,10 @@ function goHome(g,h){const l=g.querySelector('.gate'),sleeve=l.querySelector('.s
   main.querySelectorAll('.lp img').forEach(m=>{if(inSight(m)){m.loading='eager';m.decoding='sync'}});
   // where the sleeve lies with its front up, whichever side is up now
   l.classList.add('now');l.classList.remove('over');const n=l.getBoundingClientRect(),s=sleeve.getBoundingClientRect();if(back)l.classList.add('over');l.offsetWidth;l.classList.remove('now');l.offsetWidth;
-  gone(g.firstChild,260);sec.animate([{backgroundColor:getComputedStyle(sec).backgroundColor},{backgroundColor:'transparent'}],{duration:260,easing:'ease-out',fill:'forwards'});
-  for(const e of[...g.lastChild.children].filter(e=>e!=sec))gone(e,260);for(const e of sec.querySelectorAll('.wrap>:not(.gate)'))gone(e,180);for(const e of sec.children)if(!e.contains(l))gone(e,180);
+  // its colour and the shade over it go onto a sheet of their own behind it, which can fade: a background with a gradient can't
+  const sheet=document.createElement('i');sheet.style.cssText='position:absolute;inset:0;z-index:-1';sheet.style.background=getComputedStyle(sec).background;sec.style.position='relative';sec.style.isolation='isolate';sec.style.background='none';sec.prepend(sheet);
+  gone(g.firstChild,260);gone(sheet,260);
+  for(const e of[...g.lastChild.children].filter(e=>e!=sec))gone(e,260);for(const e of sec.querySelectorAll('.wrap>:not(.gate)'))gone(e,180);for(const e of sec.children)if(!e.contains(l)&&e!=sheet)gone(e,180);
   if(s.bottom<66||s.top>innerHeight){setTimeout(()=>g.remove(),270);return}
   l.turn=(l.turn||0)+1;l.classList.add('fly','tuck');if(back){l.classList.add('sealed');l.classList.remove('over');facing(l)}
   if(!t){gone(l,240,200);l.animate([{transform:'none'},{transform:onto({left:s.left+s.width*.1,top:s.top+s.height*.1,width:s.width*.8},n,s)}],{duration:320,delay:120,easing:'ease-in',fill:'forwards'}).finished.finally(()=>g.remove());return}
@@ -1207,8 +1209,8 @@ addEventListener('hashchange',render);
 $('hop').onclick=e=>{e.preventDefault();$('main').scrollIntoView();$('main').focus({preventScroll:true})}; // not an address: the part after # is a page here
 if(own){
   history.scrollRestoration='manual';addEventListener('popstate',()=>{leaving=0;if($('view').open&&!history.state?.photo)$('view').close();if($('al').open&&!history.state?.photo)hangBack();render()});
-  if(web)document.querySelectorAll('header a[href^="#"],footer a[href^="#"]').forEach(a=>a.href=url(where(a)));
-  document.addEventListener('click',e=>{const a=e.target.closest(web?'a[href^="/"]':'a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if('up' in a.dataset)up(where(a));else if(where(a)!=where())visit(a.href,!!a.closest('.along,.shots .turn'))});
+  if(web)document.querySelectorAll('header a[href^="#"],footer a[href^="#"],#tabs a').forEach(a=>a.href=url(where(a)));
+  document.addEventListener('click',e=>{const a=e.target.closest(web?'a[href^="/"],a[href^="#"]:not(#hop)':'a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if('up' in a.dataset)up(where(a));else if(where(a)!=where())visit(a.getAttribute('href')[0]=='#'?url(where(a))||'/':a.href,!!a.closest('.along,.shots .turn'))});
 }
 
 /* ---------- pages side by side: Fan Mail and Bootlegs, and the music wall with its two charts ---------- */
@@ -1490,7 +1492,7 @@ addEventListener('click',e=>{if(!hauled||!e.detail)return;hauled=false;e.stopImm
 const edgeWide=36,edgeOwn=24;let edge=null,pulledTo=null,slidOff=false,lastPop=0;const behindOf=new Map; // the pages that were left for a further one, as they were, by their place in the history
 addEventListener('popstate',()=>{lastPop=performance.now()});
 function leaveUnder(id){behindOf.set(id,{nodes:[...main.childNodes],rows:[...main.querySelectorAll('[data-strip],.belt,#pair,#post')].map(b=>[b,b.scrollLeft]),y:spots[id]?.y||0,top:main.getBoundingClientRect().top+scrollY});for(const k of[...behindOf.keys()].slice(0,-4))behindOf.delete(k)}
-const shifts=()=>[main,document.querySelector('footer'),$('ttl')].filter(Boolean);
+const shifts=()=>[main,document.querySelector('footer'),$('ttl'),document.querySelector('header')].filter(Boolean);
 function pickUp(){const u=document.createElement('div'),box=document.createElement('div'),b=behindOf.get(history.state?.up);u.className='beneath';u.inert=true;u.setAttribute('aria-hidden','true');u.append(box,document.createElement('i'));main.after(u);
   if(b){box.style.top=b.top-b.y+'px';/* the top of the front page follows the scrolling, and what scrolls now is the page on top: under it, it is held as it was left */if(b.y>0){u.classList.add('past');u.style.setProperty('--at',Math.min(.9999,b.y/(slimAt?.end||1)).toFixed(4))}box.append(...b.nodes);for(const[e,x]of b.rows)e.scrollLeft=x;const d=outOf();if(d&&d.h!=dig.h){Object.assign(dig,d);box.innerHTML=links(pages.crate());b.nodes=[...box.childNodes];placeCrate()}}document.documentElement.classList.add('lifted')}
 function putDown(){document.querySelector('.beneath')?.remove();document.documentElement.classList.remove('lifted');for(const e of shifts()){e.style.transform='';e.getAnimations().forEach(a=>a.cancel())}}
@@ -2468,6 +2470,10 @@ function justOpened(){
 }
 const putAway=()=>{if(!fromIcon())return;awayAt=Date.now();try{localStorage.setItem(awayKey,awayAt)}catch{}};
 const broughtBack=()=>{const t=awayAt;if(document.hidden||!t)return;awayAt=0;if(Date.now()-t>=aMinute&&location.pathname!='/admin'&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,textarea'))intro(true)};
+// A phone can keep this page for days without loading it again, and none of the links here load a page either. So when it is looked at again it asks if there is a newer one, and if so loads that, in the same place, unless something is being written or played.
+const newer=async()=>{const js='script[src^="/app.js"]',now=document.querySelector(js)?.getAttribute('src'),idle=()=>!document.hidden&&location.pathname!='/admin'&&!document.querySelector('dialog[open]')&&!document.querySelector('.going,.beneath')&&![...document.querySelectorAll('textarea,input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=date])')].some(e=>e.value.trim()&&e.value!=e.defaultValue)&&!(deck&&!deck.paused);if(!now||!web||!idle())return;
+  try{const r=await fetch('/',{cache:'no-store'}),at=r.ok&&/<script src="(\/app\.js\?v=[a-f0-9]+)"/.exec(await r.text())?.[1];if(at&&at!=now&&sessionStorage.getItem('kody-records-newer')!=at&&idle()){sessionStorage.setItem('kody-records-newer',at);keep();location.reload()}}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});
 document.addEventListener('visibilitychange',()=>document.hidden?putAway():broughtBack());addEventListener('pagehide',putAway);addEventListener('pageshow',broughtBack);
 // The end of the opening: on the front page the bare record shrinks into its place behind the portrait while the page comes up around it. Anywhere else, or when it is skipped with the sleeve still there, it only fades.
 function introOut(el,played){
