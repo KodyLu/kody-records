@@ -1577,7 +1577,7 @@ const scroller=e=>{for(;e&&e!=document.body&&e!=document.documentElement;e=e.par
 let coast=0;
 const rails='#tabs,#menu-l,.pair-h [role=group],.tabs,.names'; // the rows of choices a finger can be moved along
 document.addEventListener('touchstart',e=>{cancelAnimationFrame(coast);if(edge?.busy)return;if(e.touches.length>1){const g=edge;edge=null;if(g?.on)letBack(g);return}edge=null;
-  const t=e.touches[0],dlg=[...document.querySelectorAll('dialog[open]')].pop();if(t.clientX>edgeWide||!$('intro').hidden||!dlg&&$('back-b').hidden||e.target.closest('#pad,input,textarea,select,.peel,'+rails)||dlg&&dlg.id=='al'&&(!aloft||aloft.shut||aloft.busy))return;
+  const t=e.touches[0],dlg=[...document.querySelectorAll('dialog[open]')].pop();if(t.clientX>edgeWide||risen||!$('intro').hidden||!dlg&&$('back-b').hidden||e.target.closest('#pad,input,textarea,select,.peel,'+rails)||dlg&&dlg.id=='al'&&(!aloft||aloft.shut||aloft.busy))return;
   const mine=t.clientX<=edgeOwn&&e.cancelable;if(!mine&&e.target.closest('[data-strip],.stage'))return;if(mine)e.preventDefault();
   edge={x:t.clientX,y:t.clientY,py:t.clientY,at:e.timeStamp,t0:performance.now(),mine,el:e.target,v:0,d:0,kind:!dlg?'page':dlg.id=='al'?'al':'dlg',dlg,stuck:dlg&&dlg.id!='al'&&dirty(dlg)}},{capture:true,passive:false});
 document.addEventListener('touchmove',e=>{const g=edge;if(!g||g.busy)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
@@ -1671,6 +1671,87 @@ main.addEventListener('click',e=>{const a=e.target.closest('.box>a');if(a&&(dug|
 $('menu-l').innerHTML=links([['home','Home','#f28b9d',''],['about','About','#fff0c4',''],...albums.map(a=>[a.id,a.name,a.h,a.kd]),['crate','The Crate','#f6cf9c',''],['nasa-on-tour','NASA on Tour','#a8d5ec',''],['a-sides','A-Sides','#a8d5ec',''],['b-sides','B-Sides','#f6cf9c',''],['fan-mail','Fan Mail','#f9b4c0',''],['bootlegs','Bootlegs','#f6cf9c',''],['music-wall','The Listening Room','#ffe3a6',''],['release-calendar','Release Calendar','#a8d5ec',''],['year-end','Year-End Chart','#f6cf9c',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join(''));
 $('menu-l').style.setProperty('--n',$('menu-l').children.length);
 $('menu-b').onclick=$('now-b').onclick=document.querySelector('#tabs button').onclick=()=>$('menu').showModal();
+// On a phone every window is a sheet that comes up from the foot. A finger that pulls it down takes it along, and letting go far enough or fast enough puts it away. One with something written in it gives a little and comes back; that one is closed with its button.
+const narrow=matchMedia('(max-width:760px)');let pulling=null;
+const sheetAt=(d,y)=>{d.style.transform=y?`translateY(${y.toFixed(1)}px)`:'';d.style.setProperty('--dim',Math.max(0,1-y/d.offsetHeight).toFixed(3))};
+function lower(d,y=0,v=0){if(busy||!d?.open||d.leaving)return;if(d.id=='view')return putBack();if(d.id=='al'||!narrow.matches||still()){sheetAt(d,0);d.close();return}
+  d.leaving=true;const h=d.offsetHeight+10,ms=Math.max(140,Math.min(280,v>.3?(h-y)/v:280)),t0=performance.now(),go=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms));sheetAt(d,y+(h-y)*(1-(1-k)**2));if(k<1&&d.open)return requestAnimationFrame(go);d.leaving=false;if(d.open)d.close();sheetAt(d,0)};requestAnimationFrame(go)}
+function sheetBack(d,y){const t0=performance.now(),go=t=>{if(pulling?.d===d&&pulling.on||d.leaving)return;const k=Math.min(1,Math.max(0,(t-t0)/320));sheetAt(d,y*(1-k)**3);if(k<1)requestAnimationFrame(go)};requestAnimationFrame(go)}
+for(const d of document.querySelectorAll('dialog:not(#al,#view)')){const bar=document.createElement('i');bar.className='grab';bar.setAttribute('aria-hidden','true');d.prepend(bar);
+  d.addEventListener('touchstart',e=>{const t=e.touches[0],el=e.target;if(pulling?.on){const g=pulling;pulling=null;sheetBack(d,g.y);return}pulling=null;if(!narrow.matches||d.leaving||e.touches.length>1||t.clientX<=edgeWide)return;
+    if(el!=bar){if(el.closest('#pad,input,textarea,select,'+rails))return;const q=scroller(el);if(d.scrollTop>0||q!=d&&d.contains(q)&&q.scrollTop>0)return}
+    pulling={d,x0:t.clientX,y0:t.clientY,py:t.clientY,pt:e.timeStamp,v:0,y:0,on:false,stuck:dirty(d)}},{passive:true});
+  d.addEventListener('touchmove',e=>{const g=pulling;if(!g||g.d!=d)return;const t=e.touches[0],dy=t.clientY-g.y0;
+    if(!g.on){if(dy<=0||dy<Math.abs(t.clientX-g.x0)||!e.cancelable){pulling=null;return}g.on=true;d.getAnimations().forEach(a=>a.finish());if(d.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))document.activeElement.blur()}
+    e.preventDefault();const gone=e.timeStamp-g.pt;if(gone>0){g.v=g.v*.4+(t.clientY-g.py)/gone*.6;g.py=t.clientY;g.pt=e.timeStamp}const y=Math.max(0,dy);g.y=g.stuck?70*(1-Math.exp(-y/180)):y;sheetAt(d,g.y)},{passive:false});
+  const off=e=>{const g=pulling;if(!g||g.d!=d)return;pulling=null;if(!g.on)return;const v=e.timeStamp-g.pt>90?0:g.v;if(e.type=='touchend'&&!g.stuck&&(v>.5||g.y>Math.min(170,d.offsetHeight*.3)&&v>-.2))lower(d,g.y,v);else sheetBack(d,g.y)};
+  d.addEventListener('touchend',off);d.addEventListener('touchcancel',off)}
+// An opened photo comes out of its place on the page and goes back there. Two fingers or two taps make it larger, one finger then moves it, and pulling it down puts it away.
+// While it moves it is a copy that lies over the row of photos (up); the row itself waits underneath.
+let risen=null,emptied=null;
+const phMid=r=>[r.left+r.width/2,r.top+r.height/2];
+const upAt=()=>{risen.e.style.transform=`translate(${risen.x.toFixed(2)}px,${risen.y.toFixed(2)}px) scale(${risen.s.toFixed(4)})`};
+const shade=k=>{$('v-bg').style.opacity=k;$('view').style.setProperty('--say',Math.max(0,k*2-1))};
+function phLift(){if(risen)return risen;const a=$('v-belt').children[at]?.firstElementChild;if(!a)return null;const r=a.getBoundingClientRect();if(!r.width)return null;const e=a.cloneNode(true);e.className='v-up';e.querySelector('img').loading='eager';
+  Object.assign(e.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});$('view').append(e);$('v-belt').style.visibility='hidden';const[cx,cy]=phMid(r);return risen={e,w:r.width,h:r.height,r,cx,cy,x:0,y:0,s:1}}
+function setDown(){if(!risen)return;risen.e.remove();risen=null;$('v-belt').style.visibility='';shade(1)}
+function phGlideTo(x,y,s,then,ms=300){const u=risen,from=u.e.style.transform||'none';u.x=x;u.y=y;u.s=s;upAt();u.a?.cancel();u.a=u.e.animate([{transform:from},{transform:u.e.style.transform}],{duration:still()?1:ms,easing:'cubic-bezier(.2,.8,.25,1)'});u.a.finished.then(()=>{if(risen===u){u.a=null;then?.()}},()=>{})}
+const phReach=(u,s)=>[Math.max(0,(u.w*s-innerWidth)/2),Math.max(0,(u.h*s-innerHeight)/2)];
+// how far the larger photo may go: to its own edges
+function held2(u,x,y,s){const[a,b]=phReach(u,s),oy=b?innerHeight/2-u.cy:0;return[Math.max(-a,Math.min(a,x)),Math.max(oy-b,Math.min(oy+b,y))]}
+function phSettle(x=risen.x,y=risen.y){if(risen.s<1.06)return phGlideTo(0,0,1,setDown);const s=Math.min(4,risen.s),k=s/risen.s;phGlideTo(...held2(risen,x*k,y*k,s),s)}
+function zoomTap(px,py){const u=phLift();if(!u)return;if(u.s>1.05){shade(1);return phGlideTo(0,0,1,setDown)}const s=Math.max(2.4,Math.min(4,innerHeight/u.h));$('view').style.setProperty('--say',0);phGlideTo(...held2(u,(u.cx-px)*(s-1),(u.cy-py)*(s-1),s),s)}
+const frameFor=i=>{const b=main.querySelector(`[data-view="${i}"]`),r=b?.querySelector('img')?.getBoundingClientRect();return r&&r.width&&r.bottom>0&&r.top<innerHeight&&r.right>8&&r.left<innerWidth-8?{b,r}:null};
+// the photo as it lies on the page: as large as its frame there, and cut off where the frame cuts it
+const laid=(u,f)=>{const k=Math.max(f.r.width/u.w,f.r.height/u.h),[x,y]=phMid(f.r),cx=Math.max(0,(u.w-f.r.width/k)/2),cy=Math.max(0,(u.h-f.r.height/k)/2),c=parseFloat(getComputedStyle(f.b).borderTopLeftRadius)||0;return{transform:`translate(${x-u.cx}px,${y-u.cy}px) scale(${k})`,clipPath:`inset(${cy}px ${cx}px round ${c/k}px)`}};
+const whole='inset(0px 0px round 18px)',hideHome=f=>{if(emptied)emptied.style.visibility='';emptied=f?.b||null;if(emptied)emptied.style.visibility='hidden'};
+function takeOut(){const v=$('view');v.leaving=false;shade(1);if(still())return;const f=frameFor(at),u=phLift();if(!u)return;hideHome(f);const o={duration:360,easing:'cubic-bezier(.2,.85,.25,1)'};
+  $('v-bg').animate([{opacity:0},{opacity:1}],{duration:260});v.querySelector('.cap').animate([{opacity:0},{opacity:0,offset:.5},{opacity:1}],{duration:380});
+  u.a=u.e.animate(f?[laid(u,f),{transform:'none',clipPath:whole}]:[{transform:'scale(.9)',opacity:0},{transform:'none',opacity:1}],o);u.a.finished.then(()=>{if(risen===u&&u.a){u.a=null;if(u.s==1&&!u.y&&!u.x&&!hand)setDown()}},()=>{})}
+function putBack(){const v=$('view');if(!v.open||v.leaving)return;const b=main.querySelector('.reel');if(b){const{per,i}=rowAt(b);if(at<i||at>=i+per)b.scrollTo({left:restOf(b,at),behavior:'instant'})}
+  const u=still()?null:phLift();if(!u){v.close();return}v.leaving=true;const now=getComputedStyle(u.e).transform,f=frameFor(at);hideHome(f);u.a?.cancel();const o={duration:300,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'},t=now=='none'?'none':now;
+  $('v-bg').animate([{opacity:getComputedStyle($('v-bg')).opacity},{opacity:0}],{...o,duration:240});v.querySelector('.cap').animate([{opacity:getComputedStyle(v.querySelector('.cap')).opacity},{opacity:0}],{...o,duration:120});
+  u.e.animate(f?[{transform:t,clipPath:whole},laid(u,f)]:[{transform:t,opacity:1},{transform:`translate(${u.x}px,${u.y+60}px) scale(${u.s*.8})`,opacity:0}],o).finished.finally(()=>{if(v.open)v.close()})}
+$('view').addEventListener('close',()=>{const v=$('view');v.leaving=false;hand=null;setDown();hideHome(null);for(const e of[$('v-bg'),v.querySelector('.cap')])e.getAnimations().forEach(a=>a.cancel())});
+$('view').addEventListener('cancel',e=>{e.preventDefault();putBack()});
+let hand=null,phTapped={t:0};
+{const v=$('view'),two=e=>{const[a,b]=e.touches;return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}},soft=(z,lo,hi)=>z<lo?lo-(lo-z)*.4:z>hi?hi+(z-hi)*.4:z;
+ const hold=()=>{if(!risen?.a)return;const m=new DOMMatrix(getComputedStyle(risen.e).transform);risen.a.cancel();risen.a=null;risen.x=m.e;risen.y=m.f;risen.s=m.a;upAt()};
+ const pinch=e=>{const u=phLift();if(!u)return;hold();const p=two(e);hand={kind:'pinch',d0:p.d,mx:p.x,my:p.y,x:u.x,y:u.y,s:u.s}};
+ const pan=(x,y,t)=>{hold();hand={kind:'pan',x0:x,y0:y,x:risen.x,y:risen.y,px:x,py:y,pt:t,vx:0,vy:0}};
+ const track=(x,y,t)=>{const g=hand,d=t-g.pt;if(d>0){g.vx=g.vx*.4+(x-g.px)/d*.6;g.vy=g.vy*.4+(y-g.py)/d*.6;g.px=x;g.py=y;g.pt=t}};
+ const panTo=(x,y)=>{const g=hand,nx=g.x+x-g.x0,ny=g.y+y-g.y0,[a,b]=held2(risen,nx,ny,risen.s);risen.x=a+(nx-a)*.35;risen.y=b+(ny-b)*.35;upAt()};
+ const letGo=t=>{const g=hand,rest=t-g.pt>90;phSettle(risen.x+(rest?0:g.vx*160),risen.y+(rest?0:g.vy*160))};
+ v.addEventListener('touchstart',e=>{if(v.leaving||edge?.on){hand=null;return}if(e.target.closest('.cap'))return;if(e.touches.length==2){e.preventDefault();pinch(e);return}if(e.touches.length>2)return;const t=e.touches[0];
+  if(risen&&risen.s>1.05){pan(t.clientX,t.clientY,e.timeStamp);return}hand={kind:'wait',x0:t.clientX,y0:t.clientY,px:t.clientX,py:t.clientY,pt:e.timeStamp,vx:0,vy:0}},{passive:false});
+ v.addEventListener('touchmove',e=>{const g=hand;if(!g||v.leaving)return;
+  if(g.kind=='pinch'){e.preventDefault();if(e.touches.length<2)return;const p=two(e),s=soft(g.s*p.d/g.d0,1,4),k=s/g.s;risen.s=s;risen.x=p.x-risen.cx-(g.mx-risen.cx-g.x)*k;risen.y=p.y-risen.cy-(g.my-risen.cy-g.y)*k;upAt();shade(s<1?Math.max(.2,1-(1-s)*2):1);if(s>1)v.style.setProperty('--say',Math.max(0,1-(s-1)*4));return}
+  const t=e.touches[0],dx=t.clientX-g.x0,dy=t.clientY-g.y0;track(t.clientX,t.clientY,e.timeStamp);
+  if(g.kind=='wait'){if(Math.hypot(dx,dy)<5){if(dy>Math.abs(dx)&&e.cancelable)e.preventDefault();return}if(dy>Math.abs(dx)*1.2&&e.cancelable&&!edge?.on&&phLift()){hold();g.kind='down';g.y0=t.clientY;g.x0=t.clientX}else{hand=null;return}}
+  e.preventDefault();if(g.kind=='pan')panTo(t.clientX,t.clientY);
+  else{const y=t.clientY-g.y0;risen.x=t.clientX-g.x0;risen.y=y>0?y:y*.3;risen.s=1-Math.min(.4,Math.max(0,y)/900);upAt();shade(Math.max(.1,1-Math.max(0,y)/360))}},{passive:false});
+ const off=e=>{const g=hand;if(!g||v.leaving)return;
+  if(g.kind=='pinch'){if(e.touches.length>=2)return;hand=null;if(risen.s<.78)return putBack();shade(1);if(risen.s>1.05)v.style.setProperty('--say',0);if(e.touches.length==1&&risen.s>1.05)return pan(e.touches[0].clientX,e.touches[0].clientY,e.timeStamp);return phSettle()}
+  if(e.touches.length)return;const t=e.changedTouches[0];
+  if(g.kind=='down'){hand=null;if(e.type=='touchend'&&(risen.y>110||g.vy>.45&&risen.y>12&&e.timeStamp-g.pt<90))return putBack();shade(1);return phGlideTo(0,0,1,setDown)}
+  const near=Math.hypot(t.clientX-g.x0,t.clientY-g.y0)<12;
+  if(near&&e.type=='touchend'&&e.timeStamp-phTapped.t<320&&Math.hypot(t.clientX-phTapped.x,t.clientY-phTapped.y)<40){phTapped={t:0};hand=null;e.preventDefault();return zoomTap(t.clientX,t.clientY)}
+  if(near)phTapped={t:e.timeStamp,x:t.clientX,y:t.clientY};if(g.kind=='pan')letGo(e.timeStamp);hand=null};
+ v.addEventListener('touchend',off);v.addEventListener('touchcancel',off);
+ // with a mouse: two clicks, then drag
+ let byTouch=0;v.addEventListener('touchend',()=>{byTouch=performance.now()},true);
+ v.addEventListener('dblclick',e=>{if(performance.now()-byTouch<700||v.leaving||!e.target.closest('#v-belt span,.v-up'))return;zoomTap(e.clientX,e.clientY)});
+ v.addEventListener('pointerdown',e=>{if(e.pointerType!='mouse'||e.button||!risen||risen.s<1.05||e.target.closest('.cap'))return;e.preventDefault();pan(e.clientX,e.clientY,e.timeStamp);hand.mouse=true;v.setPointerCapture(e.pointerId)});
+ v.addEventListener('pointermove',e=>{if(!hand?.mouse)return;track(e.clientX,e.clientY,e.timeStamp);panTo(e.clientX,e.clientY)});
+ for(const t of['pointerup','pointercancel'])v.addEventListener(t,e=>{if(!hand?.mouse)return;letGo(e.timeStamp);hand=null});
+ addEventListener('resize',()=>{if(risen&&!v.leaving){hand=null;setDown()}})}
+// On a phone the tabs make room: reading on folds them up into the one that is open, and going back up, or a tap, brings them out again.
+{const bar=$('tabs'),fold=on=>{if(on==bar.classList.contains('small'))return;const l=[...bar.children].filter(e=>e.dataset.tab),i=l.findIndex(e=>e.classList.contains('on'));bar.style.setProperty('--cols',l.map((_,k)=>k==Math.max(0,i)?'minmax(0,1fr)':'minmax(0,0fr)').join(' '));bar.classList.toggle('small',on)};
+ let was=scrollY,sum=0,path=location.pathname;
+ addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-was;was=y;if(path!=location.pathname||!narrow.matches){path=location.pathname;sum=0;fold(false);return}if(bar.classList.contains('sliding'))return;
+  const end=document.documentElement.scrollHeight-innerHeight;if(y<60||y>end-30){sum=0;fold(false);return}if(Math.abs(d)>400)return;sum=Math.sign(d)==Math.sign(sum)?sum+d:d;if(sum>36)fold(true);else if(sum<-14)fold(false)},{passive:true});
+ addEventListener('click',e=>{if(bar.classList.contains('small')&&bar.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();sum=0;fold(false)}},true);
+ bar.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))fold(false)})}
 // A finger that is held down and moved along a row of choices takes a drop of glass with it, and letting go picks the one it is on. Off the row, the drop goes home and nothing is picked. A plain tap is left alone, except that the bar at the foot sends its drop across.
 // The glass is made of copies of the row: one lies under it with a hole where the drop is, one is in the middle of the drop, a little larger, and a few thin rings towards the rim, each larger than the last, bend what is under the edge.
 // Along the menu it is a plain bar that goes up and down. If the menu is longer than the screen, it moves on by itself when the finger comes to its top or foot.
@@ -1717,7 +1798,7 @@ $('menu-b').onclick=$('now-b').onclick=document.querySelector('#tabs button').on
  const free=(d,to,keep=0)=>{d.to=to;d.free=true;d.keep=performance.now()+keep;d.box.classList.remove('lifted')};
  const end=(r,pick)=>{run=null;clearTimeout(r.t);if(!r.on)return;const d=r.drop,i=pick?r.now:null,go=i&&(r.tall||i!==r.from);
   if(r.tall)tidy(d);else free(d,i||d.home,go&&i.dataset.slide?430:0);if(go)i.click()};
- addEventListener('pointerdown',e=>{if(run){if(e.pointerId!=run.id)end(run,false);return}const box=!e.button&&e.isPrimary&&e.target.closest?.(rails);if(!box)return;
+ addEventListener('pointerdown',e=>{if(run){if(e.pointerId!=run.id)end(run,false);return}const box=!e.button&&e.isPrimary&&e.target.closest?.(rails);if(!box||box.classList.contains('small'))return;
   const items=[...box.querySelectorAll('a,button')],r=run={box,items,id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,tall:box.id=='menu-l',from:items.find(x=>x.matches('.on,[aria-pressed=true]')),on:false};swallow=0;
   r.t=setTimeout(()=>run===r&&begin(r),180)},true);
  addEventListener('pointermove',e=>{const r=run;if(!r||e.pointerId!=r.id)return;r.x=e.clientX;r.y=e.clientY;if(!r.on){const dx=Math.abs(r.x-r.x0),dy=Math.abs(r.y-r.y0);if(r.tall?dy>6:dx>6&&dx>dy)begin(r);return}r.now=at(r,r.x,r.y)},true);
@@ -2090,18 +2171,18 @@ main.addEventListener('click',e=>{const g=starOf(e);if(g)takeDown(+g.dataset.sta
 main.addEventListener('keydown',e=>{const g=starOf(e);if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();takeDown(+g.dataset.star,'artists')}});
 let strip=[];
 function caption(){const p=strip[at];if(!p)return;{const n=[strip.length>1?`${at+1} of ${strip.length}`:'',day(p.date)].filter(Boolean).join(', ');$('v-cap').innerHTML=(p.cap?`<b>${esc(p.cap)}</b>`:'')+(n?`<span>${n}</span>`:'')}const r=here();$('v-ed').hidden=$('v-del').hidden=!edit||!r;$('v-cov').hidden=!edit||!r||r.loose||coverOf(r)==p.asset;$('v-prev').hidden=$('v-next').hidden=strip.length<2;$('v-prev').setAttribute('aria-disabled',!at);$('v-next').setAttribute('aria-disabled',at==strip.length-1)}
-function openPhoto(i){strip=[...shown];if(!strip[i])return;at=i;$('v-belt').innerHTML=strip.map((p,k)=>`<div><span style="--k:${(+p.w/+p.h||1).toFixed(4)}${/^[\w-]+$/.test(p.sm||'')?`;background:url(/_blob/${p.sm}) center/contain no-repeat`:''}"><img ${Math.abs(k-i)>1?'loading="lazy"':''} alt="${esc(sees(p))}" src="/_blob/${esc(p.asset)}"></span></div>`).join('');caption();if(own)history.pushState({...history.state,photo:1},'');$('view').showModal();$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:'instant'})}
+function openPhoto(i){strip=[...shown];if(!strip[i])return;at=i;$('v-belt').innerHTML=strip.map((p,k)=>`<div><span style="--k:${(+p.w/+p.h||1).toFixed(4)}${/^[\w-]+$/.test(p.sm||'')?`;background:url(/_blob/${p.sm}) center/contain no-repeat`:''}"><img ${Math.abs(k-i)>1?'loading="lazy"':''} alt="${esc(sees(p))}" src="/_blob/${esc(p.asset)}"></span></div>`).join('');caption();if(own)history.pushState({...history.state,photo:1},'');$('view').showModal();$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:'instant'});takeOut()}
 // A chosen track shows its records right below the list. If they start under the edge of the screen, move up just enough, but keep the track in view.
 function reveal(){const t=main.querySelector('.tracks [aria-pressed=true]'),q=main.querySelector('.shots .shelf .lp')||main.querySelector('.shots p');if(!t||!q)return;
   const by=Math.min(q.getBoundingClientRect().bottom+24-innerHeight,t.getBoundingClientRect().top-12);if(by>0)scrollBy({top:by,behavior:calm()?'instant':'smooth'})}
-const turn=n=>{const i=Math.max(0,Math.min(strip.length-1,at+n));$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:calm()?'instant':'smooth'})};
+const turn=n=>{if(risen)setDown();const i=Math.max(0,Math.min(strip.length-1,at+n));$('v-belt').scrollTo({left:i*$('v-belt').clientWidth,behavior:calm()?'instant':'smooth'})};
 $('v-belt').addEventListener('scroll',()=>{const b=$('v-belt'),i=Math.round(b.scrollLeft/(b.clientWidth||1));if($('view').open&&i!=at&&strip[i]){at=i;caption()}},{passive:true});
 const ask=(t,run,more='This can’t be undone.')=>{asking=run;$('k-p').textContent=more;$('k-h').textContent=t;$('k-h').className='zh';$('k-err').textContent='';$('ask').showModal()};
 const ref=(kind,p)=>kind=='record'?db.doc('records/'+p.id):kind=='blog'?db.doc('posts/'+p.id):p.priv?db.collection('data/users/'+uid).doc(p.id):db.doc('diary/'+p.id);
 const why=e=>e?.code=='signed_out'?'You’ve been signed out. Sign in again in another tab, then save. Your text is still here.':e?.code=='quota_exceeded'?'Storage is full. Delete something and try again.':'That didn’t save. Nothing is lost, so try again.';
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if('close' in d){if(!busy)b.closest('dialog').close()}
+  if('close' in d)lower(b.closest('dialog'))
   else if(d.go)slide(cur+ +d.go);
   else if('copy' in d){const say=t=>{b.style.width=b.getBoundingClientRect().width+'px';b.textContent=t;clearTimeout(b.t);b.t=setTimeout(()=>{b.textContent='Copy email';b.style.width=''},2200)};navigator.clipboard.writeText('me@kody.lu').then(()=>say('Copied'),()=>{getSelection().selectAllChildren(main.querySelector('.addr'));say('Selected')})}
   else if('lights' in d)flick();
@@ -2341,7 +2422,7 @@ async function escape(){const road=$('road')||$('bus'),from=$('pet')?.querySelec
 const sleepy=['Zzz.','Mmph.','Five more minutes.','Not now.'];let stirred=0;
 const pat=()=>{if(loose)return;const t=Date.now();taps=t-tapped<1200?taps+1:1;tapped=t;if(taps==5){taps=0;return escape()}if($('road')?.dataset.wear.endsWith('asleep')&&$('road').contains($('pet'))){pose('away');return hey(sleepy[stirred++%sleepy.length])}const c=$('pet').classList;pose(c.contains('look')||c.contains('away')?'away':'look');hey()};
 main.addEventListener('click',e=>{if(e.target.closest('.pet'))pat();else if(e.target.closest('[data-sky]'))flick();else if(e.target.closest('[data-fan]'))fanShow();else if(e.target.closest('[data-yr]'))$('leg-'+e.target.closest('[data-yr]').dataset.yr)?.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'})});
-$('fc').addEventListener('click',e=>{if(e.target==$('fc')||e.target.closest('[data-close]'))$('fc').close();else if(e.target.closest('#fc-save'))fanSave()}); // the sun or the moon on the front page turns Night pressing on and off
+$('fc').addEventListener('click',e=>{if(e.target==$('fc'))lower($('fc'));else if(e.target.closest('#fc-save'))fanSave()}); // the sun or the moon on the front page turns Night pressing on and off
 // Typed anywhere on a page, "woof" sends her running: out of the car window when the car is in sight, otherwise along the foot of the screen.
 let typed='';
 async function dash(){if(loose||calm())return;const p=$('pet')?.querySelector('.side-on')?.getBoundingClientRect();if(p&&p.bottom>0&&p.top<innerHeight)return escape();loose=true;bark();

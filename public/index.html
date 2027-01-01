@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=f336e5354a" as="script">
+<link rel="preload" href="/app.js?v=9aa777ec36" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -725,6 +725,15 @@ footer{padding-bottom:calc(112px + env(safe-area-inset-bottom)*.5)}#chime{bottom
 /* no square corners: the photo on a printed sleeve, notes, bars and boxes */
 .ph:is(.La,.Lc,.Lp,.Ld) .w{border-radius:4.5cqw}.ph.Ld .w{border-radius:3.4cqw}.ph.Lb .w{border-radius:0 0 4.5cqw 0}
 .ph.Lb .pl{border-radius:0 4.5cqw 0 0}.grid>button{border-radius:16px;overflow:hidden}#v-belt div{display:grid;place-items:center;container-type:size}#v-belt span{display:block;width:min(100cqw - 16px,(100cqh - 16px)*var(--k));aspect-ratio:var(--k);border-radius:18px;overflow:hidden}.board,.board #pad,.flips .back svg{border-radius:10px}@media(min-width:761px){#view{border-radius:26px}}.under em{border-radius:10px}.area .map,.world .map{border-radius:18px;overflow:hidden}
+/* windows are sheets on a phone */
+.grab{display:none}@media(max-width:760px){dialog:not(#al,#view){width:100%;max-width:none;margin:auto 0 0;max-height:calc(100dvh - 24px - env(safe-area-inset-top));border-radius:30px 30px 0 0!important;overscroll-behavior:contain}dialog:not(#al,#view)::backdrop{background:#17130f73;opacity:var(--dim,1)}dialog:not(#al,#view)[open]{animation:sheet .38s cubic-bezier(.2,.85,.25,1)}dialog:not(#menu,#al,#view){padding-bottom:env(safe-area-inset-bottom)}
+.grab{display:block;position:sticky;top:0;z-index:5;height:19px;background:inherit;touch-action:none}.grab::after{content:"";position:absolute;left:50%;top:7px;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:color-mix(in srgb,var(--ink) 24%,transparent)}dialog>.grab~form{padding-top:6px}#menu .in{padding-top:0}#menu .hd{padding-bottom:6px}
+#tabs{right:auto;width:min(calc(100% - 36px),420px);transition:width .42s cubic-bezier(.3,1.1,.4,1),grid-template-columns .42s cubic-bezier(.3,1.1,.4,1),height .42s cubic-bezier(.3,1.1,.4,1),scale .3s cubic-bezier(.3,1.4,.5,1)}#tabs>[data-tab]{min-width:0;overflow:hidden;transition:background-color .25s,opacity .22s}#tabs.small{width:70px;height:54px;grid-template-columns:var(--cols)}#tabs.small>[data-tab]:not(.on){opacity:0;pointer-events:none}#tabs.small>.on{background:none}}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){dialog[open]{animation:none!important}}
+@media(min-width:761px){#menu{max-height:calc(100dvh - 76px)}}
+/* the open photo */
+#view{width:100%;height:100%;max-width:none;max-height:none;margin:0;background:none;border-radius:0!important}#view::backdrop{background:none}#v-bg{position:absolute;inset:0;background:var(--dark)}#v-belt,#view .cap{position:relative}#v-belt{touch-action:pan-x}#v-belt img,.v-up img{-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}#view .cap{opacity:var(--say,1);padding-bottom:calc(14px + env(safe-area-inset-bottom))}#v-belt{padding-top:env(safe-area-inset-top)}
+.v-up{position:fixed;z-index:3;display:block;border-radius:18px;overflow:hidden;touch-action:none}.v-up img{display:block;width:100%;height:100%;object-fit:contain}@media(hover:hover){#v-belt span{cursor:zoom-in}.v-up{cursor:grab}}
 /* windows with something to fill in */
 dialog:not(#menu,#al,#view){border-radius:26px}input,select,textarea{border:1px solid var(--l);border-radius:12px;background:var(--field)}:is(.seek,.ages) input{border:0;background:none}.to label{border:1px solid var(--l);border-radius:16px}
 /* foot of every page */
@@ -826,7 +835,7 @@ header.sub #now-b{justify-self:center;max-width:100%}.pair-h .wrap [aria-pressed
 
 <dialog id="al" aria-label="Album"><div id="al-bg"></div><div class="al-top"><p id="al-n"></p><button class="ring" id="al-snd" hidden aria-pressed="true" aria-label="Turn the preview off"><svg viewBox="0 0 22 20" aria-hidden="true"><path fill="currentColor" d="M2 7h4l5-4.500v15L6 13H2z"/><path class="w" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="M14.500 6.500a5 5 0 0 1 0 7M17 3.500a9 9 0 0 1 0 13"/><path class="x" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="M14.500 7l5 6M19.500 7l-5 6"/></svg></button><button class="ring" data-shut aria-label="Hang it back up"><svg viewBox="0 0 20 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3" d="M3 3l14 14M17 3L3 17"/></svg></button></div><div id="al-s"><div id="al-held"></div></div><div class="al-b"><button class="ring" id="al-p" aria-label="Previous album"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M13 3l-7 7 7 7"/></svg></button><p id="al-cap" aria-live="polite"></p><button class="ring" id="al-f" aria-label="Next album"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M7 3l7 7-7 7"/></svg></button></div></dialog>
 
-<dialog id="view" aria-label="Photo"><div id="v-belt" tabindex="-1"></div><div class="cap"><p id="v-cap" aria-live="polite"></p><button class="btn line" id="v-prev">Previous</button><button class="btn line" id="v-next">Next</button><button class="btn line" id="v-cov" hidden>Use as cover</button><button class="btn line" id="v-ed" hidden>Edit</button><button class="btn line" id="v-del" hidden>Delete</button><button class="btn line" data-close>Close</button></div></dialog>
+<dialog id="view" aria-label="Photo"><i id="v-bg"></i><div id="v-belt" tabindex="-1"></div><div class="cap"><p id="v-cap" aria-live="polite"></p><button class="btn line" id="v-prev">Previous</button><button class="btn line" id="v-next">Next</button><button class="btn line" id="v-cov" hidden>Use as cover</button><button class="btn line" id="v-ed" hidden>Edit</button><button class="btn line" id="v-del" hidden>Delete</button><button class="btn line" data-close>Close</button></div></dialog>
 
 <dialog id="pc" aria-labelledby="p-h"><form id="p-form"><h2 id="p-h">Edit photo</h2><label>Caption (optional)<input id="p-cap" maxlength="200"></label><label>Description (optional)<input id="p-alt" maxlength="300" placeholder="What’s in the photo"></label><div class="two"><label>Date taken<input id="p-date" type="date"></label></div><p class="meta">The description isn’t shown on the page. Screen readers and search engines read it.</p><p class="err" id="p-err" role="alert"></p>
 <div class="acts" style="margin:0"><button class="btn" id="p-save">Save</button><button type="button" class="btn line" data-close>Cancel</button></div></form></dialog>
@@ -865,4 +874,4 @@ header.sub #now-b{justify-self:center;max-width:100%}.pair-h .wrap [aria-pressed
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=f336e5354a"></script></body></html>
+<script src="/app.js?v=9aa777ec36"></script></body></html>
