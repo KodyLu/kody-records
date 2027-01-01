@@ -44,7 +44,7 @@ for (const x of document.querySelectorAll('[name=who]')) x.onchange = typed;
 // Without a photo it is a black record with an empty label; the site draws its cover.
 const svg = x => `<svg viewBox="0 0 400 400" aria-hidden="true">${x}</svg>`, hole = '<circle cx="200" cy="200" r="7" fill="#26140c"/>';
 // With a photo: the photo is the sleeve, and the label of the black record that shows at its side, as in the page (sleeved and pdisc). The label is as large on every record of the site.
-const black = `<circle cx="200" cy="200" r="197" fill="#26140c" stroke="#7d5744" stroke-width="1.6"/><g fill="none" stroke="#4a3025" stroke-width="1.6">${[186, 172, 158, 144, 130, 116, 102, 90].map(r => `<circle cx="200" cy="200" r="${r}"/>`).join('')}</g><g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="96"><path d="M96 92a150 150 0 0 1 58-35"/><path d="M304 308a150 150 0 0 1-58 35"/></g><circle cx="200" cy="200" r="77" fill="#fff6ea"/>`;
+const black = `<circle cx="200" cy="200" r="197" fill="#704f3e" stroke="#94705c" stroke-width="1.6"/><g fill="none" stroke="#8d6854" stroke-width="1.6">${[186, 172, 158, 144, 130, 116, 102, 90].map(r => `<circle cx="200" cy="200" r="${r}"/>`).join('')}</g><g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="96"><path d="M96 92a150 150 0 0 1 58-35"/><path d="M304 308a150 150 0 0 1-58 35"/></g><circle cx="200" cy="200" r="77" fill="#fff6ea"/>`;
 function record(el, empty) {
   el.classList.toggle('sleeved', !!now.pic);
   if (now.pic) {
