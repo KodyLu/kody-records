@@ -18,7 +18,7 @@ Records, A-Sides, NASA's tour stops and photo captions go out in English the sam
 
 ### The look
 
-The sleeves, records, stickers and drawings are the loud part, in Bowlby One. Everything around them is quiet: a warm ground, white cards, hairlines, soft shadows that still fall away from the sun, and Hanken Grotesk. An album or a record starts in its own colour, which runs out into the ground. Home, Albums, Music, The Crate and Menu are in a glass bar at the foot of a phone and at the head of anything wider; pressing the one that is open goes back to its start. On a phone the menu rises to half the screen and scrolls; a finger that rests on it for a moment can then slide to a row. The name of a page comes into the top bar once its big title has scrolled away. The rules for all this are together at the end of the style sheet, under "The quiet layer".
+The sleeves, records, stickers and drawings are the loud part, in Bowlby One. Everything around them is quiet: a warm ground, white cards, hairlines, soft shadows that still fall away from the sun, and Hanken Grotesk. An album or a record starts in its own colour, which runs out into the ground. Home, Albums, Music, The Crate and Menu are in a glass bar at the foot of a phone and at the head of anything wider; pressing the one that is open goes back to its start. On a phone the menu rises to half the screen; its rows scroll, and the heading above them and the email address and Night pressing below them stay; a finger that rests on it for a moment can then slide to a row. The name of a page comes into the top bar once its big title has scrolled away. The rules for all this are together at the end of the style sheet, under "The quiet layer".
 
 ### Chinese into English
 
