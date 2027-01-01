@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="/fonts/allo-own-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=c230f4eb5c" as="script">
+<link rel="preload" href="/app.js?v=818fd875f3" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png?v=5">
@@ -540,7 +540,7 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .stage{flex:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.stage.drag{cursor:grabbing}
 .box>a{color:#26140c;text-decoration:none;outline:0;-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.box>a[hidden]{display:none}
 .dig{--s:clamp(140px,min(60vw,29dvh - 14px),320px);--A:10deg;--H:.52;--rise:.03;--step:.054;--bx:#f0cfa4;--bs:#d9b283;--bt:#fbe3c3;--bi:#c99f70;--tg:#fffaf0;--ti:#26140c}
-.night .dig{--bx:#a98560;--bs:#86684a;--bt:#c29c74;--bi:#6c5239}
+.night .dig{--bx:#5f4a3b;--bs:#47372c;--bt:#7a6250;--bi:#33271f;--tg:#3b2e25;--ti:#eadfce}
 .dig .stage{position:relative;height:calc(var(--s)*(1.12 + var(--rise) + var(--step)*5 + .16));margin-top:0;perspective:calc(var(--s)*6);perspective-origin:50% 30%;overflow:visible}
 .dig .box{pointer-events:none;position:absolute;left:50%;top:auto;bottom:calc(var(--s)*.13);width:0;height:0;transform-style:preserve-3d;transform:rotateX(calc(var(--A)*-1))}
 .dig .box::before{content:"";position:absolute;width:calc(var(--s)*1.5);height:calc(var(--s)*1.5);left:calc(var(--s)*-.75);top:0;transform:translate3d(0,2px,calc(var(--s)*-.8)) rotateX(90deg);transform-origin:0 0;border-radius:40px;background:radial-gradient(closest-side,#26140c66,#26140c00)}
@@ -557,14 +557,15 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .dig .k-tag{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);width:max-content;max-width:84%;box-sizing:border-box;padding:calc(var(--s)*.034) calc(var(--s)*.07);border-radius:10px;background:var(--tg);color:var(--ti);text-align:center}
 .k-t{display:block;font:650 calc(var(--s)*.07)/1.15 "Allo",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dig .k-d{display:block;margin-top:calc(var(--s)*.014);font:500 calc(var(--s)*.05)/1.1 "Allo",sans-serif;opacity:.72;white-space:nowrap}
 .k-gp{position:absolute;left:36%;right:36%;top:12%;height:15%;border-radius:99px;background:var(--bi);box-shadow:inset 0 2px 0 #26140c40}
-.k-fo{background:var(--bi)}.k-bx{background:var(--bx)}.k-bx.k-sd{background:var(--bs)}.k-bx.k-tp{background:var(--bt)}.k-bx.k-in.k-fr{background:var(--bi)}.k-bx.f0.k-fr{border-radius:0 0 10px 10px}
+.k-fo{background:var(--bi)}.k-bx{background:var(--bx)}.k-bx.k-sd{background:var(--bs)}.k-bx.k-tp{background:var(--bt)}.k-bx.k-in.k-fr{background:var(--bi)}
 .dig .box>a{opacity:clamp(0,(5.6 - var(--at))*2,1)}
 .dig .k-nr{pointer-events:none;z-index:2}.dig .k-nr::before{display:none}
+/* in the dark nothing under the sleeve is brighter than it */.night .dig-m .btn[data-pull]{background:#506478;color:#f4eadb}
 @media(min-width:1000px){.dig{--s:clamp(190px,34dvh,360px)}}
 @media(max-width:389px){.dig .dig-m{gap:8px}.dig .dig-m .btn{padding-inline:13px;font-size:15px}}
 .dig .box>a.k-up{--rise:.5}.dig .box>a.k-go{transition:transform .26s cubic-bezier(.3,.9,.4,1)}
-.mons{grid-area:3/1/4/-1;justify-self:center;display:flex;gap:2px;width:100%;max-width:520px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;position:relative;-webkit-mask:linear-gradient(90deg,#0000,#000 26px calc(100% - 26px),#0000);mask:linear-gradient(90deg,#0000,#000 26px calc(100% - 26px),#0000);padding:2px 14px 4px;box-sizing:border-box}.mons::-webkit-scrollbar,.ages.q .mons{display:none}.mons button{flex:none;min-width:62px;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:none;color:var(--mut);font-size:17px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}.mons [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 4px #26140c29}.night .mons [aria-pressed=true]{background:#506478}
-@media(min-width:1000px){.mons{grid-area:2/2/3/3}}
+.dig .mons{grid-area:3/1/4/-1;justify-self:center;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));width:100%;max-width:520px;margin:0;box-sizing:border-box}.dig .ages.q .mons{display:none}.dig .mons button{position:relative;min-height:34px;padding:0;color:inherit;font-size:16px;font-weight:600}.mons button::after{content:"";position:absolute;inset:-7px 0}.mons button:disabled{opacity:.3;cursor:default}
+@media(min-width:1000px){.dig .mons{grid-area:2/2/3/3}}
 .dig-c{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;width:100%;max-width:520px;margin:18px auto 0;padding:0 var(--g);text-align:center}.dig-c>button{width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer}.dig-c>button svg{width:20px}.dig-c button:disabled{opacity:.3;cursor:default}
 .dig-m{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.dig-m .btn{min-height:46px;padding-inline:18px;font-size:16px;white-space:nowrap}.dig-m h2{font-size:22px;margin:4px 0 0}.dig-m .none{flex-basis:100%}
 .bare-c{margin-top:18px;text-align:center}
@@ -754,7 +755,7 @@ dialog:not(#al,#view)[open]::backdrop{animation:t-fade .28s ease-out}dialog:not(
 /* a finger moved along a row of choices takes the choice with it */
 :is(#tabs,#menu-l,.pair-h [role=group],.tabs,.jump,.names),:is(#tabs,#menu-l,.pair-h [role=group],.tabs,.jump,.names) *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#tabs,#tabs *{touch-action:none}:is(.pair-h [role=group],.tabs,.jump,.names),:is(.pair-h [role=group],.tabs,.jump,.names) *{touch-action:pan-y}
 #menu-l,:is(.pair-h [role=group],.tabs,.jump,.names){position:relative}#tabs,.pair-h [role=group],.tabs{transition:scale .3s cubic-bezier(.3,1.4,.5,1)}#tabs.raised{scale:1.035}:is(.pair-h [role=group],.tabs).raised{scale:1.02}
-.sliding:not(#menu-l) :is(a,button){opacity:0!important}
+.sliding:not(#menu-l) :is(a,button:not(:disabled)){opacity:0!important}
 #tabs>.lens,.lens{position:absolute;inset:0;display:block;z-index:2;pointer-events:none;padding:0;border-radius:0;font:inherit;transition:none}.lens>*{position:absolute;left:0;top:0}.lens>div,.lens>div>div{position:absolute;inset:0;transform-origin:0 0}.lens span{position:absolute;box-sizing:border-box;margin:0}.lens .flat{color:var(--ink)}#tabs .bent{color:var(--red)}.lens .bent{color:var(--ink)}
 .lens>i{background:color-mix(in srgb,color-mix(in srgb,var(--card) 45%,transparent) calc(var(--up)*100%),var(--rest));box-shadow:0 5px 16px color-mix(in srgb,#26140c calc(var(--up)*26%),transparent)}.lens>b{opacity:var(--up);box-shadow:inset 0 0 0 .5px #26140c38,inset 0 1.5px 1.5px #fff,inset 0 -1px 2px #26140c30,inset 3px 0 5px -2px #7fb6ff5c,inset -3px 0 5px -2px #ffb27f5c}.night .lens>b{box-shadow:inset 0 0 0 .5px #fff5,inset 0 1.5px 1.5px #fff6,inset 0 -1px 2px #0008,inset 3px 0 5px -2px #7fb6ff66,inset -3px 0 5px -2px #ffb27f66}
 #menu-l>.lens{z-index:0}#menu-l>.lens>i{left:5px;right:5px;border-radius:13px;background:var(--fill);box-shadow:none}#menu li a.at{color:var(--red)}#tabs .on{color:var(--red)}
@@ -963,4 +964,4 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=c230f4eb5c"></script></body></html>
+<script src="/app.js?v=818fd875f3"></script></body></html>
