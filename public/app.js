@@ -107,9 +107,15 @@ function jumpSay(b,i){const n=b.closest('.wrap')?.querySelector('.jump');if(!n)r
 // The same above the dates of the tour: the year that is being read.
 // The strip at the top of a phone with the clock on it, and what shows when a page is pulled down past its top, take the colour that lies along the top of the page: the page's own tint, going over into the paper as it is read on.
 let skyWas='';
-function skyTop(){const pair=$('pair'),sec=(pair?pair.children[sideOf(pair)]||pair:main).querySelector('section'),rgb=v=>/^rgba\(.*, 0\)$|^transparent$/.test(v)?null:v.match(/[\d.]+/g)?.slice(0,3).map(x=>v.startsWith('color(')?x*255:+x),paper=rgb(getComputedStyle(document.body).backgroundColor);if(!paper)return;
-  const cs=sec&&getComputedStyle(sec),c=!edit&&cs&&(rgb(cs.backgroundColor)||rgb(cs.backgroundImage.match(/(?:rgba?|color)\([^()]*\)/)?.[0]||'transparent'))||paper,t=Math.min(1,Math.max(0,scrollY)/360),v=`rgb(${c.map((x,k)=>Math.round(x+(paper[k]-x)*t)).join(', ')})`;
-  if(v==skyWas)return;const anew=!skyWas;skyWas=v;root.style.backgroundColor=v;$('clock').style.backgroundColor=v;const m=document.querySelector('meta[data-night]');if(!m)return;m.content=v;if(anew)m.replaceWith(m.cloneNode())}
+function skyTop(e){const pair=$('pair'),sec=(pair?pair.children[sideOf(pair)]||pair:main).querySelector('section'),rgb=v=>/^rgba\(.*, 0\)$|^transparent$/.test(v)?null:v.match(/[\d.]+/g)?.slice(0,3).map(x=>v.startsWith('color(')?x*255:+x),paper=rgb(getComputedStyle(document.body).backgroundColor);if(!paper)return;
+  const cs=sec&&getComputedStyle(sec),dlg=[...document.querySelectorAll('dialog[open]')].pop(),early=root.classList.contains('opening')||!$('intro').hidden,c=!edit&&!early&&cs&&(rgb(cs.backgroundColor)||rgb(cs.backgroundImage.match(/(?:rgba?|color)\([^()]*\)/)?.[0]||'transparent'))||paper,t=Math.min(1,Math.max(0,scrollY)/360);
+  // What lies over the whole page counts instead: the opening, an album or a photo with a ground of its own, and the shade behind a window (23, 19, 15 at 45 in 100).
+  let now=c.map((x,k)=>x+(paper[k]-x)*t);if(dlg){const g=dlg.id=='view'?$('v-bg'):dlg.id=='al'?$('al-bg'):null;now=g?rgb(getComputedStyle(g).backgroundColor)||now:now.map((x,k)=>x+([23,19,15][k]-x)*.451)}
+  const v=`rgb(${now.map(Math.round).join(', ')})`;if(v==skyWas)return;const anew=!skyWas;skyWas=v;if(!dlg)root.style.backgroundColor=v;
+  // An iPhone looks at the band again when it is a new one, not when it only changes its colour. Over a window it has to lie in the same top layer.
+  let b=$('clock');if(!e||anew){const n=b.cloneNode();n.removeAttribute('popover');b.replaceWith(n);b=n;if(dlg&&b.showPopover){b.popover='manual';b.showPopover()}}b.style.backgroundColor=v;
+  const m=document.querySelector('meta[data-night]');if(!m)return;m.content=v;if(anew)m.replaceWith(m.cloneNode())}
+new MutationObserver(()=>topAgain()).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 addEventListener('scroll',skyTop,{passive:true});
 window.topAgain=()=>{skyWas='';skyTop()}; // the script in the head sets the colour of the paper again once a page has loaded
 
@@ -2564,10 +2570,10 @@ function introOut(el,played){
 function intro(again){
   const el=$('intro'),key='kody-records-intro';let seen=false;try{seen=!!localStorage.getItem(key);localStorage.setItem(key,'1')}catch{}
   const go=!calm()&&el.hidden&&(again||justOpened()||!seen&&where()=='home'&&!window.claude?.hot?.data);
-  if(!go)return root.classList.remove('opening');
-  if(again)root.classList.remove('from-icon'); // no still picture comes before it then
-  el.classList.remove('on','off');aimIntro();el.classList.add('play');el.hidden=false;root.classList.remove('opening');let t=0,over=false,began=Infinity;
-  const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',end,true);el.classList.add('off');const a=introOut(el,performance.now()-began);Promise.allSettled(a.map(x=>x.finished)).then(()=>{el.hidden=true;el.classList.remove('on','off','play');a.forEach(x=>x.cancel());if($('sig')&&!wrote&&!writing){pen.unobserve($('sig'));pen.observe($('sig'))}})};
+  if(!go){root.classList.remove('opening');return topAgain()}
+  if(again&&root.classList.contains('from-icon'))root.classList.replace('from-icon','icon-on'); // no still picture comes before it then
+  el.classList.remove('on','off');aimIntro();el.classList.add('play');el.hidden=false;root.classList.remove('opening');topAgain();let t=0,over=false,began=Infinity;
+  const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',end,true);el.classList.add('off');const a=introOut(el,performance.now()-began);Promise.allSettled(a.map(x=>x.finished)).then(()=>{el.hidden=true;topAgain();el.classList.remove('on','off','play');a.forEach(x=>x.cancel());if($('sig')&&!wrote&&!writing){pen.unobserve($('sig'));pen.observe($('sig'))}})};
   el.onclick=end;addEventListener('keydown',end,true);
   const me=$('i-me'),pic=new Image();if(!me.hasAttribute('href'))me.setAttribute('href',face);pic.src=face;
   Promise.race([Promise.all([document.fonts?.load?.('800 40px "Allo"'),pic.decode()]).catch(()=>{}),new Promise(r=>setTimeout(r,700))]).then(()=>{if(!over){began=performance.now();el.classList.add('on');t=setTimeout(end,3100)}});

@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="/fonts/allo-own-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=8ba73a00c9" as="script">
+<link rel="preload" href="/app.js?v=593982ead1" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -359,13 +359,13 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
 #intro{--c:min(70vw,360px);--mid:calc(50% - var(--up,0px));position:fixed;inset:0;z-index:100;background:#f6f1ea;color:#26140c;overflow:hidden;cursor:pointer}#intro[hidden]{display:none}.opening #intro{display:block;animation:i-gone 0s 9s forwards}
 .i-art{position:absolute;left:50%;top:var(--mid);width:var(--c);height:var(--c);margin:calc(var(--c)/-2)}.i-art>svg{position:absolute;left:2.05%;top:2.05%;width:105.5%;overflow:visible}.i-art .needle{transform-origin:392px 40px}.i-art .plate{transform-origin:200px 200px}
 .i-cover{position:absolute;inset:0;border-radius:var(--rv);box-shadow:0 2px 6px #26140c24,0 22px 40px -14px #26140c66;will-change:transform}.i-cover>.face,.i-cover>img.me-p{border-radius:min(var(--r0),20.7%) 0 0 min(var(--r0),20.7%)}.i-cover>.face{border-radius:var(--rv)}:is(.i-cover,.signed .cover.sleeve,.mine-too) img.me-p{position:absolute;inset:0 auto auto 0;width:86.96%;height:auto;aspect-ratio:1}.i-cover .mark{position:absolute;right:3%;bottom:2.5%;width:47%;overflow:visible}
-#intro strong{position:absolute;left:0;right:0;top:calc(var(--mid) + var(--c)/2 + 22px);text-align:center;font:650 clamp(38px,9vw,76px)/1.1 var(--d);letter-spacing:clamp(-.02em,(24px - 1em)*.1,0px);overflow:hidden}#intro strong span{display:block}#intro small{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-weight:600;font-size:15px}
+#intro strong{position:absolute;left:0;right:0;top:calc(var(--mid) + var(--c)/2 + 22px);text-align:center;font:650 clamp(38px,9vw,76px)/1.1 var(--d);letter-spacing:clamp(-.02em,(24px - 1em)*.1,0px);overflow:hidden}#intro strong span{display:block;padding-bottom:.16em}#intro small{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-weight:600;font-size:15px}
 @media(max-height:560px){#intro{--c:min(70vw,44vh);--mid:calc(50% - 32px)}#intro strong{font-size:34px}}
-#intro.play,.i-cover,.i-art .needle,.i-art .plate,#intro strong span,#intro small{animation:0s cubic-bezier(.2,.8,.2,1) both paused}.night #intro{background:var(--paper);color:#fbeedf}#intro.play{animation-duration:.45s;animation-timing-function:ease}.night.from-icon #intro:not(.play){background:#f6f1ea}.night.from-icon #intro.play{animation-name:i-dark}
+#intro.play,.i-cover,.i-art .needle,.i-art .plate,#intro strong span,#intro small{animation:0s cubic-bezier(.2,.8,.2,1) both paused}.night #intro{background:var(--paper);color:#fbeedf}#intro.play{animation-duration:.45s;animation-timing-function:ease}.night.from-icon #intro::before{content:"";position:absolute;inset:0;background:#f6f1ea;animation:i-pale .45s ease both paused}.night.from-icon #intro.on::before{animation-play-state:running}
 .i-cover{animation-name:i-off;animation-duration:1.25s;animation-delay:.3s;animation-timing-function:cubic-bezier(.55,0,.35,1)}.i-art .needle{animation-name:i-arm;animation-duration:.55s;animation-delay:1.3s}
 .i-art .plate{animation-name:spin,spin;animation-duration:1.6s,1.15s;animation-delay:1.65s,3.25s;animation-timing-function:cubic-bezier(.45,0,.8,.72),linear;animation-iteration-count:1,infinite;animation-fill-mode:both,none}#intro strong span{animation-name:i-up;animation-duration:.6s;animation-delay:1.6s}#intro small{animation-name:i-see;animation-duration:.3s;animation-delay:.3s}
 #intro.on,#intro.on :is(.i-cover,.needle,.plate,strong span,small){animation-play-state:running}#intro.off{margin:0;pointer-events:none}
-@keyframes i-gone{to{visibility:hidden}}@keyframes i-dark{from{background:#f6f1ea;color:#26140c}}@keyframes i-off{to{transform:translateX(calc(-50vw - 60%))}}@keyframes i-arm{from{transform:rotate(-34deg);opacity:0}40%{opacity:1}}@keyframes i-up{from{transform:translateY(105%)}}@keyframes i-see{from{opacity:0}}
+@keyframes i-gone{to{visibility:hidden}}@keyframes i-pale{to{opacity:0}}@keyframes i-off{to{transform:translateX(calc(-50vw - 60%))}}@keyframes i-arm{from{transform:rotate(-34deg);opacity:0}40%{opacity:1}}@keyframes i-up{from{transform:translateY(105%)}}@keyframes i-see{from{opacity:0}}
 .notes{margin:18px 0 0}.notes div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 18px;padding:11px 0;border-top:1px solid var(--l)}.notes div:last-child{border-bottom:1px solid var(--l)}.notes dt{font-size:16px}.notes dd{margin:0;font-weight:600;overflow-wrap:anywhere}.inner{display:block;width:100%;max-width:440px}.inner .rim{transform-origin:200px 200px}
 .t-row.cr{grid-template-columns:minmax(0,1fr) repeat(3,46px);margin-bottom:16px}.t-row.cr input+input{grid-column:1/-1;grid-row:2}
 .src{margin-top:16px;font-size:14px}.src a{color:inherit;white-space:nowrap}
@@ -800,7 +800,7 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 @media(max-width:560px){.note .acts{flex-wrap:nowrap}.note .acts>*{flex:1 1 0;justify-content:center}}
 @media(max-width:699px){.cal .cal-g{display:flex;gap:0;margin-inline:calc(var(--g)*-1);padding:6px 0 4px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}.cal .cal-g::-webkit-scrollbar{display:none}.cal .cal-g>section{flex:0 0 100%;min-width:0;padding-inline:var(--g);scroll-snap-align:start;scroll-snap-stop:always}.cal .cal-j button[aria-current]{background:var(--ink);color:var(--on)}}
 .cal-t a>.lp{display:block;flex:none;width:78px;margin:0}.cal-t .lp .cover{display:block;width:56px;box-shadow:none}.cal-t .lp .cover>*{display:block}.cal-t .lp .disc{inset:auto;left:0;top:2px;width:52px;height:52px}.yec-2 p{font-size:15px;letter-spacing:0;text-transform:none}
-/* newer iPhones colour the strip with the clock like what is fixed along the top edge, so a thin band in the colour of the page lies there, in Safari and from the Home Screen */:is(.safari,.from-icon) #clock{display:block!important;position:fixed;z-index:19;left:0;right:0;top:-8px;height:14px;pointer-events:none}.ed~#clock{display:none!important}
+/* newer iPhones colour the strip with the clock like what is fixed along the top edge, so a thin band in the colour of the page lies there, in Safari and from the Home Screen */:is(.safari,.from-icon,.icon-on) #clock{display:block!important;position:fixed;z-index:19;inset:-8px 0 auto;width:auto;height:14px;margin:0;border:0;padding:0;background:var(--paper);pointer-events:none}.opening #clock,body:has(>#intro:not([hidden])) #clock{z-index:101!important}.ed~#clock{display:none!important}
 </style></head><body>
 <a class="sr hop" id="hop" href="#main">Skip to content</a>
 <div id="clock" aria-hidden="true"></div>
@@ -926,4 +926,4 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=8ba73a00c9"></script></body></html>
+<script src="/app.js?v=593982ead1"></script></body></html>
