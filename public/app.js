@@ -1974,10 +1974,16 @@ function takeDown(i,kind='wall'){if(aloft)return;const who=kind=='artists',tune=
   const me=aloft;setTimeout(()=>{if(aloft==me&&!me.shut)held.classList.add('out')},400)}
 // Closing it puts the record back into its sleeve and hangs that up. From the back, where the record is in already, the sleeve turns to its front on the way home.
 // A bootleg that was reached by paging has no place on this page to go home to. So the ones in between flick past, like a tape rewinding, back to the one that was taken down, and that one goes home. Half a second in all, however far it is.
-async function rewind(me){const from=me.i,n=Math.min(6,Math.abs(me.home-from)),ms=Math.max(70,Math.round(500/n)),way=me.home<from?1:-1;
-  for(let k=1;k<=n;k++){if(aloft!=me)return;held.getAnimations().forEach(a=>a.cancel());if(threeAl)free3(threeAl);me.i=Math.round(from+(me.home-from)*k/n);dress();held.classList.add('out');
-    await held.animate([{transform:`translateX(${way*-46}%)`,opacity:.25},{transform:'none',opacity:1}],{duration:ms,easing:k==n?'cubic-bezier(.2,.7,.2,1)':'linear'}).finished.catch(()=>{})}
-  frameOf(me.i)?.scrollIntoView({block:'nearest',behavior:'instant'})}
+async function rewind(me){const from=me.i,far=Math.abs(me.home-from),n=Math.min(10,far),way=me.home<from?1:-1,stops=Array.from({length:n+1},(_,k)=>Math.round(from+(me.home-from)*k/n));
+  // One strip with the sleeves on the way, side by side, moved in one go: fast at first, slower the nearer it gets. The pictures are in before it starts, so none of them arrives halfway.
+  const pics=stops.map(i=>{const m=new Image();m.alt='';m.src=albumAt(i).src;return m});await Promise.race([Promise.all(pics.map(m=>m.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,700))]);if(aloft!=me)return;
+  const r=held.querySelector('.sleeve').getBoundingClientRect(),gap=Math.round(r.width*.14),step=r.width+gap,strip=document.createElement('div');
+  strip.style.cssText=`position:fixed;left:0;top:${r.top}px;width:0;height:${r.height}px;z-index:3;pointer-events:none;will-change:transform`;
+  pics.forEach((m,k)=>{m.style.cssText=`position:absolute;top:0;left:${r.left-way*k*step}px;width:${r.width}px;height:${r.height}px;object-fit:cover;background:#fff`;strip.append(m)});
+  $('al').append(strip);held.style.visibility='hidden';$('al').classList.add('rew');
+  await strip.animate([{transform:'translateX(0)'},{transform:`translateX(${way*n*step}px)`}],{duration:Math.min(1800,620+130*n),easing:'cubic-bezier(.1,.7,.15,1)',fill:'forwards'}).finished.catch(()=>{});
+  if(aloft!=me){strip.remove();$('al').classList.remove('rew');held.style.visibility='';return}
+  held.getAnimations().forEach(a=>a.cancel());if(threeAl)free3(threeAl);me.i=me.home;dress();held.classList.add('out');held.style.visibility='';$('al').classList.remove('rew');strip.remove();fade([$('al-cap')],200);frameOf(me.i)?.scrollIntoView({block:'nearest',behavior:'instant'})}
 function hangBack(){const me=aloft;if(!me||me.shut||me.rew)return;if(onBoot()&&!still()&&me.i!=me.home&&!frameOf(me.i)&&albumAt(me.home).asset){me.rew=me.busy=true;rewind(me).then(()=>{if(aloft!=me)return;me.rew=me.busy=false;hangBack()});return}me.shut=true;tuneOut();held.turn++;const back=held.classList.contains('over'),all=back?900:800,t=toFrame(all),done=()=>{if(aloft!=me)return;const f=frameOf(me.i);if(f&&(onBoot()||onTune())){const d=f.querySelector(onBoot()?'.disc':'span');if(d)d.style.translate='-53%'}main.querySelectorAll('.gone').forEach(e=>e.classList.remove('gone'));$('al').close()};if(still()||!t)return done(); // a phone can take a moment to say a viewer has closed, and the place it came from would stand empty for that moment
   const x=new DOMMatrix(getComputedStyle(held).transform),span=held.querySelector('.turnover>span'),rec=held.querySelector('.al-rec'),disc=held.querySelector('.al-disc'),late=all-560,fill='forwards',now=e=>getComputedStyle(e).transform;
   const at=(z,r)=>`translateX(0%) scale(${z}) rotateY(${r}deg)`,s='var(--s)',big=1-.35*(1-(parseFloat(getComputedStyle(held).getPropertyValue('--s'))||1)),slide={duration:400,easing:'cubic-bezier(.4,0,.3,1)',fill};
