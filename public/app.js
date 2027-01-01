@@ -769,25 +769,33 @@ function turnSet(k,p=spins[k].p){const box=turnBox(k);if(!box)return;const l=car
     const t=d*2*Math.PI/m;b.style.cssText=n>7&&a>=3.5?'visibility:hidden':`transform:translate(${(Math.sin(t)*192).toFixed(2)}%,${(197.5-Math.cos(t)*181.5).toFixed(2)}%) scale(${(1+.14*Math.max(0,1-a)).toFixed(4)});opacity:${n>7?Math.min(1,(3.5-a)/.45).toFixed(3):1}`});
   if(!song)midSet(box,P,list,n);
   if(box.top===top)return;box.top=top;const x=list[top]||{},by=song?x.a:x.from;box.querySelector('.cf-t').innerHTML=`<b>${esc(tight(x.t))}</b>${by?`<span>${esc(by)}</span>`:''}`;box.querySelector('.mid')?.setAttribute('aria-label',x.t||'');const at=box.querySelector('.at');if(at)at.textContent=`${top+1} of ${n}`}
-// The middle of the ring: halfway between two places the next picture fades in over the one that is there. Only the ones that have been there are kept.
+// The middle of the ring shows the whole picture, the same one that is on the sleeve when it is opened, so nothing has to change on the way. The pictures of the ones beside it are fetched and unpacked ahead; until one is there, the face from its card stands in.
+const wholes=new Map;
+function wholeOf(x){if(!x?.asset)return null;let w=wholes.get(x.asset);if(!w){const m=new Image;m.alt='';m.src='/_blob/'+x.asset;w={m,ok:false};wholes.set(x.asset,w);m.decode().then(()=>{w.ok=true;for(const f of w.then||[])f();w.then=null},()=>wholes.delete(x.asset))}return w}
+const wholeIs=x=>!!(x?.asset&&wholes.get(x.asset)?.ok);
+function midAhead(at=spins.artists.p){const b=$('pair');if(!b||sideOf(b)!=1)return;const l=chartOf('artists'),n=l.length,few=navigator.connection?.saveData;if(n)for(const d of few?[0]:[0,1,-1,2,-2])wholeOf(l[round(Math.round(at)+d,n)])}
+// Halfway between two places the next picture fades in over the one that is there.
 function midSet(box,P,list,n){const i=box.querySelector('.mid i'),lo=Math.floor(P)%n,f=P-Math.floor(P),pics=i.pics||(i.pics=new Map),w=Math.max(0,Math.min(1,(f-.3)/.4)),show=new Map(w<1?[[lo,1]]:[]);if(w>0)show.set((lo+1)%n,w);
-  for(const k of show.keys())if(!pics.has(k)){const m=new Image;m.alt='';if(list[k]?.asset)m.src='/_blob/'+small(list[k]);pics.set(k,m);i.append(m)}
-  for(const[k,m]of pics)m.style.cssText=show.has(k)?`opacity:${show.get(k).toFixed(3)};z-index:${k==lo?1:2}`:'visibility:hidden'}
-function turnTo(k,to){turnStop(k);const g=spins[k],from=g.p,way=to-from;if(calm()||Math.abs(way)<.002)return turnSet(k,to);const ms=Math.min(900,300+Math.abs(way)*100),t0=performance.now(),step=t=>{const q=Math.min(1,Math.max(0,(t-t0)/ms));turnSet(k,q==1?to:from+way*(1-(1-q)**3));g.raf=q<1?requestAnimationFrame(step):0};g.raf=requestAnimationFrame(step)}
+  for(const k of show.keys()){const x=list[k];if(!pics.has(k)){const s=document.createElement('span');pics.set(k,s);i.append(s);if(x?.asset&&!wholeIs(x)){const m=new Image;m.alt='';m.src='/_blob/'+small(x);s.append(m)}}
+    const s=pics.get(k);if(!s.whole&&wholeIs(x)){s.whole=true;s.replaceChildren(wholes.get(x.asset).m.cloneNode())}}
+  for(const[k,m]of pics)m.style.cssText=show.has(k)?`opacity:${show.get(k).toFixed(3)};z-index:${k==lo?1:2}`:'visibility:hidden';
+  if(!f){midAhead(P);const x=list[lo],s=pics.get(lo),w=x?.asset&&wholes.get(x.asset);if(w&&!w.ok&&!s.whole)(w.then||=[]).push(()=>{if(s.whole||!s.isConnected)return;s.whole=true;const m=w.m.cloneNode();s.append(m);if(!still()&&!aloft)m.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})})}}
+function turnTo(k,to){turnStop(k);if(k=='artists')midAhead(to);const g=spins[k],from=g.p,way=to-from;if(calm()||Math.abs(way)<.002)return turnSet(k,to);const ms=Math.min(900,300+Math.abs(way)*100),t0=performance.now(),step=t=>{const q=Math.min(1,Math.max(0,(t-t0)/ms));turnSet(k,q==1?to:from+way*(1-(1-q)**3));g.raf=q<1?requestAnimationFrame(step):0};g.raf=requestAnimationFrame(step)}
 const turnBy=(k,d)=>turnTo(k,Math.round(spins[k].p)+d);
 // A tap on a card: the one on top opens, any other comes to the top, the short way round.
 function turnTap(k,i){const n=cardsIn(turnBox(k)).length,d=Math.round(round(i-Math.round(spins[k].p)+n/2,n)-n/2);if(d)return turnBy(k,d);turnStop(k);turnSet(k,i);takeDown(i,k)}
-// A finger turns them. It is caught on the way down, so that the three pages beside each other don't move along with it. The ring follows the finger round its middle when it is held by a card, up and down as well; anywhere else left and right turn it.
+// A finger turns them. It is caught on the way down, so that the three pages beside each other don't move along with it. The ring goes with the finger from wherever it is held: round its middle, up and down as well, and for a finger that crosses the middle the way the nearer half goes, so to the right the cards above turn one way and the ones below the other.
 let turnHold=null;const settleTurn=k=>turnTo(k,Math.round(spins[k].p));
 main.addEventListener('touchstart',e=>{const b=e.target.closest?.('.cf .st,.rg .st');if(!b||tow?.on||gliding||edge?.mine)return;e.stopPropagation();tow=null;if(e.touches.length>1){if(turnHold)settleTurn(turnHold.k);turnHold=null;return}
-  const t=e.touches[0],k=turnKind(b),r=b.getBoundingClientRect();turnHold={k,x:t.clientX,y:t.clientY,on:false,moving:!!spins[k].raf,pt:e.timeStamp,v:0,round:k=='artists'&&!!e.target.closest('[data-star]'),cx:r.left+r.width/2,cy:r.top+b.querySelector('button').offsetWidth*2.475};turnStop(k)},{capture:true,passive:true});
+  const t=e.touches[0],k=turnKind(b),r=b.getBoundingClientRect();turnHold={k,x:t.clientX,y:t.clientY,on:false,moving:!!spins[k].raf,pt:e.timeStamp,v:0,ring:k=='artists',mid:b.querySelector('button').offsetWidth*.85,cx:r.left+r.width/2,cy:r.top+b.querySelector('button').offsetWidth*2.475};turnStop(k)},{capture:true,passive:true});
 main.addEventListener('touchmove',e=>{const h=turnHold;if(!h)return;const t=e.touches[0],dx=t.clientX-h.x,dy=t.clientY-h.y,X=t.clientX,Y=t.clientY;
-  if(!h.on){if(Math.hypot(dx,dy)<6)return;const rx=h.x-h.cx,ry=h.y-h.cy,along=Math.abs(dy*rx-dx*ry),out=Math.abs(dx*rx+dy*ry);if((h.round?along<=out&&Math.abs(dx)<=Math.abs(dy):Math.abs(dx)<=Math.abs(dy))||!e.cancelable){turnHold=null;settleTurn(h.k);return}h.on=true;h.px=X;h.py=Y}
+  if(!h.on){if(Math.hypot(dx,dy)<6)return;const rx=h.x-h.cx,ry=h.y-h.cy,along=Math.abs(dy*rx-dx*ry),out=Math.abs(dx*rx+dy*ry);h.round=h.ring&&along>out&&Math.hypot(rx,ry)>h.mid;h.way=h.ring&&ry>0?-1:1;if((!h.round&&Math.abs(dx)<=Math.abs(dy))||!e.cancelable){turnHold=null;settleTurn(h.k);return}h.on=true;h.px=X;h.py=Y}
   e.preventDefault();e.stopPropagation();const g=spins[h.k];let d;
-  if(h.round){const a=Math.atan2(Y-h.cy,X-h.cx)-Math.atan2(h.py-h.cy,h.px-h.cx);d=Math.hypot(X-h.cx,Y-h.cy)<36?0:-Math.atan2(Math.sin(a),Math.cos(a))*7/(2*Math.PI)}else d=-(X-h.px)/(h.k=='songs'?130:96);
-  const dt=e.timeStamp-h.pt;if(dt>0){h.v=h.v*.4+d/dt*.6;h.pt=e.timeStamp}h.px=X;h.py=Y;turnSet(h.k,g.p+d)},{capture:true,passive:false});
+  if(h.round){const a=Math.atan2(Y-h.cy,X-h.cx)-Math.atan2(h.py-h.cy,h.px-h.cx);d=Math.hypot(X-h.cx,Y-h.cy)<36?0:-Math.atan2(Math.sin(a),Math.cos(a))*7/(2*Math.PI)}else d=-h.way*(X-h.px)/(h.ring?96:130);
+  const dt=e.timeStamp-h.pt;if(dt>0){h.v=h.v*.4+d/dt*.6;h.pt=e.timeStamp}if(Math.abs(d)>.001)h.last=Math.sign(d);h.px=X;h.py=Y;turnSet(h.k,g.p+d)},{capture:true,passive:false});
 main.addEventListener('touchend',e=>{const h=turnHold;if(!h)return;turnHold=null;const p=spins[h.k].p;if(!h.on){if(h.moving||p%1){e.preventDefault();settleTurn(h.k)}return}
-  e.stopPropagation();const v=e.timeStamp-h.pt>90?0:h.v,most=h.k=='songs'?3:7,at=Math.round(p+Math.max(-most,Math.min(most,v*(h.k=='songs'?195:330))));turnTo(h.k,Math.abs(v)>.0023&&at==Math.round(p)?(v>0?Math.ceil(p):Math.floor(p)):at)},{capture:true,passive:false});
+  e.stopPropagation();const v=e.timeStamp-h.pt>90?0:h.v,most=h.k=='songs'?3:7;let at=Math.round(p+Math.max(-most,Math.min(most,v*(h.k=='songs'?195:330))));if(h.ring&&h.last*(at-p)<0&&Math.abs(at-p)>.1)at+=h.last; // it never swings back against the finger, unless it was hardly moved
+  turnTo(h.k,Math.abs(v)>.0023&&at==Math.round(p)?(v>0?Math.ceil(p):Math.floor(p)):at)},{capture:true,passive:false});
 main.addEventListener('touchcancel',()=>{if(turnHold)settleTurn(turnHold.k);turnHold=null},true);
 main.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key],k=d&&turnKind(e.target);if(!k)return;e.preventDefault();if(!e.target.matches('[data-tune]'))return turnBy(k,d);turnStop(k);turnSet(k,Math.round(spins[k].p)+d);const l=cardsIn(turnBox(k));l[Math.round(spins[k].p)%l.length].focus({preventScroll:true})});
 // Every record in a list turns as on the music wall, but only while it is on screen. This too goes by the clock.
@@ -1222,7 +1230,7 @@ const across=b=>b.clientWidth?Math.max(0,Math.min(b.children.length-1,b.scrollLe
 function tall(b){if(b.scrollTop)b.scrollTop=0;const p=across(b),i=Math.floor(p),x=b.children[i],y=b.children[i+1]||x;b.style.height=Math.round(x.offsetHeight*(1-p+i)+y.offsetHeight*(p-i))+'px'}
 function glide(b){const p=across(b),i=Math.round(p);b.parentNode.style.setProperty('--p',p.toFixed(3));if(b.id=='pair')tall(b);
   main.querySelectorAll('[data-slide]').forEach(x=>{const on=String(+x.dataset.slide==i);if(x.getAttribute('aria-pressed')!=on)x.setAttribute('aria-pressed',on)});return i}
-const wake=(b,i)=>[...b.children].forEach((x,k)=>{x.inert=k!=i});
+const wake=(b,i)=>{[...b.children].forEach((x,k)=>{x.inert=k!=i});if(b.id=='pair'&&i==1&&!spins.artists.raf)turnSet('artists')};
 function lay(){const b=slides();if(!b)return;if(tow?.on&&b.dataset.on)return;const i=gliding?gliding.to:sideOf(b);if(gliding&&b.dataset.on)return;const late=!!gliding;stay();tow=null;clearTimeout(landing);if(late)landing=setTimeout(docked,140);if(!b.dataset.on){b.dataset.on=1;b.wide=b.clientWidth;for(const z of b.closest('.fans')?[b.closest('.fans')]:[b.previousElementSibling,b])swipeFrom(z);sized.disconnect();for(const x of b.children)sized.observe(x)}
   if(Math.abs(across(b)-i)>.01)b.scrollTo({left:i*b.clientWidth,behavior:'instant'});wake(b,i);glide(b)}
 // The page does the last stretch itself. Left to the browser, an iPhone could come to rest between two sides, because their heights change on the way.
@@ -1507,7 +1515,7 @@ let coast=0;
 const rails='#tabs,#menu-l,.pair-h [role=group],.tabs,.names'; // the rows of choices a finger can be moved along
 document.addEventListener('touchstart',e=>{cancelAnimationFrame(coast);if(edge?.busy)return;if(e.touches.length>1){const g=edge;edge=null;if(g?.on)letBack(g);return}edge=null;
   const t=e.touches[0],dlg=[...document.querySelectorAll('dialog[open]')].pop();if(t.clientX>edgeWide||risen||!$('intro').hidden||!dlg&&$('back-b').hidden||e.target.closest('#pad,input,textarea,select,.peel,'+rails)||dlg&&dlg.id=='al'&&(!aloft||aloft.shut||aloft.busy))return;
-  const mine=t.clientX<=edgeOwn&&e.cancelable;if(!mine&&e.target.closest('[data-strip],.stage'))return;if(mine)e.preventDefault();
+  const mine=t.clientX<=edgeOwn&&e.cancelable;if(!mine&&e.target.closest('[data-strip],.stage,.cf .st,.rg .st'))return;if(mine)e.preventDefault();
   edge={x:t.clientX,y:t.clientY,py:t.clientY,at:e.timeStamp,t0:performance.now(),mine,el:e.target,v:0,d:0,kind:!dlg?'page':dlg.id=='al'?'al':'dlg',dlg,stuck:dlg&&dlg.id!='al'&&dirty(dlg)}},{capture:true,passive:false});
 document.addEventListener('touchmove',e=>{const g=edge;if(!g||g.busy)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
   if(!g.on&&!g.scroll){if(Math.hypot(dx,dy)<8)return;if(dx>Math.abs(dy)&&(g.mine||e.cancelable)){g.on=true;g.x=t.clientX;g.px=t.clientX;g.pt=e.timeStamp;haul=null;if(g.kind=='page')pickUp()}else if(g.mine){g.scroll=scroller(g.el);g.pt=e.timeStamp}else{edge=null;return}}
@@ -2016,7 +2024,7 @@ const bootOf=x=>({t:x.title,a:x.name||'Anonymous',asset:x.id,src:'/_label/'+esc(
 const bootRun=(tiles,i)=>{const id=tiles[i]?.closest('[data-item]').dataset.item,all=[...got.bootlegs].sort((a,b)=>(+b.at||0)-(+a.at||0)),at=all.findIndex(x=>x.id==id);return at<0?{i,list:tiles.map(bootAt)}:{i:at,list:all.map(bootOf)}};
 const held=$('al-held'),onRecord=()=>aloft?.kind=='artists',onTune=()=>aloft?.kind=='songs',onPile=()=>onRecord()||onTune(),onBoot=()=>aloft?.kind=='boots',frameOf=i=>onBoot()?(aloft.list[i]&&main.querySelector(`[data-item="${CSS.escape(aloft.list[i].asset)}"] [data-wax]`))||undefined:onRecord()?main.querySelector('.mid .pcx'):main.querySelectorAll(onTune()?'[data-tune] .pcx':'.hang .frame')[i],albumAt=i=>(onBoot()?aloft.list:onRecord()||onTune()?chartOf(aloft.kind):hung())[i]||{t:'',a:'',line:''};
 // The front of one of these sleeves, and its record. k tells the pictures of the three that are up apart.
-const picOf=x=>x.asset?x.src||`/_blob/${esc(small(x))}`:'',frontOf=x=>x.asset?`<img alt="" src="${picOf(x)}"${x.xs?` style="background:url(/_blob/${esc(x.xs)}) center/cover"`:''}>${x.src?'':`<img alt="" data-big="/_blob/${esc(x.asset)}">`}`:noCover(true);
+const picOf=x=>x.asset?x.src||`/_blob/${esc(small(x))}`:'',frontOf=x=>onRecord()&&wholeIs(x)?`<img alt="" src="/_blob/${esc(x.asset)}">`:x.asset?`<img alt="" src="${picOf(x)}"${x.xs?` style="background:url(/_blob/${esc(x.xs)}) center/cover"`:''}>${x.src?'':`<img alt="" data-big="/_blob/${esc(x.asset)}">`}`:noCover(true);
 // The large pictures come in when nothing moves any more: unpacking one on the way makes a phone miss a few frames. Each fades in over the small one, which is there from the start.
 async function bigIn(wait){const me=aloft,t=held.turn;if(wait)await new Promise(r=>setTimeout(r,wait));
   for(const m of[...held.querySelectorAll('[data-big]'),...$('al-s').querySelectorAll('.beside [data-big]')]){if(aloft!=me||held.turn!=t||me.shut)return;const u=m.dataset.big,i=new Image();i.src=u;try{await i.decode()}catch{continue}
@@ -2086,7 +2094,7 @@ function hangBack(){const me=aloft;if(!me||me.shut||me.rew)return;if(onBoot()&&!
   else{for(const e of[span,rec])e.animate([{transform:now(e)},{transform:at(s,0)}],slide);disc.animate([{transform:now(disc)},{transform:'translateX(0%)'}],{...slide,duration:300}).finished.then(()=>held.classList.add('sealed'),()=>{})}
   facing(held);
   held.animate([{transform:x.toString()},{transform:t}],{duration:560,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill});$('al').querySelectorAll('.al-top,.al-b,.beside').forEach(q=>q.animate([{opacity:getComputedStyle(q).opacity},{opacity:0}],{duration:200,fill}));
-  edgeOn(true,{duration:560,delay:late,easing:'cubic-bezier(.5,0,.2,1)'});held.querySelectorAll(onRecord()?'.cue,.sleeve img+img':'.cue').forEach(q=>q.animate([{opacity:getComputedStyle(q).opacity},{opacity:0}],{duration:200,fill}));
+  edgeOn(true,{duration:560,delay:late,easing:'cubic-bezier(.5,0,.2,1)'});held.querySelectorAll(onRecord()&&!wholeIs(albumAt(me.i))?'.cue,.sleeve img+img':'.cue').forEach(q=>q.animate([{opacity:getComputedStyle(q).opacity},{opacity:0}],{duration:200,fill}));
   $('al-bg').animate([{opacity:getComputedStyle($('al-bg')).opacity},{opacity:0}],{duration:480,delay:late+40,easing:'ease-in',fill});setTimeout(done,all)}
 async function nextAlbum(d){const me=aloft,t=threeAl;if(!me||me.shut||me.busy||me.n<2||!t)return;const swap=k=>{const on=held.contains(document.activeElement);held.getAnimations().forEach(a=>a.cancel());free3(t);me.i=(me.i+d+me.n)%me.n;dress(k);if(on)held.firstChild.focus({preventScroll:true});if(onPile()){turnStop(me.kind);turnSet(me.kind,me.i)}else frameOf(me.i)?.scrollIntoView({block:'nearest',behavior:'instant'})};
   if(still()){swap();held.classList.add('out');return}

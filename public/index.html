@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=1bb8391ad2" as="script">
+<link rel="preload" href="/app.js?v=b8d0a6ef81" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -594,10 +594,10 @@ body:not(.keys) .frame:focus-visible{outline:0}.hang li{transform-origin:50% 0}.
 /* the artists beside the wall: cards in a ring, with the one at the top large in the middle */
 .pressed{background:var(--honey);flex:1;padding:clamp(22px,3vw,40px) var(--g) clamp(48px,7vw,88px);overflow:hidden}.pressed>.wrap{max-width:1080px;width:100%}
 .pressed h1{font-size:clamp(38px,8vw,84px);line-height:1}.pressed h1+p{font-size:19px;margin-top:8px;text-wrap:balance}.pressed .acts{margin-top:18px}.ln{display:inline-block}
-.rg{--cw:min(76px,19.5vw);margin:10px 0 0;text-align:center}.rg .st{position:relative;height:calc(var(--cw)*4.95);margin-inline:calc(var(--g)*-1);overflow:hidden;cursor:default}
+.rg{--cw:min(76px,19.5vw);margin:6px 0 0;text-align:center}.rg .st{position:relative;height:calc(var(--cw)*5.06);margin-inline:calc(var(--g)*-1);overflow:hidden;cursor:default}
 .rg .st button{position:absolute;left:50%;top:0;width:var(--cw);margin-left:calc(var(--cw)/-2);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.rg [data-star]>.pcx{padding:3px;border-radius:18px;box-shadow:0 1px 3px #26140c1f,0 6px 14px -6px #26140c59}.rg [data-star]>.pcx>i{border-radius:15px}.rg [data-star]>.pcx::after{content:none}
-.rg .st .mid{width:calc(var(--cw)*1.98);margin-left:calc(var(--cw)*-.99);top:calc(var(--cw)*1.485);z-index:20}.mid i{position:relative}.mid img{position:absolute;inset:0}
+.rg [data-star]>.pcx{border-radius:18px;box-shadow:0 1px 3px #26140c1f,0 6px 14px -6px #26140c59}.rg [data-star]>.pcx>i{inset:3px;border-radius:15px}.rg [data-star]>.pcx::after{content:none}
+.rg .st .mid{width:calc(var(--cw)*1.7);margin-left:calc(var(--cw)*-.85);top:calc(var(--cw)*1.625);z-index:20}.rg .cf-t{min-height:3.9em}.mid i span,.mid img{position:absolute;inset:0}
 .rg .st button:focus-visible{outline:0}.rg .st button:focus-visible .pcx{outline:3px solid;outline-offset:3px}body:not(.keys) .rg .st .pcx{outline:0}
 @media(min-width:900px){.pressed>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);grid-template-rows:auto auto auto 1fr;column-gap:48px}.pressed>.wrap>*{grid-column:1}.pressed .rg{--cw:112px;grid-area:1/2/5/3;width:100%;margin-top:0}.rg .st{margin-inline:0}}
 /* the songs: a list, with a record turning in front of each */
@@ -606,8 +606,8 @@ body:not(.keys) .frame:focus-visible{outline:0}.hang li{transform-origin:50% 0}.
 /* the songs: a pile of covers, the one in the middle on top */
 .cf{--cw:min(216px,60vw);margin:clamp(14px,2.4vw,26px) 0 0;text-align:center}.cf .st{position:relative;height:calc(var(--cw) + 50px);margin-inline:calc(var(--g)*-1);overflow:hidden;cursor:default}
 .cf .st button{position:absolute;left:50%;top:10px;width:var(--cw);margin-left:calc(var(--cw)/-2);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.pcx{display:block;position:relative;aspect-ratio:1;padding:4px;border-radius:24px;background:#fff;box-shadow:0 1px 3px #26140c1f,0 12px 26px -10px #26140c59}.night .pcx{background:#8d98a3;box-shadow:0 12px 26px -10px #0009}
-.pcx>i{display:block;height:100%;border-radius:20px;overflow:hidden;background:#f28b9d}.pcx img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}.pcx.gone{visibility:hidden}.pcx::after{content:"";position:absolute;inset:0;border-radius:24px;background:#26140c;opacity:var(--dim,0);pointer-events:none}
+.pcx{display:block;position:relative;aspect-ratio:1;border-radius:24px;background:#fff;box-shadow:0 1px 3px #26140c1f,0 12px 26px -10px #26140c59}.night .pcx{background:#8d98a3;box-shadow:0 12px 26px -10px #0009}
+.pcx>i{position:absolute;inset:4px;border-radius:20px;overflow:hidden;background:#f28b9d}.pcx img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}.pcx.gone{visibility:hidden}.pcx::after{content:"";position:absolute;inset:0;border-radius:24px;background:#26140c;opacity:var(--dim,0);pointer-events:none}
 .cf-t{margin:0;min-height:4.4em}.cf-t b{display:block;font:800 clamp(24px,3vw,32px)/1.15 var(--d);overflow-wrap:anywhere;text-wrap:balance}.cf-t span{display:block;margin-top:5px;font-size:17px;line-height:1.3;color:var(--mut)}
 .cf .st button:focus-visible{outline:0}.cf .st button:focus-visible .pcx{outline:3px solid;outline-offset:3px}body:not(.keys) .cf .st .pcx{outline:0}
 @media(min-width:900px){.cf{--cw:300px}}#al.pile :is(.sleeve,.back),#al.pile .sleeve>:is(img,svg){border-radius:var(--hr,20px)}#al.pile .sleeve::after{content:none}
@@ -909,4 +909,4 @@ body:has(#say-b:not([hidden])) footer{padding-bottom:calc(174px + env(safe-area-
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=1bb8391ad2"></script></body></html>
+<script src="/app.js?v=b8d0a6ef81"></script></body></html>
