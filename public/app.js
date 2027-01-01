@@ -1627,7 +1627,10 @@ for(const d of document.querySelectorAll('dialog:not(#al,#view)')){const bar=doc
     if(!g.on){if($('menu-l').classList.contains('sliding')||dy<=0||dy<Math.abs(t.clientX-g.x0)||!e.cancelable){pulling=null;return}g.on=true;d.getAnimations().forEach(a=>a.finish());if(d.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))document.activeElement.blur()}
     e.preventDefault();const gone=e.timeStamp-g.pt;if(gone>0){g.v=g.v*.4+(t.clientY-g.py)/gone*.6;g.py=t.clientY;g.pt=e.timeStamp}const y=Math.max(0,dy);g.y=g.stuck?70*(1-Math.exp(-y/180)):y;sheetAt(d,g.y)},{passive:false});
   const off=e=>{const g=pulling;if(!g||g.d!=d)return;pulling=null;if(!g.on)return;const v=e.timeStamp-g.pt>90?0:g.v;if(e.type=='touchend'&&!g.stuck&&(v>.5||g.y>Math.min(170,d.offsetHeight*.3)&&v>-.2))lower(d,g.y,v);else sheetBack(d,g.y)};
-  d.addEventListener('touchend',off);d.addEventListener('touchcancel',off)}
+  d.addEventListener('touchend',off);d.addEventListener('touchcancel',off);
+  // a tap on the darkened page around a window puts it away, and does nothing else; one with something written in it only gives a little
+  const around=e=>{const r=d.getBoundingClientRect();return e.target==d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};let began=false;
+  d.addEventListener('pointerdown',e=>{began=around(e)});d.addEventListener('click',e=>{const on=began;began=false;if(!on||!around(e)||d.leaving)return;if(!dirty(d))lower(d);else if(narrow.matches&&!still())sheetBack(d,26)})}
 // An opened photo comes out of its place on the page and goes back there. Two fingers or two taps make it larger, one finger then moves it, and pulling it down puts it away.
 // While it moves it is a copy that lies over the row of photos (up); the row itself waits underneath.
 let risen=null,emptied=null;
@@ -2374,7 +2377,7 @@ async function escape(){const road=$('road')||$('bus'),from=$('pet')?.querySelec
 const sleepy=['Zzz.','Mmph.','Five more minutes.','Not now.'];let stirred=0;
 const pat=()=>{if(loose)return;const t=Date.now();taps=t-tapped<1200?taps+1:1;tapped=t;if(taps==5){taps=0;return escape()}if($('road')?.dataset.wear.endsWith('asleep')&&$('road').contains($('pet'))){pose('away');return hey(sleepy[stirred++%sleepy.length])}const c=$('pet').classList;pose(c.contains('look')||c.contains('away')?'away':'look');hey()};
 main.addEventListener('click',e=>{if(e.target.closest('.pet'))pat();else if(e.target.closest('[data-sky]'))flick();else if(e.target.closest('[data-club]'))fanShow();else if(e.target.closest('[data-yr]'))$('leg-'+e.target.closest('[data-yr]').dataset.yr)?.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'})});
-$('fc').addEventListener('click',e=>{if(e.target==$('fc'))lower($('fc'));else if(e.target.closest('#fc-save'))fanSave()}); // the sun or the moon on the front page turns Night pressing on and off
+$('fc').addEventListener('click',e=>{if(e.target.closest('#fc-save'))fanSave()}); // the sun or the moon on the front page turns Night pressing on and off
 // Typed anywhere on a page, "woof" sends her running: out of the car window when the car is in sight, otherwise along the foot of the screen.
 let typed='';
 async function dash(){if(loose||calm())return;const p=$('pet')?.querySelector('.side-on')?.getBoundingClientRect();if(p&&p.bottom>0&&p.top<innerHeight)return escape();loose=true;bark();
