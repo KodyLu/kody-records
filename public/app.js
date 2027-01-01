@@ -1293,7 +1293,7 @@ function render(){run=null;award();const aside=pulledTo,step=shift;pulledTo=shif
   else if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old){scrollTo(0,spot?.y||0);goHome(old,left)}
   if(spot)hold=spot.y;else if(moved){hold=null;if(h=='contact'||h=='albums')$(h=='contact'?'contact-s':'albums-list').scrollIntoView();else if(last&&!step)scrollTo(0,0)}
   last=h;if(hold!==null){scrollTo(0,hold);if(state!='wait')hold=null}
-  {const m=document.querySelector('#menu-l [aria-current]'),w=m?where(m):h,t=h=='albums'?'albums':['home','crate','fan-mail'].includes(w)?w:w=='bootlegs'?'fan-mail':w=='albums'?'albums':'menu';document.querySelectorAll('#tabs>*').forEach(e=>{const on=e.dataset.tab==t;e.classList.toggle('on',on);on&&e.href?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')})}
+  {const m=document.querySelector('#menu-l [aria-current]'),w=m?where(m):h,t=h=='albums'?'albums':['home','crate','music-wall'].includes(w)?w:w=='albums'?'albums':'menu';document.querySelectorAll('#tabs>*').forEach(e=>{const on=e.dataset.tab==t;e.classList.toggle('on',on);on&&e.href?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')})}
   {const n=nowOn(h);$('now-b').hidden=!n;$('now-b').lastChild.textContent=n;$('now-b').setAttribute('aria-label',`${n}. Back to the top`)}
   $('back-b').hidden=!parentOf(h)&&!(h=='studio'&&before());document.querySelector('header').classList.toggle('sub',!$('back-b').hidden);
   if(moved)rise=h=='music-wall'&&!spot;if(rise&&state!='wait'){rise=false;hangUp()}
