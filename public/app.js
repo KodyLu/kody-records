@@ -1671,23 +1671,58 @@ main.addEventListener('click',e=>{const a=e.target.closest('.box>a');if(a&&(dug|
 $('menu-l').innerHTML=links([['home','Home','#f28b9d',''],['about','About','#fff0c4',''],...albums.map(a=>[a.id,a.name,a.h,a.kd]),['crate','The Crate','#f6cf9c',''],['nasa-on-tour','NASA on Tour','#a8d5ec',''],['a-sides','A-Sides','#a8d5ec',''],['b-sides','B-Sides','#f6cf9c',''],['fan-mail','Fan Mail','#f9b4c0',''],['bootlegs','Bootlegs','#f6cf9c',''],['music-wall','The Listening Room','#ffe3a6',''],['release-calendar','Release Calendar','#a8d5ec',''],['year-end','Year-End Chart','#f6cf9c',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join(''));
 $('menu-l').style.setProperty('--n',$('menu-l').children.length);
 $('menu-b').onclick=$('now-b').onclick=document.querySelector('#tabs button').onclick=()=>$('menu').showModal();
-// A finger that is held down and moved along a row of choices takes the choice with it, and letting go picks the one it is on. Off the row, nothing is picked. A plain tap is left alone.
-// Along the menu it goes up and down. If the menu is longer than the screen, it moves on by itself when the finger comes to its top or foot.
-{let run=null,swallow=0;
+// A finger that is held down and moved along a row of choices takes a drop of glass with it, and letting go picks the one it is on. Off the row, the drop goes home and nothing is picked. A plain tap is left alone, except that the bar at the foot sends its drop across.
+// The glass is made of copies of the row: one lies under it with a hole where the drop is, one is in the middle of the drop, a little larger, and a few thin rings towards the rim, each larger than the last, bend what is under the edge.
+// Along the menu it is a plain bar that goes up and down. If the menu is longer than the screen, it moves on by itself when the finger comes to its top or foot.
+{let run=null,drop=null,swallow=0;const RINGS=14;
+ const pill=(x,y,w,h,r)=>{r=Math.max(0,Math.min(r,w/2,h/2));const n=v=>v.toFixed(2),c=(a,b)=>`a${n(r)} ${n(r)} 0 0 1 ${n(a)} ${n(b)}`;return`M${n(x+r)} ${n(y)}h${n(w-2*r)}${c(r,r)}v${n(h-2*r)}${c(-r,r)}h${n(2*r-w)}${c(-r,-r)}v${n(2*r-h)}${c(r,-r)}z`};
+ const spring=(o,to,k,d,dt)=>{for(let i=0;i<4;i++){const s=dt/4;o.v+=((to-o.x)*k-o.v*d)*s;o.x+=o.v*s}};
  const at=(r,x,y)=>{const b=r.box.getBoundingClientRect(),o=r.tall?24:64;if(y<b.top-o||y>b.bottom+o||x<b.left-o||x>b.right+o)return null;
   let best=null,d=1/0;for(const i of r.items){const q=i.getBoundingClientRect(),k=r.tall?Math.max(q.top-y,y-q.bottom,0):Math.max(q.left-x,x-q.right,0);if(k<d){d=k;best=i}}return best};
- const show=(r,i)=>{if(r.now===i)return;r.now=i;if(r.tall){r.items.forEach(x=>x.classList.toggle('at',x===i));return}
-  r.thumb.style.opacity=i?1:0;if(!i)return;const b=r.box.getBoundingClientRect(),q=i.getBoundingClientRect();Object.assign(r.thumb.style,{left:q.left-b.left-r.box.clientLeft+'px',top:q.top-b.top-r.box.clientTop+'px',width:q.width+'px',height:q.height+'px',borderRadius:getComputedStyle(i).borderRadius})};
- const begin=r=>{r.on=true;clearTimeout(r.t);if(!r.tall){document.querySelectorAll('.thumb').forEach(x=>x.remove());r.thumb=document.createElement('i');r.thumb.className='thumb';r.thumb.setAttribute('aria-hidden','true');r.box.prepend(r.thumb);show(r,r.from||r.items[0]);r.thumb.offsetWidth;r.box.classList.add('sliding')}
-  try{r.box.setPointerCapture(r.id)}catch{}show(r,at(r,r.x,r.y));if(r.tall)creep(r)};
- const creep=r=>{if(run!==r)return;const d=$('menu'),b=d.getBoundingClientRect(),up=b.top+46-r.y,down=r.y-(b.bottom-46),v=up>0?-Math.min(9,up/4):down>0?Math.min(9,down/4):0;if(v&&d.scrollHeight>d.clientHeight+1){d.scrollTop+=v;show(r,at(r,r.x,r.y))}requestAnimationFrame(()=>creep(r))};
- const end=(r,pick)=>{run=null;clearTimeout(r.t);if(!r.on)return;const i=pick?r.now:null,tidy=()=>{r.thumb?.remove();r.box.classList.remove('sliding');r.items.forEach(x=>x.classList.remove('at'))};
-  const go=i&&(r.tall||i!==r.from);if(go)i.click();if(go&&i.dataset.slide&&!still())setTimeout(tidy,430);else tidy()};
+ const copy=(i,q,weight)=>{const e=document.createElement('span'),c=getComputedStyle(i);for(const n of i.childNodes)e.append(n.cloneNode(true));
+  for(const k of['display','placeContent','placeItems','gap','padding','fontFamily','fontSize','lineHeight','letterSpacing','textAlign','whiteSpace'])e.style[k]=c[k];
+  if(c.display=='block')Object.assign(e.style,{display:'grid',placeContent:'center'});
+  Object.assign(e.style,{left:q.x+'px',top:q.y+'px',width:q.w+'px',height:q.h+'px',fontWeight:weight});
+  const from=i.querySelectorAll('svg');e.querySelectorAll('svg').forEach((v,n)=>{const d=getComputedStyle(from[n]);Object.assign(v.style,{display:d.display,width:d.width,height:d.height,fill:d.fill=='none'?'none':'currentColor',stroke:d.stroke=='none'?'none':'currentColor',strokeWidth:d.strokeWidth,strokeLinecap:d.strokeLinecap,strokeLinejoin:d.strokeLinejoin})});
+  e.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));return e};
+ const tidy=d=>{if(d.done)return;d.done=true;d.lens.remove();d.box.classList.remove('sliding','lifted');d.items.forEach(x=>x.classList.remove('at'));if(drop===d)drop=null};
+ const make=r=>{const{box,items}=r,old=drop;if(old)tidy(old);
+  const b=box.getBoundingClientRect(),d=drop={box,items,tall:r.tall,left:b.left+box.clientLeft,home:r.from||items[0],lift:{x:0,v:0},born:performance.now(),q:new Map};
+  for(const i of items){const q=i.getBoundingClientRect();d.q.set(i,{x:q.left-d.left,y:q.top-b.top-box.clientTop,w:q.width,h:q.height})}
+  const s=d.q.get(r.tall?r.now||d.home:d.home);d.to=d.home;d.pos={x:r.tall?s.y+s.h/2:s.x+s.w/2,v:0};d.w={x:s.w,v:0};if(old?.box===box)d.pos=old.pos;
+  const l=d.lens=document.createElement('div');l.className='lens';l.setAttribute('aria-hidden','true');l.inert=true;d.body=document.createElement('i');l.append(d.body);
+  if(!r.tall){const c=getComputedStyle(d.home),other=items.find(i=>i!==d.home)||d.home,row=(cls,w)=>{const o=document.createElement('div'),n=document.createElement('div');o.className=cls;n.append(...items.map(i=>copy(i,d.q.get(i),w)));o.append(n);return o};
+   d.r=parseFloat(c.borderTopLeftRadius)||0;l.style.setProperty('--rest',r.from?c.backgroundColor:'transparent');
+   d.base=row('flat',getComputedStyle(other).fontWeight);d.rings=[...Array(RINGS+1)].map(()=>row('bent',c.fontWeight));d.rim=document.createElement('b');l.prepend(d.base);l.append(...d.rings,d.rim)}
+  box.append(l);box.classList.add('sliding');d.last=performance.now();paint(d);requestAnimationFrame(()=>{if(!d.done&&!d.free)box.classList.add('lifted')});requestAnimationFrame(t=>step(d,t));return d};
+ // where the drop wants to be: under the finger, or on the choice it was let go on
+ const aim=d=>{const r=d.free?null:run,q=d.q.get(d.to);if(!r||!r.now)return d.tall?q.y+q.h/2:q.x+q.w/2;
+  const a=d.q.get(d.items[0]),z=d.q.get(d.items[d.items.length-1]);if(d.tall)return Math.max(a.y+a.h/2,Math.min(z.y+z.h/2,r.y-d.box.getBoundingClientRect().top));
+  return Math.max(a.x+a.w/2-5,Math.min(z.x+z.w/2+5,r.x-d.left))};
+ const paint=d=>{const q=d.q.get(d.to),l=Math.max(0,d.lift.x);
+  if(d.tall){Object.assign(d.body.style,{width:'',height:q.h+'px',transform:`translateY(${(d.pos.x-q.h/2).toFixed(2)}px)`});return}
+  const pull=still()?0:Math.min(.24,Math.abs(d.pos.v)/5200)*Math.min(1,l),w=(d.w.x+Math.min(26,d.w.x*.24)*l)*(1+pull),h=(q.h+12*l)*(1-pull*.3),x=d.pos.x-w/2,y=q.y+(q.h-h)/2,cx=d.pos.x,cy=q.y+q.h/2,r=d.r+(h/2-d.r)*Math.min(1,l*1.5),rim=Math.min(13,h*.22),hole=pill(x,y,w,h,r);
+  d.base.style.clipPath=`path(evenodd,"M-60 -60h${Math.round(d.box.offsetWidth+120)}v${Math.round(d.box.offsetHeight+120)}h-${Math.round(d.box.offsetWidth+120)}z${hole}")`;
+  for(const e of[d.body,d.rim])Object.assign(e.style,{width:w+'px',height:h+'px',borderRadius:r+'px',transform:`translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`});
+  d.lens.style.setProperty('--up',Math.min(1,l).toFixed(3));
+  d.rings.forEach((e,i)=>{const o=rim*i/RINGS,n=rim*(i+1)/RINGS+.3,t=i<RINGS?1-(i+.5)/RINGS:0,k=1+l*(.1+.42*t*t),cut=a=>pill(x+a,y+a,w-2*a,h-2*a,r-a);
+   e.style.clipPath=i<RINGS?`path(evenodd,"${cut(o)}${cut(n)}")`:`path("${cut(o)}")`;e.firstChild.style.transform=`translate(${(cx*(1-k)).toFixed(2)}px,${(cy*(1-k)).toFixed(2)}px) scale(${k.toFixed(4)})`})};
+ const step=(d,t)=>{if(d.done)return;if(!d.box.isConnected)return tidy(d);const dt=Math.min(.034,Math.max(.001,(t-d.last)/1e3));d.last=t;
+  if(!d.free&&run){const i=run.now||d.home;if(i!==d.to){d.to=i;if(d.tall)d.items.forEach(x=>x.classList.toggle('at',x===run.now))}if(d.tall)creep(run,d)}
+  const to=aim(d),up=d.free&&(d.slow||Math.abs(d.pos.x-to)<d.q.get(d.to).w*.45)?0:1;
+  if(still()){d.pos.x=to;d.pos.v=0;d.w.x=d.q.get(d.to).w;d.lift.x=up}else{spring(d.pos,to,d.free?420:900,d.free?34:52,dt);spring(d.w,d.q.get(d.to).w,420,34,dt);spring(d.lift,up,520,34,dt)}
+  paint(d);if(d.free&&t>d.keep&&Math.abs(d.pos.x-to)<.5&&Math.abs(d.pos.v)<12&&Math.abs(d.lift.x)<.02&&Math.abs(d.lift.v)<.4||d.free&&t>d.keep+1500)return tidy(d);requestAnimationFrame(t=>step(d,t))};
+ const creep=(r,d)=>{const m=$('menu'),b=m.getBoundingClientRect(),up=b.top+46-r.y,down=r.y-(b.bottom-46),v=up>0?-Math.min(9,up/4):down>0?Math.min(9,down/4):0;if(v&&m.scrollHeight>m.clientHeight+1){m.scrollTop+=v;r.now=at(r,r.x,r.y)}};
+ const begin=r=>{r.on=true;clearTimeout(r.t);try{r.box.setPointerCapture(r.id)}catch{}r.now=at(r,r.x,r.y);r.drop=make(r);if(r.tall)r.now?.classList.add('at')};
+ const free=(d,to,keep=0)=>{d.to=to;d.free=true;d.keep=performance.now()+keep;d.box.classList.remove('lifted')};
+ const end=(r,pick)=>{run=null;clearTimeout(r.t);if(!r.on)return;const d=r.drop,i=pick?r.now:null,go=i&&(r.tall||i!==r.from);
+  if(r.tall)tidy(d);else free(d,i||d.home,go&&i.dataset.slide?430:0);if(go)i.click()};
  addEventListener('pointerdown',e=>{if(run){if(e.pointerId!=run.id)end(run,false);return}const box=!e.button&&e.isPrimary&&e.target.closest?.(rails);if(!box)return;
   const items=[...box.querySelectorAll('a,button')],r=run={box,items,id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,tall:box.id=='menu-l',from:items.find(x=>x.matches('.on,[aria-pressed=true]')),on:false};swallow=0;
-  r.t=setTimeout(()=>run===r&&begin(r),220)},true);
- addEventListener('pointermove',e=>{const r=run;if(!r||e.pointerId!=r.id)return;r.x=e.clientX;r.y=e.clientY;if(!r.on){const dx=Math.abs(r.x-r.x0),dy=Math.abs(r.y-r.y0);if(r.tall?dy>6:dx>6&&dx>dy)begin(r);return}show(r,at(r,r.x,r.y))},true);
- addEventListener('pointerup',e=>{const r=run;if(!r||e.pointerId!=r.id)return;if(r.on)swallow=performance.now()+400;r.x=e.clientX;r.y=e.clientY;if(r.on)show(r,at(r,r.x,r.y));end(r,true)},true);
+  r.t=setTimeout(()=>run===r&&begin(r),180)},true);
+ addEventListener('pointermove',e=>{const r=run;if(!r||e.pointerId!=r.id)return;r.x=e.clientX;r.y=e.clientY;if(!r.on){const dx=Math.abs(r.x-r.x0),dy=Math.abs(r.y-r.y0);if(r.tall?dy>6:dx>6&&dx>dy)begin(r);return}r.now=at(r,r.x,r.y)},true);
+ addEventListener('pointerup',e=>{const r=run;if(!r||e.pointerId!=r.id)return;r.x=e.clientX;r.y=e.clientY;if(r.on){swallow=performance.now()+400;r.now=at(r,r.x,r.y)}
+  else if(r.box.id=='tabs'&&!still()){const i=at(r,r.x,r.y);if(i&&i!==r.from&&i.dataset.tab!='menu')free(make(r),i)}end(r,true)},true);
  addEventListener('pointercancel',e=>{if(run&&e.pointerId==run.id)end(run,false)},true);
  // the browser's own click at the end of a slide would pick a second time
  addEventListener('click',e=>{if(e.isTrusted&&performance.now()<swallow&&e.detail){swallow=0;e.preventDefault();e.stopImmediatePropagation()}},true);
