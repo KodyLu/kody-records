@@ -225,6 +225,8 @@ There is no haze: Kody didn't want it. The drawing is in `public/app.js` (`weath
 
 On the front page, scrolling up folds the portrait and the name into a slim bar that stays at the top, with Menu in it; scrolling back down unfolds them. It follows the scroll, so it stops where the finger stops. A tap on the bar goes back to the top. It is `slimRow` and `slimSay` in `public/app.js`, and only the front page has it.
 
+The bar at the foot of a phone (`#tabs`) has two sizes. Opened from the Home Screen icon (`.from-icon`) it is 62px high and clear of the edge. In a browser, which has a bar of its own there, it is 50px high, sits right above that one, and folds up sooner when reading on (`--bar`, `--dock`).
+
 Every other page does the same with its own title: as the page is scrolled the large title shrinks into the bar beside the back button, and it grows back at the top. Tapping the bar goes to the top. A title that is too long for the bar, or that is drawn, goes under it and comes up again on one line. `ttlLay` and `ttlSay` do this; the copy that moves is drawn over the page, and `ttlCheck` measures it again when the title has moved.
 
 ### An A-Side in Chinese

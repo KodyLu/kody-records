@@ -1750,7 +1750,7 @@ let hand=null,phTapped={t:0};
 {const bar=$('tabs'),fold=on=>{if(on==bar.classList.contains('small'))return;const l=[...bar.children].filter(e=>e.dataset.tab),i=l.findIndex(e=>e.classList.contains('on'));bar.style.setProperty('--cols',l.map((_,k)=>k==Math.max(0,i)?'minmax(0,1fr)':'minmax(0,0fr)').join(' '));bar.classList.toggle('small',on)};
  let was=scrollY,sum=0,path=location.pathname;
  addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-was;was=y;if(path!=location.pathname||!narrow.matches){path=location.pathname;sum=0;fold(false);return}if(bar.classList.contains('sliding'))return;
-  const end=document.documentElement.scrollHeight-innerHeight;if(y<60||y>end-30){sum=0;fold(false);return}if(Math.abs(d)>400)return;sum=Math.sign(d)==Math.sign(sum)?sum+d:d;if(sum>36)fold(true);else if(sum<-14)fold(false)},{passive:true});
+  const end=document.documentElement.scrollHeight-innerHeight;const icon=fromIcon();if(y<(icon?60:24)||y>end-30){sum=0;fold(false);return}if(Math.abs(d)>400)return;sum=Math.sign(d)==Math.sign(sum)?sum+d:d;if(sum>(icon?36:16))fold(true);else if(sum<(icon?-14:-40))fold(false)},{passive:true});
  addEventListener('click',e=>{if(bar.classList.contains('small')&&bar.contains(e.target)){e.preventDefault();e.stopImmediatePropagation();sum=0;fold(false)}},true);
  bar.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))fold(false)})}
 // The box for a reply does the same at any width: gone while reading on, back on the way up and at the end.
