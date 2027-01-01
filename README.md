@@ -243,7 +243,7 @@ An A-Side that was written in Chinese first can keep that text beside its Englis
 - What falls on the road, petals or leaves or snow, gets out of the way of a finger or the mouse.
 - The lunar year turns on its own day (`cnyOff`): on the eve NASA still wears last year's animal, and on the day the old one flies off and the new one lands, once, and she says which year it is.
 - Three quick taps on the Closed sign are a knock: she looks in at the corner and says “We’re closed. Fine, come in.” (`peekSay`).
-- When she is full for the day a tips jar shows under the buttons: “Tips: she accepts belly rubs.” A tap and she comes and rolls over.
+- When she is full for the day a small button shows under the count: “Tips: belly rubs”. A tap and she comes and rolls over.
 - The foot of every page says how long the shop has been open: “Open since 31 December 2026. Day N.”
 
 ### Small things on the clock
