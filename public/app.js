@@ -31,6 +31,7 @@ const albums=[
 for(const a of albums){a.tracks=a.tracks.map((name,i)=>({id:String(i),name}));a.first={tracks:a.tracks,about:a.about,en:a.en}}
 const trackName=(a,id)=>a.tracks.find(t=>t.id===String(id))?.name;
 const arrow=d=>`<svg viewBox="0 0 22 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="${d<0?'M10 1L2 9l8 8M2 9h20':'M12 1l8 8-8 8M20 9H0'}"/></svg>`;
+const box=(x,y,w,h,c,g)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}"><path fill="${c}" d="M0 0h400v400H0z"/>${g}</svg>`;
 const type=(c,l)=>`<g ${T} font-size="100" fill="${c}" stroke="${c}" stroke-width="0">${l}</g>`;
 // An album's cover: the drawing, its name, and its number unless a sticker lies there.
 const cover=(a,no=true)=>`<svg class="cover" viewBox="0 0 400 400" role="img" aria-label="${a.name} cover"><path class="al-g" style="--d:${albumInk[a.id][0]};--n:${albumInk[a.id][1]}" d="M0 0h400v400H0z"/>${art[a.id]}<g font-family="Hanken Grotesk,sans-serif" fill="#26140c"><text x="28" y="372" font-size="21" font-weight="700" letter-spacing="-.3">${a.name}</text>${no?`<text x="372" y="371" text-anchor="end" font-size="14" font-weight="600" opacity=".7">${a.kd}</text>`:''}</g></svg>`;
