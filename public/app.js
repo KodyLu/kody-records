@@ -374,14 +374,15 @@ const twoSides=k=>`<span class="lp flips" data-shows="${k}"><span class="disc">$
 // The weather on the road is the weather where Kody is: the site's own server asks for it (worker/src/index.js, `weather`) and says rain, snow or neither.
 // In the rain the sky dulls, it comes down past the car, and NASA has a small umbrella over her at the window. In snow it snows, whatever the season.
 let weather='',much='',weatherAt=0;
-const weatherGo=()=>{if(!web||Date.now()-weatherAt<6e5)return;weatherAt=Date.now();fetch('/api/weather').then(r=>r.ok?r.json():null).then(j=>{const w=['cloud','overcast','fog','rain','storm','snow'].includes(j?.sky)?j.sky:'',m=w&&['light','heavy'].includes(j?.much)?j.much:'';if(w!=weather||m!=much){weather=w;much=m;sky()}}).catch(()=>{})};
+try{const[w,m,t]=JSON.parse(localStorage.getItem('kody-records-sky'));if(Date.now()-t<36e5){weather=w;much=m}}catch{}// the last answer, so the sky doesn't change colour as the page opens
+const weatherGo=()=>{if(!web||Date.now()-weatherAt<6e5)return;weatherAt=Date.now();fetch('/api/weather').then(r=>r.ok?r.json():null).then(j=>{const w=['cloud','overcast','fog','rain','storm','snow'].includes(j?.sky)?j.sky:'',m=w&&['light','heavy'].includes(j?.much)?j.much:'';if(j?.sky)try{localStorage.setItem('kody-records-sky',JSON.stringify([w,m,Date.now()]))}catch{}if(w!=weather||m!=much){weather=w;much=m;lights();sky()}}).catch(()=>{})};
 const rainy=()=>weather=='rain'||weather=='storm',brolly=()=>rainy()?`<g class="brolly" transform="translate(${outfit()?-30:0} ${outfit()?-10:0})"><path fill="none" stroke="#3f2316" stroke-width="4" stroke-linecap="round" d="M12-20V-118"/><path fill="#f28b9d" d="M-46-76C-46-104-22-120 12-120s58 16 58 44c-8-7-17-7-23 0-7-8-17-8-23 0-6-8-16-8-23 0-7-7-17-7-24 0-7-7-15-7-23 0z"/><path fill="#d9435f" d="M-11-76C-10-98-2-112 12-120c14 8 22 22 23 44-7-8-17-8-23 0-6-8-16-8-23 0z" opacity=".55"/><circle cx="12" cy="-121" r="4" fill="#3f2316"/></g>`:'';
 const rainFall=(n,o)=>rainy()?`<g class="rain" stroke-width="3" stroke-linecap="round" opacity="${o}">${Array.from({length:n=Math.round(n*(much=='light'?.45:much=='heavy'?1.7:1))},(_,i)=>`<path style="--x:${Math.round(20+i*(700/n)+(i*37)%23)}px;--d:${-((i*53)%100)/100}s;--t:${(.62+(i*29)%30/100).toFixed(2)}s" d="M0 0l-8 26"/>`).join('')}</g>`:'';
 // Cloud: a few white clouds cross the sky. Overcast: more of them, grey, under a dull sky. Fog lies over the whole road. A storm is rain with lightning.
 const cloudsUp=()=>{const n=weather=='cloud'&&much=='light'?1:{cloud:3,overcast:5,storm:5,rain:4,snow:2}[weather];return n?`<g class="clouds">${[[28,1.1,-22,70],[104,.8,-58,96],[62,1.25,-4,84],[140,.7,-88,110],[14,.9,-44,90]].slice(0,n).map(([y,z,d,t])=>`<g style="--y:${y}px;--d:${d}s;--t:${t}s"><path transform="scale(${z})" d="M26 52a22 22 0 0 1-3-44 34 34 0 0 1 63-10 27 27 0 0 1 43 17 19 19 0 0 1-2 37z"/></g>`).join('')}</g>`:''};
 const murk=front=>weather=='fog'?`<g class="murk" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round">${front?'<path opacity=".6" d="M40 338h150M250 338h330"/><path opacity=".45" d="M330 300h270"/>':'<path opacity=".6" d="M70 70h210M340 70h70"/><path opacity=".55" d="M250 122h330"/><path opacity=".6" d="M30 176h180M490 176h90"/><path opacity=".5" d="M20 236h90M560 236h50"/>'}</g>`:'';
 const bolt=()=>weather=='storm'?'<path class="flash" fill="#ffe08a" d="M92 92h50l-22 42h30l-68 86 20-60H72z"/>':'';
-const dozy=()=>new Date().getHours()<5,garb=()=>occasion()+(dozy()?' asleep':'')+(weather?' '+weather+much:'');
+const dozy=()=>new Date(Date.now()+288e5).getUTCHours()<5,garb=()=>occasion()+(dozy()?' asleep':'')+(weather?' '+weather+much:'');
 const asleepHead=()=>pup({mouth:shutMouth,eye:eyeShut});
 const heads=()=>`<g class="po side-on">${brolly()}${pup()}</g><g class="po doze">${brolly()}${asleepHead()}</g><g class="po front"><g class="dog">${ahead()}</g></g><g class="po snub"><g class="dog">${away()}</g></g>`;
 const dressed=()=>outfit()?', '+outfit().label:'';
@@ -417,7 +418,8 @@ const pen=new IntersectionObserver(l=>{if(writing||wrote||!$('intro').hidden||!l
 const lunar=()=>((Date.now()/864e5-10962.76)/29.530588853%1+1)%1,fullMoon=()=>Math.cos(2*Math.PI*lunar())<-.97;
 const moonlit=()=>{const p=lunar(),c=Math.min(.8,Math.cos(2*Math.PI*p)),x=320,y=186,R=158,grow=p<.5,rx=(R*Math.abs(c)).toFixed(1);
   return `<path class="orb" d="M${x} ${y-R}A${R} ${R} 0 0 ${grow?1:0} ${x} ${y+R}A${rx} ${R} 0 0 ${(c>0)==grow?0:1} ${x} ${y-R}z"/>`};
-const phase=()=>{const h=new Date().getHours();return h<5||h>=20?'night':h<8?'dawn':h<17?'day':'dusk'};
+// The hour is the sun's over Chengdu, where Kody lives: a red sky from a little before sunrise or sunset to a little after, and only when the sky is clear enough to have one.
+const phase=()=>hourOver(Date.now(),!!weather&&weather!='cloud');
 // Night pressing: the whole site goes dark when the visitor's device does. The button turns it off or on, and that is remembered until it is pressed back to what the device uses. The sky keeps to the clock.
 const root=document.documentElement,choice={key:'kody-records-lights',v:'',get(){try{return localStorage.getItem(this.key)||''}catch{return this.v}},set(v){this.v=v;try{v?localStorage.setItem(this.key,v):localStorage.removeItem(this.key)}catch{}}};
 const system=matchMedia('(prefers-color-scheme: dark)'),isNight=()=>choice.get()?choice.get()=='1':system.matches;
@@ -2368,7 +2370,7 @@ addEventListener('keydown',e=>{if(e.key.length!=1||e.altKey||e.metaKey||e.ctrlKe
   const k=['woof','sit','paw','roll over'].find(w=>typed.endsWith(w));if(!k)return;typed='';k=='woof'?dash():trick(k.slice(0,4).trim())});
 main.addEventListener('keydown',e=>{if(e.target.id=='pet'&&(e.key=='Enter'||e.key==' ')){e.preventDefault();if(!e.repeat)pat()}});
 const sky=()=>{const f=$('road');if(f&&!loose&&(f.dataset.phase!=phase()||f.dataset.wear!=garb())&&!f.contains(document.activeElement)){f.outerHTML=drive();eye.observe($('road'))}};
-const tick=()=>{lights();sky();const t=main.querySelector('[data-pressed]');if(t)t.textContent=pressed(+t.dataset.pressed)};lights();system.addEventListener?.('change',lights);setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+const tick=()=>{lights();sky();if($('road')&&!document.hidden)weatherGo();const t=main.querySelector('[data-pressed]');if(t)t.textContent=pressed(+t.dataset.pressed)};lights();system.addEventListener?.('change',lights);setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 $('a-files').onchange=()=>{const n=$('a-files').files.length;$('a-n').textContent=n?n+(n>1?' photos':' photo'):'None chosen yet';$('a-al').hidden=n>1};
 $('v-prev').onclick=()=>turn(-1);$('v-next').onclick=()=>turn(1);
 $('v-cov').onclick=async()=>{const{id,...x}=here();$('v-cov').disabled=true;try{await db.doc('records/'+id).set({...x,cover:strip[at].asset});$('v-cov').hidden=true}catch{$('v-cap').textContent='That didn’t save. Try again.'}$('v-cov').disabled=false};
