@@ -16,6 +16,10 @@ A B-Side with a photo waits too, whatever language it is in, until Claude has lo
 
 Records, A-Sides, NASA's tour stops and photo captions go out in English the same way: the title, the text, the place, who came along, the line on the back, the captions and the descriptions. The studio keeps showing what you typed. A record or an A-Side stays out of sight until its title and its text have their English; a caption that is still waiting is left out. "Edit the English" shows each piece in Chinese with its English under it, and works like a B-Side: what you change is yours, what you empty Claude writes again. A text goes paragraph by paragraph, so changing one leaves the English of the others alone. In the data, `eng` is a list of pairs, the Chinese and its English, with a 1 after the ones that are yours. Track names, genres, the bio and Credits are not translated.
 
+### The look
+
+The sleeves, records, stickers and drawings are the loud part, in Bowlby One. Everything around them is quiet: a warm ground, white cards, hairlines, soft shadows that still fall away from the sun, and Hanken Grotesk. An album or a record starts in its own colour, which runs out into the ground. Home, Albums, Crate, Fan Mail and Menu are in a glass bar at the foot of a phone and at the head of anything wider; pressing the one that is open goes back to its start. The name of a page comes into the top bar once its big title has scrolled away. The rules for all this are together at the end of the style sheet, under "The quiet layer".
+
 ### Chinese into English
 
 The site doesn't translate anything itself. It keeps whatever is in Chinese away from visitors until it has its English, and Claude writes that: a scheduled task in the owner's Claude project looks seven times a day, at 0, 6, 9, 12, 15, 18 and 21 o'clock in Taipei. A B-Side goes out as soon as it has its English and its photo has been looked at, under the date and time it was posted. A letter or a Bootleg still waits for the owner's yes. The task uses these two:
