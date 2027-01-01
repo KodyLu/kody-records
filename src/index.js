@@ -7,12 +7,13 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { forget, held, hold, looked, unseen } from './look.js';
+import { announce, arrived, drop, original, parcels, part, PART, pressed, sweep, tables } from './press.js';
 
 const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox', 'bootlegs', 'demos', 'replies', 'queue'];
 const HIDDEN = "('private', 'inbox', 'demos', 'queue', 'originals')"; // lists that only the owner may read. 'originals' is not in LISTS: only the site itself writes it, see look.js
 const FOREIGN = "('inbox', 'letters', 'demos', 'bootlegs', 'queue', 'replies', 'diary', 'records', 'posts', 'photos', 'tour')"; // lists whose Chinese is put into English
 const PAGES = ['records', 'posts', 'photos', 'tour']; // those of them that keep their English piece by piece, see `pieces`
-const ELSEWHERE = /^\s*(INSERT INTO|UPDATE|DELETE FROM) (tries|visits|files)\b/; // writes that leave docs as it is
+const ELSEWHERE = /^\s*(INSERT INTO|UPDATE|DELETE FROM) (tries|visits|files|parcels|parcel_files)\b/; // writes that leave docs as it is
 const DAY = 86400, STAY = 30 * DAY;
 const KEPT = 90; // days a visit stays in the visitors' log
 const QUIET = 10 * 60e3, AGAIN = [2, 5, 15, 60]; // between two emails about letters, in milliseconds; and when one couldn't be sent, the minutes before each new try
@@ -61,6 +62,7 @@ export class Store extends DurableObject {
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS files (id TEXT NOT NULL, part INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (id, part))');
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS visits (id TEXT PRIMARY KEY, at INTEGER NOT NULL, data TEXT NOT NULL, pages TEXT NOT NULL)');
     ctx.storage.sql.exec('CREATE INDEX IF NOT EXISTS visits_at ON visits (at)');
+    tables(ctx.storage.sql);
     for (const k of ['call', 'called', 'pass', 'chinese']) ctx.storage.kv.delete(k); // from when the site could call Claude, or did the translating
   }
   // Every change to docs has to come through here: it also drops the copy in memory, see `everyone`. Only a write that names another table leaves it alone.
@@ -244,6 +246,8 @@ export class Store extends DurableObject {
   }
   // B-Sides whose photo nobody has looked at yet, see look.js.
   unseen() { return unseen(this); }
+  // Photos from /press, see press.js.
+  parcel(what, ...x) { return this.ctx.storage.transactionSync(() => ({ announce, part, arrived, parcels, original, pressed, drop, sweep })[what](this, ...x)); }
   looked(id, want) {
     return this.ctx.storage.transactionSync(() => looked(this, id, want));
   }
@@ -555,6 +559,7 @@ async function api(req, env, url, ctx) {
   if (path === 'unused' && !write) return owner || await mayRead(req, env) ? json(await store(env).unused()) : json({ error: 'signed_out' }, 401);
   // B-Sides whose photo is still to be looked at. The owner's sign-in says how that went, see look.js.
   if (path === 'look' && !write) return owner || await mayRead(req, env) ? json(await store(env).unseen()) : json({ error: 'signed_out' }, 401);
+  if (path === 'press' || path.startsWith('press/')) return press(req, env, path.slice(6), owner);
   if (!write) return json({ error: 'not_found' }, 404);
   const look = path.match(/^look\/([A-Za-z0-9-]{1,63})$/);
   if (look && req.method === 'POST' && owner) {
@@ -613,6 +618,29 @@ async function api(req, env, url, ctx) {
       else await rows(env, 'INSERT INTO docs (list, id, data) VALUES (?, ?, ?) ON CONFLICT (list, id) DO UPDATE SET data = excluded.data', m[1], m[2], JSON.stringify(data));
       return json({ ok: true, data });
     }
+  }
+  return json({ error: 'not_found' }, 404);
+}
+
+// Photos on their way to becoming records, see press.js. The backup key may read them; only the owner's own sign-in sends, answers or deletes.
+async function press(req, env, path, owner) {
+  const write = req.method !== 'GET', [, id, k, n] = path.match(/^([A-Za-z0-9-]{1,40})(?:\/(\d{1,2}|sent|said)(?:\/(\d{1,3}))?)?$/) || [], ask = (...x) => store(env).parcel(...x);
+  if (!owner && (write || !await mayRead(req, env))) return json({ error: 'signed_out' }, 401);
+  const say = x => json(x, x.error ? { not_found: 404, missing: 409 }[x.error] || 400 : 200), body = () => req.json().catch(() => null);
+  if (!path && !write) return json(await ask('parcels'));
+  if (!id) return json({ error: 'not_found' }, 404);
+  if (k === undefined && req.method === 'PUT') return say(await ask('announce', id, await body()));
+  if (k === undefined && req.method === 'DELETE') return say(await ask('drop', id));
+  if (k === 'sent' && req.method === 'POST') return say(await ask('arrived', id));
+  if (k === 'said' && req.method === 'POST') return say(await ask('pressed', id, await body()));
+  if (/^\d+$/.test(k || '') && n !== undefined && req.method === 'PUT') {
+    if (+req.headers.get('content-length') > PART) return json({ error: 'bad_data' }, 400);
+    return say(await ask('part', id, +k, +n, await req.arrayBuffer()));
+  }
+  if (/^\d+$/.test(k || '') && n === undefined && !write) {
+    const l = await ask('original', id, +k);
+    // Handed over as a file to save, never as something a browser would open.
+    return l.length ? new Response(new Blob(l), { headers: { 'content-type': 'application/octet-stream', 'content-disposition': 'attachment', 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store' } }) : json({ error: 'not_found' }, 404);
   }
   return json({ error: 'not_found' }, 404);
 }
@@ -1026,6 +1054,7 @@ async function tunes(env, most = 4) {
 export default {
   // Set off by the clock (triggers in wrangler.jsonc).
   async scheduled(event, env) {
+    try { const n = await store(env).parcel('sweep'); if (n) console.log(`Cleared ${n} parcels from /press`); } catch (e) { console.error('Nothing cleared from /press:', e); }
     try { const n = await tunes(env); if (n) console.log(`Looked for a song for ${n} albums or artists`); } catch (e) { console.error('No songs found for the albums and artists:', e); }
     try { const d = await follow(env); console.log(d ? `The songs chart has ${d.list.length} songs` : 'The songs chart follows no playlist'); }
     catch (e) { console.error('The songs chart stays as it was:', e); }

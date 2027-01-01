@@ -1,0 +1,15 @@
+{
+  "name": "New Record",
+  "short_name": "New Record",
+  "description": "Photos in, records out.",
+  "id": "/press",
+  "start_url": "/press",
+  "scope": "/press",
+  "display": "standalone",
+  "background_color": "#f6f1ea",
+  "theme_color": "#f6f1ea",
+  "icons": [
+    { "src": "/press-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/press-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

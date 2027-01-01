@@ -12,6 +12,8 @@ After deploying, open `/admin` on the site and sign in with the `ADMIN_PASSWORD`
 
 `/new` is the quick way to post a B-Side from a phone: one line, one photo, Post. It has its own icon for the Home Screen, asks for the same password as `/admin`, and nothing on the site links to it. What it posts is an ordinary B-Side, so the studio can edit it.
 
+`/press` is for photos that are to become records: choose up to 60, say a word about them or don't, Send. Claude makes the records (see "Photos for new records" below). It has its own icon for the Home Screen, asks for the same password, and nothing on the site links to it.
+
 A B-Side written in Chinese goes out in English. It is saved straight away, but visitors only see it once it has its English. Claude writes that (see "Chinese into English" below), and `/new` and the studio both say so. To have it out at once, write the English yourself: there is a field for it as soon as you type Chinese. "Edit" shows both. Change the English and it is yours: nothing replaces it. Empty it and Claude writes it again. Change only the Chinese and it gets new English, unless the English is yours. "Only me" B-Sides stay as they were written. In the data, `body` is the Chinese, `en` the English, and `own` marks English that you changed.
 
 A B-Side with a photo waits too, whatever language it is in, until Claude has looked at the photo (see "A look at the photos" below). `/new` and the studio say so. The time it shows is still the time it was posted.
@@ -43,6 +45,20 @@ If the phone left the place in the photo, the page reads it before the photo is 
 - `POST /api/look/<id>`, for the signed-in owner, lets one out: `{photos: {<asset>: true, or {asset, sm, w, h} for a picture that takes its place}, loc: "Dali"}`, with every photo that is on it. `{back: true}` puts the posted photos back.
 
 A new photo on a B-Side waits again, and so does an "Only me" B-Side that opens up or one that comes back with Import. In the data, `wait` marks a B-Side that isn't out yet, `seen` holds the photos that have been looked at and `loc` is the city. The site keeps `wait` and `seen` itself, whatever a page sends. All of it is in `src/look.js`.
+
+### Photos for new records
+
+What is sent from `/press` is a parcel. Claude looks for new ones in the same scheduled task, sorts the photos into records, covers what should be covered, writes the words and puts the records up. The page then shows a link to each, or the question Claude has.
+
+The photos go as the phone has them, with the day and the place inside, because both are needed to file them, and nothing is covered yet. So they are kept in two tables of their own, `parcels` and `parcel_files`, and never in `docs` or `files`: everything visitors get is made from those two alone. Only the signed-in owner and the backup key can read a parcel. What goes up is a new picture, drawn without those notes.
+
+The phone keeps the photos (`indexedDB` in `public/press.js`) until every part has arrived. They go half a megabyte at a time, and after a lost connection only what is missing is sent again.
+
+- `GET /api/press` lists the parcels, `GET /api/press/<id>/<n>` gives a photo. The backup key can read both.
+- `PUT /api/press/<id>` says what is coming, `PUT /api/press/<id>/<n>/<part>` brings a part, `POST /api/press/<id>/sent` checks that all of it is here.
+- `POST /api/press/<id>/said` says how it went: `{state: "up", records: [{title, path, cover}]}`, or `{state: "asked", why}`. `DELETE /api/press/<id>` takes a parcel back.
+
+Photos that became records are deleted 14 days after that, the line on `/press` after 90, and a parcel that never arrived whole after 30 (`sweep`, on the clock in `wrangler.jsonc`). One that is waiting is never deleted. Parcels are not in the backups. All of it is in `src/press.js`.
 
 ### In the albums
 
