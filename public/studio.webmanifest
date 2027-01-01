@@ -1,0 +1,15 @@
+{
+  "name": "Studio",
+  "short_name": "Studio",
+  "description": "Where Kody Records is made.",
+  "id": "/studio",
+  "start_url": "/studio?app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f1ea",
+  "theme_color": "#f6f1ea",
+  "icons": [
+    { "src": "/studio-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/studio-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

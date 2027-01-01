@@ -1041,9 +1041,13 @@ export default {
       // The one address where the site can be edited: the same page, for the signed-in owner only.
       if (/^\/(admin|studio)\/?$/i.test(url.pathname) && req.method === 'GET') {
         const to = !await isOwner(req, env) ? '/login' : url.pathname === '/admin' ? '' : '/admin';
-        if (to) return new Response(null, { status: 302, headers: { location: to, 'cache-control': 'no-store' } });
-        const found = await env.ASSETS.fetch(new Request(url.origin + '/')), page = new Response(found.body, found);
-        page.headers.set('cache-control', 'no-store'); page.headers.delete('etag'); page.headers.set('x-robots-tag', 'noindex');
+        if (to) return new Response(null, { status: 302, headers: { location: to + url.search, 'cache-control': 'no-store' } });
+        const found = await env.ASSETS.fetch(new Request(url.origin + '/')), of = (name, to) => ({ element(e) { e.setAttribute(name, to); } });
+        // It has an icon and a name of its own on the Home Screen. Opening it renews the sign-in, as /new does.
+        const page = new HTMLRewriter().on('link[rel="manifest"]', of('href', '/studio.webmanifest')).on('link[rel="apple-touch-icon"]', of('href', '/studio-180.png'))
+          .on('link[rel="apple-touch-startup-image"]', { element(e) { e.setAttribute('href', e.getAttribute('href').replace('/start/', '/desk/')); } })
+          .on('meta[name="apple-mobile-web-app-title"]', of('content', 'Studio')).on('head > title', { element(e) { e.setInnerContent('Studio, Kody Records'); } }).transform(new Response(found.body, found));
+        page.headers.set('cache-control', 'no-store'); page.headers.delete('etag'); page.headers.set('x-robots-tag', 'noindex'); page.headers.append('set-cookie', await session(env, url));
         return page;
       }
       // For search engines: every public address, written out from the store each time it is asked for, and kept for an hour.

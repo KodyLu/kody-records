@@ -113,7 +113,7 @@
       } catch { b.textContent = 'Couldn’t copy. Try again'; }
       setTimeout(() => { b.textContent = say; b.busy = false; }, 2500);
     },
-    signout: async () => { await call('logout', 'POST').catch(() => {}); location.href = '/'; },
+    signout: async () => { await call('logout', 'POST').catch(() => {}); location.href = /[?&]app\b/.test(location.search) ? '/login?app' : '/'; },
   };
 
   // ---------- backup: every photo at full size, every text as a .txt file, and data.json with the lot ----------
