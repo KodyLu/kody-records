@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=bc29fae8d2" as="script">
+<link rel="preload" href="/app.js?v=5d6eb75ef5" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -589,7 +589,7 @@ body:not(.keys) :is(.frame,[data-star]):focus-visible{outline:0}body:not(.keys) 
 /* an artist's back: a few facts instead of a list of songs */
 .facts{flex:1;min-height:0;overflow:hidden;font-size:max(13.5px,3.9cqw);line-height:1.35;margin-top:2.4cqw;display:flex;flex-direction:column}.facts>span{display:grid;grid-template-columns:7em minmax(0,1fr);gap:.8em;padding:.55em 0;border-top:2px solid}.facts b{font-weight:800}.facts.tight{margin-top:1cqw}.facts.tight>span{padding:.22em 0;grid-template-columns:5.9em minmax(0,1fr);gap:.5em;line-height:1.25}
 .al-b{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:14px;align-items:center;width:100%;max-width:620px;margin:0 auto;text-align:center}
-#al-cap{min-height:6.6em;display:flex;flex-direction:column;justify-content:center;line-height:1.4;overflow-wrap:anywhere}#al-cap b{font:900 clamp(20px,5.4vw,28px)/1.15 var(--b);text-wrap:balance}#al-cap b,:is(#al .back,.sheet) em,.tunes b{font-weight:900;font-synthesis:none;word-break:keep-all;overflow-wrap:anywhere}#al-cap span{margin-top:4px;font-weight:700}#al-cap i{margin-top:4px;font-style:normal;text-wrap:balance}
+#al-cap{min-height:6.6em;display:flex;flex-direction:column;justify-content:center;line-height:1.4;overflow-wrap:anywhere}#al-cap b{font:900 clamp(20px,5.4vw,28px)/1.15 var(--b);text-wrap:balance}#al-cap b,:is(#al .back,.sheet) em,.cf-t b{font-weight:900;font-synthesis:none;word-break:keep-all;overflow-wrap:anywhere}#al-cap span{margin-top:4px;font-weight:700}#al-cap i{margin-top:4px;font-style:normal;text-wrap:balance}
 @media(max-height:480px){#al-cap{min-height:3em}#al-cap b{font-size:18px}#al-cap i{display:none}#al.who .back small{display:none}#al.who .back>span{padding-bottom:0}}
 /* the artists beside the wall, pressed into one record that keeps turning */
 .pressed{background:var(--honey);flex:1;padding:clamp(22px,3vw,40px) var(--g) clamp(48px,7vw,88px);overflow:hidden}.pressed>.wrap{max-width:1080px;width:100%}
@@ -603,15 +603,14 @@ body:not(.keys) :is(.frame,[data-star]):focus-visible{outline:0}body:not(.keys) 
 /* the songs: a list, with a record turning in front of each */
 .pair .gallery,.chart{padding-top:clamp(22px,3vw,40px)}.chart{background:var(--sky);padding-inline:var(--g);padding-bottom:clamp(48px,7vw,88px)}.chart>.wrap{max-width:1080px}
 .chart h1{font-size:clamp(38px,8vw,84px);line-height:1}.chart h1+p{font-size:19px;margin-top:8px;text-wrap:balance}.chart .acts{margin-top:18px}
-.tunes{list-style:none;margin:clamp(18px,3vw,34px) 0 0;padding:0}.tunes li+li{border-top:2px solid color-mix(in srgb,var(--ink) 16%,transparent)}
-.tunes li>*{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;width:100%;min-height:84px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}.tunes button{cursor:pointer}
-@media(max-width:355px){.chart h1{font-size:33px}}.tunes b{display:block;font-size:19px;line-height:1.2;overflow-wrap:anywhere;text-wrap:balance}.tunes b+span{display:block;font-size:16px;line-height:1.3;margin-top:3px;overflow-wrap:anywhere}
-.tunes li:first-child>*{grid-template-columns:clamp(132px,43vw,264px) minmax(0,1fr);gap:20px;padding:4px 0 20px}.tunes li:first-child b{font:900 clamp(16px,5.4vw,38px)/1.08 var(--d);text-wrap:wrap}.tunes li:first-child b+span{font-size:18px;margin-top:8px}
-.tunes button:focus-visible{outline:3px solid;outline-offset:2px;border-radius:12px}body:not(.keys) .tunes button:focus-visible{outline:0}@media(hover:hover){.tunes button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}}
-.tdisc{position:relative;display:block;aspect-ratio:3/2;transition:transform .25s}button:active>.tdisc{transform:scale(.95)}
-.tdisc>span{position:absolute;right:0;top:2%;height:96%;aspect-ratio:1;display:block;border-radius:50%}.tdisc>.on{animation:spin 14s linear infinite}.tdisc svg{display:block;width:100%;height:100%}.night .tdisc>span{box-shadow:0 0 0 1.5px #7d5744}
-.tdisc>i{position:absolute;left:0;top:0;height:100%;aspect-ratio:1;background:#f28b9d}.tdisc>i>img{display:block;width:100%;height:100%;object-fit:cover}.tdisc.gone{visibility:hidden}
-@media(min-width:900px){.tunes{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(var(--r),auto);grid-auto-flow:column;column-gap:64px}.tunes li:first-child{grid-column:1/3}.tunes li>*{grid-template-columns:114px minmax(0,1fr);gap:20px;min-height:96px}.tunes li:first-child>*{gap:32px;padding-bottom:28px}}
+/* the songs: a pile of covers, the one in the middle on top */
+.cf{--cw:min(216px,60vw);margin:clamp(14px,2.4vw,26px) 0 0;text-align:center}.cf .st{position:relative;height:calc(var(--cw) + 50px);margin-inline:calc(var(--g)*-1);overflow:hidden;cursor:default}
+.cf .st button{position:absolute;left:50%;top:10px;width:var(--cw);margin-left:calc(var(--cw)/-2);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pcx{display:block;position:relative;aspect-ratio:1;padding:4px;border-radius:24px;background:#fff;box-shadow:0 1px 3px #26140c1f,0 12px 26px -10px #26140c59}.night .pcx{background:#8d98a3;box-shadow:0 12px 26px -10px #0009}
+.pcx>i{display:block;height:100%;border-radius:20px;overflow:hidden;background:#f28b9d}.pcx img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}.pcx.gone>i{visibility:hidden}.pcx::after{content:"";position:absolute;inset:0;border-radius:24px;background:#26140c;opacity:var(--dim,0);pointer-events:none}
+.cf-t{margin:0;min-height:4.4em}.cf-t b{display:block;font:800 clamp(24px,3vw,32px)/1.15 var(--d);overflow-wrap:anywhere;text-wrap:balance}.cf-t span{display:block;margin-top:5px;font-size:17px;line-height:1.3;color:var(--mut)}
+.cf .st button:focus-visible{outline:0}.cf .st button:focus-visible .pcx{outline:3px solid;outline-offset:3px}body:not(.keys) .cf .st .pcx{outline:0}
+@media(min-width:900px){.cf{--cw:300px}}#al.tune :is(.sleeve,.back),#al.tune .sleeve>:is(img,svg){border-radius:20px}
 /* one album in the studio's list */
 .hung{display:grid;grid-template-columns:72px minmax(0,1fr) repeat(3,46px);gap:6px;align-items:center;padding:14px 0;border-top:1px solid var(--l)}.hung>:is(img,i){width:72px;height:72px;object-fit:cover;align-self:start;grid-row:span 3;background:var(--pink)}.hung.rank>:is(img,i){grid-row:span 2}.hung>strong{grid-column:1/3;font:800 20px var(--d)}.hung>input{grid-column:2/-1}
 .hung button{min-height:46px;border:2px solid var(--ink);background:var(--field);cursor:pointer;display:grid;place-items:center;padding:0}.hung button:disabled{opacity:.3;cursor:default}.hung button svg{width:18px}
@@ -649,7 +648,7 @@ footer strong{font:400 22px/1.2 var(--b)}footer :is(a,.lights){min-height:44px;d
 @media(max-width:1180px){footer nav{display:grid;grid-template-columns:repeat(4,auto);gap:0 34px}footer :is([href^=mailto],.lights){grid-column:span 2}}@media(max-width:760px){footer .wrap{grid-template-columns:minmax(0,1fr)}footer nav{gap:0 12px;justify-content:space-between}}@media(max-width:345px){footer .lights{grid-column:1/-1}}
 @media(max-width:760px){.open .wrap,.flip .wrap,.out{grid-template-columns:minmax(0,1fr)}.me .wrap{grid-template-columns:minmax(0,58%) minmax(0,1fr);grid-template-rows:auto auto;gap:0 14px;align-items:center}.me .signed{grid-row:1}.me h2{grid-row:1;grid-column:2;font-size:clamp(34px,11.4vw,64px)}.me .bio{grid-row:2;grid-column:1/-1}.me p{font-size:18px;margin-top:14px}.me .now{margin-top:20px}.flip .both{width:64%}.open .lp{max-width:400px}.open .gate{width:81vw;margin:0 auto;transition:margin .3s}.open .gate.over{margin:4.1vw auto}.open .gate.over .turnover>span{transform:translate(0%,0%) scale(1.1) rotateY(180deg)}}
 @media(max-width:480px){#view{width:100vw;max-width:none;height:100dvh;max-height:none}#view .cap p{flex-basis:100%}.belt{--w:min(55vw,50vh);padding-inline:calc(50% - var(--w)*.61)}.belt a{width:calc(var(--w)*1.22);padding-inline:calc(var(--w)*.11)}.crate .arrows{display:none}}
-@media(prefers-reduced-motion:reduce){.road *,.disc>*,.al-disc>*,.wheel-a,.tdisc>span,.stop.lit{animation:none!important}.road button[data-road]{display:none}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.road *,.disc>*,.al-disc>*,.wheel-a,.stop.lit{animation:none!important}.road button[data-road]{display:none}*{transition:none!important}}
 @media(max-width:375px){}
 @media(max-width:345px){.pens>div:has(>p){grid-template-columns:46px}.pens p{font-size:13px}header .wrap{gap:0 10px}header .logo{font-size:17px;gap:8px}#menu li a{font-size:21px;gap:10px}.latest strong{font-size:20px}.along strong{font-size:15px}}
 .hop:focus{z-index:60;position:fixed;left:12px;top:max(12px,env(safe-area-inset-top));width:auto;height:auto;clip-path:none;display:flex;align-items:center;min-height:44px;padding:0 20px;background:#ffe3a6;color:#26140c;font-weight:800;outline:3px solid #26140c;outline-offset:0;box-shadow:0 0 0 6px #fff}
@@ -729,7 +728,7 @@ dialog:not(#al,#view)[open]::backdrop{animation:t-fade .28s ease-out}dialog:not(
 @media(min-width:761px){#menu{width:420px;margin:60px auto auto;border-radius:30px}@keyframes sheet{from{transform:translateY(-14px);opacity:0}}}@media(prefers-reduced-motion:reduce){#menu[open]{animation:none}}
 /* The Listening Room: the frames on the wall and the covers in the chart */
 .hang li{--rr:clamp(6px,1.9cqw,12px)}.hang .big{--rr:clamp(12px,3.4cqw,20px)}.frame{border-radius:var(--rr)}.frame::before,.frame>:is(img,svg){border-radius:calc(var(--rr) - var(--b))}
-.tunes li{--rr:8px}.tunes li:first-child{--rr:12px}.tdisc>i{border-radius:var(--rr);overflow:hidden}.tunes li+li{border-top:1px solid var(--l)}.tunes b+span{color:var(--mut)}#al :is(.sleeve,.back),#al .sleeve>:is(img,svg,.ph){border-radius:10px}
+#al :is(.sleeve,.back),#al .sleeve>:is(img,svg,.ph){border-radius:10px}
 /* a finger moved along a row of choices takes the choice with it */
 :is(#tabs,#menu-l,.pair-h [role=group],.tabs,.names),:is(#tabs,#menu-l,.pair-h [role=group],.tabs,.names) *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#tabs,#tabs *{touch-action:none}:is(.pair-h [role=group],.tabs,.names),:is(.pair-h [role=group],.tabs,.names) *{touch-action:pan-y}
 #menu-l,:is(.pair-h [role=group],.tabs,.names){position:relative}#tabs,.pair-h [role=group],.tabs{transition:scale .3s cubic-bezier(.3,1.4,.5,1)}#tabs.lifted{scale:1.035}:is(.pair-h [role=group],.tabs).lifted{scale:1.02}
@@ -909,4 +908,4 @@ body:has(#say-b:not([hidden])) footer{padding-bottom:calc(174px + env(safe-area-
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=bc29fae8d2"></script></body></html>
+<script src="/app.js?v=5d6eb75ef5"></script></body></html>
