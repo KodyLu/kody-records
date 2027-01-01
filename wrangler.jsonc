@@ -8,8 +8,9 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
   // Tells the owner about new letters. README.md says what to set up in Cloudflare first.
   "send_email": [{ "name": "MAIL" }],
-  // Four times a day the songs chart reads its playlist again (follow in src/index.js).
-  "triggers": { "crons": ["43 3,9,15,21 * * *"] },
+  // Seven times a day the songs chart reads its playlist again (follow in src/index.js). In UTC: 17 minutes before 0, 6, 9, 12, 15, 18 and 21 o'clock in Taipei,
+  // when the scheduled tasks in the owner's Claude project look at it.
+  "triggers": { "crons": ["43 0,3,6,9,12,15,21 * * *"] },
   // A deploy never removes variables added in the dashboard.
   "keep_vars": true,
   "observability": { "enabled": true }
