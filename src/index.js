@@ -417,10 +417,10 @@ function newMail(l, site, env) {
 }
 
 // The cover of a Bootleg, called a label here because that is what it was at first, arrives as pen lines, never as a picture: [colour, thickness, x, y, x, y, …], whole numbers only. Anything else is turned away, and what is kept is
-// copied number by number, so nothing but a drawing can get in. The colours, thicknesses and limits are the same in the page, except brown: it comes after the
-// eraser, and the page has no pen for it.
-const INKS = ['#26140c', '#ffffff', '#d9435f', '#f28b9d', '#f0a832', '#5f8f4e', '#2f6d96', '#8f7fd6', null, '#7e4a2c'], PAPERS = ['#fff3d9', '#f9b4c0', '#a8d5ec', '#ffe3a6', '#cfe3c0', '#26140c'], NIBS = [5, 12, 28];
-const WAXES = 6; // how many colours the page has for the record itself. Only the page draws that, so the server just keeps the number
+// copied number by number, so nothing but a drawing can get in. The colours, thicknesses and limits are the same in the page. A drawing keeps the place of a colour
+// in the list, so a new one goes at the end and none ever moves; the empty place is the eraser.
+const INKS = ['#26140c', '#ffffff', '#d9435f', '#f28b9d', '#f0a832', '#5f8f4e', '#2f6d96', '#8f7fd6', null, '#7e4a2c', '#ffd94a', '#a6cf6b', '#7cc4ea', '#2a9d8f', '#9a928a', '#f6c9a5', '#8e2338'], PAPERS = ['#fff3d9', '#f9b4c0', '#a8d5ec', '#ffe3a6', '#cfe3c0', '#26140c', '#ffffff', '#dccff5', '#f9c79f', '#d9435f', '#24405c', '#3f6b4f'], NIBS = [5, 12, 28];
+const WAXES = 6; // visitors could pick a colour for the record itself until January 2027. Every record is black now, and the number is only kept so that older drawings stay valid
 const RUBBER = 8; // a line in the colour of the paper
 const upTo = (v, most) => Number.isInteger(v) && v >= 0 && v <= most;
 function drawing(x) {
