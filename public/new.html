@@ -42,10 +42,10 @@
 html{background:var(--paper)}
 body{margin:0;min-height:100dvh;color:var(--ink);background:linear-gradient(var(--top),var(--paper) 300px) no-repeat;font:17px/1.5 var(--d);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 body>*{width:100%;max-width:520px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
-h1{font:700 22px/1.15 var(--d);letter-spacing:-.022em;margin:0}p{margin:0}
+h1{font:650 22px/1.15 var(--d);letter-spacing:-.022em;margin:0}p{margin:0}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.btn{display:flex;align-items:center;justify-content:center;min-height:50px;padding:8px 26px;border:0;border-radius:99px;background:var(--ink);color:var(--on);font-weight:700;text-decoration:none;transition:scale .2s,opacity .2s}.btn:active{scale:.97}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;padding:8px 26px;border:0;border-radius:99px;background:var(--ink);color:var(--on);font-weight:600;text-decoration:none;transition:scale .2s,opacity .2s}.btn:active{scale:.97}
 .btn.line{background:var(--fill);color:inherit}.btn:disabled{opacity:.55}
 .plain{min-height:44px;padding:0 10px;border:0;background:none;font-weight:600;color:var(--mut)}
 .err{font-weight:600;color:var(--err)}.err:empty{display:none}
@@ -59,7 +59,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 -16px;padding:max(12px,env(safe-area-inset-top)) 16px 12px}
 .bar::before{content:"";position:absolute;inset:0 0 -14px;z-index:-1;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 70%,#0000);mask:linear-gradient(#000 70%,#0000)}.bar .btn{min-height:44px;padding:6px 24px}
 .sheet{margin-top:6px;padding:16px 18px 12px;border-radius:20px;background:var(--card)}.sheet:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 30%,transparent)}
-#t{display:block;width:100%;min-height:112px;padding:0;border:0;background:none;font-size:25px;line-height:1.32;font-weight:700;letter-spacing:-.012em;resize:none;overflow:hidden;outline:0}
+#t{display:block;width:100%;min-height:112px;padding:0;border:0;background:none;font-size:25px;line-height:1.32;font-weight:600;letter-spacing:-.012em;resize:none;overflow:hidden;outline:0}
 #t::placeholder{color:var(--mut);opacity:.75}
 .under{display:flex;justify-content:space-between;gap:16px;min-height:26px;padding-top:4px;font-size:15px}#el{display:block;margin-top:8px;padding-top:12px;border-top:1px solid var(--l);font-size:15px;font-weight:600;color:var(--mut)}#en{display:block;width:100%;margin-top:2px;padding:0 0 6px;border:0;background:none;color:var(--ink);font-size:17px;font-weight:400;line-height:1.45;resize:none;overflow:hidden;outline:0}#en::placeholder{color:var(--mut);opacity:.75}
 #look{max-width:32ch;margin-top:4px;font-size:15px;text-align:center;color:var(--mut)}#n{margin-left:auto;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -67,12 +67,12 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .disc{position:relative;display:block;width:min(70vw,38vh,320px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;filter:drop-shadow(0 14px 18px #26140c33)}
 .rec{position:absolute;inset:0;display:block}.rec svg,.rec img{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:50%}.rec img{inset:27.75%;width:44.5%;height:44.5%;object-fit:cover}
 .disc.sleeved{border-radius:min(20px,18%)}.sleeved .rec{inset:14.5% 0 auto auto;width:71%;height:71%}.sleeved>img{position:absolute;left:0;top:12.5%;display:block;width:75%;height:75%;object-fit:cover;border-radius:min(20px,18%)}
-.pick{color:#26140c;position:absolute;inset:32%;display:grid;place-content:center;justify-items:center;gap:3px;font:700 16px/1.1 var(--d)}.pick svg{position:static;width:26px;height:26px;border-radius:0;stroke-linecap:round}
+.pick{color:#26140c;position:absolute;inset:32%;display:grid;place-content:center;justify-items:center;gap:3px;font:650 16px/1.1 var(--d)}.pick svg{position:static;width:26px;height:26px;border-radius:0;stroke-linecap:round}
 .acts{display:flex;gap:18px;min-height:44px;margin-top:8px}
 fieldset{margin:0;padding:0;border:0;min-width:0}legend{padding:0 0 7px 4px;font-size:15px;font-weight:600;color:var(--mut)}
 .who{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:99px;background:var(--fill)}.who::before{content:"";position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:99px;background:var(--card);box-shadow:var(--lift);transition:transform .34s cubic-bezier(.3,1.25,.5,1)}.night .who::before{background:#506478}.who:has([value=private]:checked)::before{transform:translateX(100%)}.who label{position:relative;cursor:pointer}
 .who input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.who span{display:grid;place-items:center;min-height:42px;border-radius:99px;font-weight:600}
-.who input:checked+span{font-weight:700}.who input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.who input:checked+span{font-weight:600}.who input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
 #out{align-self:center;margin-top:8px;font-size:15px}
 
 /* sent */
@@ -82,7 +82,7 @@ fieldset{margin:0;padding:0;border:0;min-width:0}legend{padding:0 0 7px 4px;font
 #done .all{width:100%;display:grid;gap:10px;margin-top:6px}
 @keyframes spin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){#done .rec{animation:none}.who::before,.btn{transition:none}}
-:where(:not(svg,svg *)){letter-spacing:clamp(0px,(28px - 1em)*.06,.5px)}:where(svg){letter-spacing:0}</style></head>
+:where(svg){font-variation-settings:"opsz" 32}</style></head>
 <body>
 <form id="f" hidden><h1>New B-Side</h1><p>Sign in once on this phone, then it opens ready to write.</p><input type="text" name="username" autocomplete="username" value="kody" hidden><label>Password<input id="p" type="password" autocomplete="current-password" required></label><p id="e" class="err" role="alert"></p><button class="btn">Sign in</button></form>
 
