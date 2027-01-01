@@ -404,7 +404,7 @@ function newMail(l, site, env) {
   return {
     from: { email: env.MAIL_FROM || 'fan-mail@kody.lu', name: 'Kody Records' }, to: env.MAIL_TO || 'me@kody.lu', subject: one ? `${title}, from ${who(l[0])}` : title,
     text: `${l.map(x => `Dear ${to(x)},\n\n${x.en || x.body}\n\n${who(x)}${x.en ? `\n\nAs it was written:\n${x.body}` : chineseLetter(x) ? `\n\n${LATER}` : ''}`).join('\n\n----------\n\n')}\n\n----------\n\n${note}\nOpen Fan Mail: ${link}\n`,
-    html: `<!DOCTYPE html><html lang="en"><body style="margin:0;background:#fff3d9"><div style="max-width:520px;margin:0 auto;padding:28px 18px;color:#26140c;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif">
+    html: `<!DOCTYPE html><html lang="en"><body style="margin:0;background:#fff3d9"><div style="max-width:520px;margin:0 auto;padding:28px 18px;color:#26140c;font-family:'Allo',Helvetica,Arial,sans-serif">
 <h1 style="margin:0 0 18px;font-size:30px;line-height:1.1">${title}</h1>${l.map(card).join('')}<p style="margin:0 0 18px;font-size:16px;line-height:1.5">${note}</p>
 <a href="${esc(link)}" style="display:inline-block;background:#26140c;color:#ffffff;padding:13px 22px;font-weight:800;text-decoration:none">Open Fan Mail</a></div></body></html>`,
   };
@@ -799,7 +799,7 @@ const ALBUMS = {
   'in-good-company': ['Pillow Fort', 'The people who make anywhere feel like home.'],
 };
 // Chat apps keep a picture by its address, so a new drawing needs a new number here.
-const ART = '?v=22';
+const ART = '?v=23';
 const HOME = { title: 'Kody Records', text: 'Small days, pressed on vinyl.', path: '/', img: '/thumb.jpg' + ART, w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a black car' };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const day = s => { const [y, m, d] = String(s || '').split('-'); return d ? `${+d} ${MONTHS[m - 1]} ${y}` : ''; };
