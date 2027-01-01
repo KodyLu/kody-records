@@ -848,37 +848,21 @@ async function preview(env, path, lang) {
 // The addresses that need the store. docs is what `everyone` keeps there: the public lists, as they were saved.
 function find(docs, path, lang) {
   const [first, b] = path.slice(1).split('/'), a = albumAt(first) || first, album = Object.hasOwn(ALBUMS, a) && ALBUMS[a], of = list => docs[list] || [];
-  const month = x => String(x.data.date || '').slice(0, 7), early = (x, y) => (x.data.at ?? 0) - (y.data.at ?? 0);
+  const early = (x, y) => (x.data.at ?? 0) - (y.data.at ?? 0);
   if (!b) return { title: album[0], text: of('tracklists').find(x => x.id === a)?.data.en || album[1], path: '/' + roadTo(a), ...sleeve(a, album[0] + ' album cover') };
   const gone = { ...HOME, title: 'Skipped a groove', missing: true };
-  // A month of A-Sides or B-Sides, /b-sides/december-2026: made from their dates, as in the page.
-  const [, name, year] = (['a-sides', 'b-sides'].includes(a) && b.match(/^([a-z]+)-(\d{4})$/)) || [], m = MONTHS.findIndex(x => x.toLowerCase() === name);
-  if (m >= 0) {
-    const long = a === 'a-sides', name = long ? 'A-Sides' : 'B-Sides';
-    const l = of(long ? 'posts' : 'diary').filter(x => month(x) === `${year}-${String(m + 1).padStart(2, '0')}`).map(x => (long ? inItsEnglish : forVisitors)(x.data)).filter(Boolean);
-    return l.length ? { title: `${MONTHS[m]} ${year}`, text: `A month of ${name}, ${l.length} track${l.length > 1 ? 's' : ''}.`, path, ...sleeve(a, `A pink record labelled ${name}`) } : gone;
-  }
-  // A month of letters or labels, /fan-mail/december-2026. Which month a day belongs to depends on the visitor's own clock, so the ends are taken wide.
-  const post = { 'fan-mail': ['letters', 'Letters to Kody and NASA.', 'NASA the border collie carrying a letter in her mouth'], bootlegs: ['bootlegs', 'Record covers drawn by visitors.', 'NASA the border collie drawing a record cover with a pen in her mouth'] };
+  const post = { 'fan-mail': ['Letters to Kody and NASA.', 'NASA the border collie carrying a letter in her mouth'], bootlegs: ['Record covers drawn by visitors.', 'NASA the border collie drawing a record cover with a pen in her mouth'] };
   if (Object.hasOwn(post, a)) {
-    const [, word, y] = b.match(/^([a-z]+)-(\d{4})$/) || [], n = MONTHS.findIndex(x => x.toLowerCase() === word), [list, text, alt] = post[a];
+    const [text, alt] = post[a];
     // One letter on a page of its own, /fan-mail/letter-9810f8: only from 'letters', the ones the owner has put up. One still waiting in 'inbox' is not found.
     const [, six] = (a === 'fan-mail' && b.match(/^letter-(.{6})$/)) || [];
     if (six) { const l = of('letters').find(x => x.id.slice(-6) === six), v = l && forVisitors(l.data);
       return v ? { title: `A letter to ${v.to === 'nasa' ? 'NASA' : 'Kody'}`, text, path: '/fan-mail/letter-' + six, ...sleeve(a, alt) } : gone; }
-    if (n < 0) return null;
-    const from = Date.UTC(y, n, 1) - 14 * 36e5, to = Date.UTC(y, n + 1, 1) + 12 * 36e5;
-    return of(list).some(x => x.data.at >= from && x.data.at < to) ? { title: `${MONTHS[n]} ${y}, ${a === 'bootlegs' ? 'Bootlegs' : 'Fan Mail'}`, text, path, ...sleeve(a, alt) } : gone;
+    return null;
   }
   if (album && b === 'loose-photos') {
     const recs = new Set(of('records').map(x => x.id)), l = of('photos').filter(x => x.data.album === a && !recs.has(x.data.rec)).sort(early);
     return l.length ? { title: 'Loose photos', text: album[0], path: `/${roadTo(a)}/loose-photos`, ...cover(inItsEnglish(l[0].data), album[0]) } : gone;
-  }
-  // The records of one month in an album, /planet-nasa/april-2022, in the same way.
-  const [, word, y] = (album && b.match(/^([a-z]+)-(\d{4})$/)) || [], n = MONTHS.findIndex(x => x.toLowerCase() === word);
-  if (n >= 0) {
-    const l = of('records').filter(x => x.data.album === a && month(x) === `${y}-${String(n + 1).padStart(2, '0')}`).map(x => inItsEnglish(x.data)).filter(Boolean);
-    return l.length ? { title: `${MONTHS[n]} ${y}, ${album[0]}`, text: `${l.length} record${l.length > 1 ? 's' : ''} from ${MONTHS[n]} ${y}.`, path: `/${roadTo(a)}/${b}`, ...sleeve(a, album[0] + ' album cover') } : gone;
   }
   const list = album ? 'records' : { 'a-sides': 'posts', 'b-sides': 'diary' }[a];
   if (!list) return null;
@@ -1052,6 +1036,9 @@ export default {
       }
       // The car radio made room for the music wall.
       if (url.pathname === '/radio' && read) return Response.redirect(url.origin + '/music-wall', 301);
+      // The months had pages of their own once. An old link to one, /planet-nasa/april-2022, leads to the album or list it was in.
+      const [, up, word] = url.pathname.match(/^\/([a-z-]+)\/([a-z]+)-\d{4}\/?$/) || [];
+      if (up && read && MONTHS.some(x => x.toLowerCase() === word) && (albumAt(up) || ['a-sides', 'b-sides', 'fan-mail', 'bootlegs'].includes(up))) return Response.redirect(url.origin + '/' + (albumAt(up) ? roadTo(albumAt(up)) : up), 302);
       // An album's address changes with its name. Links people already have lead on to the new one. Not for good (302), because a name can also change back.
       const [, was, rest] = url.pathname.match(/^\/([a-z-]+)(\/.*)?$/) || [], id = was && albumAt(was);
       if (id && read && was !== roadTo(id)) return new Response(null, { status: 302, headers: { location: url.origin + '/' + roadTo(id) + (rest || '') + url.search, 'cache-control': 'no-store' } });
