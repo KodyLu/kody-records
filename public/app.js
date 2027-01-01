@@ -713,9 +713,9 @@ const lineOf=p=>p.title||cut(bare(p),90)||day(p.date);
 // Everything, for NASA to pick from: the four albums, then A-Sides, then B-Sides.
 const playlist=()=>[...albums.flatMap(a=>recordsOf(a.id).sort(byDate).map(x=>({h:'rec-'+x.id,g:a.name,t:x.title}))),...got.posts.map(p=>({h:'post-'+p.id,g:'A-Sides',t:p.title})),...diary().map(p=>({h:'day-'+p.id,g:'B-Sides',t:lineOf(p)}))];
 const spotIn=(l,h)=>{const[,k,id]=h.match(/^(rec|post|day)-(.+)$/)||[];return k?l.findIndex(q=>q.h.startsWith(k+'-')&&is({id:q.h.slice(k.length+1)},id)):-1};
-// What lies on either side of an opened one. The records run through the four albums, one after the other. A-Sides and B-Sides are one run of their own, by when they were put up, the newest first as in Latest pressing, and never lead into an album (Kody's choice).
+// What lies on either side of an opened one. The records run through the four albums, one after the other. A-Sides and B-Sides each have a run of their own, by when they were put up, the newest first, and never lead into an album or into each other (Kody's choice).
 const isSide=h=>/^(post|day)-/.test(h);
-const sideRun=()=>{const at=new Map([...got.posts.map(p=>['post-'+p.id,p.at]),...diary().map(p=>['day-'+p.id,p.at])]);return playlist().filter(q=>isSide(q.h)).sort((a,b)=>(at.get(b.h)||0)-(at.get(a.h)||0))};
+const sideRun=()=>{const at=new Map([...got.posts.map(p=>['post-'+p.id,p.at]),...diary().map(p=>['day-'+p.id,p.at])]);const kind=where().split('-')[0];return playlist().filter(q=>isSide(q.h)&&q.h.startsWith(kind+'-')).sort((a,b)=>(at.get(b.h)||0)-(at.get(a.h)||0))}; // since 1 January 2027 an A-Side only has A-Sides beside it and a B-Side only B-Sides (Kody's choice)
 const beside=()=>spotIn(crateRun(),where())>=0?crateRun():isSide(where())?sideRun():playlist().filter(q=>!isSide(q.h));
 function neighbour(n){const h=where();const mix=mixOf(h);if(mix){const m=mixes(mix[0]).reverse(),i=m.findIndex(q=>q.k==mix[1]),q=i<0?null:m[i+n];return q?{h:mix[0]+'mix-'+q.k}:null}
   const set=setOf(h);if(set){const a=albums.find(q=>q.id==set[0]),m=setsOf(a,inTrack(a,recordsOf(a.id))).reverse(),i=m.findIndex(q=>q.k==set[1]),q=i<0?null:m[i+n];return q?{h:`set-${a.id}-${q.k}`}:null}
