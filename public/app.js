@@ -1033,7 +1033,7 @@ const counter=(more='')=>{const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most
 // On the front page: her counter, and next to it the newest letter and the newest Bootleg, side by side. The empty cover always stays, for whoever is next.
 // The newest letter and the newest cover on the front page, one behind the other and both as tall. A letter opens on its own page, a cover where it is.
 const slipMail=x=>{const c=`<span class="w"><strong>${x?dear(x.to):'Dear NASA,'}</strong><span class="say"${x?tongue(x.en||x.body):''}>${x?esc((x.en||x.body).replace(/^\s*dear\b[^\n]{0,30}\n/i,'').replace(/\s+/g,' ').trim()):'Nobody has written yet. She checks the mat every morning.'}</span><small>${x?signed(x,'A secret admirer'):'Be the first'}</small></span><span class="frank">${stamp(x?x.to:'nasa','currentColor')}${x?mark(x.at):''}</span>`;return x?`<a class="slip" data-list="front" href="#fan-mail">${c}</a>`:mail?`<button class="slip" data-mail="nasa">${c}</button>`:''};
-const slipBoot=b=>b?`<div class="slip boot" data-item="${esc(b.id)}" tabindex="-1"><button class="dub" data-wax aria-label="${esc(b.title)}, take a closer look"><div class="lp"><span class="disc">${bootDisc(b)}</span><div class="cover sleeve"><img loading="lazy" alt="" src="/_label/${esc(b.id)}"></div></div></button><span class="w"><strong>${esc(b.title)}</strong><small>${signed(b,'Anonymous')}</small><small>${bootNo(b)||''}</small></span></div>`:mail?`<button class="slip boot" data-draw><span class="w"><strong>Your cover here</strong><small>Nobody has drawn one yet.</small></span></button>`:'';
+const slipBoot=b=>b?`<a class="slip boot" href="#bootlegs"><span class="dub"><span class="lp"><span class="disc">${bootDisc(b)}</span><span class="cover sleeve"><img loading="lazy" alt="" src="/_label/${esc(b.id)}"></span></span></span><span class="w"><strong>${esc(b.title)}</strong><small>${signed(b,'Anonymous')}</small><small>${bootNo(b)||''}</small></span></a>`:mail?`<button class="slip boot" data-draw><span class="w"><strong>Your cover here</strong><small>Nobody has drawn one yet.</small></span></button>`:'';
 const fans=()=>{if(!mail&&state!='wait')return'';return`<section class="fans duo">${counter()}<div class="post-in"><div><div class="tabs" role="group" aria-label="Choose what to see"><button data-slide="0">Fan Mail</button><button data-slide="1">Bootlegs</button></div><div class="slides" id="post">
 <div>${slipMail(got.letters[0])}<div class="acts"><button class="btn" data-mail>Write a letter</button><a class="btn line" href="#fan-mail">See all</a></div></div>
 <div>${slipBoot(got.bootlegs[0])}<div class="acts"><button class="btn" data-draw>Draw a cover</button><a class="btn line" href="#bootlegs">See all</a></div></div></div></div></div></section>`};
@@ -1154,13 +1154,26 @@ const eye=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('aw
 // The newest letter opens out of its card on the front page into its place on the wall, and folds back into it. The browser takes a picture of the page before and after and moves the letter from one to the other; where it can't, the page just changes.
 let unfolding=false;
 const onShow=e=>{const r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>70&&r.top<innerHeight-60&&r.right>20&&r.left<innerWidth-20?e:null};
-const paper=(h,id)=>h=='home'?onShow(main.querySelector('a.slip:not(.boot)')):h=='fan-mail'?onShow(id?[...main.querySelectorAll('.mailrow>.letter')].find(e=>e.dataset.item==id):main.querySelector('.mailrow>.letter')):main.querySelector('.note .pane:not(.nb) .letter');
-function unfold(){const h=where(),was=last,note=x=>x.startsWith('note-');if(unfolding||!was||was==h||swiped||pulledTo!==null||shift||still()||state!='ok'||!document.startViewTransition||document.hidden||!(h=='fan-mail'&&(was=='home'||note(was))||was=='fan-mail'&&h=='home'))return false;
-  const id=note(was)?got.letters.find(x=>is(x,was.slice(5)))?.id:'',one=paper(was,id);if(!one)return false;
-  unfolding=true;root.classList.add('unfolds');one.style.viewTransitionName='letter';let two=null;
-  const t=document.startViewTransition(()=>{one.style.viewTransitionName='';try{render()}finally{unfolding=false}two=paper(h,id);if(two)two.style.viewTransitionName='letter'});
-  t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{if(two)two.style.viewTransitionName='';if(!unfolding)root.classList.remove('unfolds')});return true}
-function render(){if(unfold())return;run=null;award();const aside=pulledTo,step=shift;pulledTo=shift=null;if(aside!==null){if(slidOff)swiped=true;slidOff=false}
+const paper=(h,side,id)=>{const boot=side=='bootlegs';return h=='home'?onShow(main.querySelector(boot?'a.slip.boot .cover':'a.slip:not(.boot)')):h==side?onShow(boot?main.querySelector('.pressings .cover'):id?[...main.querySelectorAll('.mailrow>.letter')].find(e=>e.dataset.item==id):main.querySelector('.mailrow>.letter')):main.querySelector('.note .pane:not(.nb) .letter')};
+// Every other change of page moves too: one that leads further comes in from the right over the page before, going back takes it away again, and the bar at the foot, the menu and the foot of the page change it softly in place.
+// A sleeve that is opened or put back has its own way (grow, goHome), and so have a swipe and the places on the front page, which scroll.
+const homey=h=>['home','albums','contact','about'].includes(h),gated=h=>albums.some(a=>a.id==h)||/^(rec|post|day)-/.test(h);let via='';
+document.addEventListener('click',e=>{via=e.target.closest?.('#tabs,#menu,footer,header .logo')?'soft':''},true);
+// Takes the picture, lets f change the page, and plays kind. one and two are the same thing before and after.
+function turnPage(kind,f,one,two){unfolding=true;const k=['turns','t-'+kind],name=kind=='letter'?'letter':'pill';root.classList.remove('t-letter','t-push','t-back','t-soft','t-swap');root.classList.add(...k);if(one)one.style.viewTransitionName=name;let b=null;
+  const t=document.startViewTransition(()=>{if(one)one.style.viewTransitionName='';try{if($('menu').open&&kind!='swap')$('menu').close();f()}finally{unfolding=false}b=one&&two?.();if(b)b.style.viewTransitionName=name}),me=turnPage.now=t;
+  t.ready.catch(()=>{});t.updateCallbackDone.catch(()=>{});t.finished.catch(()=>{}).then(()=>{if(b)b.style.viewTransitionName='';if(turnPage.now==me&&!unfolding)root.classList.remove(...k)})}
+const canTurn=()=>!unfolding&&!still()&&!!document.startViewTransition&&!document.hidden;
+function unfold(){const h=where(),was=last,note=x=>x.startsWith('note-');if(!was||was==h||swiped||pulledTo!==null||shift||state!='ok'||!canTurn()||homey(was)&&homey(h)||document.querySelector('dialog[open]:not(#menu)'))return false;
+  const at=history.state?.id,back=own&&at!=entry&&spots[at]?.h==h||parentOf(was)==h;if(from?.h==h&&gated(h)||back&&main.querySelector('.open .gate'))return false;
+  const side=[h,was].find(x=>leaves.includes(x));if(side&&(h=='home'||was=='home'||note(was)&&h=='fan-mail')){const id=note(was)?got.letters.find(x=>is(x,was.slice(5)))?.id:'',one=paper(was,side,id);if(one&&!$('menu').open){turnPage('letter',render,one,()=>paper(h,side,id));return true}}
+  turnPage(via||(back?'back':'push'),render);via='';return true}
+// A choice on a page, such as whose letters to show, changes what is under it without moving the page.
+function swap(f,pill){const one=pill&&!main.querySelector('.sliding')&&main.querySelector(pill);if(canTurn())turnPage('swap',f,one||null,()=>main.querySelector(pill));else f()}
+// The page a sleeve is taken from stays a moment while the sleeve grows, and melts away.
+function melt(id){const b=behindOf.get(id);if(!b||still())return;const g=document.createElement('div'),box=document.createElement('div');g.className='going'+(b.y>60?' past':'');g.inert=true;g.setAttribute('aria-hidden','true');box.style.top=b.top-b.y+'px';box.append(...b.nodes);g.append(box);main.after(g);for(const[e,x]of b.rows)e.scrollLeft=x;
+  g.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).finished.finally(()=>{if(box.contains(b.nodes[0]))box.replaceChildren();g.remove()})}
+function render(){if(unfold())return;if($('menu').open&&!unfolding&&last&&where()!=last)lower($('menu'));run=null;award();const aside=pulledTo,step=shift;pulledTo=shift=null;if(aside!==null){if(slidOff)swiped=true;slidOff=false}
   const g=where(),h={blog:'a-sides',diary:'b-sides'}[g]||g, a=albums.find(x=>x.id==h), moved=h!=last;
   let spot=null; // set when this is a page to come back to, not one that was just opened
   const before0=entry;
@@ -1182,9 +1195,9 @@ function render(){if(unfold())return;run=null;award();const aside=pulledTo,step=
   if($('ns')){spinSay();firstGo()}else spinStop();if(state=='ok'&&(moved||!partied))party();
   lay();bring();
   if(step&&moved&&main.querySelector('.open .gate'))carry(step);
-  else if(f)scrollTo(0,0),grow(f,crate,sx,top);else if(old){scrollTo(0,spot?.y||0);goHome(old,left)}
-  if(spot)hold=spot.y;else if(moved){hold=null;if(h=='contact'||h=='albums')$(h=='contact'?'contact-s':'albums-list').scrollIntoView();else if(last&&!step)scrollTo(0,0)}
-  last=h;if(hold!==null){scrollTo(0,hold);if(state!='wait')hold=null}
+  else if(f&&main.querySelector('.open .gate')){if(!crate)melt(before0);scrollTo(0,0);grow(f,crate,sx,top)}else if(old){scrollTo(0,spot?.y||0);goHome(old,left)}
+  if(spot)hold=spot.y;else if(moved){hold=null;const o={behavior:same&&homey(last)&&!still()?'smooth':'auto'};if(h=='contact'||h=='albums')$(h=='contact'?'contact-s':'albums-list').scrollIntoView(o);else if(last&&!step)scrollTo({top:0,...o})}
+  {const near=same&&homey(last)&&homey(h)&&!still();last=h;if(hold!==null)scrollTo({top:hold,behavior:near?'smooth':'auto'})}if(hold!==null){if(state!='wait')hold=null}
   {const m=document.querySelector('#menu-l [aria-current]'),w=m?where(m):h,t=h=='albums'?'albums':['home','crate','music-wall'].includes(w)?w:w=='albums'?'albums':'menu';document.querySelectorAll('#tabs>*').forEach(e=>{const on=e.dataset.tab==t;e.classList.toggle('on',on);on&&e.href?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')})}
   {const n=nowOn(h);$('now-b').hidden=!n;$('now-b').lastChild.textContent=n;$('now-b').setAttribute('aria-label',`${n}. Back to the top`)}
   $('say-b').hidden=!mail||edit||!sayTo();
@@ -1603,7 +1616,7 @@ $('now-b').onclick=()=>scrollTo({top:0,behavior:calm()?'auto':'smooth'});$('menu
 const menuUp=()=>{$('menu').showModal();$('menu-l').parentNode.scrollTop=0};
 const narrow=matchMedia('(max-width:760px)');let pulling=null;
 const sheetAt=(d,y)=>{d.style.transform=y?`translateY(${y.toFixed(1)}px)`:'';d.style.setProperty('--dim',Math.max(0,1-y/d.offsetHeight).toFixed(3))};
-function lower(d,y=0,v=0){if(busy||!d?.open||d.leaving)return;if(d.id=='view')return putBack();if(d.id=='al'||!narrow.matches||still()){sheetAt(d,0);d.close();return}
+function lower(d,y=0,v=0){if(busy||!d?.open||d.leaving)return;if(d.id=='view')return putBack();if(d.id=='al'||still()){sheetAt(d,0);d.close();return}if(!narrow.matches){d.leaving=true;d.style.setProperty('--dim',0);d.animate([{},{opacity:0,transform:'translateY(-10px)'}],{duration:170,easing:'ease-in',fill:'forwards'}).finished.finally(()=>{d.leaving=false;if(d.open)d.close();d.getAnimations().forEach(a=>a.cancel());sheetAt(d,0)});return}
   d.leaving=true;const h=d.offsetHeight+10,ms=Math.max(140,Math.min(280,v>.3?(h-y)/v:280)),t0=performance.now(),go=t=>{const k=Math.min(1,Math.max(0,(t-t0)/ms));sheetAt(d,y+(h-y)*(1-(1-k)**2));if(k<1&&d.open)return requestAnimationFrame(go);d.leaving=false;if(d.open)d.close();sheetAt(d,0)};requestAnimationFrame(go)}
 function sheetBack(d,y){const t0=performance.now(),go=t=>{if(pulling?.d===d&&pulling.on||d.leaving)return;const k=Math.min(1,Math.max(0,(t-t0)/320));sheetAt(d,y*(1-k)**3);if(k<1)requestAnimationFrame(go)};requestAnimationFrame(go)}
 for(const d of document.querySelectorAll('dialog:not(#al,#view)')){const bar=document.createElement('i');bar.className='grab';bar.setAttribute('aria-hidden','true');d.prepend(bar);
@@ -1740,7 +1753,7 @@ let hand=null,phTapped={t:0};
  addEventListener('dragstart',e=>{if(e.target.closest?.(rails))e.preventDefault()});addEventListener('contextmenu',e=>{if(run?.on&&e.target.closest?.(rails))e.preventDefault()})}
 // A tab that is already open goes back to where it starts.
 $('tabs').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||where(a)!=where())return;e.preventDefault();e.stopPropagation();const o={behavior:still()?'auto':'smooth'};if(where(a)=='albums')$('albums-list').scrollIntoView(o);else scrollTo({top:0,...o})});
-$('menu').addEventListener('click',e=>{const a=e.target.closest('#menu-l a');if(!a)return;$('menu').close();if(where(a)==where())last='-',render()});
+$('menu').addEventListener('click',e=>{const a=e.target.closest('#menu-l a');if(!a||where(a)!=where())return;lower($('menu'));const to=where(a),o={behavior:still()?'auto':'smooth'};if(to=='albums'||to=='contact')$(to=='albums'?'albums-list':'contact-s').scrollIntoView(o);else scrollTo({top:0,...o})});
 
 /* ---------- actions ---------- */
 let tl=null;
@@ -2001,7 +2014,7 @@ function party(){if(!web||occasion()!='birthday'||calm()||Date.now()-partied<15e
   el.innerHTML=Array.from({length:44},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${c[i%c.length]};--dx:${Math.round(Math.random()*160-80)}px;--r:${Math.round(Math.random()*1400-700)}deg;animation-duration:${(3+Math.random()*3).toFixed(2)}s;animation-delay:${(Math.random()*1.6).toFixed(2)}s"></i>`).join('');document.body.append(el);setTimeout(()=>el.remove(),8200)}
 main.addEventListener('click',e=>{if(e.target.closest?.('[data-another]'))playAnother();else if(e.target.closest?.('#shut')){const now=performance.now();knocks=knocks.filter(t=>now-t<900);knocks.push(now);const kn=knocks.length>=3;if(kn){knocks=[];peekSay('We’re closed. Fine, come in.')}cameIn=kn||!cameIn;const b=$('shut');b.classList.toggle('in',cameIn);b.setAttribute('aria-label',cameIn?'The sign says: Come in':'The sign says: Closed. Turn it round')}});
 main.addEventListener('click',e=>{if(e.target.closest?.('#ns'))spinFlip()});
-main.addEventListener('click',e=>{const b=e.target.closest?.('[data-cal]'),m=e.target.closest?.('[data-mo]');if(b){const k=b.dataset.cal;calDay=calDay==k?'':k;render();if(calDay)requestAnimationFrame(()=>{const t=$('cal-t'),r=t?.getBoundingClientRect();if(r&&r.bottom>innerHeight)t.scrollIntoView({block:'end',behavior:calm()?'auto':'smooth'});main.querySelector(`[data-cal="${k}"]`)?.focus({preventScroll:true})})}else if(m)$('mo-'+m.dataset.mo)?.scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})});
+main.addEventListener('click',e=>{const b=e.target.closest?.('[data-cal]'),m=e.target.closest?.('[data-mo]');if(b){const k=b.dataset.cal;swap(()=>{calDay=calDay==k?'':k;render();if(calDay)requestAnimationFrame(()=>{const t=$('cal-t'),r=t?.getBoundingClientRect();if(r&&r.bottom>innerHeight)t.scrollIntoView({block:'end',behavior:calm()?'auto':'smooth'});main.querySelector(`[data-cal="${k}"]`)?.focus({preventScroll:true})})})}else if(m)$('mo-'+m.dataset.mo)?.scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'})});
 function tuneOut(){if(deck){deck.want='';try{deck.pause()}catch{}}sndSay()}
 const tuneOf=x=>!x||onBoot()?'':(onTune()?x.id:x.pid)||'';
 function tuneIn(x){const id=tuneOf(x);if(!web||!id)return tuneOut();deckUp().spin=false;const play=u=>{if(!u||aloft?.shut||tuneOf(albumAt(aloft?.i))!=id)return;deck.want=u;sndSay();if(hushed.on)return;if(deck.src!=u)deck.src=u;try{deck.currentTime=0}catch{}deck.play()?.catch(()=>{})};
@@ -2118,7 +2131,7 @@ document.addEventListener('click',e=>{
   else if('intro' in d)intro(true);
   else if('credits' in d)openCredits();
   else if('genres' in d)openGenres();
-  else if('genre' in d){genre=d.genre||null;rolled={};const y=scrollY;render();scrollTo(0,y);main.querySelector('.picks [aria-pressed=true]')?.focus({preventScroll:true})}
+  else if('genre' in d)swap(()=>{genre=d.genre||null;rolled={};const y=scrollY;render();scrollTo(0,y);main.querySelector('.picks [aria-pressed=true]')?.focus({preventScroll:true})},'.picks [aria-pressed=true]');
   else if('flip' in d){side=side=='a'?'b':'a';$('flip').dataset.side=side;turnSides($('flip').querySelector('.flips'),()=>side);const was=b.closest('.side'),box=$('flip').querySelector('.sides'),h=box.offsetHeight;$('flip').querySelectorAll('.side').forEach(x=>x.inert=x.dataset.s!=side);
     if(innerWidth<=760){const to=box.offsetHeight,y=box.getBoundingClientRect().top;if(to!=h&&!calm())box.animate([{height:h+'px'},{height:to+'px'}],{duration:450,easing:'ease'});if(y<0)scrollBy({top:y-16,behavior:calm()?'instant':'smooth'})}
     if(was)$('flip').querySelector(`[data-s=${side}] [data-flip]`).focus({preventScroll:true})}
@@ -2139,13 +2152,13 @@ document.addEventListener('click',e=>{
   else if(d.slide)slideTo(+d.slide);
   else if(d.more){const n=seen[d.more];seen[d.more]+=few[d.more]*2;redo(d.more);main.querySelector(`[data-list=${d.more}]`).children[n]?.focus({preventScroll:true})}
   else if(d.fold){const k=b.closest('[data-list]').dataset.list,on=opened.delete(d.fold);if(!on)opened.add(d.fold);if(k=='front'){const x=got.letters.find(q=>q.id==d.fold);if(x)b.closest('[data-item]').outerHTML=postcard({...x,en:'',body:x.en||x.body,front:1})}else redo(k,d.fold);const x=main.querySelector(`[data-fold="${d.fold}"]`);x.focus({preventScroll:true});if(on){const q=x.closest('[data-item]');if(q.getBoundingClientRect().top<0)q.scrollIntoView({block:'center'})}}
-  else if(d.fan){fan=d.fan;rolled={};const y=scrollY;render();scrollTo(0,y);main.querySelector(`[data-fan=${fan}]`)?.focus({preventScroll:true})}
+  else if(d.fan)swap(()=>{fan=d.fan;rolled={};const y=scrollY;render();scrollTo(0,y);main.querySelector(`[data-fan=${fan}]`)?.focus({preventScroll:true})},'[data-fan][aria-pressed=true]');
   else if(d.reword)openEnglish(d.reword);
   else if(d.ok||d.down)moveLetter(b,d.ok||d.down,!!d.ok);
   else if(d.bin){const all=d.bin=='all'||d.bin=='demos'||d.bin=='queue',[w,ks,wait]=[['cover',['bootlegs','demos'],demos],['reply',['replies','queue'],queued],['letter',['letters','inbox'],waiting]].find(([w,ks])=>all?ks[1]==(d.bin=='all'?'inbox':d.bin):ks.some(k=>got[k].some(x=>x.id==d.bin)))||[],l=!w?[]:all?wait():ks.flatMap(k=>got[k]).filter(x=>x.id==d.bin);if(l.length)ask(all?`Delete all ${l.length} waiting ${w=='reply'?'replies':w+'s'}?`:`Delete this ${w}?`,async()=>{for(const x of l)for(const k of ks)if(got[k].some(y=>y.id==x.id))await db.doc(k+'/'+x.id).delete()})}
   else if('hang' in d)openWall(null,d.hang||'wall');
   else if('road' in d){moving=!moving;$('road').classList.toggle('moving',moving);b.textContent=moving?'Park':'Drive'}
-  else if(d.track){track=d.track=='all'||track===d.track?null:d.track;rolled={};const y=scrollY;render();scrollTo(0,y);if(track!==null)reveal()}
+  else if(d.track)swap(()=>{track=d.track=='all'||track===d.track?null:d.track;rolled={};const y=scrollY;render();scrollTo(0,y);if(track!==null)requestAnimationFrame(reveal)});
   else if(d.roll){const q=b.closest('.on-w').previousElementSibling,{end,i}=rowAt(q);rollTo(q,Math.max(0,Math.min(end,i+ +d.roll)))}
   else if('on' in d)rollOn(b);
   else if('bio' in d){$('b-txt').value=bio();$('b-err').textContent='';$('bio').showModal()}
@@ -2153,8 +2166,8 @@ document.addEventListener('click',e=>{
   else if('import' in d){packClear();$('i-n').textContent='None chosen yet';$('im').showModal()}
   else if('tl' in d)openTracks(d.al||album().id,d.tl=='new');
   else if('stop' in d)openStop(d.stop);
-  else if(d.tv){tour.view=$('dates').dataset.v=d.tv;main.querySelectorAll('[data-tv]').forEach(x=>x.setAttribute('aria-pressed',x==b))}
-  else if(d.month){const later=b==b.parentNode.lastElementChild;tour.month=d.month;$('cal').innerHTML=links(calendar());const q=$('cal').querySelectorAll('.c-h button');(q[+later].disabled?q[+!later]:q[+later]).focus()}
+  else if(d.tv)swap(()=>{tour.view=$('dates').dataset.v=d.tv;main.querySelectorAll('[data-tv]').forEach(x=>x.setAttribute('aria-pressed',x==b))},'[data-tv][aria-pressed=true]');
+  else if(d.month)swap(()=>{const later=b==b.parentNode.lastElementChild;tour.month=d.month;$('cal').innerHTML=links(calendar());const q=$('cal').querySelectorAll('.c-h button');(q[+later].disabled?q[+!later]:q[+later]).focus({preventScroll:true})});
   else if(d.jump){tour.view=$('dates').dataset.v='list';main.querySelectorAll('[data-tv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tv=='list'));const x=$('stop-'+d.jump);x.scrollIntoView({block:'center',behavior:calm()?'instant':'smooth'});x.classList.remove('lit');void x.offsetWidth;x.classList.add('lit')}
   else if(d.back){const t=got.tour.find(x=>x.id==d.back);if(t&&!b.disabled){b.disabled=true;const{id,off,...x}=t;db.doc('tour/'+id).set(x).catch(()=>{b.disabled=false;b.textContent='Try again'})}}
   else if('add' in d){$('a-form').reset();$('a-al').hidden=false;$('a-n').textContent='None chosen yet';$('a-err').textContent='';$('a-save').textContent='Upload';$('add').showModal()}
