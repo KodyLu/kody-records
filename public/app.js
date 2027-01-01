@@ -442,7 +442,7 @@ const ink=(()=>{const q=[];for(let i=0;i<strokes.length;i+=3)q.push([strokes[i]/
 let wrote=0,writing=false;
 // The sleeve of the opening, with the whole portrait on it, a little smaller than the sleeve so the corner is free for the signature. Below the picture the shirt is drawn on.
 const portrait=`<svg class="face" viewBox="0 0 552 552" role="img" aria-label="Cartoon portrait of Kody: messy dark brown hair, black glasses and a grey T-shirt">${$('kody').parentNode.firstElementChild.innerHTML}</svg><img class="me-p" alt="" src="${face}">`;
-const autograph=(id='sig',d='')=>`<svg class="sig" id="${id}" viewBox="0 0 886 528" role="img" aria-label="Signed, Kody"><path${d?` d="${d}"`:' id="ink"'} fill="#26140c"/></svg>`;
+const autograph=(id='sig',d='')=>`<svg class="sig" id="${id}" viewBox="0 0 886 528" role="img" aria-label="Signed, Kody"><path${d?` d="${d}"`:' id="ink"'} fill="#fff"/></svg>`;
 // The credits have the same cover and the same record as Kody on the front page, with the signature already on it.
 const signedCover=()=>`<span class="mine-too">${portrait}${autograph('sig-c',ink(1))}</span>`;
 const sign=()=>{if(calm())wrote=1;$('ink')?.setAttribute('d',ink(wrote))};
