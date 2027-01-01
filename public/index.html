@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=04304e3370" as="script">
+<link rel="preload" href="/app.js?v=56b900dc6c" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -668,8 +668,7 @@ header.sub{position:sticky;top:0}.ed~header.sub{top:56px}header.sub .wrap{displa
 header.sub #now-b{display:block;width:100%;height:44px;margin:0;pointer-events:none}header.sub #now-b.in{pointer-events:auto}header.sub #now-b :is(span,b){display:none}
 header.sub::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .2s;background:color-mix(in srgb,var(--paper) 78%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 .5px 0 var(--l)}header.sub:has(#now-b.in)::before{opacity:1}
 #ttl{position:fixed;inset:0 0 auto;z-index:19;height:0;color:var(--ink);pointer-events:none}#ttl>i{position:absolute;left:0;top:0;display:block;white-space:pre;font-style:normal;transform-origin:0 0;will-change:transform}
-#ttl>b,#slim .sl{position:absolute;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 20px/44px var(--d);opacity:0;transform:translateY(16px);transition:opacity .22s,transform .3s cubic-bezier(.2,.9,.3,1)}#ttl>b.in,#slim .sl.in{opacity:1;transform:none}
-#slim .sl{top:calc(env(safe-area-inset-top) + 6px)}.me h2>span{transition:visibility .15s}.me.past h2>span{visibility:hidden}
+#ttl>b{position:absolute;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 20px/44px var(--d);opacity:0;transform:translateY(16px);transition:opacity .22s,transform .3s cubic-bezier(.2,.9,.3,1)}#ttl>b.in{opacity:1;transform:none}
 #slim{color:var(--ink);height:var(--top)}#slim::before{background:color-mix(in srgb,var(--paper) 80%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 .5px 0 var(--l)}@keyframes slim-ink{0%,100%{color:currentColor}}.me h2>span{color:inherit}
 /* the tabs: at the foot of a phone, at the head of anything wider */
 #tabs{position:fixed;z-index:30;left:max(18px,50% - 210px);right:max(18px,50% - 210px);bottom:calc(14px + env(safe-area-inset-bottom)*.5);height:62px;padding:4px;border-radius:31px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -878,4 +877,4 @@ footer{background:none;color:var(--ink);padding-top:30px}footer p{font-weight:50
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=04304e3370"></script></body></html>
+<script src="/app.js?v=56b900dc6c"></script></body></html>
