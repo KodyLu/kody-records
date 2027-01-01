@@ -1586,7 +1586,6 @@ main.addEventListener('wheel',e=>{if(!e.target.closest('#bin')||e.ctrlKey)return
 main.addEventListener('click',e=>{const a=e.target.closest('.box>a');if(a&&(dug||+a.dataset.n!=dig.n)){e.preventDefault();from=null;if(!dug)digTo(+a.dataset.n);return}
   if(e.target.closest('[data-pull]')){const l=$('bin').querySelector('.front .lp'),q=dig.l[dig.n];from={h:where(null,q.h),r:l.getBoundingClientRect(),out:out(l),belt:false}}});
 $('menu-l').innerHTML=links([['home','Home','#f28b9d',''],['about','About','#fff0c4',''],['albums','Albums','#a8d5ec',''],['crate','The Crate','#f6cf9c',''],['nasa-on-tour','NASA on Tour','#a8d5ec',''],['a-sides','A-Sides','#cbbdea',''],['b-sides','B-Sides','#b4d4ae',''],['fan-mail','Fan Mail','#f9b4c0',''],['bootlegs','Bootlegs','#f6cf9c',''],['music-wall','The Listening Room','#ffe3a6',''],['release-calendar','Release Calendar','#a8d5ec',''],['year-end','Year-End Chart','#f6cf9c',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join(''));
-$('menu-l').style.setProperty('--n',$('menu-l').children.length);
 $('now-b').onclick=()=>scrollTo({top:0,behavior:calm()?'auto':'smooth'});$('menu-b').onclick=document.querySelector('#tabs button').onclick=()=>$('menu').showModal();
 // On a phone every window is a sheet that comes up from the foot. A finger that pulls it down takes it along, and letting go far enough or fast enough puts it away. One with something written in it gives a little and comes back; that one is closed with its button.
 const narrow=matchMedia('(max-width:760px)');let pulling=null;
@@ -1596,10 +1595,10 @@ function lower(d,y=0,v=0){if(busy||!d?.open||d.leaving)return;if(d.id=='view')re
 function sheetBack(d,y){const t0=performance.now(),go=t=>{if(pulling?.d===d&&pulling.on||d.leaving)return;const k=Math.min(1,Math.max(0,(t-t0)/320));sheetAt(d,y*(1-k)**3);if(k<1)requestAnimationFrame(go)};requestAnimationFrame(go)}
 for(const d of document.querySelectorAll('dialog:not(#al,#view)')){const bar=document.createElement('i');bar.className='grab';bar.setAttribute('aria-hidden','true');d.prepend(bar);
   d.addEventListener('touchstart',e=>{const t=e.touches[0],el=e.target;if(pulling?.on){const g=pulling;pulling=null;sheetBack(d,g.y);return}pulling=null;if(!narrow.matches||d.leaving||e.touches.length>1||t.clientX<=edgeWide)return;
-    if(el!=bar){if(el.closest('#pad,input,textarea,select,'+rails))return;const q=scroller(el);if(d.scrollTop>0||q!=d&&d.contains(q)&&q.scrollTop>0)return}
+    if(el!=bar){if(el.closest('#pad,input,textarea,select,'+rails.replace('#menu-l,','')))return;const q=scroller(el);if(d.scrollTop>0||q!=d&&d.contains(q)&&q.scrollTop>0)return}
     pulling={d,x0:t.clientX,y0:t.clientY,py:t.clientY,pt:e.timeStamp,v:0,y:0,on:false,stuck:dirty(d)}},{passive:true});
   d.addEventListener('touchmove',e=>{const g=pulling;if(!g||g.d!=d)return;const t=e.touches[0],dy=t.clientY-g.y0;
-    if(!g.on){if(dy<=0||dy<Math.abs(t.clientX-g.x0)||!e.cancelable){pulling=null;return}g.on=true;d.getAnimations().forEach(a=>a.finish());if(d.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))document.activeElement.blur()}
+    if(!g.on){if($('menu-l').classList.contains('sliding')||dy<=0||dy<Math.abs(t.clientX-g.x0)||!e.cancelable){pulling=null;return}g.on=true;d.getAnimations().forEach(a=>a.finish());if(d.contains(document.activeElement)&&document.activeElement.matches('input,textarea'))document.activeElement.blur()}
     e.preventDefault();const gone=e.timeStamp-g.pt;if(gone>0){g.v=g.v*.4+(t.clientY-g.py)/gone*.6;g.py=t.clientY;g.pt=e.timeStamp}const y=Math.max(0,dy);g.y=g.stuck?70*(1-Math.exp(-y/180)):y;sheetAt(d,g.y)},{passive:false});
   const off=e=>{const g=pulling;if(!g||g.d!=d)return;pulling=null;if(!g.on)return;const v=e.timeStamp-g.pt>90?0:g.v;if(e.type=='touchend'&&!g.stuck&&(v>.5||g.y>Math.min(170,d.offsetHeight*.3)&&v>-.2))lower(d,g.y,v);else sheetBack(d,g.y)};
   d.addEventListener('touchend',off);d.addEventListener('touchcancel',off)}
@@ -1671,7 +1670,7 @@ let hand=null,phTapped={t:0};
  bar.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))fold(false)})}
 // A finger that is held down and moved along a row of choices takes a drop of glass with it, and letting go picks the one it is on. Off the row, the drop goes home and nothing is picked. A plain tap is left alone, except that the bar at the foot sends its drop across.
 // The glass is made of copies of the row: one lies under it with a hole where the drop is, one is in the middle of the drop, a little larger, and a few thin rings towards the rim, each larger than the last, bend what is under the edge.
-// Along the menu it is a plain bar that goes up and down. If the menu is longer than the screen, it moves on by itself when the finger comes to its top or foot.
+// Along the menu it is a plain bar that goes up and down. A swipe scrolls the menu, so there the finger has to rest for a moment first; then the menu moves on by itself when the finger comes to its top or foot.
 {let run=null,drop=null,swallow=0;const RINGS=14;
  const pill=(x,y,w,h,r)=>{r=Math.max(0,Math.min(r,w/2,h/2));const n=v=>v.toFixed(2),c=(a,b)=>`a${n(r)} ${n(r)} 0 0 1 ${n(a)} ${n(b)}`;return`M${n(x+r)} ${n(y)}h${n(w-2*r)}${c(r,r)}v${n(h-2*r)}${c(-r,r)}h${n(2*r-w)}${c(-r,-r)}v${n(2*r-h)}${c(r,-r)}z`};
  const spring=(o,to,k,d,dt)=>{for(let i=0;i<4;i++){const s=dt/4;o.v+=((to-o.x)*k-o.v*d)*s;o.x+=o.v*s}};
@@ -1710,15 +1709,15 @@ let hand=null,phTapped={t:0};
   const to=aim(d),up=d.free&&(d.slow||Math.abs(d.pos.x-to)<d.q.get(d.to).w*.45)?0:1;
   if(still()){d.pos.x=to;d.pos.v=0;d.w.x=d.q.get(d.to).w;d.lift.x=up}else{spring(d.pos,to,d.free?420:900,d.free?34:52,dt);spring(d.w,d.q.get(d.to).w,420,34,dt);spring(d.lift,up,520,34,dt)}
   paint(d);if(d.free&&t>d.keep&&Math.abs(d.pos.x-to)<.5&&Math.abs(d.pos.v)<12&&Math.abs(d.lift.x)<.02&&Math.abs(d.lift.v)<.4||d.free&&t>d.keep+1500)return tidy(d);requestAnimationFrame(t=>step(d,t))};
- const creep=(r,d)=>{const m=$('menu'),b=m.getBoundingClientRect(),up=b.top+46-r.y,down=r.y-(b.bottom-46),v=up>0?-Math.min(9,up/4):down>0?Math.min(9,down/4):0;if(v&&m.scrollHeight>m.clientHeight+1){m.scrollTop+=v;r.now=at(r,r.x,r.y)}};
+ const creep=(r,d)=>{const m=$('menu'),b=m.getBoundingClientRect(),up=b.top+96-r.y,down=r.y-(b.bottom-46),v=up>0?-Math.min(9,up/4):down>0?Math.min(9,down/4):0;if(v&&m.scrollHeight>m.clientHeight+1){m.scrollTop+=v;r.now=at(r,r.x,r.y)}};
  const begin=r=>{r.on=true;clearTimeout(r.t);try{r.box.setPointerCapture(r.id)}catch{}r.now=at(r,r.x,r.y);r.drop=make(r);if(r.tall)r.now?.classList.add('at')};
  const free=(d,to,keep=0)=>{d.to=to;d.free=true;d.keep=performance.now()+keep;d.box.classList.remove('lifted')};
  const end=(r,pick)=>{run=null;clearTimeout(r.t);if(!r.on)return;const d=r.drop,i=pick?r.now:null,go=i&&(r.tall||i!==r.from);
   if(r.tall)tidy(d);else free(d,i||d.home,go&&i.dataset.slide?430:0);if(go)i.click()};
  addEventListener('pointerdown',e=>{if(run){if(e.pointerId!=run.id)end(run,false);return}const box=!e.button&&e.isPrimary&&e.target.closest?.(rails);if(!box||box.classList.contains('small'))return;
   const items=[...box.querySelectorAll('a,button')],r=run={box,items,id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,tall:box.id=='menu-l',from:items.find(x=>x.matches('.on,[aria-pressed=true]')),on:false};swallow=0;
-  r.t=setTimeout(()=>run===r&&begin(r),180)},true);
- addEventListener('pointermove',e=>{const r=run;if(!r||e.pointerId!=r.id)return;r.x=e.clientX;r.y=e.clientY;if(!r.on){const dx=Math.abs(r.x-r.x0),dy=Math.abs(r.y-r.y0);if(r.tall?dy>6:dx>6&&dx>dy)begin(r);return}r.now=at(r,r.x,r.y)},true);
+  r.t=setTimeout(()=>run===r&&begin(r),r.tall?320:180)},true);
+ addEventListener('pointermove',e=>{const r=run;if(!r||e.pointerId!=r.id)return;r.x=e.clientX;r.y=e.clientY;if(!r.on){const dx=Math.abs(r.x-r.x0),dy=Math.abs(r.y-r.y0);if(r.tall){if(Math.hypot(dx,dy)>8){clearTimeout(r.t);run=null}}else if(dx>6&&dx>dy)begin(r);return}r.now=at(r,r.x,r.y)},true);
  addEventListener('pointerup',e=>{const r=run;if(!r||e.pointerId!=r.id)return;r.x=e.clientX;r.y=e.clientY;if(r.on){swallow=performance.now()+400;r.now=at(r,r.x,r.y)}
   else if(r.box.id=='tabs'&&!still()){const i=at(r,r.x,r.y);if(i&&i!==r.from&&i.dataset.tab!='menu')free(make(r),i)}end(r,true)},true);
  addEventListener('pointercancel',e=>{if(run&&e.pointerId==run.id)end(run,false)},true);
