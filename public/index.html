@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=252aee06b1" as="script">
+<link rel="preload" href="/app.js?v=18f8b3e48c" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -195,6 +195,16 @@ main{flex:1;display:flex;flex-direction:column}
 #groove.cn .text{font-family:"Songti SC","STSong","Noto Serif CJK SC","Noto Serif SC","Source Han Serif SC",serif;font-size:1.06em;line-height:2.05;text-align:justify;letter-spacing:.02em}
 .me{position:relative}
 /* Scrolling up, the portrait and the name fold into a slim bar that stays at the top; scrolling back down they unfold. */
+/* one at a time: the one looked at lies in the middle, and the edges of the ones before and after show at the sides */
+.haul:has(>.one){display:block}
+ul.letters.strip.one{--w:min(84vw,520px);gap:16px;align-items:flex-start}ul.pressings.strip.one{display:flex}
+ul.strip.one{--w:min(60vw,360px);gap:22px;max-width:none;padding-inline:calc((100% + 2*var(--e) - var(--w))/2)}
+ul.strip.one>li{flex:0 0 var(--w);scroll-snap-align:center;scroll-snap-stop:always}
+ul.shelf.strip.one>li>*{width:100%;margin-left:0}
+.strip.one h3:not(.zh),.strip.one h3{font-size:clamp(19px,2vw,24px)}.shelf.strip.one .meta.tag{font-size:15px}
+.on-w.pn{display:flex;justify-content:center;align-items:center;gap:22px;max-width:none;margin:18px 0 0;text-align:center}
+.pn button{display:grid;place-items:center;width:52px;height:52px;padding:0;border:2.5px solid;border-radius:50%;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.pn button:disabled{opacity:.28;cursor:default}.pn svg{width:22px}
+.pn .at{min-width:6.5em;font-weight:800;font-variant-numeric:tabular-nums}
 #al.rew .beside,#al.rew #al-cap,#al.rew .al-b{opacity:0;transition:opacity .15s}
 html.byhand :focus-visible:not(input,textarea,select,[contenteditable]){outline:none}
 #slim{position:fixed;left:0;right:0;top:0;z-index:18;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) var(--g) 0;display:flex;align-items:center;gap:12px;color:var(--hdt);pointer-events:none;-webkit-tap-highlight-color:transparent}
@@ -759,4 +769,4 @@ footer strong{font:400 22px/1.2 var(--d)}footer :is(a,.lights){min-height:44px;d
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=252aee06b1"></script></body></html>
+<script src="/app.js?v=18f8b3e48c"></script></body></html>
