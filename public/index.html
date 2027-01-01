@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=56b900dc6c" as="script">
+<link rel="preload" href="/app.js?v=b67ea603ab" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -760,6 +760,16 @@ footer{background:none;color:var(--ink);padding-top:30px}footer p{font-weight:50
 @media(min-width:900px){#dates>.yrs{grid-column:1/-1;justify-content:flex-start}}
 #dates .yrs{overflow:visible;margin-top:0}
 .night{--choc:#553222}
+/* replies under an A-Side or a B-Side, and the glass line above the tabs that opens the window for one. When the tabs fold, it comes down next to them. */
+.says{max-width:42em;margin:0 auto}.says h2{font-size:24px;margin:0 0 14px}.says h2 span{color:var(--mut);font-weight:500;margin-left:6px}.says ol{list-style:none;margin:0;padding:2px 18px;background:var(--card);border-radius:22px}.says ol+h2{margin-top:44px}.says>.acts{margin-top:16px}
+.says li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:15px 0;outline-offset:6px}.says li+li{border-top:1px solid var(--l)}.says li>i{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,var(--card) 0 7%,var(--k) 8% 38%,transparent 39%),repeating-radial-gradient(circle,#26140c 0 2px,#3d281e 2px 3px)}
+.says .by{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;font-size:16px}.says .by strong{overflow-wrap:anywhere}.says :is(time,.on){font-size:14px;color:var(--mut)}.says .say{margin-top:3px;font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.says .was{color:var(--mut)}.says .notyet{margin-top:10px;font-size:15px;font-weight:700}.says li .acts{margin-top:12px;gap:8px}.along+.page:has(.says){padding-top:0}
+#say-b{position:fixed;z-index:29;left:max(18px,50% - 210px);width:min(calc(100% - 36px),420px);bottom:calc(86px + env(safe-area-inset-bottom)*.5);height:50px;padding:0 22px;border:0;border-radius:25px;text-align:left;font:500 16.5px/1 "Hanken Grotesk",sans-serif;color:var(--mut);cursor:text;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:inset 0 1px 1px #fff9,0 0 0 .5px #26140c17,0 6px 22px #26140c2b;-webkit-tap-highlight-color:transparent}#say-b[hidden]{display:none}.night #say-b{box-shadow:inset 0 .5px 0 #fff4,0 0 0 .5px #fff2,0 8px 26px #000a}
+body:has(#say-b:not([hidden])) footer{padding-bottom:calc(174px + env(safe-area-inset-bottom)*.5)}body:has(#say-b:not([hidden])) #chime{bottom:154px}
+@media(max-width:760px){#say-b{transition:left .42s cubic-bezier(.3,1.1,.4,1),width .42s cubic-bezier(.3,1.1,.4,1),bottom .42s cubic-bezier(.3,1.1,.4,1),height .42s cubic-bezier(.3,1.1,.4,1)}#tabs.small~#say-b{left:calc(max(18px,50% - 210px) + 80px);width:calc(min(100% - 36px,420px) - 80px);bottom:calc(14px + env(safe-area-inset-bottom)*.5);height:54px}}
+@media(min-width:761px){#say-b{bottom:18px}body:has(#say-b:not([hidden])) footer{padding-bottom:96px}body:has(#say-b:not([hidden])) #chime{bottom:78px}}
+@media(prefers-reduced-motion:reduce){#say-b{transition:none}}
+#r-sent{padding:clamp(18px,4vw,32px);display:grid;gap:18px}#r-sent[hidden],#r-form[hidden]{display:none}#r-sent h2{font-size:26px;margin:0}#r-sent .says{width:100%;margin:0}#r-body{min-height:130px;line-height:1.55}#r-on{margin:-6px 0 0;color:var(--mut);overflow-wrap:anywhere}#r-card ol{background:var(--paper)}
 </style></head><body>
 <a class="sr hop" id="hop" href="#main">Skip to content</a>
 <div id="clock" aria-hidden="true"></div>
@@ -774,6 +784,7 @@ footer{background:none;color:var(--ink);padding-top:30px}footer p{font-weight:50
 
 
 <nav id="tabs" aria-label="Main"><a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z"/></svg>Home</a><a href="#albums" data-tab="albums"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.800" y="5" width="14" height="14" rx="2.400"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M17.700 5.400a6.800 6.800 0 0 1 0 13.200zM17.700 9.900v4.200a2.300 2.300 0 0 0 0-4.200z"/></svg>Albums</a><a href="#music-wall" data-tab="music-wall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10.500-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="17" cy="15.500" r="2.500"/></svg>Music</a><a href="#crate" data-tab="crate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11h17v9h-17zM6 11V6h5v5M11 8h4.500v3M9.500 15.500h5"/></svg>The Crate</a><button type="button" data-tab="menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button></nav>
+<button id="say-b" hidden>Post your reply</button>
 <dialog id="menu" aria-label="Menu"><div class="in"><div class="hd"><strong>Kody Records</strong><button data-close>Close</button></div><ol id="menu-l"></ol><div class="low"><a class="mail" href="mailto:me@kody.lu">me@kody.lu</a><button class="lights" data-lights aria-pressed="false"><svg viewBox="0 0 60 60" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round" d="M37 8a23 23 0 1 0 16 33A25 25 0 0 1 37 8z"/></svg><span>Night pressing</span></button></div></div></dialog>
 
 <dialog id="write" aria-labelledby="w-h"><form id="w-form"><h2 id="w-h"></h2>
@@ -850,7 +861,7 @@ footer{background:none;color:var(--ink);padding-top:30px}footer p{font-weight:50
 
 <dialog id="en" aria-labelledby="e-h"><form id="e-form"><h2 id="e-h">Edit the English</h2>
 <div id="e-l"></div>
-<label id="e-b">The letter<p id="e-was"></p><textarea id="e-body" maxlength="3000" placeholder="Leave this empty and Claude writes it" style="min-height:190px;line-height:1.55"></textarea></label>
+<label id="e-b"><span id="e-what">The letter</span><p id="e-was"></p><textarea id="e-body" maxlength="3000" placeholder="Leave this empty and Claude writes it" style="min-height:190px;line-height:1.55"></textarea></label>
 <label id="e-t">Title<p id="e-titled"></p><input id="e-title" maxlength="80" autocomplete="off" placeholder="Leave this empty and Claude writes it"></label>
 <label id="e-n">From<p id="e-by"></p><input id="e-name" maxlength="80" autocomplete="off" placeholder="Leave this empty and Claude writes it"></label><p class="err" id="e-err" role="alert"></p>
 <div class="acts" style="margin:0"><button class="btn" id="e-save">Save</button><button type="button" class="btn line" data-close>Cancel</button></div></form></dialog>
@@ -863,6 +874,14 @@ footer{background:none;color:var(--ink);padding-top:30px}footer p{font-weight:50
 <p class="meta">Kody reads every letter first. If it’s a yes, everyone can read it here, with the name you sign. Chinese is fine too: it goes up in English.</p><p class="err" id="f-err" role="alert"></p>
 <div class="acts" style="margin:0"><button class="btn" id="f-save">Post it</button><button type="button" class="btn line" data-close>Cancel</button></div></form>
 <div id="f-sent" tabindex="-1" style="outline:0" hidden><h2>It’s in the post</h2><div id="f-card"></div><p id="f-next"></p><div class="acts" style="margin:0"><button class="btn" data-close>Done</button></div></div></dialog>
+
+<dialog id="rp" aria-labelledby="r-h"><form id="r-form"><h2 id="r-h">Post your reply</h2><p id="r-on"></p>
+<label>Your reply<textarea id="r-body" maxlength="500"></textarea></label>
+<label>From<input id="r-name" maxlength="40" placeholder="Anonymous" autocomplete="off"></label>
+<label class="hp" aria-hidden="true">Leave this empty<input id="r-web" tabindex="-1" autocomplete="off"></label>
+<p class="meta">Kody reads it first. If it’s a yes, everyone can read it here, with the name you sign. Chinese is fine too: it goes up in English.</p><p class="err" id="r-err" role="alert"></p>
+<div class="acts" style="margin:0"><button class="btn" id="r-save">Post it</button><button type="button" class="btn line" data-close>Cancel</button></div></form>
+<div id="r-sent" tabindex="-1" style="outline:0" hidden><h2>It’s on the desk</h2><div class="says" id="r-card"></div><p>Kody reads it first. If it’s a yes, it goes up under this one.</p><div class="acts" style="margin:0"><button class="btn" data-close>Done</button></div></div></dialog>
 
 <dialog id="dw" aria-labelledby="d-h"><form id="d-form"><h2 id="d-h">Draw a cover</h2>
 <div class="board lp" id="board"><span class="disc" id="d-rec"></span><div class="cover"><canvas id="pad" width="800" height="800" role="img" aria-label="Your cover so far. Draw on it with a finger, a pen or the mouse."></canvas><span class="hint" aria-hidden="true">Draw here</span></div></div>
@@ -877,4 +896,4 @@ footer{background:none;color:var(--ink);padding-top:30px}footer p{font-weight:50
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=56b900dc6c"></script></body></html>
+<script src="/app.js?v=b67ea603ab"></script></body></html>

@@ -81,7 +81,7 @@
     db: { collection, doc: p => { const i = p.lastIndexOf('/'); return doc(key(p.slice(0, i)), p.slice(i + 1)); } },
     user: { canEdit: owner, id: async () => (await owner()) ? 'owner' : null },
     // The things a visitor can send. Kept apart from db, which only the owner can write to.
-    mail: { letter: x => call('letter', 'POST', JSON.stringify(x)), label: x => call('label', 'POST', JSON.stringify(x)), treat: () => call('treat', 'POST') },
+    mail: { letter: x => call('letter', 'POST', JSON.stringify(x)), label: x => call('label', 'POST', JSON.stringify(x)), reply: x => call('reply', 'POST', JSON.stringify(x)), treat: () => call('treat', 'POST') },
     songs: q => call('songs?q=' + encodeURIComponent(q)),
     albums: { find: q => call('albums?q=' + encodeURIComponent(q)), artists: q => call('artists?q=' + encodeURIComponent(q)), songs: (id, c) => call(`albums/${id}?c=${c}`), cover: (u, big) => '/api/cover?u=' + encodeURIComponent(u) + (big ? '&big=1' : '') },
     assets: { upload: blob => call('photo', 'POST', blob), delete: id => call('photo/' + id, 'DELETE') },
@@ -159,6 +159,10 @@
         const name = `${dir}/${safe([p.date, p.title || p.body].filter(Boolean).join(' '))}`;
         z.add(name + '.txt', page(p.en ? { ...p, body: p.en } : p) + (p.en ? `\nAs it was written:\n${p.body}\n` : '') + (p.signed ? `\nSigned: ${p.signed}\n` : '') + english(p));
         for (const q of p.photos || []) jobs.push([`${name}, photo ${q.n}.jpg`, q.asset]);
+      }
+      for (const [k, dir] of [['replies', 'Replies'], ['queue', 'Replies, waiting']]) for (const p of j[k] ? rows(k) : []) {
+        const on = [...rows('posts'), ...rows('diary'), ...rows('private')].find(x => x.id === p.of);
+        z.add(`${dir}/${safe([new Date(+p.at || 0).toISOString().slice(0, 10), p.name || 'Anonymous'].join(' '))}.txt`, `Under: ${on ? on.title || on.en || on.body : 'something that is gone'}\n\n${p.en || p.body}\n\n${p.name || 'Anonymous'}\n` + (p.en ? `\nAs it was written:\n${p.body}\n` : '') + (p.signed ? `\nSigned: ${p.signed}\n` : ''));
       }
       for (const [k, dir] of [['bootlegs', 'Bootlegs'], ['demos', 'Bootlegs, waiting']]) for (const x of rows(k)) {
         const r = await fetch('/_label/' + x.id).catch(() => null);

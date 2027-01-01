@@ -1,16 +1,16 @@
 // Kody Records on Cloudflare Workers.
 // Pages come from /public. Everything the owner adds, photo files included, lives in one SQLite store (a Durable Object), so a deploy has nothing else to set up.
 // One owner, one password (the ADMIN_PASSWORD secret). Private diary entries only ever leave the server for the owner.
-// Visitors can do three things: post a letter, which waits in 'inbox' until the owner moves it to 'letters'; send a drawn record label, which waits in 'demos' until
-// the owner moves it to 'bootlegs'; and give NASA a treat, which adds one to a number.
+// Visitors can do four things: post a letter, which waits in 'inbox' until the owner moves it to 'letters'; send a drawn record label, which waits in 'demos' until
+// the owner moves it to 'bootlegs'; reply to an A-Side or a B-Side, which waits in 'queue' until the owner moves it to 'replies'; and give NASA a treat, which adds one to a number.
 // Apart from that, the site writes down each visit for the owner: see "the visitors' log".
 
 import { DurableObject } from 'cloudflare:workers';
 import { forget, held, hold, looked, unseen } from './look.js';
 
-const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox', 'bootlegs', 'demos'];
-const HIDDEN = "('private', 'inbox', 'demos', 'originals')"; // lists that only the owner may read. 'originals' is not in LISTS: only the site itself writes it, see look.js
-const FOREIGN = "('inbox', 'letters', 'demos', 'bootlegs', 'diary', 'records', 'posts', 'photos', 'tour')"; // lists whose Chinese is put into English
+const LISTS = ['tracklists', 'records', 'posts', 'photos', 'diary', 'private', 'tour', 'letters', 'inbox', 'bootlegs', 'demos', 'replies', 'queue'];
+const HIDDEN = "('private', 'inbox', 'demos', 'queue', 'originals')"; // lists that only the owner may read. 'originals' is not in LISTS: only the site itself writes it, see look.js
+const FOREIGN = "('inbox', 'letters', 'demos', 'bootlegs', 'queue', 'replies', 'diary', 'records', 'posts', 'photos', 'tour')"; // lists whose Chinese is put into English
 const PAGES = ['records', 'posts', 'photos', 'tour']; // those of them that keep their English piece by piece, see `pieces`
 const ELSEWHERE = /^\s*(INSERT INTO|UPDATE|DELETE FROM) (tries|visits|files)\b/; // writes that leave docs as it is
 const DAY = 86400, STAY = 30 * DAY;
@@ -71,14 +71,14 @@ export class Store extends DurableObject {
   // Everything visitors may ask about, read once and then kept in memory until something changes or the store goes to sleep. Cloudflare counts every row that is looked
   // at, five million a day on the free plan, and the site stops when they are used up. So what each photo or page view needs is looked up here and never searched for in docs.
   // `open` holds the photos that something public uses. Any other photo, such as one in a private B-Side or one that nobody has looked at, is only for the owner.
-  // Letters and labels come from visitors, so what they say never counts. Not to be called inside a transaction: if that is undone, this would stay.
+  // Letters, labels and replies come from visitors, so what they say never counts. Not to be called inside a transaction: if that is undone, this would stay.
   everyone() {
     if (this.kept) return this.kept;
     const docs = {}, open = new Set(), covers = new Set();
     for (const { list, id, data } of this.rows(`SELECT list, id, data FROM docs WHERE list NOT IN ${HIDDEN}`)) {
       const x = JSON.parse(data), ids = data.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g) || [];
       (docs[list] ||= []).push({ id, data: x });
-      if (['letters', 'bootlegs'].includes(list) || (list === 'diary' && x.wait != null)) continue; // wait: see look.js
+      if (['letters', 'bootlegs', 'replies'].includes(list) || (list === 'diary' && x.wait != null)) continue; // wait: see look.js
       for (const i of ids) open.add(i);
       if (list === 'tracklists' && ['wall', 'artists', 'songs'].includes(id)) for (const i of ids) covers.add(i);
     }
@@ -121,6 +121,19 @@ export class Store extends DurableObject {
     await this.wake(this.mailDue());
     return '';
   }
+  // A reply to an A-Side or a B-Side. It has to be one that visitors can see.
+  reply(net, data) {
+    const { docs } = this.everyone(), on = l => (docs[l] || []).find(x => x.id === data.of)?.data, a = on('posts'), b = on('diary');
+    if (!(a && inItsEnglish(a)) && !(b && forVisitors(b))) return 'gone';
+    if (this.rows("SELECT count(*) AS n FROM docs WHERE list = 'queue'")[0].n >= 200) return 'full';
+    if (!this.allow('reply:' + net, 10)) return 'wait';
+    this.rows("INSERT INTO docs (list, id, data) VALUES ('queue', ?, ?)", crypto.randomUUID(), JSON.stringify(data));
+    return '';
+  }
+  // The replies go with the A-Side or B-Side they are under, unless it only moved between "Everyone" and "Only me".
+  unreply(of) {
+    if (!this.rows("SELECT 1 FROM docs WHERE list IN ('posts', 'diary', 'private') AND id = ?", of).length) this.rows("DELETE FROM docs WHERE list IN ('replies', 'queue') AND json_extract(data, '$.of') = ?", of);
+  }
   mailDue() { return Math.max(Date.now(), (this.ctx.storage.kv.get('mailed')?.on || 0) + QUIET); }
   async wake(at) {
     const set = await this.ctx.storage.getAlarm();
@@ -134,7 +147,8 @@ export class Store extends DurableObject {
   waiting() {
     return { waiting: this.untranslated().map(({ list, id, data }) => {
       const x = JSON.parse(data), rec = x.rec && this.rows("SELECT data FROM docs WHERE list = 'records' AND id = ?", x.rec)[0];
-      return { id, list, ...(x.to ? { to: x.to } : {}), ...(rec ? { record: JSON.parse(rec.data).title } : {}), ...(x.eng?.length ? { has: x.eng.map(e => e.slice(0, 2)) } : {}), pieces: wanting(list, x) };
+      const on = x.of && this.rows("SELECT data FROM docs WHERE list IN ('posts', 'diary') AND id = ?", x.of)[0], under = on && JSON.parse(on.data);
+      return { id, list, ...(x.to ? { to: x.to } : {}), ...(under ? { under: clip(under.title || under.en || under.body, 300) } : {}), ...(rec ? { record: JSON.parse(rec.data).title } : {}), ...(x.eng?.length ? { has: x.eng.map(e => e.slice(0, 2)) } : {}), pieces: wanting(list, x) };
     }) };
   }
   // Gives something its English, as pairs: [the Chinese, the English]. It only fills in what has none yet. English that is there, the owner's or not, and the Chinese stay as
@@ -284,6 +298,17 @@ async function letter(req, env) {
   const no = await store(env).letter(netOf(req), { to: x.to, name, body, at: Date.now() }, new URL(req.url).origin);
   return no ? json({ error: no }, 429) : json({ ok: true });
 }
+async function reply(req, env) {
+  if (+req.headers.get('content-length') > 8000) return json({ error: 'bad_data' }, 400);
+  const x = await req.json().catch(() => null);
+  if (!x || typeof x !== 'object' || typeof x.body !== 'string' || typeof x.of !== 'string' || !/^[A-Za-z0-9-]{1,64}$/.test(x.of)) return json({ error: 'bad_data' }, 400);
+  if (x.web) return json({ ok: true });
+  const body = tidy(x.body).replace(/\n{3,}/g, '\n\n').trim(), name = tidy(x.name).replace(/\s+/g, ' ').trim();
+  if (!body || body.length > 500 || name.length > 40) return json({ error: 'bad_data' }, 400);
+  if (/https?:|www\.|\[url/i.test(body + ' ' + name)) return json({ error: 'link' }, 400);
+  const no = await store(env).reply(netOf(req), { of: x.of, name, body, at: Date.now() });
+  return no ? json({ error: no }, no === 'gone' ? 404 : 429) : json({ ok: true });
+}
 // ---------- from Chinese into English ----------
 // The site is in English, but letters and the names under them may be in Chinese, and so may anything the owner writes. The site doesn't translate: it keeps what is in
 // Chinese away from visitors until it has its English, and Claude writes that, see `waiting` and `fill` in the store. `body` stays what was written and `en` is the
@@ -316,7 +341,7 @@ const pieces = x => {
 };
 const missing = x => { const has = new Set((x.eng || []).map(e => e[0])); return pieces(x).filter(p => !has.has(p.zh)); };
 // The same for anything: what it is, and the Chinese that has no English yet.
-const wanting = (list, x) => PAGES.includes(list) ? missing(x) : [chineseLetter(x) && { what: list === 'diary' ? 'b-side' : 'letter', zh: x.body }, chineseTitle(x) && { what: 'title of a drawing', zh: x.title }, chineseName(x) && { what: 'name', zh: x.name }].filter(Boolean);
+const wanting = (list, x) => PAGES.includes(list) ? missing(x) : [chineseLetter(x) && { what: list === 'diary' ? 'b-side' : x.of ? 'reply' : 'letter', zh: x.body }, chineseTitle(x) && { what: 'title of a drawing', zh: x.title }, chineseName(x) && { what: 'name', zh: x.name }].filter(Boolean);
 const lacking = (list, x) => PAGES.includes(list) ? missing(x).length > 0 : chinese(x);
 // What visitors get of one of these: null while its title or its story has no English yet. A caption that has none yet is left out.
 function inItsEnglish({ eng, ...x }) {
@@ -332,16 +357,17 @@ function inItsEnglish({ eng, ...x }) {
 }
 // Everything by list, as the pages want it: all of it for the owner (mine), and for visitors only what they may read.
 function sorted(found, mine) {
-  const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [], letters: [], bootlegs: [], ...(mine ? { inbox: [], demos: [] } : {}) }, gone = new Set(); // still waiting for English
+  const out = { owner: mine, tracklists: [], records: [], posts: [], photos: [], diary: [], private: [], tour: [], letters: [], bootlegs: [], replies: [], ...(mine ? { inbox: [], demos: [], queue: [] } : {}) }, gone = new Set(); // still waiting for English
   for (const { list, id, data: x } of found) {
     let data = x;
-    if (!mine && ['letters', 'bootlegs', 'diary'].includes(list)) data = forVisitors(data);
+    if (!mine && ['letters', 'bootlegs', 'replies', 'diary'].includes(list)) data = forVisitors(data);
     if (!mine && PAGES.includes(list) && !(data = inItsEnglish(data))) { gone.add(id); continue; }
     if (!data) continue;
     if (list === 'bootlegs' && !mine) { const { lines: _, ...rest } = data; data = rest; } // visitors get the picture instead, one at a time
     out[list]?.push({ id, data });
   }
   if (gone.size) out.photos = out.photos.filter(p => !gone.has(p.data.rec)); // a record's photos wait with it
+  if (!mine) { const up = new Set([...out.posts, ...out.diary].map(x => x.id)); out.replies = out.replies.filter(r => up.has(r.data.of)); } // and replies are only seen where what they are under is
   return out;
 }
 // Something of these as it is about to be saved, next to what was there: the English of whatever stayed the same is kept.
@@ -463,6 +489,7 @@ async function api(req, env, url) {
   if (path === 'logout' && req.method === 'POST') return json({ ok: true }, 200, { 'set-cookie': cookie(url, '', 0) });
 
   if (path === 'letter' && req.method === 'POST') return letter(req, env);
+  if (path === 'reply' && req.method === 'POST') return reply(req, env);
   if (path === 'label' && req.method === 'POST') return label(req, env);
   if (path === 'treat' && req.method === 'POST') return treat(req, env);
   if (path === 'visit' && req.method === 'POST') return visit(req, env, url);
@@ -548,6 +575,7 @@ async function api(req, env, url) {
     if (req.method === 'DELETE') {
       if (['diary', 'private'].includes(m[1])) await store(env).unside(m[1], m[2]);
       else await rows(env, 'DELETE FROM docs WHERE list = ? AND id = ?', m[1], m[2]);
+      if (['posts', 'diary', 'private'].includes(m[1])) await store(env).unreply(m[2]);
       return json({ ok: true });
     }
     if (req.method === 'PUT') {
