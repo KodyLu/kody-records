@@ -86,6 +86,12 @@ export class Store extends DurableObject {
   }
   // The whole site as visitors get it, ready to send.
   all() { const k = this.everyone(); return (k.all ||= JSON.stringify(sorted(Object.entries(k.docs).flatMap(([list, l]) => l.map(x => ({ list, ...x }))), false))); }
+  // The same with a mark that changes with what is in it. Whoever names the marks of the copies they have gets only the mark when one of them is still right.
+  allNew(have) {
+    const body = this.all(), k = this.everyone();
+    if (!k.mark) { let a = 0x811c9dc5, b = 0x1000193; for (let i = 0; i < body.length; i++) { const c = body.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b ^ c, 0x5bd1e995) ^ (b >>> 15); } k.mark = body.length.toString(36) + '-' + (a >>> 0).toString(36) + (b >>> 0).toString(36); }
+    return have.includes(k.mark) ? { mark: k.mark } : { mark: k.mark, body };
+  }
   photo(id) {
     const { open, covers } = this.everyone();
     return open.has(id) ? { cover: covers.has(id), parts: this.rows('SELECT data FROM files WHERE id = ? ORDER BY part', id).map(x => x.data) } : null;
@@ -107,7 +113,7 @@ export class Store extends DurableObject {
       ON CONFLICT (list, id) DO UPDATE SET data = json_object('n', coalesce(json_extract(data, '$.n'), 0) + 1) RETURNING json_extract(data, '$.n') AS n`)[0];
     // A treat only changes this number, so the copy in memory can stay.
     const till = was?.docs.tracklists?.find(x => x.id === 'treats');
-    if (till) { till.data = { n }; was.all = ''; this.kept = was; }
+    if (till) { till.data = { n }; was.all = was.mark = ''; this.kept = was; }
     return n;
   }
   async letter(net, data, site) {
@@ -482,7 +488,7 @@ async function visit(req, env, url) {
   return json({ ok: true });
 }
 
-async function api(req, env, url) {
+async function api(req, env, url, ctx) {
   const path = url.pathname.slice(5), write = req.method !== 'GET';
   if (write && req.headers.get('origin') !== url.origin) return json({ error: 'origin' }, 403);
   if (path === 'login' && req.method === 'POST') return login(req, env, url);
@@ -498,6 +504,18 @@ async function api(req, env, url) {
   if (path === 'page' && !write) {
     const c = await preview(env, url.searchParams.get('at') || '/', url.searchParams.get('lang'));
     return c ? json(head(c, url)) : json({ error: 'not_found' }, 404);
+  }
+
+  // What every visitor gets is large, and the store can be far away. So a copy lies near the visitor and another in the browser, and the store is only asked if they are still right.
+  if (path === 'all' && !write && !url.searchParams.has('edit')) {
+    const bare = t => (t || '').replace(/^W\/|"/g, ''), theirs = bare(req.headers.get('if-none-match'));
+    const key = new Request(url.origin + '/api/all'), near = await caches.default.match(key).catch(() => null), ours = bare(near?.headers.get('x-mark'));
+    const { mark, body } = await store(env).allNew([theirs, ours].filter(Boolean));
+    const headers = { 'content-type': 'application/json', 'cache-control': 'private, no-cache', etag: `"${mark}"` };
+    if (mark === theirs) return new Response(null, { status: 304, headers });
+    if (body === undefined) return new Response(near.body, { headers });
+    ctx?.waitUntil(caches.default.put(key, new Response(body, { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=604800', 'x-mark': mark } })).catch(() => {}));
+    return new Response(body, { headers });
   }
 
   const owner = await isOwner(req, env);
@@ -1015,7 +1033,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), read = req.method === 'GET' || req.method === 'HEAD';
     try {
-      if (url.pathname.startsWith('/api/')) return await api(req, env, url);
+      if (url.pathname.startsWith('/api/')) return await api(req, env, url, ctx);
       const m = url.pathname.match(/^\/_blob\/([0-9a-f-]{36})$/);
       if (m && read) return await photo(req, env, ctx, m[1]);
       const q = url.pathname.match(/^\/_label\/([A-Za-z0-9-]{1,64})$/);
