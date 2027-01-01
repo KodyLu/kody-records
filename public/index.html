@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=b8d0a6ef81" as="script">
+<link rel="preload" href="/app.js?v=284ad784c2" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -594,10 +594,9 @@ body:not(.keys) .frame:focus-visible{outline:0}.hang li{transform-origin:50% 0}.
 /* the artists beside the wall: cards in a ring, with the one at the top large in the middle */
 .pressed{background:var(--honey);flex:1;padding:clamp(22px,3vw,40px) var(--g) clamp(48px,7vw,88px);overflow:hidden}.pressed>.wrap{max-width:1080px;width:100%}
 .pressed h1{font-size:clamp(38px,8vw,84px);line-height:1}.pressed h1+p{font-size:19px;margin-top:8px;text-wrap:balance}.pressed .acts{margin-top:18px}.ln{display:inline-block}
-.rg{--cw:min(76px,19.5vw);margin:6px 0 0;text-align:center}.rg .st{position:relative;height:calc(var(--cw)*5.06);margin-inline:calc(var(--g)*-1);overflow:hidden;cursor:default}
-.rg .st button{position:absolute;left:50%;top:0;width:var(--cw);margin-left:calc(var(--cw)/-2);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.rg [data-star]>.pcx{border-radius:18px;box-shadow:0 1px 3px #26140c1f,0 6px 14px -6px #26140c59}.rg [data-star]>.pcx>i{inset:3px;border-radius:15px}.rg [data-star]>.pcx::after{content:none}
-.rg .st .mid{width:calc(var(--cw)*1.7);margin-left:calc(var(--cw)*-.85);top:calc(var(--cw)*1.625);z-index:20}.rg .cf-t{min-height:3.9em}.mid i span,.mid img{position:absolute;inset:0}
+.rg{--cw:min(76px,19.5vw);margin:6px 0 0;text-align:center}.rg .st{position:relative;height:calc(var(--cw)*4.95);margin-inline:calc(var(--g)*-1);overflow:hidden;cursor:default}
+.rg .st button{position:absolute;left:50%;top:0;width:calc(var(--cw)*1.7);margin-left:calc(var(--cw)*-.85);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.rg .pcx{border-radius:calc(24px + var(--o,0)*6.6px)}.rg .pcx>i{inset:calc(4px + var(--o,0)*1.1px);border-radius:calc(20px + var(--o,0)*5.5px)}.rg .pcx::after{content:none}.rg .pcx img{position:absolute;inset:0;transform-origin:0 0}.rg .cf-t{min-height:3.9em}
 .rg .st button:focus-visible{outline:0}.rg .st button:focus-visible .pcx{outline:3px solid;outline-offset:3px}body:not(.keys) .rg .st .pcx{outline:0}
 @media(min-width:900px){.pressed>.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);grid-template-rows:auto auto auto 1fr;column-gap:48px}.pressed>.wrap>*{grid-column:1}.pressed .rg{--cw:112px;grid-area:1/2/5/3;width:100%;margin-top:0}.rg .st{margin-inline:0}}
 /* the songs: a list, with a record turning in front of each */
@@ -909,4 +908,4 @@ body:has(#say-b:not([hidden])) footer{padding-bottom:calc(174px + env(safe-area-
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=b8d0a6ef81"></script></body></html>
+<script src="/app.js?v=284ad784c2"></script></body></html>
