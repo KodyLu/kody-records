@@ -35,12 +35,12 @@ const arrow=d=>`<svg viewBox="0 0 22 18" aria-hidden="true"><path fill="none" st
 
 // An album's cover: the drawing, its name, and its number unless a sticker lies there.
 const cover=(a,no=true)=>`<svg class="cover" viewBox="0 0 400 400" role="img" aria-label="${a.name} cover"><path class="al-g" style="--d:${albumInk[a.id][0]};--n:${albumInk[a.id][1]}" d="M0 0h400v400H0z"/>${art[a.id]}<g font-family="Allo,sans-serif" fill="#26140c"><text x="28" y="372" font-size="21" font-weight="700" letter-spacing="-.3">${a.name}</text>${no?`<text x="372" y="371" text-anchor="end" font-size="14" font-weight="600" opacity=".7">${a.kd}</text>`:''}</g></svg>`;
-// vinyl centred on (cx,cy), radius r. The label is .385 of that on every record of the site, as it is on the wall
+// vinyl centred on (cx,cy), radius r. The label is .46 of that on every record of the site, as it is on the wall
 // the rim of a record of radius r, which shows once NASA has an award (award, below). A hair of the record stays outside it, or a blue rim is lost on a blue page
 const rim=(cx,cy,r,w=.022)=>`<circle class="e-rim" cx="${cx}" cy="${cy}" r="${(r*(.988-w/2)).toFixed(2)}" stroke-width="${(r*w).toFixed(2)}"/>`;
-const vinyl=(cx,cy,r,l,k='',top='Kody Records',wax='#26140c',cut='#4a3025')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${wax}"/>${[.94,.86,.78,.7,.62,.54,.46].map(f=>`<circle cx="${cx}" cy="${cy}" r="${r*f}" fill="none" stroke="${cut}" stroke-width="1.2"/>`).join('')}${rim(cx,cy,r)}
+const vinyl=(cx,cy,r,l,k='',top='Kody Records',wax='#26140c',cut='#4a3025')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${wax}"/>${[.94,.86,.78,.7,.62,.54].map(f=>`<circle cx="${cx}" cy="${cy}" r="${r*f}" fill="none" stroke="${cut}" stroke-width="1.2"/>`).join('')}${rim(cx,cy,r)}
 <g fill="#fff" opacity=".13"><path d="M${cx} ${cy}L${cx-r*.72} ${cy-r*.69}A${r} ${r} 0 0 1 ${cx-r*.42} ${cy-r*.9}z"/><path d="M${cx} ${cy}L${cx+r*.72} ${cy+r*.69}A${r} ${r} 0 0 1 ${cx+r*.42} ${cy+r*.9}z"/></g>
-<g><circle cx="${cx}" cy="${cy}" r="${r*.385}" fill="${l}"/><path fill="#26140c" opacity=".16" d="M${cx-r*.385} ${cy}a${r*.385} ${r*.385} 0 0 0 ${r*.77} 0z"/><text x="${cx}" y="${cy-r*.14}" text-anchor="middle" font-family="Allo,PingFang SC,sans-serif" font-weight="800" font-size="${r*.066}" fill="#26140c">${top}</text><text x="${cx}" y="${cy+r*.2}" text-anchor="middle" font-family="Allo,sans-serif" font-weight="800" font-size="${r*.09}" fill="#26140c">${k}</text></g><circle cx="${cx}" cy="${cy}" r="${r*.03}" fill="#fff"/>`;
+<g><circle cx="${cx}" cy="${cy}" r="${r*.46}" fill="${l}"/><path fill="#26140c" opacity=".16" d="M${cx-r*.46} ${cy}a${r*.46} ${r*.46} 0 0 0 ${r*.92} 0z"/><text x="${cx}" y="${cy-r*.14}" text-anchor="middle" font-family="Allo,PingFang SC,sans-serif" font-weight="800" font-size="${r*.066}" fill="#26140c">${top}</text><text x="${cx}" y="${cy+r*.2}" text-anchor="middle" font-family="Allo,sans-serif" font-weight="800" font-size="${r*.09}" fill="#26140c">${k}</text></g><circle cx="${cx}" cy="${cy}" r="${r*.03}" fill="#fff"/>`;
 const albumDisc=a=>lacArt(art[a.id],...a.id=='in-good-company'?[214,176,116]:[200,180,120]); // the round thing on the cover, edge to edge
 const lp=a=>`<div class="lp"><span class="disc">${albumDisc(a)}</span>${cover(a)}</div>`;
 const pickOf=(id,n)=>[...String(id)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7)%n;
@@ -81,7 +81,7 @@ function framed(x,img,lazy){
   return`<span class="ph Lu" aria-hidden="true" style="${groundOf(stop?'planet-nasa':x.album,isB(x))}${f?`--f:${f.replace(/\d+/g,'$&%')};`:''}">${line?lineOn(wordsOn(x)):th?`<span class="w" style="background:${th.bg}"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">${th.pic}</svg></span>`:`<span class="w"><img ${lazy?'loading="lazy" ':''}alt="" src="/_blob/${esc(img)}"></span>`}<span class="cp${t.length>26?' cp-l':''}"><b>${esc(t)}</b>${no?`<u>${no}</u>`:''}</span></span>`}
 const dm=s=>{const[y,m,d]=String(s||'').split('-');return d?`${+d} ${(months[m-1]||'').slice(0,3)}`:''};
 // a black record. The thin lighter edge of the one in a list keeps it visible on dark backgrounds
-const grooves=[186,172,158,144,130,116,102,90].map(r=>`<circle cx="200" cy="200" r="${r}" fill="none" stroke="#4a3025" stroke-width="1.6"/>`).join(''),gleam='<g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="96"><path d="M96 92a150 150 0 0 1 58-35"/><path d="M304 308a150 150 0 0 1-58 35"/></g>';
+const grooves=[186,172,158,144,130,116,102].map(r=>`<circle cx="200" cy="200" r="${r}" fill="none" stroke="#4a3025" stroke-width="1.6"/>`).join(''),gleam='<g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="96"><path d="M96 92a150 150 0 0 1 58-35"/><path d="M304 308a150 150 0 0 1-58 35"/></g>';
 const black=`<circle cx="200" cy="200" r="197" fill="#26140c" stroke="#7d5744" stroke-width="1.6"/>${grooves}${rim(200,200,197)}${gleam}`;
 // Rows that show two at a time (a letter needs a phone's whole width, so there it is one), and four for a town under the map. The button under a row says how many more there are and brings the next; at the end it goes back to the start.
 // rolled is how far each row on the page has been moved, so that Back, and a change to the page, leave it where it was.
@@ -136,9 +136,9 @@ const inTrack=(a,l)=>{if(track!==null&&!trackName(a,track))track=null;return tra
 const recTile=x=>`<li><a href="#rec-${esc(x.id)}">${sleeved(x,coverSm(x))}<h3 class="zh">${esc(x.title)}</h3>${tag(catNo(x),plural(photosOf(x).length,'photo'))}${x.date?`<span class="meta">${day(x.date)}</span>`:''}</a></li>`;
 
 // the record of what has a photo: black, with the photo as its label
-const pdisc=(img,lazy=true,src='/_blob/'+esc(img))=>`<span class="pdisc"><svg viewBox="0 0 400 400" aria-hidden="true">${black}<circle cx="200" cy="200" r="77" fill="#fff6ea"/></svg><img ${lazy?'loading="lazy" ':''}alt=""${src==face?' class="me-l"':''} src="${src}"><i></i></span>`;
+const pdisc=(img,lazy=true,src='/_blob/'+esc(img))=>`<span class="pdisc"><svg viewBox="0 0 400 400" aria-hidden="true">${black}<circle cx="200" cy="200" r="92" fill="#fff6ea"/></svg><img ${lazy?'loading="lazy" ':''}alt=""${src==face?' class="me-l"':''} src="${src}"><i></i></span>`;
 // the same with a drawn cover: the label shows the part of it around (x,y), r far each way
-const lacArt=(pic,x,y,r)=>`<span class="pdisc"><svg viewBox="0 0 400 400" aria-hidden="true">${black}<circle cx="200" cy="200" r="77" fill="#fff6ea"/></svg><svg class="inlay" viewBox="${x-r} ${y-r} ${2*r} ${2*r}" aria-hidden="true">${pic}</svg><i></i></span>`;
+const lacArt=(pic,x,y,r)=>`<span class="pdisc"><svg viewBox="0 0 400 400" aria-hidden="true">${black}<circle cx="200" cy="200" r="92" fill="#fff6ea"/></svg><svg class="inlay" viewBox="${x-r} ${y-r} ${2*r} ${2*r}" aria-hidden="true">${pic}</svg><i></i></span>`;
 const isB=x=>got.pub.includes(x)||got.priv.includes(x),isLine=x=>isB(x)&&!pics(x).length;
 const plus='<svg viewBox="0 0 60 60" aria-hidden="true"><path stroke="currentColor" stroke-width="9" d="M30 4v52M4 30h52"/></svg>';
 const addSleeve=(kind,t)=>`<li><button class="new" data-write="${kind}"><div class="lp"><span class="disc">${lacArt('',200,200,170)}</span><div class="cover sleeve">${plus}</div></div><strong>${t}</strong></button></li>`;
@@ -609,7 +609,7 @@ const endOfA=p=>`<button class="fin" data-over="${esc(otherSide(p))}">${twoSides
 // The turntable an A-Side is read on. The numbers are the arm's angles: at the rim, how far it swings to the label, and at rest (in the styles).
 const armOf=(len,k)=>{const d=`M${-14*k} 0H${len-9*k}`,tip=`<path d="M${len-13*k} ${-4.500*k}h${15*k}v${9*k}h${-15*k}z"/>`;
   return`<g class="arm"><g class="drop" opacity=".28"><path fill="none" stroke="#26140c" stroke-width="${4.500*k}" stroke-linecap="round" d="${d}"/>${tip}</g><path fill="none" stroke="#26140c" stroke-width="${6.500*k}" stroke-linecap="round" d="${d}"/><path fill="none" stroke="#f4efe9" stroke-width="${3.600*k}" stroke-linecap="round" d="${d}"/><path stroke="#26140c" stroke-width="${11*k}" d="M${-19*k} 0h${10*k}"/><g fill="#26140c">${tip}</g></g><circle r="${7.500*k}" fill="#26140c"/><circle r="${3*k}" fill="#f6cf9c"/>`};
-const sideA=(x,y,q)=>`<g class="plate"><g transform="translate(${x-q} ${y-q}) scale(${q/200})">${black}<circle cx="200" cy="200" r="77" fill="#fff6ea"/><svg x="126" y="126" width="148" height="148" viewBox="77 103 246 246">${sidesOf.a[2]}</svg><circle cx="200" cy="200" r="7" fill="#fff6ea"/></g></g>`;
+const sideA=(x,y,q)=>`<g class="plate"><g transform="translate(${x-q} ${y-q}) scale(${q/200})">${black}<circle cx="200" cy="200" r="92" fill="#fff6ea"/><svg x="111" y="111" width="178" height="178" viewBox="77 103 246 246">${sidesOf.a[2]}</svg><circle cx="200" cy="200" r="7" fill="#fff6ea"/></g></g>`;
 const spinner=p=>`<div class="spin rest" id="spin" aria-hidden="true"><div class="wrap"><p><strong class="zh" id="s-n">Side A</strong><span id="s-t">Scroll to play</span></p><svg class="thin" viewBox="0 0 164 64">${sideA(66,62,52)}<g transform="translate(152 12)">${armOf(82,.8)}</g></svg>
 <svg class="full" viewBox="0 0 240 200">${sideA(98,100,84)}<circle cx="208" cy="40" r="19" fill="currentColor" opacity=".1"/><circle cx="212" cy="172" r="8" fill="currentColor" opacity=".16"/><g transform="translate(208 40)">${armOf(104,1)}</g></svg></div></div>`;
 const shareB=p=>p.priv||!(web||window.claude?.desk)?'':'<button class="btn line share" data-share><svg viewBox="0 0 18 22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="M9 14V2M4.500 6L9 1.800 13.500 6M5 10H2v10.500h14V10h-3"/></svg>Share</button>';
@@ -981,7 +981,7 @@ const bootNo=x=>{const i=[...got.bootlegs].sort((a,b)=>(a.at||0)-(b.at||0)||(a.i
 // The record in a Bootleg has the colour its visitor picked: wax is a place in waxes, and without one it is black, like all the others.
 const waxes=['#26140c','#d9435f','#f28b9d','#f0a832','#2f6d96','#8f7fd6'],waxNames=['Black','Red','Pink','Amber','Blue','Purple'];
 const dyed=c=>`<circle cx="200" cy="200" r="197" fill="${c}" stroke="#26140c" stroke-opacity=".4" stroke-width="1.6"/>${grooves.replaceAll('#4a3025','#26140c4d')}${rim(200,200,197)}${gleam}`;
-const vinylOf=i=>`${waxes[i]&&+i?dyed(waxes[i]):black}<circle cx="200" cy="200" r="77" fill="#fff6ea"/>`;
+const vinylOf=i=>`${waxes[i]&&+i?dyed(waxes[i]):black}<circle cx="200" cy="200" r="92" fill="#fff6ea"/>`;
 const bootDisc=x=>pdisc('',true,'/_label/'+esc(x.id)).replace(/(<svg[^>]*>).*?<\/svg>/s,(m,a)=>a+vinylOf(x.wax)+'</svg>');
 const ownDisc=i=>`<span class="pdisc on"><svg viewBox="0 0 400 400" aria-hidden="true">${vinylOf(i)}</svg><canvas width="280" height="280"></canvas><i></i></span>`; // with the drawing that isn't sent yet
 const pressing=(x,more='')=>{
@@ -1054,7 +1054,7 @@ function stops(){const own=got.tour.map(t=>({...t,x:homeRecs().find(q=>q.id==t.r
   return[...own.filter(t=>!t.off),...homeRecs().filter(x=>x.date&&!used.has(x.id)).map(x=>({id:'rec-'+x.id,rec:x.id,x,title:x.title,body:x.body.replace(/\s+/g,' ').trim(),date:x.date,at:Math.max(0,...photosOf(x).map(p=>+p.at||0))}))].filter(t=>t.date).sort(byDate)}
 const tour={view:'list',month:''};
 const moon='<svg viewBox="0 0 60 60" aria-hidden="true"><path fill="currentColor" d="M37 8a23 23 0 1 0 16 33A25 25 0 0 1 37 8z"/></svg>';
-const lockup=`<svg class="l2" viewBox="0 0 600 331" aria-hidden="true"><g ${T}><text style="letter-spacing:-.025em" x="-8" y="170" font-size="228">NASA</text><text style="letter-spacing:-.025em" x="-2.800" y="328" font-size="189.500">on Tour</text></g></svg><svg class="l1" viewBox="0 0 792 102" aria-hidden="true"><text style="letter-spacing:-.025em" x="-4.700" y="99" ${T} font-size="133">NASA on Tour</text></svg>`;
+const lockup=`<svg class="l2" viewBox="0 0 600 331" aria-hidden="true"><g ${T}><text style="letter-spacing:-.046em" x="-8" y="170" font-size="228">NASA</text><text style="letter-spacing:-.046em" x="-2.800" y="328" font-size="189.500">on Tour</text></g></svg><svg class="l1" viewBox="0 0 792 102" aria-hidden="true"><text style="letter-spacing:-.046em" x="-4.700" y="99" ${T} font-size="133">NASA on Tour</text></svg>`;
 const tourYears=l=>{const y=l.map(t=>t.date.slice(0,4)).sort();return!y.length?'':y[0]==y.at(-1)?y[0]:y[0]+' to '+y.at(-1)};
 // The top of the poster: big type, and the car rolling over a small planet.
 // Stars keep to the sides of the car, clear of the words; the outer ones only show on wide screens, and not beside the band's text.
@@ -1116,14 +1116,17 @@ const fade=(l,ms=360,delay=0,y=0)=>[...l].forEach(x=>x.animate([{opacity:0,...(y
 const slip=(l,a,b,ms,fill='none')=>l.querySelector('.al-disc')?.animate([{transform:`translateX(${a}%)`},{transform:`translateX(${b}%)`}],{duration:ms,easing:ease,fill});
 // Where a box goes when the sleeve in it is to lie on another place: r is that place, n the box and s the sleeve, as they are now.
 const onto=(r,n,s)=>{const k=r.width/s.width;return`translate(${r.left-n.left-k*(s.left-n.left)}px,${r.top-n.top-k*(s.top-n.top)}px) scale(${k})`};
-main.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"],a[href^="/"]'),l=a?.querySelector('.lp');from=l&&(!a.dataset.i||(!dragged&&+a.dataset.i==cur))?{h:where(a),r:l.getBoundingClientRect(),out:out(l),belt:!!a.dataset.i}:null});
+main.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"],a[href^="/"]'),l=a?.querySelector('.lp');from=l&&(!a.dataset.i||(!dragged&&+a.dataset.i==cur))?{h:where(a),r:l.getBoundingClientRect(),out:out(l),rad:radAt(l),belt:!!a.dataset.i}:null});
+// The corners of a sleeve that is scaled on its way, drawn so that they look the same at both ends: rad is how round they look at home, where it is wide across.
+function cornersGo(sleeve,rad,wide,home,o){if(!(wide>0))return;const far=rad*sleeve.offsetWidth/wide+'px';for(const e of[sleeve,...sleeve.querySelectorAll(':scope>:is(img,svg,.ph)')]){const k=[{borderRadius:far},{borderRadius:getComputedStyle(e).borderTopLeftRadius}];e.animate(home?k.reverse():k,o)}}
+const radAt=l=>{const c=l.querySelector('.cover'),w=c?.getBoundingClientRect().width;return w?radOf(c,c.offsetWidth)*w/c.offsetWidth:0};
 function grow(f,crate,x,top){const l=main.querySelector('.open .gate'),sec=main.querySelector('.open');if(!l)return;const ms=f.belt?520:460;
   l.classList.add('fly');if(crate){crate.removeAttribute('id');const b=crate.querySelector('.belt');b.removeAttribute('id');crate.classList.add('ghost');crate.style.top=top+'px';crate.style.width='100%';sec.prepend(crate);b.scrollLeft=x;crate.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'}).finished.then(()=>crate.remove(),()=>{})}
   else sec.animate([{backgroundColor:getComputedStyle(document.body).backgroundColor},{}],{duration:260});
   l.querySelectorAll('img').forEach(i=>{i.loading='eager';i.decoding='sync'});
   l.style.transformOrigin='0 0';
   l.animate([{transform:onto(f.r,l.getBoundingClientRect(),l.querySelector('.sleeve').getBoundingClientRect())},{transform:'none'}],{duration:ms,easing:ease}).finished.then(()=>{l.classList.remove('fly');l.style.transformOrigin=''},()=>{});
-  slip(l,f.out,0,320);
+  cornersGo(l.querySelector('.sleeve'),f.rad,f.r.width,false,{duration:ms,easing:ease});slip(l,f.out,0,320);
   fade(l.querySelectorAll('.cue'),260,200);fade([...sec.querySelectorAll('.wrap>div:not(.lp)')],380,110,14);fade(sec.querySelectorAll('.beside'),300,260);fade([...main.children].filter(q=>q!=sec),380,160)}
 // A sleeve that was just opened lands with its record in it, and then the record comes out.
 let opening=false; // until then, and until there is something to show
@@ -1149,7 +1152,7 @@ function goHome(g,h){const l=g.querySelector('.gate'),sleeve=l.querySelector('.s
   if(s.bottom<66||s.top>innerHeight){setTimeout(()=>g.remove(),270);return}
   l.turn=(l.turn||0)+1;l.classList.add('fly','tuck');if(back){l.classList.add('sealed');l.classList.remove('over');facing(l)}
   if(!t){gone(l,240,200);l.animate([{transform:'none'},{transform:onto({left:s.left+s.width*.1,top:s.top+s.height*.1,width:s.width*.8},n,s)}],{duration:320,delay:120,easing:'ease-in',fill:'forwards'}).finished.finally(()=>g.remove());return}
-  t.style.visibility='hidden';const late=back?160:140;
+  const rad=radAt(t);t.style.visibility='hidden';const late=back?160:140;cornersGo(sleeve,rad,to.width,true,{duration:back?500:440,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'});
   l.animate([{transform:'none'},{transform:onto(to,n,s)}],{duration:back?500:440,delay:late,easing:'cubic-bezier(.5,0,.2,1)',fill:'forwards'}).finished.finally(()=>{t.style.visibility='';if(t.isConnected)popOut(t.querySelector('.disc'));g.remove()})}
 let last='',drawn='',rise=false;
 // The frames go up one after another, from the top, all at the same pace however many there are, and swing on their nail for a moment.
@@ -1311,13 +1314,13 @@ function faceAt(h){const a=albums.find(q=>q.id==h);if(a)return{front:cover(a,fal
   return null}
 const tileBeside=(n,{front,rec},h)=>`<${h?`a href="#${esc(h)}" draggable="false"`:'button type="button"'} class="beside" data-n="${n}" tabindex="-1" aria-hidden="true"><i class="al-rec"><span class="al-disc">${rec}</span></i><span class="sleeve">${front}</span></${h?'a':'button'}>`;
 let three=null,threeAl=null; // {box, l: the open sleeve, on: {-1, 1}, L, R: how far the others are, w: how wide a sleeve is}
-const small3=.82,slid0=32; // slid0 is --po, for what is moved from here
+const small3=.82,slid0=44; // slid0 is --po, for what is moved from here
 // What an item at p looks like: where it lies, how big it is, and how far its record is out.
 const lies=(t,p)=>`translateX(${((p<0?-p*t.L:p*t.R)).toFixed(2)}px) scale(${1-(1-small3)*Math.min(1,Math.abs(p))})`,comes=p=>`translateX(${slid0*Math.max(0,1-Math.abs(p))}%)`;
 function layOut(t){for(const n of[-1,1]){const e=t.on[n];if(e){Object.assign(e.style,{width:t.w+'px',height:t.w+'px',left:t.x+'px',top:t.y+'px',transform:lies(t,n)})}}return t}
 function deal(){const l=main.querySelector('.open .gate');main.querySelectorAll('.beside').forEach(e=>e.remove());three=null;if(!l)return;const box=l.parentNode,on={};
   for(const n of[-1,1]){const h=besideOf(n)?.h,f=h&&faceAt(h);if(!f)continue;box.insertAdjacentHTML('beforeend',links(tileBeside(n,f,h)));on[n]=box.lastElementChild}
-  if(!on[-1]&&!on[1])return;const gw=l.offsetWidth,narrow=innerWidth<=760,s=parseFloat(getComputedStyle(l).getPropertyValue('--s'))||0.787,w=gw*s,gap=gw*.052;
+  if(!on[-1]&&!on[1])return;const gw=l.offsetWidth,narrow=innerWidth<=760,s=parseFloat(getComputedStyle(l).getPropertyValue('--s'))||0.723,w=gw*s,gap=gw*.052;
   three=layOut({box,l,on,w,x:l.offsetLeft,y:l.offsetTop+(l.offsetHeight-w)/2,L:-gap-small3*w,R:narrow?gw+gap:box.offsetWidth-l.offsetLeft+gap,pitch:Math.min(innerWidth*.8,420)});l.style.transformOrigin='';clearTimeout(soonGet);soonGet=setTimeout(fetchAhead,700)}
 // The covers two further on, and the first photos of the next page, are fetched before anyone asks for them. Not with a data saver on.
 let soonGet=0;const ahead0=new Set;
@@ -1372,7 +1375,7 @@ function titleDrop(moved){const h=main.querySelector('.open h1'),here=where();if
   h.lastElementChild?.lastElementChild?.addEventListener('animationend',()=>{if(h.isConnected&&h.querySelector('.ch')){h.textContent=t;h.removeAttribute('aria-label')}titleAt=null},{once:true})}
 // Pulling the front page down: a record comes out of the top and turns faster the further it is pulled. Letting go sends it back up.
 var tug={y0:null,d:0,a:0,on:0};
-function pullEl(){let e=$('pull');if(!e){e=document.createElement('div');e.id='pull';e.setAttribute('aria-hidden','true');e.innerHTML=`<svg viewBox="0 0 400 400">${black}<circle cx="200" cy="200" r="77" fill="#f28b9d"/><path fill="#fff6ea" d="M150 196h100v8H150z"/><circle cx="200" cy="200" r="10" fill="#26140c"/></svg>`;document.body.append(e)}return e}
+function pullEl(){let e=$('pull');if(!e){e=document.createElement('div');e.id='pull';e.setAttribute('aria-hidden','true');e.innerHTML=`<svg viewBox="0 0 400 400">${black}<circle cx="200" cy="200" r="92" fill="#f28b9d"/><path fill="#fff6ea" d="M150 196h100v8H150z"/><circle cx="200" cy="200" r="10" fill="#26140c"/></svg>`;document.body.append(e)}return e}
 function pullStep(){if(!tug.on)return;const e=pullEl();tug.a=(tug.a+tug.d*.22)%360;e.style.transform=`translate(-50%,${tug.d.toFixed(1)}px)`;e.firstChild.style.transform=`rotate(${tug.a.toFixed(1)}deg)`;requestAnimationFrame(pullStep)}
 addEventListener('touchstart',e=>{tug.y0=where()=='home'&&scrollY<=0&&e.touches.length==1&&!calm()&&!document.querySelector('dialog[open]')&&!$('intro')?e.touches[0].clientY:null},{passive:true});
 addEventListener('touchmove',e=>{if(tug.y0==null)return;const d=scrollY>0?0:Math.max(0,e.touches[0].clientY-tug.y0);tug.d=Math.min(150,d*.55);if(tug.d>2&&!tug.on){tug.on=1;requestAnimationFrame(pullStep)}},{passive:true});
@@ -1501,6 +1504,20 @@ for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{const h=haul;
 for(const o of[main,$('al')])o.addEventListener('dragstart',e=>{if(e.target.closest('.gate,.beside,#al-held'))e.preventDefault()});
 addEventListener('click',e=>{if(!hauled||!e.detail)return;hauled=false;e.stopImmediatePropagation();e.preventDefault()},true); // the end of a swipe is not a tap
 
+// Two fingers on a trackpad do the same as one on glass: what is under the pointer goes along with them, sleeves, the albums on the front page, a letter, the ring or the pile of songs. The first stretch is enough for one step, and what the trackpad sends after that as it runs out is let go by, until a new swipe makes it faster again. Without this a browser takes a swipe to the right for a way back, and one to the left does nothing at all.
+let wheelRun=null;
+const wheelKind=e=>{const q=e.target.closest?.bind(e.target);if(!q||q('#bin,.map,input,textarea'))return null;if(q('#al'))return threeAl&&aloft&&!aloft.busy&&!aloft.shut?{t:threeAl}:null;if(q('dialog'))return null;const k=q('.st')&&turnKind(e.target);if(k)return{k};if(q('#belt')&&!grab)return{belt:$('belt'),c:cur};if(q('.strip,.slides,.jump,.yrs'))return null;if(q('.leaves3'))return noteBusy?null:{note:trioOf()};return three&&!stepping&&q('.open')?{t:three}:null};
+function wheelRest(){const w=wheelRun;wheelRun=null;if(!w||w.done)return;if(w.k)return settleTurn(w.k);wheelStep(w,w.t?.12:.08)}
+// One step if it went far enough, and otherwise back to where it was.
+function wheelStep(w,far){const n=w.d<0?1:-1,go=w.has(n)&&Math.abs(w.d)>=w.size*far;if(w.belt){slide(go?w.c+n:w.c);setTimeout(()=>{if(wheelRun?.belt!=w.belt||wheelRun.done)w.belt.classList.remove('drag')},450);return}if(w.note){if(!w.note.b.isConnected)return;return go?turnNote(n,w.p):slideNote(w.note,w.p,0,240)}if(!w.t.l.isConnected)return;if(go)return w.t===threeAl?nextAlbum(n):stepTo(n);if(w.t.held)putBack3(w.t)}
+addEventListener('wheel',e=>{if(e.ctrlKey||haul||turnHold)return;const z=e.deltaMode?30:1,dx=e.deltaX*z,dy=e.deltaY*z,a=Math.abs(dx);let w=wheelRun;
+  if(w?.done){if(a<=Math.abs(dy)&&Math.abs(dy)>4)return;const gap=e.timeStamp-w.last;w.last=e.timeStamp;if(gap>(a<=w.low+2?600:250)||a>w.low*2+8&&e.timeStamp-w.at>380)w=wheelRun=null;else{e.preventDefault();w.low=Math.min(w.low,a);return}}
+  if(!w){if(a<1||a<Math.abs(dy)*1.5)return;const g=wheelKind(e);if(!g)return;w={...g,d:0,p:0};if(!w.k){w.has=w.t?n=>!!w.t.on[n]:w.belt?n=>w.c+n>=0&&w.c+n<4:n=>w.note.panes.some(q=>+q.dataset.n==n);w.size=w.t?w.t.pitch:w.belt?w.belt.children[1].offsetLeft-w.belt.children[0].offsetLeft:w.note.step;if(!w.has(dx>0?1:-1))return}else turnStop(w.k);if(w.belt){w.belt.classList.add('drag');w.from=w.belt.scrollLeft}wheelRun=w}
+  else if(!w.k&&Math.abs(w.d)<12&&Math.abs(dy)>a){clearTimeout(w.end);return wheelRest()}
+  e.preventDefault();clearTimeout(w.end);w.end=setTimeout(wheelRest,150);if(w.k)return turnSet(w.k,spins[w.k].p+dx/(w.k=='artists'?96:130));
+  w.d-=dx;if(!still()){if(w.t)hold3(w.t,tugAt(w.t,w.d));else if(w.belt)w.belt.scrollLeft=w.from-w.d;else{w.p=Math.max(-1,Math.min(1,w.d/w.size))*(w.has(w.d<0?1:-1)?1:.25);trioAt(w.note,w.p)}}
+  const far=w.t?.3:.18;if(Math.abs(w.d)>=w.size*far&&w.has(w.d<0?1:-1)){w.done=true;w.at=w.last=e.timeStamp;w.low=a;clearTimeout(w.end);wheelStep(w,far)}},{passive:false});
+
 /* ---------- a swipe from the left edge ---------- */
 // It goes back, as on a phone: the page follows the finger, with the page before it underneath, and a sleeve then goes home to its place there. In a window it closes the window.
 // An iPhone has a swipe of its own at the very edge. It is held off there, so that the two never both go back; should it win all the same, this one gets a touchcancel and lets go.
@@ -1618,7 +1635,7 @@ addEventListener('pointermove',e=>{const g=digging;if(!g||!e.isPrimary)return;co
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{const g=digging;if(!g||!e.isPrimary)return;digging=null;$('bin')?.classList.remove('drag');if(!$('bin'))return;const v=e.timeStamp-g.lt>90?0:g.v;let to=Math.round(dig.pos+v*170);const d=dig.pos-g.from;if(dug&&to==g.from&&Math.abs(d)>.16)to+=Math.sign(d);digTo(dug?to:Math.round(dig.to))});
 main.addEventListener('wheel',e=>{if(!e.target.closest('#bin')||e.ctrlKey)return;const m=digMost(),d=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?30:1)/60;if((d<0&&dig.pos<=0)||(d>0&&dig.pos>=m))return;e.preventDefault();cancelAnimationFrame(dig.raf);dig.pos=Math.max(0,Math.min(m,dig.pos+Math.max(-1,Math.min(1,d))));dig.to=Math.round(dig.pos);stand();clearTimeout(rest);rest=setTimeout(()=>digTo(Math.round(dig.pos)),110)},{passive:false});
 main.addEventListener('click',e=>{const a=e.target.closest('.box>a');if(a&&(dug||+a.dataset.n!=dig.n)){e.preventDefault();from=null;if(!dug)digTo(+a.dataset.n);return}
-  if(e.target.closest('[data-pull]')){const l=$('bin').querySelector('.front .lp'),q=dig.l[dig.n];from={h:where(null,q.h),r:l.getBoundingClientRect(),out:out(l),belt:false}}});
+  if(e.target.closest('[data-pull]')){const l=$('bin').querySelector('.front .lp'),q=dig.l[dig.n];from={h:where(null,q.h),r:l.getBoundingClientRect(),out:out(l),rad:radAt(l),belt:false}}});
 $('menu-l').innerHTML=links([['home','Home','#f28b9d',''],['about','About','#fff0c4',''],['albums','Albums','#a8d5ec',''],['crate','The Crate','#f6cf9c',''],['nasa-on-tour','NASA on Tour','#a8d5ec',''],['a-sides','A-Sides','#cbbdea',''],['b-sides','B-Sides','#b4d4ae',''],['fan-mail','Fan Mail','#f9b4c0',''],['bootlegs','Bootlegs','#f6cf9c',''],['music-wall','The Listening Room','#ffe3a6',''],['release-calendar','Release Calendar','#a8d5ec',''],['year-end','Year-End Chart','#f6cf9c',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join(''));
 $('now-b').onclick=()=>scrollTo({top:0,behavior:calm()?'auto':'smooth'});$('menu-b').onclick=document.querySelector('#tabs button').onclick=()=>menuUp();
 // On a phone every window is a sheet that comes up from the foot. A finger that pulls it down takes it along, and letting go far enough or fast enough puts it away. One with something written in it gives a little and comes back; that one is closed with its button.
@@ -2046,17 +2063,17 @@ async function bigIn(wait){const me=aloft,t=held.turn;if(wait)await new Promise(
   for(const m of[...held.querySelectorAll('[data-big]'),...$('al-s').querySelectorAll('.beside [data-big]')]){if(aloft!=me||held.turn!=t||me.shut)return;const u=m.dataset.big,i=new Image();i.src=u;try{await i.decode()}catch{continue}
     if(aloft!=me||me.shut||!m.isConnected||!m.dataset.big)return;delete m.dataset.big;m.style.opacity=0;m.src=u;try{await m.decode()}catch{}m.style.opacity='';if(!still())m.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'})}}
 // Where a sleeve comes from and goes back to: how big the picture is there next to the one that is up, how round its corners are, and how wide the white edge.
-const radOf=(e,w)=>{const v=getComputedStyle(e).borderTopLeftRadius.replace(/\s/g,''),n=r=>parseFloat(v.match(r)?.[1])||0;return Math.max(0,n(/(-?[\d.]+)%/)*w/100+n(/([+-]?[\d.]+)px/))};
+const radOf=(e,w)=>{const v=getComputedStyle(e).borderTopLeftRadius.replace(/min\(([\d.]+)px, *([\d.]+)%\)/,(m,a,b)=>Math.min(a,b*w/100)+'px').replace(/- +/g,'-');let r=0;for(const[,a,u]of v.matchAll(/(-?[\d.]+)(px|%)/g))r+=u=='%'?a*w/100:+a;return Math.max(0,r)};
 function sleeveHome(){const f=frameOf(aloft.i),e=f&&(onBoot()?f.querySelector('.cover'):onPile()?f.querySelector('i'):f.querySelector(':scope>:is(img,svg)'));if(!e)return null;const w=e.offsetWidth||f.clientWidth-2*(parseFloat(getComputedStyle(f,'::before').left)||0),iz=held.offsetWidth/(w||1);
   return{iz,r:radOf(e,w)*iz,f:onBoot()?0:(onPile()?4:parseFloat(getComputedStyle(f,'::before').left)||0)*iz}}
 // On its way the sleeve wears the white edge and the corners it has at home, so nothing changes at either end. o is the timing, home says which way.
 function edgeOn(home,o){const h=sleeveHome(),s=held.querySelector('.sleeve');if(!h||!s)return;held.querySelector('.edge-w')?.remove();
   if(h.f){const e=document.createElement('span');e.className='edge-w';e.style.cssText=`--f:${h.f}px;--r:${h.r}px;--iz:${h.iz}`;s.append(e);const a=e.animate([{opacity:home?0:1},{opacity:home?1:0}],{duration:o.duration*.5,delay:home?(o.delay||0)+o.duration*.3:0,easing:'ease-in-out',fill:'both'});if(!home)a.finished.then(()=>e.remove(),()=>{})}
   for(const e of[s,...s.querySelectorAll(':scope>:is(img,svg)')]){const r=getComputedStyle(e).borderTopLeftRadius,k=[{borderRadius:h.r+'px'},{borderRadius:r}];e.animate(home?k.reverse():k,{...o,fill:'both'}).finished.then(a=>{if(!home)a.cancel()},()=>{})}}
-const discFor=(x,k)=>`<svg viewBox="0 0 400 400" aria-hidden="true">${x.wax?dyed(x.wax):`<circle cx="200" cy="200" r="198" fill="#26140c"/>${grooves}${rim(200,200,198)}${gleam}`}${x.asset?`<circle cx="200" cy="200" r="77" fill="#fff6ea"/><clipPath id="al-c${k}"><circle cx="200" cy="200" r="74"/></clipPath><image href="${picOf(x)}" x="126" y="126" width="148" height="148" preserveAspectRatio="xMidYMid slice" clip-path="url(#al-c${k})"/>`:'<circle cx="200" cy="200" r="74" fill="#f28b9d"/>'}<circle cx="200" cy="200" r="7" fill="#fff6ea"/></svg>`;
+const discFor=(x,k)=>`<svg viewBox="0 0 400 400" aria-hidden="true">${x.wax?dyed(x.wax):`<circle cx="200" cy="200" r="198" fill="#26140c"/>${grooves}${rim(200,200,198)}${gleam}`}${x.asset?`<circle cx="200" cy="200" r="92" fill="#fff6ea"/><clipPath id="al-c${k}"><circle cx="200" cy="200" r="89"/></clipPath><image href="${picOf(x)}" x="111" y="111" width="178" height="178" preserveAspectRatio="xMidYMid slice" clip-path="url(#al-c${k})"/>`:'<circle cx="200" cy="200" r="89" fill="#f28b9d"/>'}<circle cx="200" cy="200" r="7" fill="#fff6ea"/></svg>`;
 let clips=0;
 function dealAl(){const box=$('al-s');box.querySelectorAll('.beside').forEach(e=>e.remove());threeAl=null;if(!aloft)return;const on={},n=aloft.n,w0=held.offsetWidth;if(n>1)for(const d of[-1,1]){const x=albumAt((aloft.i+d+n)%n);box.insertAdjacentHTML('beforeend',tileBeside(d,{front:frontOf(x),rec:discFor(x,++clips)}));on[d]=box.lastElementChild}
-  const w=w0*(parseFloat(getComputedStyle(held).getPropertyValue('--s'))||0.787),gap=w0*.052;threeAl=layOut({box,l:held,on,w,x:held.offsetLeft,y:held.offsetTop+(held.offsetHeight-w)/2,L:-gap-small3*w,R:w0+gap,pitch:Math.min(innerWidth*.8,420)})}
+  const w=w0*(parseFloat(getComputedStyle(held).getPropertyValue('--s'))||0.723),gap=w0*.052;threeAl=layOut({box,l:held,on,w,x:held.offsetLeft,y:held.offsetTop+(held.offsetHeight-w)/2,L:-gap-small3*w,R:w0+gap,pitch:Math.min(innerWidth*.8,420)})}
 function dress(kept){const x=albumAt(aloft.i),tune=onTune(),who=onRecord()||tune||onBoot(),free=!x.asset,n=aloft.i+1,name=x.t||x.a||(free?'This frame is still free':'Untitled');
   const rows=who?[]:[x.y,x.g,x.tr&&plural(x.tr.length,'song')].filter(Boolean);
   held.className=kept?'out':'';held.on=false;held.turn=(held.turn||0)+1;held.innerHTML=`<button class="turnover" data-over><i class="al-rec"><span class="al-disc">${discFor(x,++clips)}</span></i><span><span class="sleeve">${frontOf(x)}<span class="cue">${turning}</span></span><span class="back"><span><em${name.length>26?' class="long"':''}>${esc(name)}</em>${tune||x.src?x.a?`<span class="by">${esc(x.a)}</span>`:'':who?'':free?'<span class="by">An album is on its way here.</span>':x.t&&x.a?`<span class="by">${esc(x.a)}</span>`:''}${rows.length?`<span class="al-rows">${rows.map(r=>`<span>${esc(r)}</span>`).join('')}</span>`:''}${who?`<span class="facts">${factsOf(x).map(([k,v])=>`<span><b>${k}</b><span>${esc(v)}</span></span>`).join('')}</span>`:'<span class="trk"></span>'}<small><span>${x.src?`Kody Records<br>${x.no}`:who?chartName[aloft.kind]:`${chartName.wall}, No. ${n}`}</span>${bars(x.asset||'free'+n)}</small></span></span></span></button><p class="sr" role="status"></p>`;
@@ -2500,6 +2517,9 @@ const broughtBack=()=>{const t=awayAt;if(document.hidden||!t)return;awayAt=0;if(
 const newer=async()=>{const js='script[src^="/app.js"]',now=document.querySelector(js)?.getAttribute('src'),idle=()=>!document.hidden&&location.pathname!='/admin'&&!document.querySelector('dialog[open]')&&!document.querySelector('.going,.beneath')&&![...document.querySelectorAll('textarea,input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=date])')].some(e=>e.value.trim()&&e.value!=e.defaultValue)&&!(deck&&!deck.paused);if(!now||!web||!idle())return;
   try{const r=await fetch('/',{cache:'no-store'}),at=r.ok&&/<script src="(\/app\.js\?v=[a-f0-9]+)"/.exec(await r.text())?.[1];if(at&&at!=now&&sessionStorage.getItem('kody-records-newer')!=at&&idle()){sessionStorage.setItem('kody-records-newer',at);keep();location.reload()}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});
+// On a computer the window often stays in view behind another one, or is simply left open. So it asks as well when it is clicked on again, and now and then while nobody is at it.
+let lastHand=performance.now(),askedAt=0;for(const t of['pointermove','pointerdown','keydown','wheel','touchstart','scroll'])addEventListener(t,()=>{lastHand=performance.now()},{passive:true,capture:true});
+addEventListener('focus',()=>{if(performance.now()-askedAt>15000){askedAt=performance.now();newer()}});setInterval(()=>{if(performance.now()-lastHand>60000)newer()},300000);
 document.addEventListener('visibilitychange',()=>document.hidden?putAway():broughtBack());addEventListener('pagehide',putAway);addEventListener('pageshow',broughtBack);
 // The end of the opening: on the front page the bare record shrinks into its place behind the portrait while the page comes up around it. Anywhere else, or when it is skipped with the sleeve still there, it only fades.
 function introOut(el,played){
