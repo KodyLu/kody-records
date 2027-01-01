@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=dbea782872" as="script">
+<link rel="preload" href="/app.js?v=c7de1c8005" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -51,7 +51,7 @@
 <link rel="apple-touch-startup-image" media="(device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/start/1536x2048.png">
 <link rel="apple-touch-startup-image" media="(device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:landscape)" href="/start/2048x1536.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#f6f1ea" data-night="#140c08">
+<meta name="theme-color" content="#f6f1ea" data-night="#2b3743">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kody Records">
@@ -64,8 +64,8 @@
 /* Night pressing: the same page in the dark. Every colour a page is painted with is a name above, so only the names change here. Photos, covers and stickers keep theirs. */
 /* Sleeves throw their shadow away from the sun or moon in the front page’s sky: long at sunrise and dusk, short by day */
 :root{--sx:-4px;--sy:9px;--sc:#26140c80}[data-sun=dawn]{--sx:12px;--sy:7px;--sc:#7a2f4a66}[data-sun=dusk]{--sx:-12px;--sy:7px;--sc:#45206a70}[data-sun=night]{--sx:6px;--sy:10px;--sc:#1c145080}.night{--sc:#040215d9}
-.night{color-scheme:dark;--hd:#140b07;--ink:#fbeedf;--on:#26140c;--dark:#120906;--paper:#140c08;--mut:#b9a292;--l:#fbeedf21;--fill:#fbeedf1c;--red:#f6a58c;--card:#25170f;--field:#1a0f0a;--cream:#140c08;--pop:#6b3042;--err:#ff9f8e;--blue:#a8d5ec;
---sky:#1b4159;--honey:#4a2e18;--caramel:#57351b;--pink:#552a38;--rose:#6a2f3f;--choc:#331c12;--cocoa:#27150d;--sea:#17394f;--till:#2f1a10}
+.night{color-scheme:dark;--hd:#2b3743;--ink:#fbeedf;--on:#26140c;--dark:#232e39;--paper:#2b3743;--mut:#b4c2cf;--l:#fbeedf21;--fill:#fbeedf1c;--red:#f6a58c;--card:#374552;--field:#232e39;--cream:#2b3743;--pop:#6b3042;--err:#ff9f8e;--blue:#a8d5ec;
+--sky:#324c5c;--honey:#4d4037;--caramel:#554539;--pink:#543e4a;--rose:#5f414e;--choc:#54433d;--cocoa:#2b3743;--sea:#304757;--till:#2b3743}
 *{box-sizing:border-box;min-width:0}
 html{height:100%}
 body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:16px/1.65 "Hanken Grotesk","PingFang SC","Microsoft YaHei","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
@@ -106,7 +106,7 @@ header .logo{font-family:var(--b);font-weight:400;font-size:19px;margin-right:au
 #menu .low{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 24px}#menu .mail{font-weight:700}
 .lights{display:flex;align-items:center;gap:9px;min-height:44px;padding:0;border:0;background:none;font-weight:700;cursor:pointer}.lights:hover{text-decoration:underline}.lights svg{width:19px;flex:none}.lights[aria-pressed=false] path{fill:none}
 /* at night a black record needs an edge to be seen, and paper is a little less white */
-.night :is(.disc>.lac,.cal td button){border-radius:50%;box-shadow:0 0 0 1.5px #7d5744}.night .lp .lac>circle[fill="#26140c"]:first-of-type{fill:#3f281c}.night .lp .lac>circle[stroke="#4a3025"]{stroke:#684737}.night .lp .pdisc>svg>circle[fill="#26140c"]{fill:#3f281c}.night .lp .pdisc>svg>circle[stroke="#4a3025"]{stroke:#684737}.night :is(.letter,.order){--ink:#26140c;--on:#fff;background:#f6e8d6}.night .back{background:#f3e2c4}
+.night :is(.disc>.lac,.cal td button){border-radius:50%;box-shadow:0 0 0 1.5px #7d5744}.night :is(.letter,.order){--ink:#26140c;--on:#fff;background:#f6e8d6}.night .back{background:#f3e2c4}
 /* when NASA's treats earn an award, every record gets a thin rim in its colour. award() sets --edge; without an award there is none, and nothing changes */
 .e-rim{fill:none;stroke:var(--edge,#0000)}
 [data-award] .board{box-shadow:inset 0 0 0 1.5px #1b1716,inset 0 0 0 3.5px var(--edge)}[data-award] .cal td button{box-shadow:inset 0 0 0 1px #26140c,inset 0 0 0 2.5px var(--edge)}
@@ -359,7 +359,7 @@ article h1{font-size:clamp(32px,5vw,50px);margin:10px 0 26px;overflow-wrap:anywh
 .i-cover{position:absolute;inset:0;border-radius:14px;box-shadow:0 2px 6px #26140c24,0 22px 40px -14px #26140c66;will-change:transform}.i-cover>.face,.i-cover>img.me-p{border-radius:14px 0 0 14px}.i-cover>.face{border-radius:14px}:is(.i-cover,.signed .cover.sleeve,.mine-too) img.me-p{position:absolute;inset:0 auto auto 0;width:86.96%;height:auto;aspect-ratio:1}.i-cover .mark{position:absolute;right:3%;bottom:2.5%;width:47%;overflow:visible}
 #intro strong{position:absolute;left:0;right:0;top:calc(var(--mid) + var(--c)/2 + 22px);text-align:center;font:400 clamp(38px,9vw,76px)/1.1 var(--b);overflow:hidden}#intro strong span{display:block}#intro small{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-weight:700;font-size:15px}
 @media(max-height:560px){#intro{--c:min(70vw,44vh);--mid:calc(50% - 32px)}#intro strong{font-size:34px}}
-#intro.play,.i-cover,.i-art .needle,.i-art .plate,#intro strong span,#intro small{animation:0s cubic-bezier(.2,.8,.2,1) both paused}.night #intro{background:var(--paper);color:#fbeedf}#intro.play{animation-duration:.45s;animation-timing-function:ease}.night.from-icon #intro:not(.play){background:#f6f1ea}.night.from-icon #intro.play{animation-name:i-dark}.night #intro .plate>circle:first-child{fill:#3a2419;stroke:#5a3c2c;stroke-width:1.5}.night #intro .plate>g:nth-child(2){stroke:#5d4031}
+#intro.play,.i-cover,.i-art .needle,.i-art .plate,#intro strong span,#intro small{animation:0s cubic-bezier(.2,.8,.2,1) both paused}.night #intro{background:var(--paper);color:#fbeedf}#intro.play{animation-duration:.45s;animation-timing-function:ease}.night.from-icon #intro:not(.play){background:#f6f1ea}.night.from-icon #intro.play{animation-name:i-dark}
 .i-cover{animation-name:i-off;animation-duration:1.25s;animation-delay:.3s;animation-timing-function:cubic-bezier(.55,0,.35,1)}.i-art .needle{animation-name:i-arm;animation-duration:.55s;animation-delay:1.3s}
 .i-art .plate{animation-name:spin,spin;animation-duration:1.6s,1.15s;animation-delay:1.65s,3.25s;animation-timing-function:cubic-bezier(.45,0,.8,.72),linear;animation-iteration-count:1,infinite;animation-fill-mode:both,none}#intro strong span{animation-name:i-up;animation-duration:.6s;animation-delay:1.6s}#intro small{animation-name:i-see;animation-duration:.3s;animation-delay:.3s}
 #intro.on,#intro.on :is(.i-cover,.needle,.plate,strong span,small){animation-play-state:running}#intro.off{margin:0;pointer-events:none}
@@ -675,8 +675,8 @@ footer{padding-bottom:calc(112px + env(safe-area-inset-bottom)*.5)}#chime{bottom
 .btn{border:0;min-height:48px;padding:9px 22px}.btn.line,.latest .acts .btn{background:var(--fill);color:inherit}.latest .acts .btn:hover{background:var(--fill);color:inherit}
 :is(.arrows,.pn,.dig-c,.c-h) button,#al .ring{border:0;background:var(--fill)}.pn svg{width:20px}
 .picks :is(button,a),.cal-j button,#dates .yrs button,.names button,#w-genre span{border:0;background:var(--fill)}.names button{border-radius:16px}
-.tabs,.pair-h>div>div{border:0;background:var(--fill);padding:3px}:is(.tabs,.pair-h) button{min-height:40px;font-weight:600}.tabs [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 4px #26140c29}.night .tabs [aria-pressed=true]{background:#5a4437}
-.mos,.seek{border:0;background:var(--fill)}.mos button{font-weight:600}.mos i{border:0;background:var(--card);box-shadow:0 1px 4px #26140c29}.night .mos i{background:#5a4437}.yrs [aria-current] span{border-bottom:3px solid}.yr-l :is([data-shuffle],[data-seek]) svg{border:0;background:var(--fill)}.yr-l [data-shuffle][aria-pressed=true] svg{background:var(--ink)}
+.tabs,.pair-h>div>div{border:0;background:var(--fill);padding:3px}:is(.tabs,.pair-h) button{min-height:40px;font-weight:600}.tabs [aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 4px #26140c29}.night .tabs [aria-pressed=true]{background:#506478}
+.mos,.seek{border:0;background:var(--fill)}.mos button{font-weight:600}.mos i{border:0;background:var(--card);box-shadow:0 1px 4px #26140c29}.night .mos i{background:#506478}.yrs [aria-current] span{border-bottom:3px solid}.yr-l :is([data-shuffle],[data-seek]) svg{border:0;background:var(--fill)}.yr-l [data-shuffle][aria-pressed=true] svg{background:var(--ink)}
 /* sleeves */
 .lp .cover,.turnover .sleeve,.back,.gate .sleeve>:is(img,svg,.ph),.beside .sleeve,.beside .sleeve>:is(img,svg,.ph){border-radius:10px}.rows .cover,.shot .cover{border-radius:5px}.latest .cover{border-radius:7px}
 /* front page */
@@ -741,7 +741,7 @@ footer{background:none;color:var(--ink);padding-top:30px}footer p{font-weight:50
 @media(min-width:761px){.me{padding-inline:var(--g)}.me .wrap{padding:36px}.latest,.flip,.fans,.contact{padding-inline:var(--g)}.road:not(.bus){margin-right:var(--g)}.flip .wrap{padding:36px}.out{align-items:stretch}.out .latest{padding-right:0}}
 /* where a page starts under the glass */
 :is(.open,.top,.hail,.gallery,.pressed,.chart,.lost,.dig,.cal,.yec,.world,.tour,.wall,.page):not(main>:first-child){padding-top:clamp(24px,4vw,52px)}
-.pair-h .wrap [aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #26140c29}.night .pair-h .wrap [aria-pressed=true]{background:#5a4437}
+.pair-h .wrap [aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #26140c29}.night .pair-h .wrap [aria-pressed=true]{background:#506478}
 .pair-h{padding-top:calc(var(--top) + 4px)}.pair-h [aria-pressed=true],.pair-h [aria-selected=true],.pair-h [aria-current]{color:var(--ink)}
 :is(.top,.hail,.gallery,.lost,.pressed){background-image:linear-gradient(transparent 15%,var(--paper))!important}
 .open [data-up]{display:none}.open [data-another]{background:var(--ink);color:var(--on)}
@@ -754,7 +754,6 @@ footer{background:none;color:var(--ink);padding-top:30px}footer p{font-weight:50
 @media(min-width:761px){footer .wrap{grid-template-columns:minmax(0,1fr)}footer nav{display:flex;flex-wrap:wrap;gap:0 26px}}
 @media(min-width:900px){#dates>.yrs{grid-column:1/-1;justify-content:flex-start}}
 #dates .yrs{overflow:visible;margin-top:0}
-.night{--choc:#553222}
 /* replies under an A-Side or a B-Side, and the glass line above the tabs that opens the window for one. When the tabs fold, it comes down next to them. */
 .says{max-width:42em;margin:0 auto}.says h2{font-size:24px;margin:0 0 14px}.says h2 span{color:var(--mut);font-weight:500;margin-left:6px}.says ol{list-style:none;margin:0;padding:2px 18px;background:var(--card);border-radius:22px}.says ol+h2{margin-top:44px}.says>.acts{margin-top:16px}
 .says li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;padding:15px 0;outline-offset:6px}.says li+li{border-top:1px solid var(--l)}.says li>i{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,var(--card) 0 7%,var(--k) 8% 38%,transparent 39%),repeating-radial-gradient(circle,#26140c 0 2px,#3d281e 2px 3px)}
@@ -765,6 +764,7 @@ body:has(#say-b:not([hidden])) footer{padding-bottom:calc(174px + env(safe-area-
 @media(min-width:761px){#say-b{bottom:18px}body:has(#say-b:not([hidden])) footer{padding-bottom:96px}body:has(#say-b:not([hidden])) #chime{bottom:78px}}
 @media(prefers-reduced-motion:reduce){#say-b{transition:none}}
 #r-sent{padding:clamp(18px,4vw,32px);display:grid;gap:18px}#r-sent[hidden],#r-form[hidden]{display:none}#r-sent h2{font-size:26px;margin:0}#r-sent .says{width:100%;margin:0}#r-body{min-height:130px;line-height:1.55}#r-on{margin:-6px 0 0;color:var(--mut);overflow-wrap:anywhere}#r-card ol{background:var(--paper)}
+/* the colours of the albums, as dots and bars on the dark pages, are brighter than the grounds they come from */.night :is(.yec-b li[style*="--n"]>i,.cal-k i){background:var(--n)}.night .cal-g ol>li>button{background:var(--n);color:#26140c}
 </style></head><body>
 <a class="sr hop" id="hop" href="#main">Skip to content</a>
 <div id="clock" aria-hidden="true"></div>
@@ -890,4 +890,4 @@ body:has(#say-b:not([hidden])) footer{padding-bottom:calc(174px + env(safe-area-
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=dbea782872"></script></body></html>
+<script src="/app.js?v=c7de1c8005"></script></body></html>
