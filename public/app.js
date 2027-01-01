@@ -1151,7 +1151,15 @@ async function hangUp(){if(still())return;const l=[...main.querySelectorAll('.ha
 // In The Listening Room a picture that takes its time comes in softly.
 main.addEventListener('load',e=>{const m=e.target;if(m.matches?.('#pair :is(img,image)')&&!still())m.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'})},true);
 const eye=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('away',!x.isIntersecting))); // the drive rests while it is off screen
-function render(){run=null;award();const aside=pulledTo,step=shift;pulledTo=shift=null;if(aside!==null){if(slidOff)swiped=true;slidOff=false}
+// A letter opens out of its card, on the front page or on the wall, and folds back into it. The browser takes a picture of the page before and after and moves the letter from one to the other; where it can't, the page just changes.
+let unfolding=false;
+const sheetNow=h=>h.startsWith('note-')?main.querySelector('.note .pane:not(.nb) .letter'):null,cardNow=h=>[...main.querySelectorAll('.slip,.letter.goes')].find(e=>{const a=e.matches('a')?e:e.querySelector('h3 a'),r=e.getBoundingClientRect();return a?.href&&where(a)==h&&r.width&&r.bottom>70&&r.top<innerHeight-60&&r.right>20&&r.left<innerWidth-20});
+function unfold(){const h=where();if(unfolding||!last||last==h||swiped||pulledTo!==null||shift||still()||state!='ok'||!document.startViewTransition||document.hidden||last.startsWith('note-')==h.startsWith('note-'))return false;
+  const was=last,open=h.startsWith('note-'),one=open?cardNow(h):sheetNow(was);if(!one||!open&&!['home',...leaves].includes(h))return false;
+  unfolding=true;root.classList.add('unfolds');one.style.viewTransitionName='letter';let two=null;
+  const t=document.startViewTransition(()=>{one.style.viewTransitionName='';try{render()}finally{unfolding=false}two=open?sheetNow(h):cardNow(was);if(two)two.style.viewTransitionName='letter'});
+  t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{if(two)two.style.viewTransitionName='';if(!unfolding)root.classList.remove('unfolds')});return true}
+function render(){if(unfold())return;run=null;award();const aside=pulledTo,step=shift;pulledTo=shift=null;if(aside!==null){if(slidOff)swiped=true;slidOff=false}
   const g=where(),h={blog:'a-sides',diary:'b-sides'}[g]||g, a=albums.find(x=>x.id==h), moved=h!=last;
   let spot=null; // set when this is a page to come back to, not one that was just opened
   const before0=entry;

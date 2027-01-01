@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=eb20d79022" as="script">
+<link rel="preload" href="/app.js?v=a5cc90da55" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -197,7 +197,7 @@ main{flex:1;display:flex;flex-direction:column}
 /* Scrolling up, the portrait and the name fold into a slim bar that stays at the top; scrolling back down they unfold. */
 /* one at a time: the one looked at lies in the middle, and the edges of the ones before and after show at the sides */
 .haul:has(>.one){display:block}
-ul.letters.strip.one{--w:min(84vw,520px);gap:16px;align-items:flex-start}ul.pressings.strip.one{display:flex}
+ul.letters.strip.one{--w:min(84vw,520px);gap:16px;align-items:stretch}ul.pressings.strip.one{display:flex}
 ul.strip.one{--w:min(60vw,360px);gap:22px;max-width:none;padding-inline:calc((100% + 2*var(--e) - var(--w))/2)}
 ul.strip.one>li{flex:0 0 var(--w);scroll-snap-align:center;scroll-snap-stop:always}
 ul.shelf.strip.one>li>*{width:100%;margin-left:0}
@@ -689,6 +689,7 @@ footer{padding-bottom:calc(112px + env(safe-area-inset-bottom)*.5)}#chime{bottom
 .road:not(.bus){margin:16px 16px 0;border-radius:26px;overflow:hidden}.road :is(button,a.rb){border:0;background:#ffffffd9;color:#26140c;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .flip,.flip[data-side=b]{background:none;color:inherit;padding:16px 16px 0}.flip .wrap{padding:22px 20px}.side[data-s=b] .btn:not(.line){background:var(--ink);color:var(--on)}.rows li:first-child{border-top:0}.rows a>span:last-child{color:var(--mut)}
 /* Fan Mail and Bootlegs on the front page */
+.unfolds::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,.9,.25,1)}.unfolds::view-transition-old(root){animation-duration:.2s}.unfolds::view-transition-new(root){animation-duration:.34s}.unfolds::view-transition-group(letter){z-index:2}.unfolds::view-transition-image-pair(letter){border-radius:20px;overflow:hidden}.unfolds::view-transition-old(letter),.unfolds::view-transition-new(letter){height:100%;width:100%;object-fit:cover;object-position:0 0}.unfolds::view-transition-old(letter){animation-duration:.18s}.unfolds::view-transition-new(letter){animation-duration:.26s}
 .slip{display:flex;align-items:center;width:100%;box-sizing:border-box;height:158px;border:0;text-align:left;text-decoration:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.slip{--sl:color-mix(in srgb,var(--pink) 42%,var(--card));color:var(--ink);background:var(--sl);border-radius:20px;padding:18px;gap:16px}.slip.boot{--sl:color-mix(in srgb,var(--honey) 48%,var(--card))}.slip .frank{float:none;flex:none;margin:0;width:104px;height:112px;align-self:center}.slip .stamp{color:var(--sl)}.slip .dub{width:164px;flex:none}.slip.boot{gap:12px}.slip .cover{border-radius:10px;overflow:hidden;outline:1.5px solid #26140c2e;outline-offset:-1.5px}.slip .cover img{border-radius:0}.slip>.w{flex:1;min-width:0;display:grid;gap:6px;align-content:center}.slip strong{font-size:18px;line-height:1.25;letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.slip .say{font-size:15px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}.slip small{font-size:13px;line-height:1.35;color:var(--mut);overflow-wrap:anywhere}.post-in .tabs{display:grid;margin-bottom:16px}.post-in .acts{margin-top:16px}
 .fans{gap:16px;padding:16px 16px 0}.fans>*{border-radius:26px;overflow:hidden}.post-in{background:var(--card);padding:20px}.post-in .slides{margin:0 -20px}.post-in .slides>div{padding:0 20px}.post-in .letter{background:var(--paper);box-shadow:none}.night .post-in .letter{background:#f6e8d6}
 .contact{background:none;padding:32px 16px 40px}.order{border:1.5px dashed color-mix(in srgb,var(--ink) 38%,transparent);background:var(--card);border-radius:26px}.o-h{border-bottom:1px solid var(--l);font-weight:600}.order .addr{text-decoration-thickness:3px}
@@ -893,4 +894,4 @@ body:has(#say-b:not([hidden])) footer{padding-bottom:calc(174px + env(safe-area-
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=eb20d79022"></script></body></html>
+<script src="/app.js?v=a5cc90da55"></script></body></html>
