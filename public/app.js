@@ -5,11 +5,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const T='font-family="Bowlby One,Impact,sans-serif"';
 
 /* ---------- Sleeve art ---------- */
-// The four albums are one series: a pale ground, small type, and one round thing with a soft shadow. Nothing here has an id, because a page can hold a cover more than once; so the shadow is circles on circles, not a filter.
+// The four albums are one series: a plain ground that stands out from the page (a deeper one at night, .al-g), small type, and one round thing with a soft shadow. Nothing here has an id, because a page can hold a cover more than once; so the shadow is circles on circles, not a filter.
 const both=g=>`${g}<g transform="scale(-1 1)">${g}</g>`;
 const slices=(r,a,...l)=>l.map(k=>{const p=q=>`${(200+r*Math.sin(q*Math.PI/180)).toFixed(1)} ${(180-r*Math.cos(q*Math.PI/180)).toFixed(1)}`;return`M200 180L${p(k)}A${r} ${r} 0 0 1 ${p(k+a)}z`}).join('');
 const ground=c=>`<path fill="${c}" d="M0 0h400v400H0z"/>`;
-const lifted=(x,y,r,c)=>`<g fill="#5a3418" opacity=".024">${[0,3,6,9,12,15,18,21,24].map(d=>`<circle cx="${x}" cy="${y+11}" r="${r-7+d}"/>`).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const lifted=(x,y,r,c)=>`<g fill="#26140c" fill-opacity=".028">${[0,3,6,9,12,15,18,21,24].map(d=>`<circle cx="${x}" cy="${y+11}" r="${r-7+d}"/>`).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const albumInk={'somewhere-else':['#f4cd8e','#c48f4e'],'planet-nasa':['#24476a','#2b5580'],'little-things':['#f2b04a','#c67f2c'],'in-good-company':['#f4b4b8','#b0636c']};
 const art={
 // a beach umbrella, seen from above
 'somewhere-else':`<g transform="translate(292 258) rotate(-32)"><rect x="-31" y="-40" width="62" height="92" rx="9" fill="#a8d5ec"/><path fill="#fff" opacity=".85" d="M-31 26h62v7h-62zM-31 38h62v4h-62z"/></g>${lifted(200,180,120,'#fff3e2')}<path fill="#d8613c" d="${slices(120,45,-10,80,170,260)}"/><circle cx="200" cy="180" r="8" fill="#26140c"/>`,
@@ -18,8 +19,8 @@ const art={
 // an egg, sunny side up
 'little-things':`${lifted(200,180,120,'#a8d5ec')}<circle cx="200" cy="180" r="94" fill="#c9e6f4"/><g transform="translate(-6 -50.700) scale(1.03)">${[['#1d4f6a" opacity=".07',5],['#1d4f6a" opacity=".07',2.5],['#fffdf8',0]].map(([c,y])=>`<path fill="${c}" transform="translate(0 ${y})" d="M186 150C216 138 238 156 256 172 282 184 282 214 270 232 276 262 254 288 226 286 206 304 170 304 156 282 128 276 118 248 132 226 122 196 142 176 162 174 168 164 174 154 186 150z"/>`).join('')}<circle cx="198" cy="222" r="38" fill="#f0a832"/><path fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="6" stroke-linecap="round" d="M174 217c3-11 10-18 19-21"/></g>`,
 // a torch, and the fort it throws on the wall
-'in-good-company':`<path fill="#f4c977" opacity=".55" d="M63 277.600L103.900 142.600 229.400 290 89.700 308.900z"/>${lifted(214,176,116,'#fdebc6')}<g transform="translate(17.500 -48.500) scale(.982)"><path fill="#d8615c" stroke="#d8615c" stroke-width="12" stroke-linejoin="round" d="M126 164H156V190H185V164H215V190H244V164H274C268 206 268 252 276 296 226 303 174 303 124 296 132 252 132 206 126 164z"/><path fill="#fdebc6" transform="translate(200 248) scale(.36)" d="M0 92C-34 62-112 14-112-44-112-82-86-104-56-104-32-104-12-92 0-70 12-92 32-104 56-104 86-104 112-82 112-44 112 14 34 62 0 92z"/></g>
-<g transform="translate(62 308) rotate(45) scale(.8)"><path class="al-h" fill="#26140c" d="M-13-6H13V46a8 8 0 0 1-8 8H-5a8 8 0 0 1-8-8z"/><path fill="#f0a832" d="M-20-42H20a7 7 0 0 1 7 9L16-8a7 7 0 0 1-6 4H-10a7 7 0 0 1-6-4L-27-33a7 7 0 0 1 7-9z"/><rect x="-4" y="10" width="8" height="15" rx="4" fill="#f0a832"/></g>`};
+'in-good-company':`<path fill="#fdebc6" opacity=".5" d="M63 277.600L103.900 142.600 229.400 290 89.700 308.900z"/>${lifted(214,176,116,'#fdebc6')}<g transform="translate(17.500 -48.500) scale(.982)"><path fill="#d8615c" stroke="#d8615c" stroke-width="12" stroke-linejoin="round" d="M126 164H156V190H185V164H215V190H244V164H274C268 206 268 252 276 296 226 303 174 303 124 296 132 252 132 206 126 164z"/><path fill="#fdebc6" transform="translate(200 248) scale(.36)" d="M0 92C-34 62-112 14-112-44-112-82-86-104-56-104-32-104-12-92 0-70 12-92 32-104 56-104 86-104 112-82 112-44 112 14 34 62 0 92z"/></g>
+<g transform="translate(62 308) rotate(45) scale(.8)"><path fill="#26140c" d="M-13-6H13V46a8 8 0 0 1-8 8H-5a8 8 0 0 1-8-8z"/><path fill="#f0a832" d="M-20-42H20a7 7 0 0 1 7 9L16-8a7 7 0 0 1-6 4H-10a7 7 0 0 1-6-4L-27-33a7 7 0 0 1 7-9z"/><rect x="-4" y="10" width="8" height="15" rx="4" fill="#f0a832"/></g>`};
 
 const albums=[
 {id:'somewhere-else',kd:'KD–001',name:'Cloud Nine',about:'On faraway places',en:'Places I’ve been, and places I’m still thinking about.',c:'var(--sky)',t:'var(--ink)',h:'#a8d5ec',tracks:['Travel','Cities','Landscapes','Life in Australia','Streets around the world']},
@@ -32,7 +33,7 @@ const trackName=(a,id)=>a.tracks.find(t=>t.id===String(id))?.name;
 const arrow=d=>`<svg viewBox="0 0 22 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="${d<0?'M10 1L2 9l8 8M2 9h20':'M12 1l8 8-8 8M20 9H0'}"/></svg>`;
 const type=(c,l)=>`<g ${T} font-size="100" fill="${c}" stroke="${c}" stroke-width="0">${l}</g>`;
 // An album's cover: the drawing, its name, and its number unless a sticker lies there.
-const cover=(a,no=true)=>`<svg class="cover" viewBox="0 0 400 400" role="img" aria-label="${a.name} cover"><path class="al-g" fill="#fbf8f3" d="M0 0h400v400H0z"/>${art[a.id]}<g class="al-t" font-family="Hanken Grotesk,sans-serif" fill="#26140c"><text x="28" y="372" font-size="21" font-weight="700" letter-spacing="-.3">${a.name}</text>${no?`<text x="372" y="371" text-anchor="end" font-size="14" font-weight="600" opacity=".55">${a.kd}</text>`:''}</g></svg>`;
+const cover=(a,no=true)=>`<svg class="cover" viewBox="0 0 400 400" role="img" aria-label="${a.name} cover"><path class="al-g" style="--d:${albumInk[a.id][0]};--n:${albumInk[a.id][1]}" d="M0 0h400v400H0z"/>${art[a.id]}<g font-family="Hanken Grotesk,sans-serif" fill="${a.id=='planet-nasa'?'#fff6ea':'#26140c'}"><text x="28" y="372" font-size="21" font-weight="700" letter-spacing="-.3">${a.name}</text>${no?`<text x="372" y="371" text-anchor="end" font-size="14" font-weight="600" opacity=".7">${a.kd}</text>`:''}</g></svg>`;
 // vinyl centred on (cx,cy), radius r. The label is .385 of that on every record of the site, as it is on the wall
 // the rim of a record of radius r, which shows once NASA has an award (award, below). A hair of the record stays outside it, or a blue rim is lost on a blue page
 const rim=(cx,cy,r,w=.022)=>`<circle class="e-rim" cx="${cx}" cy="${cy}" r="${(r*(.988-w/2)).toFixed(2)}" stroke-width="${(r*w).toFixed(2)}"/>`;

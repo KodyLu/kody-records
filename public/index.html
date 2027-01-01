@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=c2d0d54d07" as="script">
+<link rel="preload" href="/app.js?v=662d284363" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -261,7 +261,7 @@ html.byhand :focus-visible:not(input,textarea,select,[contenteditable]){outline:
 @media(prefers-reduced-motion:reduce){.ns.on .rec,.ns .eq i{animation:none}.ns .eq i:nth-child(odd){transform:scaleY(.55)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .lp{position:relative;margin-right:32%}
-/* the albums' pale covers turn dark at night, or they glare */.night .al-g{fill:#2e1d14}.night .al-t{fill:#fbeedf}.night .al-h{fill:#a07a62}.lp .cover{position:relative;box-shadow:0 2px 6px #26140c14,var(--sx) calc(var(--sy) + 11px) 34px -10px var(--sc)}
+/* the albums' covers are a shade deeper at night, or they glare */.al-g{fill:var(--d)}.night .al-g{fill:var(--n)}.lp .cover{position:relative;box-shadow:0 2px 6px #26140c14,var(--sx) calc(var(--sy) + 11px) 34px -10px var(--sc)}
 .lp .disc{position:absolute;inset:3%;transform:translateX(53%)}.disc>*{display:block;width:100%;height:100%}.disc>.on{animation:spin 5s linear infinite}
 .cat{font-weight:800}
 .flip{position:relative;background:var(--honey);padding:clamp(32px,5vw,72px) var(--g);transition:background .6s,color .6s}.flip[data-side=b]{background:var(--cocoa);color:#fff}
@@ -896,4 +896,4 @@ body:has(#say-b:not([hidden])) footer{padding-bottom:calc(174px + env(safe-area-
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=c2d0d54d07"></script></body></html>
+<script src="/app.js?v=662d284363"></script></body></html>
