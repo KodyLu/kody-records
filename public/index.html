@@ -16,7 +16,7 @@
 <link rel="preload" href="/fonts/hanken-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/bowlby-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=185d20dc32" as="script">
+<link rel="preload" href="/app.js?v=5913c09076" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -133,7 +133,7 @@ main{flex:1;display:flex;flex-direction:column}
 .belt h2{white-space:nowrap;font-size:clamp(22px,2.6vw,32px);margin:2px 0 6px}
 .me{overflow-x:clip;background:var(--paper);padding:clamp(24px,4.4vw,64px) var(--g) clamp(26px,4.4vw,64px)}.me .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:1fr auto auto 1fr;gap:0 clamp(24px,6vw,88px)}.me .signed{grid-row:1/-1;align-self:center}.me h2{grid-row:2}.me .bio{grid-row:3;grid-column:2}
 /* the newest side, and next to it the car */
-.out{margin-bottom:-1px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.out>:only-child{grid-column:1/-1}.out .latest{display:grid;align-items:center}
+.outnow{margin-bottom:-1px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.outnow>:only-child{grid-column:1/-1}.outnow .latest{display:grid;align-items:center}
 /* Kody's own record: the portrait is the cover, signed in white. The picture is cut out: its ground, black, is the first path of .face, and here for the label of the record */
 .signed{width:min(100%,470px)}.signed .lp svg.face{display:block;width:100%;height:auto}.mine-too{position:absolute;inset:0;overflow:hidden}.mine-too .face{display:block;width:100%;height:auto}:is(.signed,.mine-too) .sig{position:absolute;inset:auto 3% 2% auto;width:47%;height:auto;overflow:visible}
 .road{margin:0;position:relative}.road svg{width:100%;height:100%}
@@ -620,7 +620,7 @@ body:not(.keys) .frame:focus-visible{outline:0}.hang li{transform-origin:50% 0}.
 .latest .acts{margin:0}.latest .acts .btn{display:inline-flex;gap:0;border-color:#fff;background:none;color:#fff}.latest .acts .btn:hover{background:#fff;color:#26140c}
 /* no A-Side or B-Side yet: just the button */.latest.bare{padding-block:22px}
 @media(min-width:900px){.latest .wrap.on{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:center}.latest .on .acts{flex-direction:column;align-items:stretch}}
-@media(min-width:761px){.out .latest .wrap.on{display:block}.out .latest a{grid-template-columns:minmax(0,1fr);gap:clamp(20px,2.4vw,32px)}.out .latest a>:first-child{width:min(56%,270px)}.out .latest strong{font-size:clamp(24px,3vw,40px)}.out .latest .on .acts{margin-top:20px;padding:0;flex-direction:row;align-items:center}}
+@media(min-width:761px){.outnow .latest .wrap.on{display:block}.outnow .latest a{grid-template-columns:minmax(0,1fr);gap:clamp(20px,2.4vw,32px)}.outnow .latest a>:first-child{width:min(56%,270px)}.outnow .latest strong{font-size:clamp(24px,3vw,40px)}.outnow .latest .on .acts{margin-top:20px;padding:0;flex-direction:row;align-items:center}}
 @media(max-width:899px){.latest .acts{margin-top:18px;padding-left:calc(clamp(132px,38vw,320px) + clamp(18px,5vw,80px))}.latest.bare .acts{margin:0;padding:0}}
 footer p{margin-top:4px;font-weight:700;color:#f6cf9c;text-wrap:balance}footer p:empty{display:none}footer small{grid-column:1/-1;font-size:13px;line-height:1.5;color:#cdb9ab}
 details.bk{border-top:1px solid var(--l);border-bottom:1px solid var(--l)}details.bk summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700;cursor:pointer;list-style:none}details.bk summary::-webkit-details-marker{display:none}details.bk summary svg{width:18px;transition:transform .2s}details.bk[open] summary svg{transform:rotate(180deg)}details.bk>div{display:grid;gap:16px;padding:4px 0 18px}
@@ -645,7 +645,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px
 footer a.pinned{position:relative;display:inline-block;min-height:0;margin-left:4px;color:var(--rose);vertical-align:-4px}footer .pinned::before{content:"";position:absolute;inset:-14px}.pinned svg{display:block;width:16px;height:19px;transition:transform .2s}@media(hover:hover){.pinned:hover svg{transform:translateY(-3px)}}
 footer strong{font:400 22px/1.2 var(--b)}footer :is(a,.lights){min-height:44px;display:flex;align-items:center;font-weight:700;white-space:nowrap}
 @media(max-width:1180px){footer nav{display:grid;grid-template-columns:repeat(4,auto);gap:0 34px}footer :is([href^=mailto],.lights){grid-column:span 2}}@media(max-width:760px){footer .wrap{grid-template-columns:minmax(0,1fr)}footer nav{gap:0 12px;justify-content:space-between}}@media(max-width:345px){footer .lights{grid-column:1/-1}}
-@media(max-width:760px){.open .wrap,.flip .wrap,.out{grid-template-columns:minmax(0,1fr)}.me .wrap{grid-template-columns:minmax(0,58%) minmax(0,1fr);grid-template-rows:auto auto;gap:0 14px;align-items:center}.me .signed{grid-row:1}.me h2{grid-row:1;grid-column:2;font-size:clamp(34px,11.4vw,64px)}.me .bio{grid-row:2;grid-column:1/-1}.me p{font-size:18px;margin-top:14px}.me .now{margin-top:20px}.open .lp{max-width:400px}.open .gate{width:81vw;margin:0 auto;transition:margin .3s}.open .gate.over{margin:4.1vw auto}.open .gate.over .turnover>span{transform:translate(0%,0%) scale(1.1) rotateY(180deg)}}
+@media(max-width:760px){.open .wrap,.flip .wrap,.outnow{grid-template-columns:minmax(0,1fr)}.me .wrap{grid-template-columns:minmax(0,58%) minmax(0,1fr);grid-template-rows:auto auto;gap:0 14px;align-items:center}.me .signed{grid-row:1}.me h2{grid-row:1;grid-column:2;font-size:clamp(34px,11.4vw,64px)}.me .bio{grid-row:2;grid-column:1/-1}.me p{font-size:18px;margin-top:14px}.me .now{margin-top:20px}.open .lp{max-width:400px}.open .gate{width:81vw;margin:0 auto;transition:margin .3s}.open .gate.over{margin:4.1vw auto}.open .gate.over .turnover>span{transform:translate(0%,0%) scale(1.1) rotateY(180deg)}}
 @media(max-width:480px){#view{width:100vw;max-width:none;height:100dvh;max-height:none}#view .cap p{flex-basis:100%}.belt{--w:min(55vw,50vh);padding-inline:calc(50% - var(--w)*.61)}.belt a{width:calc(var(--w)*1.22);padding-inline:calc(var(--w)*.11)}.crate .arrows{display:none}}
 @media(prefers-reduced-motion:reduce){.road *,.disc>*,.al-disc>*,.stop.lit{animation:none!important}.road button[data-road]{display:none}*{transition:none!important}}
 @media(max-width:375px){}
@@ -754,7 +754,7 @@ dialog:not(#menu,#al,#view){border-radius:26px}input,select,textarea{border:1px 
 /* foot of every page */
 footer{background:none;color:var(--ink);padding-top:30px}footer p{font-weight:500;color:var(--mut)}footer small{color:var(--mut)}footer :is(a,.lights){font-weight:600;text-decoration-thickness:1px;text-underline-offset:4px}
 @media(max-width:760px){.me .now,.open .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.me h2{font-size:clamp(32px,10vw,60px)}.open .wrap>div:not(.gate){text-align:center}.open .text,.open .notes,.tracks{text-align:left}.open .acts>:nth-child(odd):last-child{grid-column:1/-1}}
-@media(min-width:761px){.me{padding-inline:var(--g)}.me .wrap{padding:36px}.latest,.flip,.flip[data-side=b],.fans,.contact{padding-inline:var(--g)}.road:not(.bus){margin-right:var(--g)}.flip .wrap{padding:36px}.out{align-items:stretch}.out .latest{padding-right:0}}
+@media(min-width:761px){.me{padding-inline:var(--g)}.me .wrap{padding:36px}.latest,.flip,.flip[data-side=b],.fans,.contact{padding-inline:var(--g)}.road:not(.bus){margin-right:var(--g)}.flip .wrap{padding:36px}.outnow{align-items:stretch}.outnow .latest{padding-right:0}}
 /* where a page starts under the glass */
 :is(.open,.top,.hail,.gallery,.pressed,.chart,.lost,.dig,.cal,.yec,.world,.tour,.wall,.page):not(main>:first-child){padding-top:clamp(24px,4vw,52px)}
 .pair-h .wrap [aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #26140c29}.night .pair-h .wrap [aria-pressed=true]{background:#506478}
@@ -907,4 +907,4 @@ body:has(#say-b:not([hidden])) footer{padding-bottom:calc(174px + env(safe-area-
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=185d20dc32"></script></body></html>
+<script src="/app.js?v=5913c09076"></script></body></html>
