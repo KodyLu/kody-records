@@ -1506,7 +1506,8 @@ function goHome(g,h){const l=g.querySelector('.gate'),sleeve=l.querySelector('.s
   l.classList.add('atonce');l.classList.remove('over');const n=l.getBoundingClientRect(),s=sleeve.getBoundingClientRect();if(back)l.classList.add('over');l.offsetWidth;l.classList.remove('atonce');l.offsetWidth;
   // its colour and the shade over it go onto a sheet of their own behind it, which can fade: a background with a gradient can't
   const sheet=document.createElement('i');sheet.style.cssText='position:absolute;inset:0;z-index:-1';sheet.style.background=getComputedStyle(sec).background;sec.style.position='relative';sec.style.isolation='isolate';sec.style.background='none';sec.prepend(sheet);
-  gone(g.firstChild,260);gone(sheet,260);
+  gone(g.firstChild,260);gone(sheet,260);fade(main.querySelectorAll('.me .signed .lp,.me h2>span,#slim'),260); // these lie above the page that leaves, so they come up by themselves
+ 
   for(const e of[...g.lastChild.children].filter(e=>e!=sec))gone(e,260);for(const e of sec.querySelectorAll('.wrap>:not(.gate)'))gone(e,180);for(const e of sec.children)if(!e.contains(l)&&e!=sheet)gone(e,180);
   if(s.bottom<66||s.top>innerHeight){setTimeout(()=>g.remove(),270);return}
   l.turn=(l.turn||0)+1;l.classList.add('fly','tuck');if(back){l.classList.add('sealed');l.classList.remove('over');facing(l)}
@@ -1547,7 +1548,7 @@ function swap(f,pill){const one=pill&&!main.querySelector('.sliding')&&main.quer
 // The page a sleeve is taken from stays a moment while the sleeve grows, and melts away.
 function melt(id){const b=behindOf.get(id);if(!b||still())return;const g=document.createElement('div'),box=document.createElement('div');g.className='going'+(b.y>60?' past':'');g.inert=true;g.setAttribute('aria-hidden','true');box.style.top=b.top-b.y+'px';box.append(...b.nodes);g.append(box);main.after(g);for(const[e,x]of b.rows)e.scrollLeft=x;
   g.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'}).finished.finally(()=>{if(box.contains(b.nodes[0]))box.replaceChildren();g.remove()})}
-function render(){if(web&&location.pathname=='/listening-room')history.replaceState(history.state,'','/music-wall'); // a page that was there for a day
+function render(){const sky0=skyWas;if(web&&location.pathname=='/listening-room')history.replaceState(history.state,'','/music-wall'); // a page that was there for a day
   if(unfold())return;if($('menu').open&&!unfolding&&last&&where()!=last)lower($('menu'));run=null;award();const aside=pulledTo,step=shift;pulledTo=shift=null;if(aside!==null){if(slidOff)swiped=true;slidOff=false}
   const g=where(),h={blog:'a-sides',diary:'b-sides'}[g]||g, a=albums.find(x=>x.id==h), moved=h!=last;
   let spot=null; // set when this is a page to come back to, not one that was just opened
@@ -1568,9 +1569,9 @@ function render(){if(web&&location.pathname=='/listening-room')history.replaceSt
   if(!same){place();fitAll();rollBack();longMail()}
   if(state=='ok'&&cnIs()&&!main.querySelector('[data-cn]'))history.replaceState(history.state,'',location.pathname+location.hash);if($('slim')){slimAt=null;slimSay()}titleDrop(moved);if($('road'))weatherGo();
   if($('ns')){spinSay();firstGo()}else spinStop();if(state=='ok'&&(moved||!partied))party();
-  lay();bring();skyTop();
+  lay();bring();skyTop();if(moved&&!step&&!same)skyFrom(sky0);
   if(step&&moved&&main.querySelector('.open .gate'))carry(step);
-  else if(f&&main.querySelector('.open .gate')){if(!crate)melt(before0);scrollTo(0,0);grow(f,crate,sx,top)}else if(old){scrollTo(0,spot?.y||0);goHome(old,left)}
+  else if(f&&main.querySelector('.open .gate')){if(behindOf.has(before0))crate=null;if(!crate)melt(before0);scrollTo(0,0);grow(f,crate,sx,top)}else if(old){scrollTo(0,spot?.y||0);goHome(old,left)}
   if(spot)hold=spot.y;else if(moved){hold=null;const o={behavior:same&&homey(last)&&!still()?'smooth':'auto'};if(h=='contact'||h=='albums')$(h=='contact'?'contact-s':'albums-list').scrollIntoView(o);else if(last&&!step)scrollTo({top:0,...o})}
   {const near=same&&homey(last)&&homey(h)&&!still();last=h;if(hold!==null)scrollTo({top:hold,behavior:near?'smooth':'auto'})}if(hold!==null){if(state!='wait')hold=null}
   {const m=document.querySelector('#menu-l [aria-current]'),w=m?where(m):h,t=h=='albums'?'albums':['home','crate','music-wall'].includes(w)?w:w=='albums'?'albums':'menu';document.querySelectorAll('#tabs>*').forEach(e=>{const on=e.dataset.tab==t;e.classList.toggle('on',on);on&&e.href?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')})}
@@ -1608,7 +1609,10 @@ const bringAll=()=>{const b=$('pair');if(b){bringing=null;pictures(b)}};
 const sideOf=b=>b.id=='pair'?Math.max(0,deckOf(where())?.indexOf(where())??0):post;
 const across=b=>b.clientWidth?Math.max(0,Math.min(b.children.length-1,b.scrollLeft/b.clientWidth)):0;
 function tall(b){if(b.scrollTop)b.scrollTop=0;const p=across(b),i=Math.floor(p),x=b.children[i],y=b.children[i+1]||x;b.style.height=Math.round(x.offsetHeight*(1-p+i)+y.offsetHeight*(p-i))+'px'}
-function glide(b){const p=across(b),i=Math.round(p);b.parentNode.style.setProperty('--p',p.toFixed(3));if(b.id=='pair')tall(b);
+// The strip with the clock goes over with the names above the sides.
+let pairAt=null;
+function pairSky(h,p){const off=Math.abs(p-Math.round(p))>.004;if(!off&&pairAt===null)return;const c=off&&getComputedStyle(h).backgroundColor,v=c&&c.match(/[\d.]+/g)?.slice(0,3).map(x=>c.startsWith('color(')?x*255:+x);skyOver=v?[v,1]:null;const s=off?Math.round(p*6):null;if(s!==pairAt){pairAt=s;skyWas=''}skyTop(off?'on':undefined)}
+function glide(b){const p=across(b),i=Math.round(p);if(b.id=='pair'){const h=b.previousElementSibling;h.style.setProperty('--p',p.toFixed(3));tall(b);pairSky(h,p)}
   main.querySelectorAll('[data-slide]').forEach(x=>{const on=String(+x.dataset.slide==i);if(x.getAttribute('aria-pressed')!=on)x.setAttribute('aria-pressed',on)});return i}
 const wake=(b,i)=>{[...b.children].forEach((x,k)=>{x.inert=k!=i});if(b.id=='pair'&&i==1&&!spins.artists.raf)turnSet('artists')};
 function lay(){const b=slides();if(!b)return;if(tow?.on&&b.dataset.on)return;const i=gliding?gliding.to:sideOf(b);if(gliding&&b.dataset.on)return;const late=!!gliding;stay();tow=null;clearTimeout(landing);if(late)landing=setTimeout(docked,140);if(!b.dataset.on){b.dataset.on=1;b.wide=b.clientWidth;for(const z of b.closest('.fans')?[b.closest('.fans')]:[b.previousElementSibling,b])swipeFrom(z);sized.disconnect();for(const x of b.children)sized.observe(x)}
@@ -1693,6 +1697,8 @@ const rests=t=>t===threeAl?[$('al-cap')]:[...t.box.querySelectorAll(':scope>div:
 function hold3(t,p){t.p=p;const l=t.l,k=l.on?.3:1;if(!t.held){t.held=true;l.classList.add(t===threeAl?'out':'slid');t.box.classList.add('hauling');t.fades=rests(t);t.trims=[...trims(t)];l.style.transformOrigin='0 50%';l.getAnimations().forEach(a=>a.finish())}
   l.style.transform=lies(t,p*k);if(!l.on)l.querySelector('.al-disc').style.transform=comes(p);for(const n of[-1,1]){const e=t.on[n];if(!e)continue;e.style.transform=lies(t,n+p);e.querySelector('.al-disc').style.transform=comes(n+p)}
   if(!l.on){for(const e of t.fades)e.style.opacity=Math.max(0,1-2*Math.abs(p));for(const e of t.trims)e.style.opacity=Math.max(0,1-4*Math.abs(p));const n=p<0?1:-1;for(const q of[-1,1])if(t.tint?.[q])Object.assign(t.tint[q].style,{willChange:'opacity',opacity:q==n?Math.min(1,Math.abs(p)):0});skyGo(t,n,Math.abs(p))}}
+// When one page fades into another, the strip goes over in the same time.
+function skyFrom(v){const c=v&&!swiped&&!still()&&v!=skyWas&&v.match(/\d+/g)?.slice(0,3).map(Number);if(!c)return;const t0=performance.now(),me=skyFrom.me={};let n=5;const f=t=>{if(skyFrom.me!=me||three?.held||stepping)return;const k=Math.max(0,1-Math.max(0,t-t0)/240)**2;skyOver=k>.01?[c,k]:null;if(!skyOver||Math.round(k*5)!=n){n=Math.round(k*5);skyWas=''}skyTop(skyOver?'on':undefined);if(skyOver)requestAnimationFrame(f)};f(t0)}
 // The strip with the clock goes along with the ground. An iPhone only looks at it again when it is a new one, so it gets a few on the way.
 function skyGo(t,n,k){const e=t.tint?.[n];if(!e)return;t.rgb??={};const c=t.rgb[n]??=getComputedStyle(e).backgroundColor.match(/[\d.]+/g)?.slice(0,3).map(Number);if(!c)return;skyOver=k>.002?[c,Math.min(1,k)]:null;const s=Math.round(k*6);if(s!==t.sky){t.sky=s;skyWas=''}skyTop('on')}
 // Takes the ground from k to z, in step with the sleeves, and the strip with it.
@@ -2489,7 +2495,10 @@ function hangBack(){const me=aloft;if(!me||me.shut||me.rew)return;if(onBoot()&&!
 async function nextAlbum(d){const me=aloft,t=threeAl;if(!me||me.shut||me.busy||me.n<2||!t)return;const swap=k=>{const on=held.contains(document.activeElement);held.getAnimations().forEach(a=>a.cancel());free3(t);me.i=(me.i+d+me.n)%me.n;if(onPile()){turnStop(me.kind);turnSet(me.kind,me.i)}dress(k);if(on)held.firstChild.focus({preventScroll:true});if(!onPile()||me.row)frameOf(me.i)?.scrollIntoView({block:'nearest',behavior:'instant'})};
   if(still()){swap();held.classList.add('out');return}
   if(held.on||held.classList.contains('sealed')){me.busy=true;if(t.held)putBack3(t);await faceUp(t);me.busy=false;if(aloft!=me||me.shut)return;t.p=0}
-  if(!t.held)t.p=0;held.classList.add('out');const k=pack3(t,d);swap(k);const flick=k.p!=0;settle3(threeAl,k.n+k.p,flick?400:480,flick?'cubic-bezier(.2,.7,.2,1)':'cubic-bezier(.45,.05,.15,1)',k.n,k.out);fade([$('al-cap')],280,flick?70:170);fade(held.querySelectorAll('.cue'),200,300)}
+  if(!t.held)t.p=0;held.classList.add('out');const p=t.p,flick=p!=0,ms=flick?400:480,easing=flick?'cubic-bezier(.2,.7,.2,1)':'cubic-bezier(.45,.05,.15,1)',at=t.held?null:out(t.l);
+  // They set out before the next one is dressed, as in stepTo.
+  me.busy=true;for(const e of[$('al-cap'),...trims(t)])e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:flick?90:150,easing:'ease-out',fill:'forwards'});const a=settle3(t,p,ms,easing,0,at,null,d);await a.ready.catch(()=>{});const t0=a.startTime;await nextFrames(1);me.busy=false;$('al-cap').getAnimations().forEach(x=>x.cancel());if(aloft!=me||me.shut||threeAl!==t)return;
+  const k={...pack3(t,d),p,out:at};swap(k);settle3(threeAl,k.n+k.p,ms,easing,k.n,k.out,t0);fade([$('al-cap')],280,flick?70:170);fade(held.querySelectorAll('.cue'),200,300)}
 $('al').addEventListener('click',e=>{const n=e.target.closest('.beside');if(n)return nextAlbum(+n.dataset.n);if(e.target.closest('[data-shut]')||!e.target.closest('button,#al-cap'))return hangBack();if(e.target.closest('#al-snd'))return sndFlip();if(e.target.closest('#al-p'))nextAlbum(-1);else if(e.target.closest('#al-f'))nextAlbum(1);
   else if(e.target.closest('[data-over]')&&!aloft.busy&&!aloft.shut){const on=!held.on;held.classList.add('out');turnOver(held,on);said(on)}});
 addEventListener('keydown',()=>document.body.classList.add('keys'),true);addEventListener('pointerdown',()=>document.body.classList.remove('keys'),true);
