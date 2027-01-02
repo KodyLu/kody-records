@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="/fonts/allo-own-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=7f8ec9c618" as="script">
+<link rel="preload" href="/app.js?v=dd1d64121b" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png?v=5">
@@ -589,7 +589,9 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 button.frame{transform-origin:50% 0}button.frame:active{transform:scale(.97)}@media(hover:hover){button.frame:hover{transform:rotate(-2deg)}li:nth-child(even)>button.frame:hover{transform:rotate(2deg)}}
 body:not(.keys) .frame:focus-visible{outline:0}.hang li{transform-origin:50% 0}.hang ul:empty{min-height:60vh}.frame::before{content:"";position:absolute;inset:var(--b);background:#f1e2cd}.night .frame::before{background:#cdbba6}.frame.gone{visibility:hidden}
 .frame>:is(img,svg){position:absolute;inset:var(--b);display:block;width:calc(100% - 2*var(--b));height:calc(100% - 2*var(--b));object-fit:cover;background:#fff6ea}.night .frame>svg{filter:brightness(.86)}
-.floor{position:relative;margin:auto 0 0;height:96px;overflow-x:clip}.floor svg{position:absolute;right:max(var(--g),calc(50% - 540px));bottom:27px;width:clamp(170px,22vw,230px);overflow:visible}
+.hang{position:relative}.nl:is(.bln,.lap),.hum .nl{stroke-width:3.4;overflow:visible;pointer-events:none}.bln{display:block;width:367px;max-width:100%;margin:0 auto}.hang:has(.bln){margin-bottom:0}
+.rg .st:has(.lap){overflow:visible}.lap{position:absolute;z-index:0;top:0;left:50%;width:calc(var(--cw)*390/76);height:calc(var(--cw)*376/76);transform:translateX(-50%)}.lap .car{fill:var(--honey)}
+.chart{overflow-x:clip}.cfl{position:relative}.hum{position:absolute;top:-10px;left:calc(50% - 50vw);width:100vw;height:24px;display:flex;pointer-events:none}.hum .nl{flex:none;width:96px;height:24px}.hum .nl:last-child{width:100px}.hum i{flex:1;height:3.4px;margin:10.3px -1px 0;background:#4a2a1b}.night .hum i{background:var(--ink)}@media(min-width:900px){.hum{top:-22px}}@media(max-width:350px){.hum .nl:last-child{transform:scale(.8);transform-origin:100% 50%;margin-left:-20px}}
 /* one album, taken off the wall: the sleeve in front, its record out to the right, and the back when it is turned over. The record is not part of what turns: it has a layer of its own underneath (al-rec), which keeps to the place of the cover */
 #al{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;background:none;color:var(--ink);overflow:hidden;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none}#al::backdrop{background:none}#al .turnover:focus-visible{outline:0}body.keys #al .turnover:focus-visible :is(.sleeve,.back){outline:3px solid;outline-offset:5px}
 #al[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
@@ -980,4 +982,4 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=7f8ec9c618"></script></body></html>
+<script src="/app.js?v=dd1d64121b"></script></body></html>
