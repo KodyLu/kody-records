@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="/fonts/allo-own-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=a44fff7747" as="script">
+<link rel="preload" href="/app.js?v=bf04e7ed58" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png?v=5">
@@ -281,7 +281,7 @@ html.byhand :focus-visible:not(input,textarea,select,[contenteditable]){outline:
 #w-map{cursor:crosshair;margin-top:10px}#w-map .pin{pointer-events:none}#w-hits{display:grid}#w-hits:not(:empty){border:1px solid var(--l);border-radius:var(--rs);overflow:hidden;margin-top:6px}#w-hits button{min-height:44px;border:0;background:var(--field);text-align:left;padding:6px 12px;cursor:pointer}#w-hits button:hover{background:var(--pop)}
 .pet:focus:not(:focus-visible){outline:none}.road.empty .tilt,.road.empty .paws{visibility:hidden}.road [data-sky]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #road[data-wear$=asleep] .pet:not(.look,.away) .side-on{opacity:0;transform:scaleX(.6);transition:transform .13s ease-in,opacity .06s .07s}#road[data-wear$=asleep] .pet:not(.look,.away) .doze{opacity:1;transform:none;transition:transform .34s .1s cubic-bezier(.3,1.7,.5,1),opacity .06s .08s}
-#road[data-wear$=asleep] .pet:not(.look,.away,.hey) .tilt{transform:rotate(17deg) translate(3px,5px)}#road .cl{transform:translate(var(--x),var(--y));animation:cloud var(--t) linear var(--d) infinite}@keyframes cloud{from{transform:translate(700px,var(--y))}to{transform:translate(-140px,var(--y))}}#road .bank{animation:bank 46s linear infinite}@keyframes bank{to{transform:translateX(-270px)}}#road .strike{animation:strike 5s linear infinite}@keyframes strike{0%,55%,62%,92%,100%{opacity:0}57%,60%,64%,88%{opacity:1}}#road .fog{stroke-width:5;animation:fog 5s ease-in-out infinite alternate}#road .fog.o{animation-direction:alternate-reverse}@keyframes fog{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+#road[data-wear$=asleep] .pet:not(.look,.away,.hey) .tilt{transform:rotate(17deg) translate(3px,5px)}.road .cl{transform:translate(var(--x),var(--y));animation:cloud var(--t) linear var(--d) infinite}@keyframes cloud{from{transform:translate(700px,var(--y))}to{transform:translate(-140px,var(--y))}}#road .bank{animation:bank 46s linear infinite}@keyframes bank{to{transform:translateX(-270px)}}#road .strike{animation:strike 5s linear infinite}@keyframes strike{0%,55%,62%,92%,100%{opacity:0}57%,60%,64%,88%{opacity:1}}#road .fog{stroke-width:5;animation:fog 5s ease-in-out infinite alternate}#road .fog.o{animation-direction:alternate-reverse}@keyframes fog{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 /* today's hat, in line as well: its colours are left out and the finest marks with them */
 .worn :not([fill=none],g){fill:var(--base);stroke:#4a2a1b;stroke-width:3}.worn [fill=none]{stroke:#4a2a1b;stroke-width:3}.worn [opacity]{display:none}
 #road .rn>g{transform:translate(var(--x),var(--y));animation:rain var(--t) linear var(--d) infinite}@keyframes rain{from{transform:translate(calc(var(--x) + 50px),-40px)}to{transform:translate(calc(var(--x) - 83px),340px)}}
@@ -393,12 +393,12 @@ ul.strip.four{display:grid;position:relative;grid-auto-flow:column dense;grid-te
 .road .rb svg{width:22px;height:auto}
 .hits{display:grid}.hits button{min-height:44px;border:2px solid var(--ink);border-top:0;background:var(--field);text-align:left;padding:6px 12px;cursor:pointer;line-height:1.35}.hits button:hover{background:var(--pop)}.hits strong{display:block}
 fieldset.sg{border:0;margin:0;padding:0}fieldset.sg legend{font-weight:600;padding:0;margin-bottom:6px}
-/* NASA on Tour: a gig poster, with the dates on the planet she drives over */
-.tour{position:relative;overflow:hidden;background:var(--sky);color:var(--ink);text-align:center;padding:clamp(22px,3vw,40px) var(--g) 0}.band .wide{display:none}.band:has(+.fans){--hill:var(--pink)}
-.bill p{font-weight:600}.bill h1,.bill h2{margin:clamp(14px,1.6vw,22px) auto;fill:var(--bill)}.bill .l1{display:none}.bill .last{font-size:19px;overflow-wrap:anywhere}
+/* NASA on Tour: a gig poster, with the dates under the road she drives on */
+.tour{--base:#cfe6f0;--ink:#26140c;--on:#fff6ea;--bill:#26140c;position:relative;overflow:hidden;background:var(--base);color:var(--ink);text-align:center;padding:clamp(22px,3vw,40px) var(--g) 0}.band .wide{display:none}.band:has(+.fans){--hill:var(--pink)}
+.night .tour{--base:#7f8aa6}.bill p{font-weight:600}.bill h1,.bill h2{margin:clamp(14px,1.6vw,22px) auto;fill:var(--bill)}.bill .l1{display:none}.bill .last{font-size:19px;overflow-wrap:anywhere}
 .bill .btn{margin-top:14px}.night .tour .daylight,:root:not(.night) .tour .nite{display:none}
 .road.bus{background:none;z-index:1;width:min(100%,560px);margin:clamp(20px,3vw,36px) auto 0}.road.bus>svg{overflow:visible;height:auto}
-.hill{display:block;position:relative;height:clamp(56px,8vw,120px);margin:-10px calc(var(--g)*-1 - 14%) 0;border-radius:50%/100% 100% 0 0;background:var(--hill,var(--paper))}.tour:not(.band){--hill:var(--cream)}
+.hill{display:block;height:26px;margin:0 calc(var(--g)*-1);background:var(--hill,var(--paper))}.tour:not(.band){--hill:var(--cream)}
 .dates{background:var(--cream);padding:0 var(--g) clamp(40px,6vw,80px);flex:1}.dates>.wrap{max-width:1120px}.dates .acts{margin:0 0 22px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:99px;padding:3px;margin-bottom:26px}.tabs button{min-height:44px;border:0;border-radius:99px;background:none;font-weight:600;cursor:pointer}.tabs [aria-pressed=true]{background:var(--ink);color:var(--on)}
 .leg+.leg{margin-top:44px}.leg ol{list-style:none;margin:0;padding:0}.l-h{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--l);padding-bottom:8px}.l-h h2{font-size:clamp(40px,5vw,60px);line-height:1}.l-h p{font-weight:600;text-align:right}
@@ -417,7 +417,7 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .tabs{display:none}#dates{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 clamp(40px,6vw,88px);align-items:start}#dates>.acts,#dates>.offtour,#dates>.turn{grid-column:1/-1}#dates[data-v] .legs,#dates[data-v] .tcal{display:block}.tcal{position:sticky;top:calc(var(--top) + 20px)}.ed~main .tcal{top:calc(var(--top) + 76px)}
 .band .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:end;text-align:left}.band .bill{padding-bottom:36px}.band .l1{display:none}.band .l2{display:block}.band .bill h2{max-width:380px;margin-inline:0}}
 .dates .turn{margin-top:36px}.shots .turn{margin-top:clamp(36px,4vw,56px)}
-@media(max-width:899px){.band .l1{display:block}.band .l2,.band .bill p:first-child{display:none}.band .bill h2{margin:0 auto 10px;max-width:460px}.band .road.bus{width:min(78%,340px);margin-top:18px}.band .hill{height:48px;margin-top:-7px}}
+@media(max-width:899px){.band .l1{display:block}.band .l2,.band .bill p:first-child{display:none}.band .bill h2{margin:0 auto 10px;max-width:460px}.band .road.bus{width:min(78%,340px);margin-top:18px}}
 /* fan mail and treats: NASA at the counter, and letters as postcards */
 .fans{display:grid;grid-template-columns:minmax(0,1fr)}
 .yrs{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 26px}#dates .yrs{justify-content:center}#dates .yrs button{min-height:40px;padding:4px 18px;border:2px solid currentColor;border-radius:999px;background:none;color:inherit;font-weight:600;cursor:pointer}#dates[data-v=cal] .yrs{display:none}.leg{scroll-margin-top:84px}
@@ -980,4 +980,4 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=a44fff7747"></script></body></html>
+<script src="/app.js?v=bf04e7ed58"></script></body></html>
