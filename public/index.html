@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="/fonts/allo-own-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=a9fc0f6aa7" as="script">
+<link rel="preload" href="/app.js?v=3850abe316" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg?v=3">
 <link rel="apple-touch-icon" href="/icon-180.png?v=10">
@@ -459,7 +459,6 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 @media(min-width:761px){.post-in .names h2{font-size:clamp(18px,2.3vw,23px)}}
 /* The board is a sleeve like any other, with its record at the side. On a phone the record runs off the edge, so there is more room to draw. */
 #dw{overflow:hidden auto}
-.d-top{display:flex;align-items:center;justify-content:space-between;gap:12px}#d-zoom{position:static;flex:none;box-shadow:none;background:var(--fill)}#d-h{outline:0}#d-zoom button{color:inherit;border-radius:99px;-webkit-tap-highlight-color:transparent}#d-zoom [data-look=all]{width:58px;padding:0;font-family:inherit;font-size:15px;font-weight:600;line-height:44px;font-variant-numeric:tabular-nums}
 .board{--w:max(210px,min(80%,340px,46dvh));width:var(--w);margin:0 0 0 max(0px,calc((100% - var(--w)*(1 + var(--pk)))/2));aspect-ratio:1}
 .board .cover{height:100%}.board canvas{display:block;width:100%;height:100%}.board #pad{cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.board .hint{position:absolute;inset:0;display:grid;place-items:center;font:650 22px/1.2 var(--d);color:#26140c;opacity:.45;pointer-events:none}.board.drawn .hint{display:none}.board.dark .hint{color:#fff}.pressings .cover:not(.none *),.board .cover{outline:1.5px solid #26140c2e;outline-offset:-1.5px}.night :is(.pressings,.board) .cover:not(.none *){outline-color:#fff4}
 .pens{display:grid;gap:8px;max-width:400px;width:100%;margin:0 auto}.pens>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;align-items:center}.pens button{min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:var(--rs);font-weight:600;font-size:15px;-webkit-tap-highlight-color:transparent}.pens button:disabled{opacity:.35;cursor:default}
@@ -848,6 +847,16 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 @media(min-width:900px){.dates>.wrap{max-width:1240px}}
 .ed{transition:background-color .2s}.sums div{justify-content:flex-end}
 @media(max-width:480px){.cal-k{display:grid;grid-template-columns:auto auto;justify-content:start;gap:6px 22px}}
+/* The board on the whole screen: the cover stays square and is as large as it can be, with all there is to choose under it, or beside it where the screen is wider than it is high. The record waits in the sleeve. */
+#d-h{outline:0}.d-top{display:flex;align-items:center}#d-small{display:none}#d-big,#d-small{width:44px;height:44px;padding:0;border:0;border-radius:50%;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}#d-big{position:absolute;right:10px;top:10px;display:grid;background:#fff;color:#26140c;box-shadow:0 2px 6px #0004}#d-small{background:var(--fill);color:inherit}:is(#d-big,#d-small) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dw.big{--side:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));--foot:max(10px,env(safe-area-inset-bottom));--head:max(6px,env(safe-area-inset-top));--h:254px;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border-radius:0!important;overflow:hidden;touch-action:pan-y}
+#dw.big :is(.grab,#d-h,#d-big){display:none}#dw.big #d-form>:not(.d-top,.board,.pens,#d-err){display:none}#dw.big #d-small{display:grid}#dw.big .d-top{justify-content:flex-end;grid-area:1/1}#dw.big .disc{transform:none}#dw.big .disc>.on{animation-play-state:paused}
+#dw.big #d-form{position:relative;height:100%;padding:var(--head) var(--side) var(--foot);gap:0;grid-template:44px minmax(0,1fr) auto/minmax(0,1fr)}#dw.big .board{--w:min(100%,100dvh - 60px - var(--head) - var(--h) - var(--foot));margin:0 auto;grid-area:2/1;align-self:center}#dw.big .pens{grid-area:3/1}
+#dw.big #d-err:not(:empty){position:absolute;z-index:1;left:var(--side);right:calc(var(--side) + 54px);top:var(--head);min-height:44px;display:flex;align-items:center;font-size:15px;line-height:1.25;pointer-events:none}
+@media(max-width:599px) and (min-aspect-ratio:23/40){#dw.big{--h:142px}#dw.big .pens>.of{display:none}}
+@media(min-width:600px) and (max-aspect-ratio:1/1){#dw.big{--h:162px}#dw.big .pens{max-width:680px}#dw.big .pens>.in8{grid-template-columns:repeat(16,minmax(0,1fr))}#dw.big .pens>.of{grid-template-columns:58px repeat(12,minmax(0,1fr))}#dw.big .pens .of p{grid-row:auto}}
+@media(min-aspect-ratio:1/1){#dw.big #d-form{gap:0 16px;justify-content:center;grid-template:44px minmax(0,1fr)/min(100dvh - var(--head) - var(--foot),100vw - 2*var(--side) - 228px) 212px}#dw.big .d-top{grid-area:1/2}#dw.big .board{--w:100%;grid-area:1/1/3/2}#dw.big .pens{grid-area:2/2;align-self:start;margin-top:8px}#dw.big .pens>div{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}#dw.big .pens>:is(.in8,.of){grid-template-columns:repeat(4,minmax(0,1fr))}#dw.big .pens .of p{grid-area:auto/1/auto/-1}#dw.big #d-err:not(:empty){left:calc(50% - 110px);right:auto;transform:translateX(-50%);width:max-content;max-width:300px;padding:8px 14px;border-radius:var(--rs);background:var(--card)}}
+@media(min-aspect-ratio:1/1) and (max-height:559px){#dw.big .pens>.of{display:none}}
 .night .trio [role=group]:has([aria-pressed]){background:var(--fill)}.night .pair-h.trio .wrap [aria-pressed=true]{background:var(--sel)}
 </style></head><body>
 <a class="sr hop" id="hop" href="#main">Skip to content</a>
@@ -961,8 +970,8 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <div class="acts" style="margin:0"><button class="btn" id="r-save">Post it</button><button type="button" class="btn line" data-close>Cancel</button></div></form>
 <div id="r-sent" tabindex="-1" style="outline:0" hidden><h2>It’s on the desk</h2><div class="says" id="r-card"></div><p>Kody reads it first. If it’s a yes, it goes up under this one.</p><div class="acts" style="margin:0"><button class="btn" data-close>Done</button></div></div></dialog>
 
-<dialog id="dw" aria-labelledby="d-h"><form id="d-form"><div class="d-top"><h2 id="d-h" tabindex="-1" autofocus>Draw a cover</h2><div class="zoom" id="d-zoom" role="group" aria-label="Zoom"></div></div>
-<div class="board lp" id="board"><span class="disc" id="d-rec"></span><div class="cover"><canvas id="pad" width="800" height="800" role="img" aria-label="Your cover so far. Draw on it with a finger, a pen or the mouse. Two fingers make it larger."></canvas><span class="hint" aria-hidden="true">Draw here</span></div></div>
+<dialog id="dw" aria-labelledby="d-h"><form id="d-form"><div class="d-top"><h2 id="d-h" tabindex="-1" autofocus>Draw a cover</h2><button type="button" id="d-small" aria-label="Make it small again" title="Make it small again"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 8h-5V3M12 8l5-5M3 12h5v5M8 12l-5 5"/></svg></button></div>
+<div class="board lp" id="board"><span class="disc" id="d-rec"></span><div class="cover"><canvas id="pad" width="800" height="800" role="img" aria-label="Your cover so far. Draw on it with a finger, a pen or the mouse."></canvas><span class="hint" aria-hidden="true">Draw here</span><button type="button" id="d-big" aria-label="Draw on the whole screen" title="Draw on the whole screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg></button></div></div>
 <div class="pens" id="pens"></div>
 <div class="two"><label>Name your record<input id="d-title" maxlength="40" autocomplete="off" placeholder="Songs for the back seat"></label>
 <label>From<input id="d-name" maxlength="40" placeholder="Anonymous" autocomplete="off"></label></div>
@@ -974,4 +983,4 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=a9fc0f6aa7"></script></body></html>
+<script src="/app.js?v=3850abe316"></script></body></html>
