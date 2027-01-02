@@ -41,17 +41,19 @@ $('t').oninput = $('en').oninput = () => { $('err').textContent = ''; typed(); }
 for (const x of document.querySelectorAll('[name=who]')) x.onchange = typed;
 
 // ---------- the record ----------
-// Without a photo it is a black record with an empty label; the site draws its cover.
-const svg = x => `<svg viewBox="0 0 400 400" aria-hidden="true">${x}</svg>`, hole = '<circle cx="200" cy="200" r="7" fill="#26140c"/>';
-// With a photo: the photo is the sleeve, and the label of the black record that shows at its side, as in the page (sleeved and pdisc). The label is as large on every record of the site.
-const black = `<circle cx="200" cy="200" r="197" fill="#26140c" stroke="#7d5744" stroke-width="1.6"/><g fill="none" stroke="#4a3025" stroke-width="1.6">${[186, 172, 158, 144, 130, 116, 102].map(r => `<circle cx="200" cy="200" r="${r}"/>`).join('')}</g><g fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="96"><path d="M96 92a150 150 0 0 1 58-35"/><path d="M304 308a150 150 0 0 1-58 35"/></g><circle cx="200" cy="200" r="92" fill="#fff6ea"/>`;
+// Without a photo it is a record with an empty label; the site draws its cover.
+const svg = x => `<svg viewBox="0 0 400 400" aria-hidden="true">${x}</svg>`;
+// The record is the page's: dark coffee, pale grooves broken in two opposite places. With a photo, the photo is the sleeve, and the label of the record that shows at its side, as in the page (sleeved and pdisc). The label is as large on every record of the site.
+const coffee = '<circle class="wax" cx="200" cy="200" r="195" stroke="#2e1810" stroke-width="5.5"/><path fill="none" stroke="#d9b99f" stroke-width="2.5" stroke-linecap="round" d="M339.0 95.3A174 174 0 0 1 121.0 355.0M61.0 304.7A174 174 0 0 1 279.0 45.0M346.5 128.5A163 163 0 0 1 155.1 356.7M53.5 271.5A163 163 0 0 1 244.9 43.3M288.8 63.3A163 163 0 0 1 319.2 88.8M111.2 336.7A163 163 0 0 1 80.8 311.2M326.0 115.0A152 152 0 0 1 138.2 338.9M74.0 285.0A152 152 0 0 1 261.8 61.1M321.5 145.9A133 133 0 0 1 167.8 329.0M78.5 254.1A133 133 0 0 1 232.2 71.0M270.5 87.2A133 133 0 0 1 298.8 111.0M129.5 312.8A133 133 0 0 1 101.2 289.0M298.7 128.3A122 122 0 0 1 146.5 309.7M101.3 271.7A122 122 0 0 1 253.5 90.3M297.1 146.2A111 111 0 0 1 163.9 305.0M102.9 253.8A111 111 0 0 1 236.1 95.0M263.7 109.1A111 111 0 0 1 278.5 121.5M136.3 290.9A111 111 0 0 1 121.5 278.5"/><circle cx="200" cy="200" r="92" fill="#d6e7d1"/>';
+// The label of a B-Side, in the covers' drawing: one line across it, and the red dot.
+const line = '<clipPath id="lab"><circle cx="200" cy="200" r="92"/></clipPath><path clip-path="url(#lab)" stroke="#4a2a1b" stroke-width="5.5" d="M100 232H300"/>', dot = (x, y) => `<circle cx="${x}" cy="${y}" r="10" fill="#d8613c"/>`;
 function record(el, empty) {
   el.classList.toggle('sleeved', !!now.pic);
   if (now.pic) {
-    el.innerHTML = `<span class="rec">${svg(black)}<img alt="">${svg('<circle cx="200" cy="200" r="7" fill="#fff6ea"/>')}</span><img alt="">`;
+    el.innerHTML = `<span class="rec">${svg(coffee)}<img alt="">${svg(dot(200, 200))}</span><img alt="">`;
     el.querySelectorAll('img').forEach(i => { i.src = now.pic.url; });
   } else {
-    el.innerHTML = `<span class="rec">${svg(black + (empty ? '' : hole))}</span>${empty}`;
+    el.innerHTML = `<span class="rec">${svg(coffee + line + (empty ? dot(252, 168) : dot(200, 200)))}</span>${empty}`;
   }
 }
 function draw() {

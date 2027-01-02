@@ -411,14 +411,16 @@ const LATER = 'This one isn’t in English yet. Claude puts it into English befo
 function newMail(l, site, env) {
   const who = x => (x.name || 'A secret admirer') + (x.signed ? ` (${x.signed})` : ''), to = x => x.to === 'nasa' ? 'NASA' : 'Kody', one = l.length === 1, link = site + '/admin#fan-mail';
   const title = one ? `A letter for ${to(l[0])}` : `${l.length} new letters`, note = `Only you can see ${one ? 'it' : 'them'} until you put ${one ? 'it' : 'them'} up.`;
-  const card = x => `<div style="background:#ffffff;border:2px solid #26140c;padding:18px 20px;margin:0 0 16px"><p style="margin:0 0 10px;font-size:20px;font-weight:800">Dear ${to(x)},</p>
-<p style="margin:0;font-size:17px;line-height:1.55;white-space:pre-wrap;word-break:break-word">${esc(x.en || x.body).replace(/\n/g, '<br>')}</p>${chineseLetter(x) ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.5"><strong>${LATER}</strong></p>` : ''}<p style="margin:18px 0 0;border-top:2px solid #26140c;padding-top:10px;font-weight:800">${esc(who(x))}</p>${x.en ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.6;color:#6b5146;word-break:break-word"><strong style="color:#26140c">As it was written</strong><br><span lang="zh">${esc(x.body).replace(/\n/g, '<br>')}</span></p>` : ''}</div>`;
+  const card = x => `<div style="background:#ffffff;border-radius:20px;padding:20px 22px;margin:0 0 16px"><p style="margin:0 0 10px;font-size:20px;font-weight:600">Dear ${to(x)},</p>
+<p style="margin:0;font-size:17px;line-height:1.55;white-space:pre-wrap;word-break:break-word">${esc(x.en || x.body).replace(/\n/g, '<br>')}</p>${chineseLetter(x) ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.5"><strong>${LATER}</strong></p>` : ''}<p style="margin:18px 0 0;border-top:1px solid #e6ddd3;padding-top:12px;font-weight:600">${esc(who(x))}</p>${x.en ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.6;color:#75645a;word-break:break-word"><strong style="color:#26140c">As it was written</strong><br><span lang="zh">${esc(x.body).replace(/\n/g, '<br>')}</span></p>` : ''}</div>`;
+  // the covers' line, from edge to edge, with the red dot above it: a table and borders, since mail programs leave drawings out
+  const line = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td style="height:64px;padding:0 34px 14px 0;border-bottom:3px solid #4a2a1b;vertical-align:bottom;text-align:right;font-size:0;line-height:0"><span style="display:inline-block;width:18px;height:18px;border-radius:50%;background:#d8613c"></span></td></tr></table>';
   return {
     from: { email: env.MAIL_FROM || 'fan-mail@kody.lu', name: 'Kody Records' }, to: env.MAIL_TO || 'me@kody.lu', subject: one ? `${title}, from ${who(l[0])}` : title,
     text: `${l.map(x => `Dear ${to(x)},\n\n${x.en || x.body}\n\n${who(x)}${x.en ? `\n\nAs it was written:\n${x.body}` : chineseLetter(x) ? `\n\n${LATER}` : ''}`).join('\n\n----------\n\n')}\n\n----------\n\n${note}\nOpen Fan Mail: ${link}\n`,
-    html: `<!DOCTYPE html><html lang="en"><body style="margin:0;background:#fff3d9"><div style="max-width:520px;margin:0 auto;padding:28px 18px;color:#26140c;font-family:'Allo',Helvetica,Arial,sans-serif">
-<h1 style="margin:0 0 18px;font-size:30px;line-height:1.1">${title}</h1>${l.map(card).join('')}<p style="margin:0 0 18px;font-size:16px;line-height:1.5">${note}</p>
-<a href="${esc(link)}" style="display:inline-block;background:#26140c;color:#ffffff;padding:13px 22px;font-weight:800;text-decoration:none">Open Fan Mail</a></div></body></html>`,
+    html: `<!DOCTYPE html><html lang="en"><body style="margin:0;background:#f6f1ea">${line}<div style="max-width:520px;margin:0 auto;padding:26px 18px 36px;color:#26140c;font-family:'Allo',Helvetica,Arial,sans-serif">
+<h1 style="margin:0 0 18px;font-size:30px;line-height:1.1;font-weight:600">${title}</h1>${l.map(card).join('')}<p style="margin:0 0 18px;font-size:16px;line-height:1.5">${note}</p>
+<a href="${esc(link)}" style="display:inline-block;background:#26140c;color:#ffffff;border-radius:99px;padding:13px 26px;font-weight:600;text-decoration:none">Open Fan Mail</a></div></body></html>`,
   };
 }
 
