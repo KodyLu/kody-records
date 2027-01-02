@@ -250,7 +250,9 @@ On the front page, scrolling up folds the portrait and the name into a slim bar 
 
 The bar at the foot of a phone (`#tabs`) has two sizes. Opened from the Home Screen icon (`.from-icon`) it is 62px high and clear of the edge. In a browser, which has a bar of its own there, it is 50px high, sits right above that one, and folds up sooner when reading on (`--bar`, `--dock`).
 
-Every other page does the same with its own title: as the page is scrolled the large title shrinks into the bar beside the back button, and it grows back at the top. Tapping the bar goes to the top. A title that is too long for the bar, or that is drawn, goes under it and comes up again on one line. `ttlLay` and `ttlSay` do this; the copy that moves is drawn over the page, and `ttlCheck` measures it again when the title has moved.
+No other page has a bar at the top. A page's title scrolls away with the page, and only the round glass back button stays, floating over whatever is under it.
+
+The strip with the clock on a phone takes the colour of the ground right below it: `skyTop` works that out, also part of the way down a page (`paperAt` reads the section's own gradient), and gives it to `#clock`. An iPhone only looks at that band again when there is a new one, or when something of it is painted again, so `skyAsk` puts in a new one, a few more times after everything has come to rest (`skyRest`), because what it finds during a page change is not the band.
 
 ### An A-Side in Chinese
 

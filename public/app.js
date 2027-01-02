@@ -460,13 +460,21 @@ function jumpSay(b,i){const n=b.closest('.wrap')?.querySelector('.jump');if(!n)r
 // The same above the dates of the tour: the year that is being read.
 // The strip at the top of a phone with the clock on it, and what shows when a page is pulled down past its top, take the colour that lies along the top of the page: the page's own tint, going over into the paper as it is read on.
 let skyWas='',skyOver=null; // skyOver: another page's colour and how much of it lies over this one's, while sleeves are swiped
+// How far the ground of a page has gone over into the paper where the screen begins, 0 to 1. It is worked out from the section's own gradient, so the strip and the page below it meet in one colour however far the page has been read.
+function paperAt(sec,cs,bare,paper){let y=scrollY;if(y<=0)return 0;/* not the rectangle: a page is often somewhere else while it moves */for(let e=sec;e;e=e.offsetParent)y-=e.offsetTop;const h=sec.offsetHeight;if(y<=0)return 0;if(y>=h)return 1;
+  const st=[...cs.backgroundImage.matchAll(/(rgba?|color)\(([^()]*)\)(?: ([\d.]+)(px|%))?/g)].map(([,f,v,p,u],i)=>{const n=v.match(/[\d.]+/g).map(Number),a=n[3]??1;return{c:n.slice(0,3).map(x=>(f=='color'?x*255:x)*a),a,p:p==null?i?h:0:u=='%'?p/100*h:+p}});let c=bare;
+  if(st.length){const j=st.findIndex(s=>s.p>y),b=st[j<0?st.length-1:j],o=j>0?st[j-1]:b,k=b.p>o.p?(y-o.p)/(b.p-o.p):0,a=o.a+(b.a-o.a)*k;c=bare.map((x,i)=>x*(1-a)+o.c[i]+(b.c[i]-o.c[i])*k)}
+  const d=paper.map((x,i)=>x-bare[i]),t=d.reduce((n,x,i)=>n+x*(c[i]-bare[i]),0)/(d.reduce((n,x)=>n+x*x,0)||1);return Math.max(0,Math.min(1,Math.max(t,1-(h-y)/40)))}
+// An iPhone looks at the band again when it is a new one, not when it only changes its colour. What it finds while one page moves over another is not the band, so the colour is looked up and it is asked again once everything has come to rest. Over a window the band has to lie in the same top layer.
+let skyAsked=0,skyLate=[];const skyRest=()=>{skyLate.forEach(clearTimeout);skyLate=[120,500,1100].map(t=>setTimeout(skyTop,t,'late'))};
+function skyAsk(){const b=$('clock'),n=b.cloneNode(true);skyAsked=performance.now();n.removeAttribute('popover');b.replaceWith(n);if(document.querySelector('dialog[open]')&&n.showPopover){n.popover='manual';n.showPopover()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)skyAsk()});
 function skyTop(e){const pair=$('pair'),sec=(pair?pair.children[sideOf(pair)]||pair:main).querySelector('section'),rgb=v=>/^rgba\(.*, 0\)$|^transparent$/.test(v)?null:v.match(/[\d.]+/g)?.slice(0,3).map(x=>v.startsWith('color(')?x*255:+x),paper=rgb(getComputedStyle(document.body).backgroundColor);if(!paper)return;
-  const cs=sec&&getComputedStyle(sec),dlg=[...document.querySelectorAll('dialog[open]')].pop(),early=root.classList.contains('opening')||!$('intro').hidden,bare=!early&&cs&&(rgb(cs.backgroundColor)||rgb(cs.backgroundImage.match(/(?:rgba?|color)\([^()]*\)/)?.[0]||'transparent'))||paper,t=Math.min(1,Math.max(0,scrollY)/360);let c=bare;if(skyOver&&c!==paper)c=c.map((x,k)=>x+(skyOver[0][k]-x)*skyOver[1]);
+  const cs=sec&&getComputedStyle(sec),dlg=[...document.querySelectorAll('dialog[open]')].pop(),early=root.classList.contains('opening')||!$('intro').hidden&&!$('intro').classList.contains('off'),bare=!early&&cs&&(rgb(cs.backgroundColor)||rgb(cs.backgroundImage.match(/(?:rgba?|color)\([^()]*\)/)?.[0]||'transparent'))||paper,t=bare===paper?0:paperAt(sec,cs,bare,paper);let c=bare;if(skyOver&&c!==paper)c=c.map((x,k)=>x+(skyOver[0][k]-x)*skyOver[1]);
   // What lies over the whole page counts instead: the opening, an album or a photo with a ground of its own, and the shade behind a window (23, 19, 15 at 45 in 100).
-  let now=c.map((x,k)=>x+(paper[k]-x)*t);if(dlg){const g=dlg.id=='view'?$('v-bg'):dlg.id=='al'?$('al-bg'):null;now=g?rgb(getComputedStyle(g).backgroundColor)||now:now.map((x,k)=>x+([23,19,15][k]-x)*.451)}
-  const v=`rgb(${now.map(Math.round).join(', ')})`;if(edit&&!dlg){const bar=document.querySelector('.ed');if(bar)bar.style.backgroundColor=v}if(v==skyWas)return;const anew=!skyWas;skyWas=v;if(!dlg&&!skyOver)root.style.backgroundColor=v;
-  // An iPhone looks at the band again when it is a new one, not when it only changes its colour. Over a window it has to lie in the same top layer.
-  let b=$('clock');if(!e||anew){const n=b.cloneNode();n.removeAttribute('popover');b.replaceWith(n);b=n;if(dlg&&b.showPopover){b.popover='manual';b.showPopover()}}b.style.backgroundColor=v;
+  let now=c.map((x,k)=>x+(paper[k]-x)*t);if(dlg){const g=dlg.id=='view'?$('v-bg'):dlg.id=='al'?$('al-bg'):dlg.classList.contains('big')?dlg:null;now=g?rgb(getComputedStyle(g).backgroundColor)||now:now.map((x,k)=>x+([23,19,15][k]-x)*.451)}
+  const v=`rgb(${now.map(Math.round).join(', ')})`;if(edit&&!dlg){const bar=document.querySelector('.ed');if(bar)bar.style.backgroundColor=v}if(v==skyWas){if(e=='late')skyAsk();else if(!e)skyRest();return}const anew=!skyWas;skyWas=v;if(!dlg&&!skyOver)root.style.backgroundColor=v;
+  $('clock').style.backgroundColor=v;if(!e||anew||performance.now()-skyAsked>90)skyAsk();skyRest();
   const m=document.querySelector('meta[data-night]');if(!m)return;m.content=v;if(anew)m.replaceWith(m.cloneNode())}
 new MutationObserver(()=>topAgain()).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 addEventListener('scroll',skyTop,{passive:true});
@@ -1583,15 +1591,12 @@ function render(){const sky0=skyWas;if(web&&location.pathname=='/listening-room'
   if(spot)hold=spot.y;else if(moved){hold=null;const o={behavior:same&&homey(last)&&!still()?'smooth':'auto'};if(h=='contact'||h=='albums')$(h=='contact'?'contact-s':'albums-list').scrollIntoView(o);else if(last&&!step)scrollTo({top:0,...o})}
   {const near=same&&homey(last)&&homey(h)&&!still();last=h;if(hold!==null)scrollTo({top:hold,behavior:near?'smooth':'auto'})}if(hold!==null){if(state!='wait')hold=null}
   {const m=document.querySelector('#menu-l [aria-current]'),w=m?where(m):h,t=h=='albums'?'albums':['home','crate','music-wall'].includes(w)?w:w=='albums'?'albums':'menu';document.querySelectorAll('#tabs>*').forEach(e=>{const on=e.dataset.tab==t;e.classList.toggle('on',on);on&&e.href?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')})}
-  {const n=nowOn(h);$('now-b').hidden=!n;$('now-b').lastChild.textContent=n;$('now-b').setAttribute('aria-label',`${n}. Back to the top`)}
   $('say-b').hidden=!mail||edit||!h.startsWith('post-')||!sayTo(); // a B-Side is short: its button is beside Share
   $('back-b').hidden=!parentOf(h)&&!(h=='studio'&&before());document.querySelector('header').classList.toggle('sub',!$('back-b').hidden);/* kept as classes: a :has() on the body makes the browser style the whole page again at every change in it */document.body.classList.toggle('has-back',!$('back-b').hidden);document.body.classList.toggle('has-say',!$('say-b').hidden);
   if(moved)rise=h=='music-wall'&&!spot;if(rise&&state!='wait'){rise=false;hangUp()}
-  ttlAll(moved&&!still());settle(h);books();needle();window.claude?.seen?.();
+  overTitle();settle(h);books();needle();window.claude?.seen?.();
   if(moved&&own&&!web&&['studio','visitors'].includes(h))openLog();
 }
-// Which part of the collection this page belongs to, for "Now on" at the top.
-const nowOn=h=>yearOf(h)!=null?'Year-End Chart':h.startsWith('note-')?'Fan Mail':h.startsWith('post-')?'A-Sides':h.startsWith('day-')?'B-Sides':h.startsWith('rec-')?albums.find(a=>a.id==findRecord(h.slice(4))?.album)?.name||'':albums.find(a=>a.id==h)?.name||{'a-sides':'A-Sides','b-sides':'B-Sides','nasa-on-tour':'NASA on Tour','fan-mail':'Fan Mail',bootlegs:'Bootlegs',crate:'The Crate','release-calendar':'Release Calendar','on-location':'On Location','music-wall':room,'top-artists':room,'top-songs':room,credits:'Credits',visitors:'Visitors',replies:'Replies'}[h]||'';
 addEventListener('hashchange',render);
 $('hop').onclick=e=>{e.preventDefault();$('main').scrollIntoView();$('main').focus({preventScroll:true})}; // not an address: the part after # is a page here
 if(own){
@@ -1823,36 +1828,8 @@ function slideNote(t,from,to,ms){const t0=performance.now(),off=ride(t.panes,k=>
  const end=()=>{if(!sw)return;const w=sw;sw=null;if(!w.on)return;const fast=performance.now()-w.at<260&&Math.abs(w.p)>.06;if(Math.abs(w.p)>.22||fast)turnNote(w.p<0?1:-1,w.p);else slideNote(w.t,w.p,0,240)};
  main.addEventListener('touchend',end,{passive:true});main.addEventListener('touchcancel',end,{passive:true});
  main.addEventListener('click',e=>{const a=e.target.closest?.('.along a');if(!a||!main.querySelector('.leaves3')||e.metaKey||e.ctrlKey||still())return;e.preventDefault();e.stopPropagation();const r=main.querySelector('.leaves3').getBoundingClientRect();if(r.bottom<120||r.top>innerHeight-80)scrollTo({top:0,behavior:'instant'});turnNote(a.classList.contains('fwd')?1:-1)},true)}
-// The title of every other page folds into the bar beside the back button, word by word, as the page is scrolled, and grows back on the way down.
-// A title that is too long for that, or that is drawn, goes under the bar and comes up in it on one line. The page's own title stays where it is; what moves is a copy on top.
-var ttlNow=null,ttlSheet=null,ttlT=[];
-function ttlOff(){$('ttl')?.remove();ttlNow?.h?.classList.remove('ttl-h');ttlNow=null;ttlSheet?.replaceSync('');$('now-b').classList.remove('in')}
-function ttlTitle(){const hs=[...main.querySelectorAll('h1')],w=document.documentElement.clientWidth;return hs.length>1?hs.find(h=>{const r=h.closest('.slides>*')?.getBoundingClientRect();return r&&r.left<w/2&&r.right>w/2}):hs[0]}
-const ttlName=h=>h.querySelector('svg')&&nowOn(where())||[...h.childNodes].map(n=>n.nodeName=='BR'?' ':n.textContent).join('').trim();
-function ttlLay(){ttlOff();const bar=document.querySelector('header'),h=bar.classList.contains('sub')&&ttlTitle();if(!h)return;
-  const y=scrollY,bk=$('back-b').getBoundingClientRect(),H=bar.offsetHeight,tabs=$('tabs').getBoundingClientRect(),r=h.getBoundingClientRect(),x0=bk.right+12,mid=bk.top+bk.height/2,room=(tabs.top<H?tabs.left:document.documentElement.clientWidth)-16-x0;const slight=room<110;
-  const box=document.createElement('div'),cs=getComputedStyle(h),size=parseFloat(cs.fontSize),name=ttlName(h),words=[];
-  box.id='ttl';box.setAttribute('aria-hidden','true');let plain=!slight&&!calm()&&r.width>2&&![...h.children].some(c=>c.nodeName!='BR');
-  if(plain)for(const t of h.childNodes)if(t.nodeType==3)for(const m of t.data.matchAll(/\S+/g)){const g=document.createRange();g.setStart(t,m.index);g.setEnd(t,m.index+m[0].length);const c=g.getClientRects();if(c.length!=1)plain=false;words.push({t:m[0],x:c[0]?.left,y:c[0]?.top+y,w:c[0]?.width,h:c[0]?.height})}
-  const gap=size*.26,full=words.reduce((n,o)=>n+o.w,0)+gap*(words.length-1),k=Math.min(20/size,room/full);if(!words.length||words.length>6||k*size<15)plain=false;
-  const top=r.top+y,bottom=r.bottom+y;ttlNow={h,box,kids:h.children.length,plain,name,w:innerWidth,top,left:r.left,end:plain?Math.max(40,words.at(-1).y+words.at(-1).h/2-mid):Math.max(40,Math.min(bottom-H,document.documentElement.scrollHeight-innerHeight-10))};
-  if(plain){const from=Math.max(0,Math.min(top-H-64,ttlNow.end-90)),end=ttlNow.end,N=20;let tx=x0,css='';const inks=`font:${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily};letter-spacing:${cs.letterSpacing}`;
-    words.forEach((o,i)=>{const e=document.createElement('i');e.textContent=o.t;e.style.cssText=inks+`;line-height:${o.h}px`;box.append(e);const x1=tx;tx+=(o.w+gap)*k;
-      css+=`@keyframes ttl-${i}{${Array.from({length:N+1},(_,j)=>{const p=j/N,e=p*p*(3-2*p),s=from+p*(end-from);z=1+(k-1)*e;return`${(p*100).toFixed(1)}%{transform:translate(${(o.x+e*(x1-o.x)).toFixed(2)}px,${((j==N?mid:Math.max(mid,o.y+o.h/2-s))-o.h*z/2).toFixed(2)}px) scale(${z.toFixed(4)})}`}).join('')}}#ttl>i:nth-child(${i+1}){animation-name:ttl-${i},ttl-in}`});
-    const own=!!window.CSSStyleSheet&&!!document.adoptedStyleSheets,line=own&&CSS.supports('animation-timeline','scroll()')&&CSS.supports('animation-range','0px 100px');if(!own){ttlNow.plain=false}else{
-    if(!ttlSheet){ttlSheet=new CSSStyleSheet();document.adoptedStyleSheets=[...document.adoptedStyleSheets,ttlSheet]}ttlNow.from=from;ttlNow.line=line;
-    const how=line?`animation-duration:auto;animation-timeline:scroll(root);animation-range:${from.toFixed(1)}px ${end.toFixed(1)}px`:'animation-duration:1s;animation-play-state:paused;animation-delay:calc(var(--f,0)*-1s)';
-    ttlSheet.replaceSync(css+`@keyframes ttl-in{0%{opacity:0}.1%,100%{opacity:1}}@keyframes ttl-out{0%{opacity:1}.1%,100%{opacity:0}}#ttl>i,.ttl-h{animation-timing-function:linear;animation-fill-mode:both;${how}}.ttl-h{animation-name:ttl-out!important}`);h.classList.add('ttl-h')}}
-  if(!ttlNow.plain){box.replaceChildren();const b=document.createElement('b');b.textContent=slight?'':name;b.style.cssText=`left:${x0}px;top:${mid-22}px;max-width:${room}px`;box.append(b)}
-  document.body.append(box);$('now-b').hidden=false;$('now-b').setAttribute('aria-label',name+'. Back to the top');ttlSay()}
 // The number over a title would slide under the back button, so it goes as soon as the page moves.
-const overTitle=()=>main.querySelector(':is(.cal,.yec) .meta')?.classList.toggle('off',scrollY>6);
-function ttlSay(){overTitle();const f=ttlNow;if(f){const on=scrollY>=f.end-(f.plain?14:0);$('now-b').classList.toggle('in',on);$('now-b').tabIndex=on?0:-1;{const e=$('s-n');if(e)e.style.display=on&&!!f.box.textContent&&e.textContent.trim()==f.name?'none':''}if(!f.plain)f.box.firstChild.classList.toggle('in',on);else if(!f.line){const p=Math.max(0,Math.min(.9999,(scrollY-f.from)/(f.end-f.from)));f.box.style.setProperty('--f',p);f.h.style.setProperty('--f',p)}}}
-// Measured again once a page has come to rest, and whenever its title has moved.
-function ttlCheck(){const h=document.querySelector('header').classList.contains('sub')?ttlTitle():null;if(!h){if(ttlNow)ttlOff();return ttlSay()}if(h.querySelector('.ch')||main.getAnimations().length||main.style.transform)return;const r=h.getBoundingClientRect();if(!ttlNow||ttlNow.h!=h||ttlNow.w!=innerWidth||Math.abs(r.top+scrollY-ttlNow.top)>1||Math.abs(r.left-ttlNow.left)>1||ttlNow.name!=ttlName(h)||ttlNow.kids!=h.children.length)ttlLay()}
-// Its keyframes are a style sheet, and a new one makes an iPhone style the whole page again. At the top of a page nothing of it shows, so it waits there until the sleeve has landed.
-function ttlAll(late){ttlT.forEach(clearTimeout);late=late&&scrollY<1;if(late){$('ttl')?.remove();ttlNow=null;$('now-b').classList.remove('in');ttlSay()}else ttlLay();ttlT=[late?560:300,late?1200:800,1600,2600].map(t=>setTimeout(ttlCheck,t))}
-addEventListener('scroll',ttlSay,{passive:true});addEventListener('resize',ttlCheck);document.fonts?.ready.then(()=>ttlCheck());main.addEventListener('scroll',e=>{if(e.target.id=='pair'){clearTimeout(ttlT[4]);ttlT[4]=setTimeout(ttlCheck,120)}},{capture:true,passive:true});
+const overTitle=()=>main.querySelector(':is(.cal,.yec) .meta')?.classList.toggle('off',scrollY>6);addEventListener('scroll',overTitle,{passive:true});
 // The front page's top folds away as the page is scrolled: the portrait and the name travel into a slim bar that stays put, and come back out on the way down.
 var slimAt=null;
 function slimRow(){return`<div id="slim"><i class="sp"></i><i class="sn"></i><button type="button" aria-haspopup="dialog" tabindex="-1">Menu<svg viewBox="0 0 26 20" aria-hidden="true"><path stroke="currentColor" stroke-width="3.4" d="M0 3h26M0 10h26M0 17h26"/></svg></button></div>`}
@@ -1916,7 +1893,7 @@ addEventListener('wheel',e=>{if(e.ctrlKey||haul||turnHold)return;const z=e.delta
 const edgeWide=36,edgeOwn=24;let edge=null,pulledTo=null,slidOff=false,lastPop=0;const behindOf=new Map; // the pages that were left for a further one, as they were, by their place in the history
 addEventListener('popstate',()=>{lastPop=performance.now()});
 function leaveUnder(id){behindOf.set(id,{nodes:[...main.childNodes],rows:[...main.querySelectorAll('[data-strip],.belt,#pair,#post')].map(b=>[b,b.scrollLeft]),y:spots[id]?.y||0,top:main.getBoundingClientRect().top+scrollY});for(const k of[...behindOf.keys()].slice(0,-4))behindOf.delete(k)}
-const shifts=()=>[main,document.querySelector('footer'),$('ttl'),document.querySelector('header')].filter(Boolean);
+const shifts=()=>[main,document.querySelector('footer'),document.querySelector('header')].filter(Boolean);
 function pickUp(){const u=document.createElement('div'),box=document.createElement('div'),b=behindOf.get(history.state?.up);u.className='beneath';u.inert=true;u.setAttribute('aria-hidden','true');u.append(box,document.createElement('i'));main.after(u);
   if(b){box.style.top=b.top-b.y+'px';/* the top of the front page follows the scrolling, and what scrolls now is the page on top: under it, it is held as it was left */if(b.y>0){u.classList.add('past');u.style.setProperty('--at',Math.min(.9999,b.y/(slimAt?.end||1)).toFixed(4))}box.append(...b.nodes);for(const[e,x]of b.rows)e.scrollLeft=x;const d=outOf();if(d&&d.h!=dig.h){Object.assign(dig,d);box.innerHTML=links(pages.crate());b.nodes=[...box.childNodes];placeCrate()}}document.documentElement.classList.add('lifted')}
 function putDown(){document.querySelector('.beneath')?.remove();document.documentElement.classList.remove('lifted');for(const e of shifts()){e.style.transform='';e.getAnimations().forEach(a=>a.cancel())}}
@@ -2008,7 +1985,7 @@ const lidOf=()=>{const b=$('bin');if(!b)return null;const r=b.getBoundingClientR
 main.addEventListener('click',e=>{const a=e.target.closest('.box>a');if(a&&(dug||+a.dataset.n!=dig.n)){e.preventDefault();from=null;if(!dug)digTo(+a.dataset.n);return}
   if(e.target.closest('[data-pull]')){const l=$('bin').querySelector('.front .lp'),q=dig.l[dig.n];from={h:where(null,q.h),r:l.getBoundingClientRect(),out:out(l),rad:radAt(l),belt:false,lid:lidOf()}}});
 $('menu-l').innerHTML=links([['home','Home','#f28b9d',''],['about','About','#fff0c4',''],['albums','Albums','#a8d5ec',''],['crate','The Crate','#f6e9c6',''],['nasa-on-tour','NASA on Tour','#a8d5ec',''],['a-sides','A-Sides','#e1d9f2',''],['b-sides','B-Sides','#d6e7d1',''],['fan-mail','Fan Mail','#f9b4c0',''],['bootlegs','Bootlegs','#f6cf9c',''],['music-wall','The Listening Room','#ffe3a6',''],['on-location','On Location','#a8d5ec',''],['release-calendar','Release Calendar','#a8d5ec',''],['year-end','Year-End Chart','#f6cf9c',''],['credits','Credits','#f28b9d',''],['contact','Contact','#f9b4c0','']].map(([h,n,c,k])=>`<li><a href="#${h}" style="--h:${c}">${n}<span>${k}</span></a></li>`).join(''));
-$('now-b').onclick=()=>scrollTo({top:0,behavior:calm()?'auto':'smooth'});$('menu-b').onclick=document.querySelector('#tabs button').onclick=()=>menuUp();
+$('menu-b').onclick=document.querySelector('#tabs button').onclick=()=>menuUp();
 // On a phone every window is a sheet that comes up from the foot. A finger that pulls it down takes it along, and letting go far enough or fast enough puts it away. One with something written in it gives a little and comes back; that one is closed with its button.
 const menuUp=()=>{$('menu').showModal();$('menu-l').parentNode.scrollTop=0};
 const narrow=matchMedia('(max-width:760px)');let pulling=null;
@@ -2681,7 +2658,7 @@ function bigBoard(on,popped=false){if(on==roomy)return;swell?.();const d=$('dw')
   const small=()=>{d.classList.remove('big');d.scrollTop=+d.dataset.at||0},from=box(b);let win=on?cut(box(d)):'',to;roomy=on;
   if(on)d.classList.add('big');else{small();win=cut(box(d))}to=box(b);if(on){d.scrollTop=0;fitPad()}
   if(own&&!popped){if(on)history.pushState({...history.state,big:1},'');else if(history.state?.big){mySteps=true;history.back()}}
-  const ends=()=>{fitPad();$(on?'d-small':'d-big').focus({preventScroll:true})};if(still())return ends();
+  topAgain();const ends=()=>{fitPad();$(on?'d-small':'d-big').focus({preventScroll:true})};if(still())return ends();
   if(!on){d.classList.add('big');d.scrollTop=0}
   const o={duration:on?340:280,easing:'cubic-bezier(.3,.7,.1,1)',fill:'both'},whole='inset(0px 0px 0px 0px round 0px)',away=(on?from:to),home=(on?to:from),there=`translate(${away.left-home.left}px,${away.top-home.top}px) scale(${away.width/home.width})`,way=l=>on?l:l.reverse();b.style.transformOrigin='0 0';
   const l=[d.animate(way([{clipPath:win},{clipPath:whole}]),o),b.animate(way([{transform:there},{transform:'none'}]),o),disc.animate(way([{transform:'translateX(var(--po))'},{transform:'none'}]),o),...[$('pens'),$('d-small')].map(e=>e.animate(way([{opacity:0},{opacity:1}]),{...o,duration:200,delay:on?100:0}))];
@@ -2953,7 +2930,7 @@ function intro(again){
   if(!go){root.classList.remove('opening');return topAgain()}
   if(again&&root.classList.contains('from-icon'))root.classList.replace('from-icon','icon-on'); // no still picture comes before it then
   el.classList.remove('on','off');aimIntro();el.classList.add('play');el.hidden=false;document.body.classList.add('has-intro');root.classList.remove('opening');topAgain();let t=0,over=false,began=Infinity;
-  const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',end,true);el.classList.add('off');const a=introOut(el,performance.now()-began);Promise.allSettled(a.map(x=>x.finished)).then(()=>{el.hidden=true;document.body.classList.remove('has-intro');topAgain();el.classList.remove('on','off','play');a.forEach(x=>x.cancel())})};
+  const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',end,true);el.classList.add('off');setTimeout(topAgain,150);const a=introOut(el,performance.now()-began);Promise.allSettled(a.map(x=>x.finished)).then(()=>{el.hidden=true;document.body.classList.remove('has-intro');topAgain();el.classList.remove('on','off','play');a.forEach(x=>x.cancel())})};
   el.onclick=end;addEventListener('keydown',end,true);
   Promise.race([Promise.resolve(document.fonts?.load?.('800 40px "Allo"')).catch(()=>{}),new Promise(r=>setTimeout(r,700))]).then(()=>{if(!over){began=performance.now();el.classList.add('on');t=setTimeout(end,3100)}});
 }
