@@ -877,17 +877,17 @@ async function preview(env, path, lang) {
     if (a === 'nasa-on-tour') return { title: 'NASA on Tour', text: 'Where she’s been, and what she did there.', path: '/nasa-on-tour', ...sleeve(a, 'A tour poster: NASA the border collie at the window of a car drawn in one line') };
     if (a === 'fan-mail') return { title: 'Fan Mail', text: 'Write to Kody, or go straight to NASA.', path: '/fan-mail', ...sleeve(a, 'NASA the border collie carrying a letter in her mouth') };
     if (a === 'bootlegs') return { title: 'Bootlegs', text: 'Draw a record cover. If Kody says yes, it gets pressed.', path: '/bootlegs', ...sleeve(a, 'NASA the border collie drawing a record cover with a pen in her mouth') };
-    if (a === 'on-location') return { ...HOME, title: 'On Location', text: 'Every record, on the map where it was made.', path: '/on-location' };
+    if (a === 'on-location') return { title: 'On Location', text: 'Every record, on the map where it was made.', path: '/on-location', ...sleeve(a, 'A folded map drawn in one line, with a pin on it and a red dot in the pin') };
     if (a === 'crate') return { title: 'The Crate', text: 'Every record on one shelf. Flick through until something looks right.', path: '/crate', ...sleeve(a, 'A box of records on a line, with a red dot beside it') };
     if (a === 'music-wall') return { title: 'The Listening Room', text: 'Records that knew me before you did.', path: '/music-wall', ...sleeve(a, 'Picture frames in the shape of a heart, and NASA the border collie, drawn in one line, holding it by a string like a balloon') };
     if (a === 'top-artists') return { title: 'The Carpool', text: 'Everyone who has sung me home.', path: '/top-artists', ...sleeve('music-wall', 'Picture frames in the shape of a heart, and NASA the border collie, drawn in one line, holding it by a string like a balloon') };
     if (a === 'top-songs') return { title: 'Still Humming', text: 'It changes when I do.', path: '/top-songs', ...sleeve('music-wall', 'Picture frames in the shape of a heart, and NASA the border collie, drawn in one line, holding it by a string like a balloon') };
-    if (a === 'release-calendar') return { ...HOME, title: 'Release Calendar', text: 'Every day of the year that has a record, and what was pressed on it.', path: '/release-calendar' };
+    if (a === 'release-calendar') return { title: 'Release Calendar', text: 'Every day of the year that has a record, and what was pressed on it.', path: '/release-calendar', ...sleeve(a, 'A line that goes up and round as the leaf of a calendar, with a red dot for one of the days') };
     const year = a.match(/^year-end-(\d{4})$/)?.[1];
     if (year || a === 'year-end') { // a page for each year that has a record; /year-end is the newest
       const y = year || (await rows(env, "SELECT max(substr(json_extract(data, '$.date'), 1, 4)) AS y FROM docs WHERE list = 'records' AND json_extract(data, '$.date') GLOB '[0-9][0-9][0-9][0-9]-*'"))[0]?.y;
       if (!y || !(await rows(env, "SELECT 1 FROM docs WHERE list = 'records' AND json_extract(data, '$.date') LIKE ? LIMIT 1", y + '-%')).length) return null;
-      return { ...HOME, title: `Year-End Chart ${y}`, text: `${y}, counted up: the records, the towns and the busiest month.`, path: '/year-end-' + y };
+      return { title: `Year-End Chart ${y}`, text: `${y}, counted up: the records, the towns and the busiest month.`, path: '/year-end-' + y, ...sleeve('year-end', 'The months of a year as one line in steps, with a red dot on the highest') };
     }
     if (a === 'credits') return { title: 'Credits', text: 'Who did what on this record.', path: '/credits', ...sleeve(a, 'Kody drawn in one line on a record sleeve, with a red dot for a sun and the record sliding out') };
     return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
