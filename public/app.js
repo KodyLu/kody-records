@@ -459,12 +459,12 @@ function jumpSay(b,i){const n=b.closest('.wrap')?.querySelector('.jump');if(!n)r
 // A far year is reached with a short run at the end, so that the covers in between are not all loaded on the way.
 // The same above the dates of the tour: the year that is being read.
 // The strip at the top of a phone with the clock on it, and what shows when a page is pulled down past its top, take the colour that lies along the top of the page: the page's own tint, going over into the paper as it is read on.
-let skyWas='';
+let skyWas='',skyOver=null; // skyOver: another page's colour and how much of it lies over this one's, while sleeves are swiped
 function skyTop(e){const pair=$('pair'),sec=(pair?pair.children[sideOf(pair)]||pair:main).querySelector('section'),rgb=v=>/^rgba\(.*, 0\)$|^transparent$/.test(v)?null:v.match(/[\d.]+/g)?.slice(0,3).map(x=>v.startsWith('color(')?x*255:+x),paper=rgb(getComputedStyle(document.body).backgroundColor);if(!paper)return;
-  const cs=sec&&getComputedStyle(sec),dlg=[...document.querySelectorAll('dialog[open]')].pop(),early=root.classList.contains('opening')||!$('intro').hidden,c=!early&&cs&&(rgb(cs.backgroundColor)||rgb(cs.backgroundImage.match(/(?:rgba?|color)\([^()]*\)/)?.[0]||'transparent'))||paper,t=Math.min(1,Math.max(0,scrollY)/360);
+  const cs=sec&&getComputedStyle(sec),dlg=[...document.querySelectorAll('dialog[open]')].pop(),early=root.classList.contains('opening')||!$('intro').hidden,bare=!early&&cs&&(rgb(cs.backgroundColor)||rgb(cs.backgroundImage.match(/(?:rgba?|color)\([^()]*\)/)?.[0]||'transparent'))||paper,t=Math.min(1,Math.max(0,scrollY)/360);let c=bare;if(skyOver&&c!==paper)c=c.map((x,k)=>x+(skyOver[0][k]-x)*skyOver[1]);
   // What lies over the whole page counts instead: the opening, an album or a photo with a ground of its own, and the shade behind a window (23, 19, 15 at 45 in 100).
   let now=c.map((x,k)=>x+(paper[k]-x)*t);if(dlg){const g=dlg.id=='view'?$('v-bg'):dlg.id=='al'?$('al-bg'):null;now=g?rgb(getComputedStyle(g).backgroundColor)||now:now.map((x,k)=>x+([23,19,15][k]-x)*.451)}
-  const v=`rgb(${now.map(Math.round).join(', ')})`;if(edit&&!dlg){const bar=document.querySelector('.ed');if(bar)bar.style.backgroundColor=v}if(v==skyWas)return;const anew=!skyWas;skyWas=v;if(!dlg)root.style.backgroundColor=v;
+  const v=`rgb(${now.map(Math.round).join(', ')})`;if(edit&&!dlg){const bar=document.querySelector('.ed');if(bar)bar.style.backgroundColor=v}if(v==skyWas)return;const anew=!skyWas;skyWas=v;if(!dlg&&!skyOver)root.style.backgroundColor=v;
   // An iPhone looks at the band again when it is a new one, not when it only changes its colour. Over a window it has to lie in the same top layer.
   let b=$('clock');if(!e||anew){const n=b.cloneNode();n.removeAttribute('popover');b.replaceWith(n);b=n;if(dlg&&b.showPopover){b.popover='manual';b.showPopover()}}b.style.backgroundColor=v;
   const m=document.querySelector('meta[data-night]');if(!m)return;m.content=v;if(anew)m.replaceWith(m.cloneNode())}
@@ -1152,7 +1152,10 @@ main.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key],k
 const discEye=new IntersectionObserver(l=>l.forEach(x=>discGo(x.target,x.isIntersecting)));
 function discGo(d,on){const e=d.firstElementChild;if(!e||e.classList.contains('on')==on)return;if(on)e.style.animationDelay=`-${Math.round((performance.now()+d.late)%5000)}ms`;e.classList.toggle('on',on)}
 const inSight=e=>{const r=e.getBoundingClientRect();return r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight};
-function discsGo(fresh){if(fresh)discEye.disconnect();const l=[...main.querySelectorAll('.lp:not(.gate) .disc')].filter(d=>d.late===undefined&&!d.closest('.box')),seen=l.map(inSight);l.forEach((d,i)=>{d.late=i%7*700;discGo(d,seen[i]);discEye.observe(d)})}
+// On a phone a long row leaves out what is far off the screen until it comes near, or every turn of a page would lay out hundreds of sleeves nobody sees.
+let farEyes=[];
+function farAway(){farEyes.forEach(e=>e.disconnect());farEyes=[];for(const b of main.querySelectorAll('.shelf.strip.one')){if(b.children.length<12)continue;const i=rolled[b.dataset.strip]||0,farEye=new IntersectionObserver(l=>l.forEach(x=>x.target.classList.toggle('far',!x.isIntersecting)),{root:b,rootMargin:'0px 1400px'});farEyes.push(farEye);[...b.children].forEach((x,k)=>{if(Math.abs(k-i)>4)x.classList.add('far');farEye.observe(x)})}}
+function discsGo(fresh){if(fresh)discEye.disconnect();const l=[...main.querySelectorAll('.lp:not(.gate) .disc')].filter(d=>d.late===undefined&&!d.closest('.box')),seen=l.map(d=>!d.closest('.far')&&inSight(d));l.forEach((d,i)=>{d.late=i%7*700;discGo(d,seen[i]);discEye.observe(d)})}
 
 const dayTile=p=>`<li><a href="#day-${esc(p.id)}">${sleeveOf(p)}<h3 class="zh line">${esc(lineOf(p))}</h3>${tag(catNo(p),clock(p))}<span class="meta">${waits(p)?'Not out yet':day(p.date)}</span></a></li>`;
 const postTile=p=>`<li><a href="#post-${esc(p.id)}">${sleeveOf(p)}<h3 class="zh">${esc(p.title)}</h3>${tag(catNo(p),runs(p))}<span class="meta">${day(p.date)}</span>${genresOf(p).length?`<span class="meta">${esc(genresOf(p).map(g=>g.name).join(', '))}</span>`:''}</a></li>`;
@@ -1558,7 +1561,7 @@ function render(){if(web&&location.pathname=='/listening-room')history.replaceSt
   let crate=f?.belt?main.querySelector('.crate'):null;const sx=crate?.querySelector('.belt').scrollLeft,top=crate?.getBoundingClientRect().top;
   if(was>=0&&!a)cur=was;
   const html=links(a?pages.album(a):h.startsWith('rec-')?pages.record(h.slice(4)):h.startsWith('day-')?pages.day(h.slice(4)):h.startsWith('note-')?pages.letter(h.slice(5)):h=='a-sides'?pages.blog():h.startsWith('post-')?pages.post(h.slice(5)):h=='b-sides'?pages.diary():h=='credits'?pages.credits():h=='nasa-on-tour'?pages.tour():leaves.includes(h)?pages.pair():h=='on-location'?area():h=='crate'?pages.crate():h=='release-calendar'?pages.calendar():yearOf(h)!=null?pages.yearEnd(yearOf(h)):walls.includes(h)?(web&&previewsGo(),pages.trio()):h=='studio'?pages.studio():h=='visitors'&&own&&!web?pages.visitors():h=='replies'&&own&&!web?pages.replies():isLost(h)?pages.lost():pages.home());
-  const same=html===drawn,old=!same&&left&&(spot||parentOf(last)==h)&&main.querySelector('.open .gate')?takeAway(aside):null;if(aside!==null)putDown();if(moved&&own)behindOf.delete(entry);if(!same){if(moved&&last&&!old&&!step&&history.state?.up==before0&&before0&&before0!=entry){leaveUnder(before0);if(crate)crate=crate.cloneNode(true)}main.innerHTML=drawn=html;chart();if(opening)main.querySelector('.open .gate')?.classList.remove('slid');discsGo(true);for(const i of['road','bus'])if($(i))eye.observe($(i));deal()}
+  const same=html===drawn,old=!same&&left&&(spot||parentOf(last)==h)&&main.querySelector('.open .gate')?takeAway(aside):null;if(aside!==null)putDown();if(moved&&own)behindOf.delete(entry);if(!same){if(moved&&last&&!old&&!step&&history.state?.up==before0&&before0&&before0!=entry){leaveUnder(before0);if(crate)crate=crate.cloneNode(true)}main.innerHTML=drawn=html;farAway();chart();if(opening)main.querySelector('.open .gate')?.classList.remove('slid');discsGo(true);for(const i of['road','bus'])if($(i))eye.observe($(i));deal()}
   {const inA=x=>albums.some(a=>a.id==x)?'albums':x;document.querySelectorAll('#menu-l a').forEach(n=>[inA(h),h.startsWith('post-')?'a-sides':h.startsWith('day-')?'b-sides':h.startsWith('rec-')?inA(findRecord(h.slice(4))?.album):walls.includes(h)?'music-wall':h].includes(where(n))?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current'))}
   if(opening&&state!='wait'){opening=false;slideOut(f?400:220)}
   $('stuck').hidden=state!='slow';
@@ -1573,9 +1576,9 @@ function render(){if(web&&location.pathname=='/listening-room')history.replaceSt
   {const m=document.querySelector('#menu-l [aria-current]'),w=m?where(m):h,t=h=='albums'?'albums':['home','crate','music-wall'].includes(w)?w:w=='albums'?'albums':'menu';document.querySelectorAll('#tabs>*').forEach(e=>{const on=e.dataset.tab==t;e.classList.toggle('on',on);on&&e.href?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')})}
   {const n=nowOn(h);$('now-b').hidden=!n;$('now-b').lastChild.textContent=n;$('now-b').setAttribute('aria-label',`${n}. Back to the top`)}
   $('say-b').hidden=!mail||edit||!h.startsWith('post-')||!sayTo(); // a B-Side is short: its button is beside Share
-  $('back-b').hidden=!parentOf(h)&&!(h=='studio'&&before());document.querySelector('header').classList.toggle('sub',!$('back-b').hidden);
+  $('back-b').hidden=!parentOf(h)&&!(h=='studio'&&before());document.querySelector('header').classList.toggle('sub',!$('back-b').hidden);/* kept as classes: a :has() on the body makes the browser style the whole page again at every change in it */document.body.classList.toggle('has-back',!$('back-b').hidden);document.body.classList.toggle('has-say',!$('say-b').hidden);
   if(moved)rise=h=='music-wall'&&!spot;if(rise&&state!='wait'){rise=false;hangUp()}
-  ttlAll();settle(h);books();needle();window.claude?.seen?.();
+  ttlAll(moved&&!still());settle(h);books();needle();window.claude?.seen?.();
   if(moved&&own&&!web&&['studio','visitors'].includes(h))openLog();
 }
 // Which part of the collection this page belongs to, for "Now on" at the top.
@@ -1670,16 +1673,17 @@ const album=()=>albums.find(a=>a.id==where()),besideOf=n=>{const a=album();retur
 function faceAt(h){const a=albums.find(q=>q.id==h);if(a)return{front:cover(a),rec:albumDisc(a)};if(h.startsWith('rec-')){const x=findRecord(h.slice(4));return x&&faceOf(x,coverSm(x))}
   const p=h.startsWith('post-')?got.posts.find(x=>is(x,h.slice(5))):h.startsWith('day-')?diary().find(x=>is(x,h.slice(4))):null;if(p)return faceOf(p,small(pics(p)[0]));
   return null}
+const tintFor=h=>h.startsWith('post-')?'var(--sa)':h.startsWith('day-')?'var(--sb)':(albums.find(q=>q.id==(h.startsWith('rec-')?findRecord(h.slice(4))?.album:h))?.c||'').trim();
 const tileBeside=(n,{front,rec},h)=>`<${h?`a href="#${esc(h)}" draggable="false"`:'button type="button"'} class="beside" data-n="${n}" tabindex="-1" aria-hidden="true"><i class="al-rec"><span class="al-disc">${rec}</span></i><span class="sleeve">${front}</span></${h?'a':'button'}>`;
 let three=null,threeAl=null; // {box, l: the open sleeve, on: {-1, 1}, L, R: how far the others are, w: how wide a sleeve is}
 const small3=.82,slid0=44; // slid0 is --po, for what is moved from here
 // What an item at p looks like: where it lies, how big it is, and how far its record is out.
 const lies=(t,p)=>`translateX(${((p<0?-p*t.L:p*t.R)).toFixed(2)}px) scale(${1-(1-small3)*Math.min(1,Math.abs(p))})`,comes=p=>`translateX(${slid0*Math.max(0,1-Math.abs(p))}%)`;
 function layOut(t){for(const n of[-1,1]){const e=t.on[n];if(e){Object.assign(e.style,{width:t.w+'px',height:t.w+'px',left:t.x+'px',top:t.y+'px',transform:lies(t,n)})}}return t}
-function deal(){const l=main.querySelector('.open .gate');main.querySelectorAll('.beside').forEach(e=>e.remove());three=null;if(!l)return;const box=l.parentNode,on={};
-  for(const n of[-1,1]){const h=besideOf(n)?.h,f=h&&faceAt(h);if(!f)continue;box.insertAdjacentHTML('beforeend',links(tileBeside(n,f,h)));on[n]=box.lastElementChild}
+function deal(){const l=main.querySelector('.open .gate');main.querySelectorAll('.beside,.tint').forEach(e=>e.remove());three=skyOver=null;if(!l)return;const box=l.parentNode,on={},tint={},sec=box.closest('.open'),c0=sec?.style.getPropertyValue('--c').trim();
+  for(const n of[-1,1]){const h=besideOf(n)?.h,f=h&&faceAt(h);if(!f)continue;box.insertAdjacentHTML('beforeend',links(tileBeside(n,f,h)));on[n]=box.lastElementChild;const c=tintFor(h);if(c&&c0&&c!=c0){sec.insertAdjacentHTML('afterbegin',`<i class="tint" style="--c:${c}"></i>`);tint[n]=sec.firstChild}}
   if(!on[-1]&&!on[1])return;const gw=l.offsetWidth,narrow=innerWidth<=760,s=parseFloat(getComputedStyle(l).getPropertyValue('--s'))||0.723,w=gw*s,gap=gw*.052;
-  three=layOut({box,l,on,w,x:l.offsetLeft,y:l.offsetTop+(l.offsetHeight-w)/2,L:-gap-small3*w,R:narrow?gw+gap:box.offsetWidth-l.offsetLeft+gap,pitch:Math.min(innerWidth*.8,420)});l.style.transformOrigin='';clearTimeout(soonGet);soonGet=setTimeout(fetchAhead,700)}
+  three=layOut({box,l,on,tint,w,x:l.offsetLeft,y:l.offsetTop+(l.offsetHeight-w)/2,L:-gap-small3*w,R:narrow?gw+gap:box.offsetWidth-l.offsetLeft+gap,pitch:Math.min(innerWidth*.8,420)});l.style.transformOrigin='';clearTimeout(soonGet);soonGet=setTimeout(fetchAhead,700)}
 // The covers two further on, and the first photos of the next page, are fetched before anyone asks for them. Not with a data saver on.
 let soonGet=0;const ahead0=new Set;
 function fetchAhead(){if(navigator.connection?.saveData||album())return;const l=[];for(const n of[1,-1,2,-2]){const h=besideOf(n)?.h,x=h?.startsWith('rec-')&&findRecord(h.slice(4)),p=h?.startsWith('post-')?got.posts.find(q=>is(q,h.slice(5))):h?.startsWith('day-')?diary().find(q=>is(q,h.slice(4))):null;if(x){l.push(coverSm(x));if(Math.abs(n)==1)l.push(...photosOf(x).slice(0,2).map(small))}else if(p)l.push(small(pics(p)[0]))}
@@ -1688,13 +1692,18 @@ const rests=t=>t===threeAl?[$('al-cap')]:[...t.box.querySelectorAll(':scope>div:
 // Lays the three out at p while a finger holds them. A sleeve that shows its back only gives a little: it is turned to its front first.
 function hold3(t,p){t.p=p;const l=t.l,k=l.on?.3:1;if(!t.held){t.held=true;l.classList.add(t===threeAl?'out':'slid');t.box.classList.add('hauling');t.fades=rests(t);t.trims=[...trims(t)];l.style.transformOrigin='0 50%';l.getAnimations().forEach(a=>a.finish())}
   l.style.transform=lies(t,p*k);if(!l.on)l.querySelector('.al-disc').style.transform=comes(p);for(const n of[-1,1]){const e=t.on[n];if(!e)continue;e.style.transform=lies(t,n+p);e.querySelector('.al-disc').style.transform=comes(n+p)}
-  if(!l.on){for(const e of t.fades)e.style.opacity=Math.max(0,1-2*Math.abs(p));for(const e of t.trims)e.style.opacity=Math.max(0,1-4*Math.abs(p))}}
-function free3(t){if(!t.held)return;t.held=false;t.l.style.transform=t.l.style.transformOrigin='';t.l.querySelector('.al-disc').style.transform='';for(const e of[...t.fades,...t.trims])e.style.opacity='';for(const n of[-1,1])if(t.on[n]){t.on[n].style.transform=lies(t,n);t.on[n].querySelector('.al-disc').style.transform=''}t.box.classList.remove('hauling')}
+  if(!l.on){for(const e of t.fades)e.style.opacity=Math.max(0,1-2*Math.abs(p));for(const e of t.trims)e.style.opacity=Math.max(0,1-4*Math.abs(p));const n=p<0?1:-1;for(const q of[-1,1])if(t.tint?.[q])Object.assign(t.tint[q].style,{willChange:'opacity',opacity:q==n?Math.min(1,Math.abs(p)):0});skyGo(t,n,Math.abs(p))}}
+// The strip with the clock goes along with the ground. An iPhone only looks at it again when it is a new one, so it gets a few on the way.
+function skyGo(t,n,k){const e=t.tint?.[n];if(!e)return;t.rgb??={};const c=t.rgb[n]??=getComputedStyle(e).backgroundColor.match(/[\d.]+/g)?.slice(0,3).map(Number);if(!c)return;skyOver=k>.002?[c,Math.min(1,k)]:null;const s=Math.round(k*6);if(s!==t.sky){t.sky=s;skyWas=''}skyTop('on')}
+// Takes the ground from k to z, in step with the sleeves, and the strip with it.
+function groundTo(t,n,k,z,o,at0){const e=t.tint?.[n];if(!e)return;const a=e.animate([{opacity:k},{opacity:z}],{...o,fill:'both'});if(at0!=null)a.startTime=at0;const follow=()=>{if(!e.isConnected||t.held&&!t.off)return a.cancel();if(a.playState=='finished'){if(z)return;a.cancel();e.style.opacity=e.style.willChange='';t.sky=null;skyOver=null;skyWas='';return skyTop()}skyGo(t,n,+getComputedStyle(e).opacity);requestAnimationFrame(follow)};follow()}
+function free3(t){if(!t.held)return;t.held=false;t.l.style.transform=t.l.style.transformOrigin='';t.l.querySelector('.al-disc').style.transform='';for(const e of[...t.fades,...t.trims])e.style.opacity='';for(const n of[-1,1])if(t.tint?.[n])t.tint[n].style.opacity=t.tint[n].style.willChange='';for(const n of[-1,1])if(t.on[n]){t.on[n].style.transform=lies(t,n);t.on[n].querySelector('.al-disc').style.transform=''}t.box.classList.remove('hauling')}
 // Goes from p to rest. outAt is how far the record of the sleeve that leaves was out, when it wasn't all the way.
-function settle3(t,p,ms,easing,left=0,outAt=null){const l=t.l,go3=(e,at,to,from)=>{const o={duration:ms,easing};e.animate([{transform:lies(t,at)},{transform:lies(t,to)}],o);e.querySelector('.al-disc').animate([{transform:from??comes(at)},{transform:comes(to)}],o)};
-  l.style.transformOrigin='0 50%';t.box.classList.add('hauling');const run=t.run=(t.run||0)+1;go3(l,p,0);for(const n of[-1,1])if(t.on[n])go3(t.on[n],n+p,n,n==-left&&outAt!==null?`translateX(${outAt}%)`:null);
-  setTimeout(()=>{if(t.run==run&&!t.held){t.box.classList.remove('hauling');l.style.transformOrigin=''}},ms+30)}
-function putBack3(t){const p=t.p*(t.l.on?.3:1),q=t.l.on,f=t.fades.map(e=>[e,e.style.opacity]).concat(t.trims.map(e=>[e,e.style.opacity]));free3(t);if(still())return;if(q){t.l.style.transformOrigin='0 50%';t.l.animate([{transform:lies(t,p)},{transform:'none'}],{duration:280,easing:ease}).finished.then(()=>{t.l.style.transformOrigin=''},()=>{});return}settle3(t,p,320,ease);for(const[e,o]of f)if(o!=='')e.animate([{opacity:o},{opacity:1}],{duration:240,easing:'ease-out'})}
+// at0 is when it set out, if that was on the page before. With off it doesn't come to rest here: the next one goes to the middle.
+function settle3(t,p,ms,easing,left=0,outAt=null,at0=null,off=0){const l=t.l,o={duration:ms,easing,fill:off?'forwards':'none'},play=(e,from,to)=>{const a=e.animate([{transform:from},{transform:to}],o);if(at0!==null)a.startTime=at0;return a},go3=(e,at,to,from)=>{play(e.querySelector('.al-disc'),from??comes(at),comes(to));return play(e,lies(t,at),lies(t,to))};
+  l.style.transformOrigin='0 50%';t.box.classList.add('hauling');const run=t.run=(t.run||0)+1;if(off){for(const n of[-1,1])if(t.on[n])go3(t.on[n],n+p,n-off);return go3(l,p,-off,outAt!==null?`translateX(${outAt}%)`:null)}go3(l,p,0);for(const n of[-1,1])if(t.on[n])go3(t.on[n],n+p,n,n==-left&&outAt!==null?`translateX(${outAt}%)`:null);
+  setTimeout(()=>{if(t.run==run&&!t.held){t.box.classList.remove('hauling');l.style.transformOrigin=''}},ms+30-(at0===null?0:document.timeline.currentTime-at0))}
+function putBack3(t){const p=t.p*(t.l.on?.3:1),q=t.l.on,f=t.fades.map(e=>[e,e.style.opacity]).concat(t.trims.map(e=>[e,e.style.opacity]));free3(t);if(still())return;if(q){t.l.style.transformOrigin='0 50%';t.l.animate([{transform:lies(t,p)},{transform:'none'}],{duration:280,easing:ease}).finished.then(()=>{t.l.style.transformOrigin=''},()=>{});return}settle3(t,p,320,ease);groundTo(t,p<0?1:-1,Math.abs(p),0,{duration:320,easing:ease});for(const[e,o]of f)if(o!=='')e.animate([{opacity:o},{opacity:1}],{duration:240,easing:'ease-out'})}
 // Turns the sleeve to its front again, and waits until it lies there.
 async function faceUp(t){const l=t.l;if(l.on){if(t===threeAl)said(false);else{const b=l.querySelector('.turnover');b.setAttribute('aria-label','Turn it over');l.querySelector('.sr').textContent=''}turnOver(l,false)}const t0=performance.now();while(l.isConnected&&l.classList.contains('sealed')&&performance.now()-t0<1300)await nextFrames(1)}
 // What the three look like now, for the page that comes after. The pictures go along as they are.
@@ -1703,9 +1712,14 @@ function unpack(t,k){const put=(e,q)=>{if(!e||!q)return;const s0=e.querySelector
 let shift=null,stepping=false; // what the next page takes over from this one
 async function stepTo(n){const t=three,to=besideOf(n)?.h;if(!to||stepping)return;const d=outOf();if(d&&beside()==run)d.h=to;if(!t||still()){if(t)free3(t);return go(to,true)}
   if(t.l.on||t.l.classList.contains('sealed')){stepping=true;if(t.held)putBack3(t);await faceUp(t);stepping=false;if(three!==t)return;t.p=0}
-  const r=t.l.getBoundingClientRect(),sec=t.box.closest('.open');if(!t.held)t.p=0;shift={...pack3(t,n),y:r.bottom>90&&r.top<innerHeight-40?scrollY:0,bg:getComputedStyle(sec).backgroundColor};go(to,true)}
-function carry(k){const t=three,sec=main.querySelector('.open');scrollTo(0,k.y);if(!t)return;unpack(t,k);const flick=k.p!=0,ms=flick?400:480;settle3(t,k.n+k.p,ms,flick?'cubic-bezier(.2,.7,.2,1)':'cubic-bezier(.45,.05,.15,1)',k.n,k.out);
-  if(getComputedStyle(sec).backgroundColor!=k.bg)sec.animate([{backgroundColor:k.bg},{}],{duration:ms*.8,easing:'ease-out'});fade(rests(t),300,flick?70:170);fade(t.l.querySelectorAll('.cue'),200,ms-140)}
+  const r=t.l.getBoundingClientRect(),sec=t.box.closest('.open');if(!t.held)t.p=0;
+  // Drawing the next page takes a moment. So the sleeves and the ground set out first, on this page, where the phone moves them by itself; the next page takes them over on their way.
+  const p=t.p,flick=p!=0,ms=flick?400:480,easing=flick?'cubic-bezier(.2,.7,.2,1)':'cubic-bezier(.45,.05,.15,1)',at=t.held?null:out(t.l),k={p,ms,easing,out:at,y:r.bottom>90&&r.top<innerHeight-40?scrollY:0,bg:getComputedStyle(sec).backgroundColor};
+  stepping=true;t.off=n;if(!t.held){t.fades=rests(t);t.trims=[...trims(t)]}for(const e of[...t.fades,...t.trims])e.animate([{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:flick?90:150,easing:'ease-out',fill:'forwards'});
+  const a=settle3(t,p,ms,easing,0,at,null,n);groundTo(t,n,Math.abs(p),1,{duration:ms,easing});await a.ready.catch(()=>{});k.t0=a.startTime;await nextFrames(1);stepping=false;if(three!==t||!t.l.isConnected)return;
+  shift={...pack3(t,n),...k};go(to,true)}
+function carry(k){const t=three,sec=main.querySelector('.open');scrollTo(0,k.y);if(!t)return;unpack(t,k);const flick=k.p!=0,ms=k.ms;settle3(t,k.n+k.p,ms,k.easing,k.n,k.out,k.t0);
+  if(t.tint[-k.n])groundTo(t,-k.n,1-Math.abs(k.p),0,{duration:ms,easing:k.easing},k.t0);else if(getComputedStyle(sec).backgroundColor!=k.bg)sec.animate([{backgroundColor:k.bg},{}],{duration:ms*.8,easing:'ease-out'});fade(rests(t),300,flick?70:170);fade(t.l.querySelectorAll('.cue'),200,ms-140)}
 // One finger, or the mouse on a sleeve. Up and down is left to the page (touch-action).
 let haul=null,hauled=false;
 // A finger on the record. Held still on a record that is out and turning, a finger (or the mouse) stops it, as it would a real one. Moved round, the record turns with it, backwards too, and let go it picks up speed again.
@@ -1821,7 +1835,8 @@ const overTitle=()=>main.querySelector(':is(.cal,.yec) .meta')?.classList.toggle
 function ttlSay(){overTitle();const f=ttlNow;if(f){const on=scrollY>=f.end-(f.plain?14:0);$('now-b').classList.toggle('in',on);$('now-b').tabIndex=on?0:-1;{const e=$('s-n');if(e)e.style.display=on&&!!f.box.textContent&&e.textContent.trim()==f.name?'none':''}if(!f.plain)f.box.firstChild.classList.toggle('in',on);else if(!f.line){const p=Math.max(0,Math.min(.9999,(scrollY-f.from)/(f.end-f.from)));f.box.style.setProperty('--f',p);f.h.style.setProperty('--f',p)}}}
 // Measured again once a page has come to rest, and whenever its title has moved.
 function ttlCheck(){const h=document.querySelector('header').classList.contains('sub')?ttlTitle():null;if(!h){if(ttlNow)ttlOff();return ttlSay()}if(h.querySelector('.ch')||main.getAnimations().length||main.style.transform)return;const r=h.getBoundingClientRect();if(!ttlNow||ttlNow.h!=h||ttlNow.w!=innerWidth||Math.abs(r.top+scrollY-ttlNow.top)>1||Math.abs(r.left-ttlNow.left)>1||ttlNow.name!=ttlName(h)||ttlNow.kids!=h.children.length)ttlLay()}
-function ttlAll(){ttlT.forEach(clearTimeout);ttlLay();ttlT=[300,800,1600,2600].map(t=>setTimeout(ttlCheck,t))}
+// Its keyframes are a style sheet, and a new one makes an iPhone style the whole page again. At the top of a page nothing of it shows, so it waits there until the sleeve has landed.
+function ttlAll(late){ttlT.forEach(clearTimeout);late=late&&scrollY<1;if(late){$('ttl')?.remove();ttlNow=null;$('now-b').classList.remove('in');ttlSay()}else ttlLay();ttlT=[late?560:300,late?1200:800,1600,2600].map(t=>setTimeout(ttlCheck,t))}
 addEventListener('scroll',ttlSay,{passive:true});addEventListener('resize',ttlCheck);document.fonts?.ready.then(()=>ttlCheck());main.addEventListener('scroll',e=>{if(e.target.id=='pair'){clearTimeout(ttlT[4]);ttlT[4]=setTimeout(ttlCheck,120)}},{capture:true,passive:true});
 // The front page's top folds away as the page is scrolled: the portrait and the name travel into a slim bar that stays put, and come back out on the way down.
 var slimAt=null;
@@ -2871,8 +2886,8 @@ function intro(again){
   const go=!calm()&&el.hidden&&(again||justOpened()||!seen&&where()=='home'&&!window.claude?.hot?.data);
   if(!go){root.classList.remove('opening');return topAgain()}
   if(again&&root.classList.contains('from-icon'))root.classList.replace('from-icon','icon-on'); // no still picture comes before it then
-  el.classList.remove('on','off');aimIntro();el.classList.add('play');el.hidden=false;root.classList.remove('opening');topAgain();let t=0,over=false,began=Infinity;
-  const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',end,true);el.classList.add('off');const a=introOut(el,performance.now()-began);Promise.allSettled(a.map(x=>x.finished)).then(()=>{el.hidden=true;topAgain();el.classList.remove('on','off','play');a.forEach(x=>x.cancel())})};
+  el.classList.remove('on','off');aimIntro();el.classList.add('play');el.hidden=false;document.body.classList.add('has-intro');root.classList.remove('opening');topAgain();let t=0,over=false,began=Infinity;
+  const end=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('keydown',end,true);el.classList.add('off');const a=introOut(el,performance.now()-began);Promise.allSettled(a.map(x=>x.finished)).then(()=>{el.hidden=true;document.body.classList.remove('has-intro');topAgain();el.classList.remove('on','off','play');a.forEach(x=>x.cancel())})};
   el.onclick=end;addEventListener('keydown',end,true);
   Promise.race([Promise.resolve(document.fonts?.load?.('800 40px "Allo"')).catch(()=>{}),new Promise(r=>setTimeout(r,700))]).then(()=>{if(!over){began=performance.now();el.classList.add('on');t=setTimeout(end,3100)}});
 }
