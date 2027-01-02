@@ -32,7 +32,7 @@
 <link rel="apple-touch-startup-image" media="(device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/open/1536x2048.png">
 <link rel="apple-touch-startup-image" media="(device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:landscape)" href="/open/2048x1536.png">
 <link rel="manifest" href="/new.webmanifest">
-<meta name="theme-color" content="#d6e7d1" data-night="#495b58"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="New B-Side">
+<meta name="theme-color" content="#d6e7d1" data-night="#192216"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="New B-Side">
 <script src="/night.js"></script>
 <link rel="stylesheet" href="/fonts.css">
 <style>
@@ -51,7 +51,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .err{font-weight:600;color:var(--err)}.err:empty{display:none}
 
 /* signing in */
-.lock{display:block;width:230px;overflow:visible}.lock path{fill:none;stroke:#4a2a1b;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}.night .lock path{stroke:var(--ink)}html{overflow-x:clip}#f .lock{justify-self:center;margin-bottom:14px}@media(max-height:560px){#f .lock{display:none}}#f{min-height:100dvh;display:grid;align-content:center;gap:16px}#f h1{font-size:36px}#f>p:not(.err){color:var(--mut)}#f label{display:grid;gap:6px;font-weight:600}
+.lock{display:block;width:230px;overflow:visible}.lock path{fill:none;stroke:#4a2a1b;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}.night .lock path{stroke:var(--ink)}html{overflow-x:clip}#f .lock{justify-self:center;margin-bottom:14px}#off{margin:0 auto;padding-top:30vh;text-align:center}#off .lock{margin:0 auto 22px}@media(max-height:560px){#f .lock{display:none}}#f{min-height:100dvh;display:grid;align-content:center;gap:16px}#f h1{font-size:36px}#f>p:not(.err){color:var(--mut)}#f label{display:grid;gap:6px;font-weight:600}
 #f input{width:100%;min-height:52px;padding:10px 16px;border:1px solid var(--l);border-radius:20px;background:var(--field);font-weight:400}
 
 /* writing */
@@ -98,5 +98,5 @@ fieldset{margin:0;padding:0;border:0;min-width:0}legend{padding:0 0 7px 4px;font
 </form>
 
 <section id="done" hidden><div class="disc" id="d-disc"></div><h1 id="d-h" tabindex="-1"></h1><p id="d-t"></p><p id="d-was" lang="zh" hidden></p><p id="d-n" role="status" hidden></p><div class="all"><button class="btn" id="go" hidden>Write the English myself</button><a class="btn" id="see" target="_blank" rel="noopener">See it on the site</a><button class="btn line" id="again">Write another</button><button class="plain" id="fix">Change this one</button></div></section>
-<p id="off" hidden style="padding-top:40vh;text-align:center"><strong>Can’t connect just now.</strong><br><button class="plain" id="retry">Try again</button></p>
+<p id="off" hidden><svg class="lock" viewBox="0 150 400 120" aria-hidden="true"><path d="M-3000 260H62Q84 260 84 238V226Q84 204 106 204H118M118 182H146V226H118ZM146 193H166M146 215H166M234 182H262V226H234ZM262 204H294Q316 204 316 226V238Q316 260 338 260H3000"/><circle cx="200" cy="204" r="17" fill="#d8613c"/></svg><strong>Can’t connect just now.</strong><br><button class="plain" id="retry">Try again</button></p>
 <script src="/new.js"></script><script src="/login.js"></script></body></html>
