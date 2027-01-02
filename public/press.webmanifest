@@ -9,7 +9,7 @@
   "background_color": "#f6f1ea",
   "theme_color": "#f6f1ea",
   "icons": [
-    { "src": "/press-512.png?v=5", "sizes": "512x512", "type": "image/png" },
-    { "src": "/press-512.png?v=5", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/press-512.png?v=6", "sizes": "512x512", "type": "image/png" },
+    { "src": "/press-512.png?v=6", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
