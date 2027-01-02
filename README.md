@@ -217,10 +217,6 @@ A browser that has been to the site before keeps what visitors were sent last ti
 
 The front page and every record, A-Side and B-Side also carry a short description for search engines in their head, in schema.org's format: title, text, picture, day and town (`card` in `src/index.js`). It is written in by the server with the preview, and nothing on the page reads it.
 
-### Fetch
-
-In Planet NASA, under the tour poster, there is a red ball on a line (`yardBand` in `public/app.js`). Fling it with a finger, or tap it, and she runs after it and brings it back (`yardStep`). About one time in five she keeps it until she is tapped. The count is kept in the browser. With motion turned down on the device, a tap only adds one and says so.
-
 On an iPhone, holding a link down opens Safari's own preview of it. Links that are a picture or a button don't do that here (`-webkit-touch-callout` in `public/index.html`), because sleeves and records are held on purpose; links in a line of text still do.
 
 The crate can also be searched in Chinese for a place: `zhPlaces` in `public/app.js` gives each place on the site its Chinese name, with the province or country. A new town needs a row there. NASA on Tour lists its stops like the A-Sides and the B-Sides: the newest eight with a button for more, or one year at a time (`tourRows`). A day tapped in its calendar brings its stop into the list first.
