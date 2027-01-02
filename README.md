@@ -224,26 +224,26 @@ The crate can also be searched in Chinese for a place: `zhPlaces` in `public/app
 
 ### The weather on the road
 
-The road on the front page has the weather of the city Kody lives in, as it is now. The server asks Open-Meteo (`weather` and `skyOf` in `src/index.js`: no key, nothing of the visitor's is sent, kept for fifteen minutes on the server, never in the browser) and `/api/weather` answers with what it is and how much: clear, cloud, overcast, fog, rain, storm or snow, light or heavy. Every code Open-Meteo gives has its picture:
+The road on the front page has the weather of the city Kody lives in, as measured at its airports. Seven times a day, with the songs chart (`triggers` in `wrangler.jsonc`, a quarter of an hour before 0, 6, 9, 12, 15, 18 and 21 o'clock in Taipei), the server reads the airports' METAR reports from the US Aviation Weather Center (`readSky` and `skyOf` in `src/index.js`: no key, nothing of the visitor's is sent) and keeps the answer in the store until the next reading. `/api/weather` hands it out, and no browser keeps it. Shuangliu is asked first, Tianfu if it has no report from the last two hours. Without a report, or if a reading was missed, the weather is fair: it never rains on a guess. Only what is happening at the airport counts, not the forecast behind it (`TEMPO`, `BECMG`), nor what is only nearby (`VC`) or over (`RE`).
 
-| Code | Open-Meteo calls it | On the road |
-| --- | --- | --- |
-| 0 | Clear sky | As it always is |
-| 1 | Mainly clear | One cloud, in line |
-| 2 | Partly cloudy | Three clouds |
-| 3 | Overcast | One scalloped line of cloud from edge to edge, the sun half behind it |
-| 45, 48 | Fog, rime fog | Wavy lines in the sky and under the road |
-| 51, 53, 55, 56, 57 | Drizzle, freezing drizzle | Light rain |
-| 61, 66, 80 | Slight rain, light freezing rain, slight showers | Light rain |
-| 63, 81 | Moderate rain, moderate showers | Rain |
-| 65, 67, 82 | Heavy rain, heavy freezing rain, violent showers | Heavy rain |
-| 71, 77, 85 | Slight snow, snow grains, slight snow showers | Light snow |
-| 73 | Moderate snow | Snow |
-| 75, 86 | Heavy snow, heavy snow showers | Heavy snow |
-| 95 | Thunderstorm | Longer rain, and lightning as one bent line |
-| 96, 99 | Thunderstorm with hail | The same with heavy rain |
+| In the report | On the road |
+| --- | --- |
+| `CAVOK`, `NSC`, no cloud | As it always is |
+| `FEW` | One cloud, in line |
+| `SCT`, `BKN` | Three clouds |
+| `OVC`, `VV` | One scalloped line of cloud from edge to edge, the sun half behind it |
+| `FG`, `FZFG` | Wavy lines in the sky and under the road |
+| `DZ`, `-RA`, `-SHRA` | Light rain |
+| `RA`, `SHRA` | Rain |
+| `+RA`, `+SHRA` | Heavy rain |
+| `-SN`, `SN`, `+SN` | Light snow, snow, heavy snow |
+| `TS`, `TSRA` | Longer rain, and lightning as one bent line |
+| `+TSRA`, `TSGR` | The same with heavy rain |
+| `BR`, `HZ` | Nothing of their own, only the clouds |
 
-There is no haze: Kody didn't want it. The drawing is in `public/app.js` (`drive`, with `lineCar`, `lineHeads`, `lineClouds`, `lineBank`, `lineFall`, `lineFog`, `lineMoon` and `halfSun`), all in the line of the albums' covers: the road's line goes up and over as the car. There is one red dot: the sun by day, half of it on the road at sunrise and sunset, and the car's tail light at night. The moon is tonight's own. Everything in the sky passes behind the car, which is filled with the ground (`--base`, one for each time of day, light and dark). The hats of `wear` are turned into line by the `.worn` rules. NASA on Tour keeps the black car (`car`, `heads`, `brolly`). The city is set by the coordinates in `WHERE`, to the city and no closer.
+Dawn, day, dusk and night are not read from anywhere: the page works them out from the city's sunrise and sunset, at any moment.
+
+There is no haze: Kody didn't want it. The drawing is in `public/app.js` (`drive`, with `lineCar`, `lineHeads`, `lineClouds`, `lineBank`, `lineFall`, `lineFog`, `lineMoon` and `halfSun`), all in the line of the albums' covers: the road's line goes up and over as the car. There is one red dot: the sun by day, half of it on the road at sunrise and sunset, and the car's tail light at night. The moon is tonight's own. Everything in the sky passes behind the car, which is filled with the ground (`--base`, one for each time of day, light and dark). The hats of `wear` are turned into line by the `.worn` rules. NASA on Tour keeps the black car (`car`, `heads`, `brolly`). The city is set by `AIRPORTS`.
 
 ### The folding top
 

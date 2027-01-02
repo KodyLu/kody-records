@@ -65,6 +65,8 @@ export class Store extends DurableObject {
     tables(ctx.storage.sql);
     for (const k of ['call', 'called', 'pass', 'chinese']) ctx.storage.kv.delete(k); // from when the site could call Claude, or did the translating
   }
+  // The last reading of the weather (readSky): kept beside docs, so a new one doesn't drop the copy in memory.
+  sky(now) { if (now) this.ctx.storage.kv.put('sky', now); return this.ctx.storage.kv.get('sky') || null; }
   // Every change to docs has to come through here: it also drops the copy in memory, see `everyone`. Only a write that names another table leaves it alone.
   rows(sql, ...values) {
     if (!/^\s*SELECT\b/.test(sql) && !ELSEWHERE.test(sql)) this.kept = null;
@@ -504,7 +506,7 @@ async function api(req, env, url, ctx) {
   if (path === 'treat' && req.method === 'POST') return treat(req, env);
   if (path === 'visit' && req.method === 'POST') return visit(req, env, url);
 
-  if (path === 'weather' && !write) return weather(req);
+  if (path === 'weather' && !write) return weather(env);
   if (path === 'page' && !write) {
     const c = await preview(env, url.searchParams.get('at') || '/', url.searchParams.get('lang'));
     return c ? json(head(c, url)) : json({ error: 'not_found' }, 404);
@@ -974,32 +976,41 @@ async function page(req, env, url) {
 }
 
 // ---------- the weather on the road ----------
-// The front page's road has the weather of the city Kody lives in, as it is now: clear, cloud, overcast, fog, rain, storm or snow. Asked of Open-Meteo, which wants
-// no key, with nothing of the visitor's in the question, and kept for a quarter of an hour, so however many people open the site it is asked a few times an hour.
-// No answer means fair weather. There is no haze: Kody didn't want it on the road.
-const WHERE = 'latitude=30.67&longitude=104.07'; // Chengdu, to the city and no closer
-// Every weather code Open-Meteo gives (WMO 4677) has its picture, and how much of it: 0 clear, 1 mainly clear (one cloud), 2 partly cloudy, 3 overcast, 45 and 48 fog,
-// 51 to 57 drizzle (light rain), 61 to 67 and 80 to 82 rain by its strength, 71 to 77 and 85, 86 snow by its strength, 95 thunderstorm, 96 and 99 thunderstorm with hail.
-// The rest of the WMO table is placed too, should one of those ever come: smoke, dust and haze (4 to 9) are a grey sky, mist (10) and 40 to 49 are fog, and so on by the tens.
-function skyOf(c) {
-  if (!Number.isInteger(c) || c < 0 || c > 99) return ['', ''];
-  const by = { 0: ['clear', ''], 1: ['cloud', 'light'], 2: ['cloud', ''], 3: ['overcast', ''], 45: ['fog', ''], 48: ['fog', ''], 51: ['rain', 'light'], 53: ['rain', 'light'], 55: ['rain', 'light'], 56: ['rain', 'light'], 57: ['rain', 'light'],
-    61: ['rain', 'light'], 63: ['rain', ''], 65: ['rain', 'heavy'], 66: ['rain', 'light'], 67: ['rain', 'heavy'], 71: ['snow', 'light'], 73: ['snow', ''], 75: ['snow', 'heavy'], 77: ['snow', 'light'],
-    80: ['rain', 'light'], 81: ['rain', ''], 82: ['rain', 'heavy'], 85: ['snow', 'light'], 86: ['snow', 'heavy'], 95: ['storm', ''], 96: ['storm', 'heavy'], 99: ['storm', 'heavy'] }[c];
-  return by || (c <= 3 ? ['clear', ''] : c <= 9 ? ['overcast', ''] : c <= 12 ? ['fog', ''] : c <= 16 ? ['cloud', ''] : c === 17 ? ['storm', ''] : c <= 19 ? ['overcast', ''] : c <= 21 ? ['rain', 'light'] : c === 22 ? ['snow', 'light'] : c <= 27 ? ['rain', 'light'] : c === 28 ? ['fog', '']
-    : c === 29 ? ['storm', ''] : c <= 35 ? ['overcast', ''] : c <= 39 ? ['snow', ''] : c <= 49 ? ['fog', ''] : c <= 59 ? ['rain', 'light'] : c <= 69 ? ['rain', ''] : c <= 79 ? ['snow', ''] : c <= 84 ? ['rain', ''] : c <= 86 ? ['snow', ''] : c <= 90 ? ['storm', 'heavy'] : ['storm', '']);
+// The front page's road has the weather of the city Kody lives in: clear, cloud, overcast, fog, rain, storm or snow. It is what was measured at the city's two airports
+// (their METAR reports, from the US Aviation Weather Center, no key, nothing of the visitor's in the question), not a model's guess: one of those once had it raining here on a dry day.
+// Read seven times a day with the songs chart (triggers in wrangler.jsonc) and kept in the store until the next reading. No report means fair weather, never rain.
+// There is no haze: Kody didn't want it on the road, so mist and haze (BR, HZ) are left out and only real fog counts.
+const AIRPORTS = ['ZUUU', 'ZUTF']; // Chengdu: Shuangliu, the nearer one, is asked first
+function skyOf(metar) {
+  // Only what is happening now: what comes after NOSIG, BECMG, TEMPO or RMK is a forecast or a remark. VC is only near the airport and RE is over, so both are passed by.
+  const t = String(metar).split(/\s(?:NOSIG|BECMG|TEMPO|RMK)\b/)[0].split(/\s+/), now = t.map(x => x.match(/^([+-]?)(?:SH|TS|FZ|DR|BL)?((?:DZ|RA|SN|SG|PL|GR|GS|UP)+)$|^([+-]?)TS$/)).filter(Boolean);
+  const how = l => l.some(x => x[0][0] === '+') ? 'heavy' : l.every(x => x[0][0] === '-') ? 'light' : '';
+  const storm = now.filter(x => x[0].includes('TS')), snow = now.filter(x => /SN|SG/.test(x[2])), rain = now.filter(x => /DZ|RA|PL|GR|GS|UP/.test(x[2]));
+  if (storm.length) return ['storm', storm.some(x => x[0][0] === '+' || /GR/.test(x[2])) ? 'heavy' : ''];
+  if (snow.length) return ['snow', how(snow)];
+  if (rain.length) return ['rain', rain.every(x => /^[+-]?(?:FZ)?DZ$/.test(x[0])) ? 'light' : how(rain)];
+  if (t.some(x => /^(?:FZ)?FG$/.test(x))) return ['fog', ''];
+  if (t.some(x => /^(?:OVC|VV)/.test(x))) return ['overcast', ''];
+  if (t.some(x => /^(?:SCT|BKN)/.test(x))) return ['cloud', ''];
+  return t.some(x => /^FEW/.test(x)) ? ['cloud', 'light'] : ['clear', ''];
 }
-async function weather(req) {
-  const key = new Request(new URL('/api/weather', req.url)), kept = await caches.default.match(key);
-  // The quarter of an hour is for our own copy only. Cloudflare makes a browser keep anything with an age for four hours, and then it rains on the road long after it stopped.
-  const fresh = r => { const h = new Headers(r.headers); h.set('cache-control', 'no-store'); return new Response(r.body, { headers: h }); };
-  if (kept) return fresh(kept);
-  const ask = async u => { try { const r = await fetch(u, { signal: AbortSignal.timeout(6000) }); return r.ok ? (await r.json()).current : null; } catch (e) { console.error(e); return null; } };
-  const now = await ask(`https://api.open-meteo.com/v1/forecast?${WHERE}&current=weather_code`);
-  const [sky, much] = skyOf(now?.weather_code);
-  const out = new Response(JSON.stringify({ sky, much }), { headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', 'cache-control': `public, max-age=${sky ? 900 : 120}` } });
-  await caches.default.put(key, out.clone());
-  return fresh(out);
+async function readSky(env) {
+  let sky = '', much = '';
+  for (let go = 0; go < 2 && !sky; go++) try {
+    const r = await fetch(`https://aviationweather.gov/api/data/metar?ids=${AIRPORTS}&hours=2&format=json`, { headers: { 'user-agent': 'weather-reader/1.0' }, signal: AbortSignal.timeout(8000) });
+    if (r.status !== 200) throw new Error('The airports answered ' + r.status);
+    const all = (await r.json()).filter(x => x.rawOb && Date.now() / 1e3 - x.obsTime < 7200).sort((a, b) => b.obsTime - a.obsTime), last = AIRPORTS.map(a => all.find(x => x.icaoId === a)).find(Boolean);
+    if (!last) throw new Error('No new report');
+    [sky, much] = skyOf(last.rawOb);
+  } catch (e) { console.error('No weather from the airports:', e); }
+  const now = { sky, much, at: Date.now() };
+  await store(env).sky(now);
+  return now;
+}
+async function weather(env) {
+  // The first visit ever does the reading itself. The longest wait between two readings is six hours: anything older than seven means one was missed, and then it is fair.
+  const now = await store(env).sky() || await readSky(env), old = Date.now() - now.at > 7 * 36e5;
+  return json({ sky: old ? '' : now.sky, much: old ? '' : now.much });
 }
 
 // ---------- a song for each album and each artist ----------
@@ -1056,6 +1067,7 @@ async function tunes(env, most = 4) {
 export default {
   // Set off by the clock (triggers in wrangler.jsonc).
   async scheduled(event, env) {
+    try { const w = await readSky(env); console.log(`The weather: ${w.sky || 'not known'} ${w.much}`); } catch (e) { console.error('The weather stays as it was:', e); }
     try { const n = await store(env).parcel('sweep'); if (n) console.log(`Cleared ${n} parcels from /press`); } catch (e) { console.error('Nothing cleared from /press:', e); }
     try { const n = await tunes(env); if (n) console.log(`Looked for a song for ${n} albums or artists`); } catch (e) { console.error('No songs found for the albums and artists:', e); }
     try { const d = await follow(env); console.log(d ? `The songs chart has ${d.list.length} songs` : 'The songs chart follows no playlist'); }
