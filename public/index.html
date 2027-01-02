@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="/fonts/allo-own-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=dff7174bee" as="script">
+<link rel="preload" href="/app.js?v=7f8ec9c618" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png?v=5">
@@ -540,11 +540,10 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 
 .stage{flex:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.stage.drag{cursor:grabbing}
 .box>a{color:#26140c;text-decoration:none;outline:0;-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.box>a[hidden]{display:none}
-.dig{--s:clamp(140px,min(60vw,29dvh - 14px),320px);--A:10deg;--H:.52;--rise:.03;--step:.054;--bx:#f3e2b4;--bs:#dfca94;--bt:#fbf1d3;--bi:#d2ba80;--tg:#fffaf0;--ti:#26140c}
-.night .dig{--bx:#a69267;--bs:#83724d;--bt:#bba77c;--bi:#6d5e3e;--tg:#3b2e25;--ti:#eadfce}
+.dig{--s:clamp(140px,min(60vw,29dvh - 14px),320px);--A:10deg;--H:.52;--rise:.03;--step:.054;--bx:#fbf4e0;--bs:#eee0ba;--bi:#e6d6aa;--ln:#4a2a1b}
+.night .dig{--bx:#54544b;--bs:#45473f;--bi:#3b3e39;--ln:#eadfce}
 .dig .stage{position:relative;height:calc(var(--s)*(1.12 + var(--rise) + var(--step)*5 + .16));margin-top:0;perspective:calc(var(--s)*6);perspective-origin:50% 30%;overflow:visible}
 .dig .box{pointer-events:none;position:absolute;left:50%;top:auto;bottom:calc(var(--s)*.13);width:0;height:0;transform-style:preserve-3d;transform:rotateX(calc(var(--A)*-1))}
-.dig .box::before{content:"";position:absolute;width:calc(var(--s)*1.5);height:calc(var(--s)*1.5);left:calc(var(--s)*-.75);top:0;transform:translate3d(0,2px,calc(var(--s)*-.8)) rotateX(90deg);transform-origin:0 0;border-radius:40px;background:radial-gradient(closest-side,#26140c66,#26140c00)}
 .dig .ledge{position:absolute;left:0;top:0;width:0;height:0;background:none;transform-style:preserve-3d;pointer-events:none}
 .dig .k-fc{position:absolute;left:0;top:0;display:block;transform-origin:0 0;box-sizing:border-box;font-style:normal;pointer-events:none;will-change:transform}
 .dig .box>a{position:absolute;inset:auto;left:calc(var(--s)/-2);top:calc(var(--s)*-1);width:var(--s);height:var(--s);transform-style:preserve-3d;transform-origin:50% 100%;
@@ -555,12 +554,12 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .dig .box a::after{content:"";position:absolute;inset:0;border-radius:var(--rv,16px);background:#26140c;opacity:calc(min(var(--kb),1)*.05 + var(--kb)*.02 + var(--kf)*.1);pointer-events:none;transform:translateZ(.4px)}
 .k-bk{position:absolute;inset:0;border-radius:var(--rv,16px);background:var(--gd);transform:translateZ(-1px);box-shadow:0 0 0 1px #26140c1f}.night .k-bk{background:var(--gn)}
 .dig .box a{pointer-events:none}.dig .box .k-fl .lp{pointer-events:auto}.dig .box .k-gone .lp{pointer-events:none}.box img{-webkit-user-drag:none;pointer-events:none}
-.dig .k-tag{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);width:max-content;max-width:84%;box-sizing:border-box;padding:calc(var(--s)*.034) calc(var(--s)*.07);border-radius:10px;background:var(--tg);color:var(--ti);text-align:center}
+.dig .k-tag{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:max-content;max-width:88%;color:var(--ln);text-align:center}
 .k-t{display:block;font:650 calc(var(--s)*.07)/1.15 "Allo",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dig .k-d{display:block;margin-top:calc(var(--s)*.014);font:500 calc(var(--s)*.05)/1.1 "Allo",sans-serif;opacity:.72;white-space:nowrap}
-.k-ln{position:absolute;inset:0;width:100%;height:100%}.k-ln rect{fill:var(--bi)}
-.k-fo{background:var(--bi)}.k-bx{background:var(--bx)}.k-bx.k-sd{background:var(--bs)}.k-bx.k-tp{background:var(--bt)}.k-bx.k-in.k-fr{background:var(--bi)}
+.k-ln{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.k-fo{background:var(--bi)}.k-bx{background:var(--bx)}.k-bx.k-sd{background:var(--bs)}.k-bx.k-tp{background:var(--ln)}.k-bx.k-in.k-fr{background:var(--bi)}
 .dig .box>a{opacity:clamp(0,(5.6 - var(--at))*2,1)}
-.dig .k-nr{pointer-events:none;z-index:2}.dig .k-nr::before{display:none}
+.dig .k-nr{pointer-events:none;z-index:2}
 /* in the dark nothing under the sleeve is brighter than it */.night .dig-m .btn[data-pull]{background:#506478;color:#f4eadb}
 @media(min-width:1000px){.dig{--s:clamp(190px,34dvh,360px)}}
 @media(max-width:389px){.dig .dig-m{gap:8px}.dig .dig-m .btn{padding-inline:13px;font-size:15px}}
@@ -981,4 +980,4 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=dff7174bee"></script></body></html>
+<script src="/app.js?v=7f8ec9c618"></script></body></html>
