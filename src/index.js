@@ -875,8 +875,7 @@ async function preview(env, path, lang) {
     if (a === 'bootlegs') return { title: 'Bootlegs', text: 'Draw a record cover. If Kody says yes, it gets pressed.', path: '/bootlegs', ...sleeve(a, 'NASA the border collie drawing a record cover with a pen in her mouth') };
     if (a === 'on-location') return { ...HOME, title: 'On Location', text: 'Every record, on the map where it was made.', path: '/on-location' };
     if (a === 'crate') return { title: 'The Crate', text: 'Every record on one shelf. Flick through until something looks right.', path: '/crate', ...sleeve(a, 'Records on a shelf, one of them pulled out') };
-    if (a === 'listening-room') return { title: 'The Listening Room', text: 'What plays when nobody’s asking.', path: '/listening-room', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
-    if (a === 'music-wall') return { title: 'Worn Thin', text: 'Records that knew me before you did.', path: '/music-wall', ...sleeve(a, 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
+    if (a === 'music-wall') return { title: 'The Listening Room', text: 'Records that knew me before you did.', path: '/music-wall', ...sleeve(a, 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'top-artists') return { title: 'The Carpool', text: 'Everyone who has sung me home.', path: '/top-artists', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'top-songs') return { title: 'Still Humming', text: 'It changes when I do.', path: '/top-songs', ...sleeve('music-wall', 'Picture frames on a pink wall, with NASA the border collie sitting under them') };
     if (a === 'release-calendar') return { ...HOME, title: 'Release Calendar', text: 'Every day of the year that has a record, and what was pressed on it.', path: '/release-calendar' };
@@ -932,7 +931,7 @@ function find(docs, path, lang) {
 // Every address a visitor can open, for /sitemap.xml: the pages, the albums, and each record, A-Side and B-Side that `find` would show them, with its day.
 // Whatever `find` keeps back (a private B-Side, a record not in English yet) is not listed either, because each address comes from `find` itself.
 function atlas(docs) {
-  const of = list => docs[list] || [], out = ['/', ...Object.keys(ALBUMS).map(id => '/' + roadTo(id)), '/a-sides', '/b-sides', '/crate', '/release-calendar', ...[...new Set(of('records').map(x => String(x.data.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().map(y => '/year-end-' + y), '/on-location', '/nasa-on-tour', '/listening-room', '/music-wall', '/top-artists', '/top-songs', '/fan-mail', '/bootlegs', '/credits'].map(path => ({ path }));
+  const of = list => docs[list] || [], out = ['/', ...Object.keys(ALBUMS).map(id => '/' + roadTo(id)), '/a-sides', '/b-sides', '/crate', '/release-calendar', ...[...new Set(of('records').map(x => String(x.data.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().map(y => '/year-end-' + y), '/on-location', '/nasa-on-tour', '/music-wall', '/top-artists', '/top-songs', '/fan-mail', '/bootlegs', '/credits'].map(path => ({ path }));
   const day = x => /^\d{4}-\d\d-\d\d/.test(x.data.date || '') ? x.data.date.slice(0, 10) : undefined;
   for (const [list, dir] of [['records', x => Object.hasOwn(ALBUMS, x.data.album) && roadTo(x.data.album)], ['posts', () => 'a-sides'], ['diary', () => 'b-sides']]) for (const x of of(list)) {
     const d = dir(x);
@@ -1088,6 +1087,7 @@ export default {
       }
       // The car radio made room for the music wall.
       if (url.pathname === '/radio' && read) return Response.redirect(url.origin + '/music-wall', 301);
+      if (url.pathname === '/listening-room' && read) return Response.redirect(url.origin + '/music-wall', 302);
       // The months had pages of their own once. An old link to one, /planet-nasa/april-2022, leads to the album or list it was in.
       const [, up, word] = url.pathname.match(/^\/([a-z-]+)\/([a-z]+)-\d{4}\/?$/) || [];
       if (up && read && MONTHS.some(x => x.toLowerCase() === word) && (albumAt(up) || ['a-sides', 'b-sides', 'fan-mail', 'bootlegs'].includes(up))) return Response.redirect(url.origin + '/' + (albumAt(up) ? roadTo(albumAt(up)) : up), 302);
