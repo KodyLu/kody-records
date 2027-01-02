@@ -991,13 +991,15 @@ function skyOf(c) {
 }
 async function weather(req) {
   const key = new Request(new URL('/api/weather', req.url)), kept = await caches.default.match(key);
-  if (kept) return kept;
+  // The quarter of an hour is for our own copy only. Cloudflare makes a browser keep anything with an age for four hours, and then it rains on the road long after it stopped.
+  const fresh = r => { const h = new Headers(r.headers); h.set('cache-control', 'no-store'); return new Response(r.body, { headers: h }); };
+  if (kept) return fresh(kept);
   const ask = async u => { try { const r = await fetch(u, { signal: AbortSignal.timeout(6000) }); return r.ok ? (await r.json()).current : null; } catch (e) { console.error(e); return null; } };
   const now = await ask(`https://api.open-meteo.com/v1/forecast?${WHERE}&current=weather_code`);
   const [sky, much] = skyOf(now?.weather_code);
   const out = new Response(JSON.stringify({ sky, much }), { headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', 'cache-control': `public, max-age=${sky ? 900 : 120}` } });
   await caches.default.put(key, out.clone());
-  return out;
+  return fresh(out);
 }
 
 // ---------- a song for each album and each artist ----------

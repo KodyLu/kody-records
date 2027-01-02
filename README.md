@@ -224,7 +224,7 @@ The crate can also be searched in Chinese for a place: `zhPlaces` in `public/app
 
 ### The weather on the road
 
-The road on the front page has the weather of the city Kody lives in, as it is now. The server asks Open-Meteo (`weather` and `skyOf` in `src/index.js`: no key, nothing of the visitor's is sent, kept for fifteen minutes) and `/api/weather` answers with what it is and how much: clear, cloud, overcast, fog, rain, storm or snow, light or heavy. Every code Open-Meteo gives has its picture:
+The road on the front page has the weather of the city Kody lives in, as it is now. The server asks Open-Meteo (`weather` and `skyOf` in `src/index.js`: no key, nothing of the visitor's is sent, kept for fifteen minutes on the server, never in the browser) and `/api/weather` answers with what it is and how much: clear, cloud, overcast, fog, rain, storm or snow, light or heavy. Every code Open-Meteo gives has its picture:
 
 | Code | Open-Meteo calls it | On the road |
 | --- | --- | --- |

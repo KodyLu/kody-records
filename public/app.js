@@ -745,7 +745,7 @@ const twoSides=k=>`<span class="lp flips" data-shows="${k}"><span class="disc">$
 // In the rain the sky dulls, and it comes down past the car. In snow it snows, whatever the season.
 let weather='',much='',weatherAt=0;
 try{const[w,m,t]=JSON.parse(localStorage.getItem('kody-records-sky'));if(Date.now()-t<36e5){weather=w;much=m}}catch{}// the last answer, so the sky doesn't change colour as the page opens
-const weatherGo=()=>{if(!web||Date.now()-weatherAt<6e5)return;weatherAt=Date.now();fetch('/api/weather').then(r=>r.ok?r.json():null).then(j=>{const w=['cloud','overcast','fog','rain','storm','snow'].includes(j?.sky)?j.sky:'',m=w&&['light','heavy'].includes(j?.much)?j.much:'';if(j?.sky)try{localStorage.setItem('kody-records-sky',JSON.stringify([w,m,Date.now()]))}catch{}if(w!=weather||m!=much){weather=w;much=m;lights();sky()}}).catch(()=>{})};
+const weatherGo=()=>{if(!web||Date.now()-weatherAt<6e5)return;weatherAt=Date.now();fetch('/api/weather',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const w=['cloud','overcast','fog','rain','storm','snow'].includes(j?.sky)?j.sky:'',m=w&&['light','heavy'].includes(j?.much)?j.much:'';if(j?.sky)try{localStorage.setItem('kody-records-sky',JSON.stringify([w,m,Date.now()]))}catch{}if(w!=weather||m!=much){weather=w;much=m;lights();sky()}}).catch(()=>{})};
 const rainy=()=>weather=='rain'||weather=='storm';
 const dozy=()=>new Date(Date.now()+288e5).getUTCHours()<5,garb=()=>occasion()+(dozy()?' asleep':'')+(weather?' '+weather+much:'');
 const dressed=()=>outfit()?', '+outfit().label:'';
