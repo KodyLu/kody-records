@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="/fonts/allo-own-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=a05c84241a" as="script">
+<link rel="preload" href="/app.js?v=a0037c6e34" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png?v=5">
@@ -260,7 +260,7 @@ html.byhand :focus-visible:not(input,textarea,select,[contenteditable]){outline:
 @media(prefers-reduced-motion:reduce){.ns.on .rec,.ns .eq i{animation:none}.ns .eq i:nth-child(odd){transform:scaleY(.55)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .lp{position:relative;margin-right:calc(100% - 100%*var(--sl))}
-/* the albums' covers are a shade deeper at night, or they glare */.al-g{fill:var(--d)}.night .al-g{fill:var(--n)}.lp .cover{position:relative;box-shadow:0 2px 6px #26140c14,var(--sx) calc(var(--sy) + 11px) 34px -10px var(--sc)}
+/* the albums' covers are a shade deeper at night, or they glare */.al-g{fill:var(--d)}.night .al-g{fill:var(--n)}.lp .cover{position:relative;box-shadow:0 2px 6px #26140c12,var(--sx) calc(var(--sy) + 10px) 26px -12px #26140c40}
 .lp .disc{position:absolute;inset:3%;transform:translateX(var(--po))}.disc>*{display:block;width:100%;height:100%}.disc>.on{animation:spin 5s linear infinite}
 .cat{font-weight:600}
 .flip{position:relative;background:var(--honey);padding:clamp(32px,5vw,72px) var(--g);transition:background .6s,color .6s}.flip[data-side=b]{background:var(--cocoa);color:#fff}
@@ -477,7 +477,7 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .back em{flex:1;min-height:0;margin-bottom:2cqw;font:650 max(19px,7.6cqw)/1.2 var(--d);letter-spacing:0;padding-right:max(44px,14cqw);overflow:hidden;overflow-wrap:anywhere;text-wrap:balance}.back em.long{font-size:max(14px,5.5cqw);line-height:1.24;text-wrap:pretty}
 .back small{border-top:2px solid;padding-top:3cqw;display:flex;justify-content:space-between;align-items:end;gap:14px;font-size:max(13px,3.6cqw);font-weight:600;line-height:1.3}.back small svg{width:32cqw;height:10.5cqw;flex:none}
 /* Whatever Kody posts with a photo looks like this: a black record, the photo its big label. The photo is a plain img, so it can wait until it is near the screen */
-.pdisc{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:50%}.pdisc>svg{position:absolute;inset:0;width:100%;height:100%}.pdisc>:is(img,canvas){position:absolute;inset:27.75%;width:44.5%;height:44.5%;border-radius:50%;object-fit:cover}.pdisc>.inlay{inset:27.75%;width:44.5%;height:44.5%;border-radius:50%}.pdisc>i{position:absolute;inset:48.25%;border-radius:50%;background:#fff6ea}
+.pdisc{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:50%}.pdisc>svg{position:absolute;inset:0;width:100%;height:100%}.pdisc>:is(img,canvas){position:absolute;inset:27.75%;width:44.5%;height:44.5%;border-radius:50%;object-fit:cover}.pdisc>.inlay{inset:27.75%;width:44.5%;height:44.5%;border-radius:50%}.pdisc .gl{display:none}.pdisc>i{position:absolute;inset:48.25%;border-radius:50%;background:#fff6ea}
 .shot:has(.lp){overflow:visible;background:none}
 /* What opens on a page of its own is an album off the wall as well (below, #al): the sleeve in front, its record out to the right and turning, and the back when it is turned over. The front is --s of the box, the back fills it. */
 .open{-webkit-tap-highlight-color:transparent}.gate{--s:var(--sl)}.gate,#al-held{--rk:calc(var(--r0)/var(--sl));--rv:var(--rk)}.open .gate{max-width:440px;margin:0}.gate .turnover{perspective:1600px}.gate .turnover:focus-visible{outline:0}.gate .turnover:focus-visible :is(.sleeve,.back){outline:3px solid;outline-offset:5px}
@@ -982,4 +982,4 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=a05c84241a"></script></body></html>
+<script src="/app.js?v=a0037c6e34"></script></body></html>
