@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="/fonts/allo-own-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=da261cc2ef" as="script">
+<link rel="preload" href="/app.js?v=d78a01d3b8" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg?v=3">
 <link rel="apple-touch-icon" href="/icon-180.png?v=10">
@@ -60,7 +60,7 @@
 <style>
 :root{color-scheme:light;--hd:#3a2015;--hdt:#ffffff;--ink:#26140c;--on:#fff;--dark:#26140c;--paper:#f6f1ea;--mut:#75645a;--l:#26140c1f;--fill:#26140c14;--red:#b0432a;--top:calc(56px + env(safe-area-inset-top));--glass:color-mix(in srgb,var(--card) 74%,transparent);--card:#fff;--field:#fff;--cream:#f6f1ea;--pop:#f9b4c0;--err:#b3200a;--blue:#235a80;
 --sa:#e1d9f2;--sb:#d6e7d1;--mail:#f8d3d6;--boot:#f6dcb4;--c1:#cfe6f0;--c2:#dcc3b0;--c3:#f8d3d6;--c4:#f3d2ac;--c5:#f6e9c6;--c6:#e6e2da;--sky:#a8d5ec;--water:#cbe5f1;--bill:#26140c;--land:#fffaf0;--honey:#f6cf9c;--caramel:#eab07a;--pink:#f9b4c0;--rose:#f28b9d;--choc:#5a3220;--cocoa:#3a2015;--sea:#2f6d96;--till:#5a3220;--g:max(5vw,16px);--d:"Allo","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;}
-/* Night pressing: the same page in the dark. Every colour a page is painted with is a name above, so only the names change here. Photos, covers and stickers keep theirs. */
+/* Night pressing: the same page in the dark. Every colour a page is painted with is a name above, so only the names change here. Photos and covers keep theirs. */
 /* Sleeves throw their shadow away from the sun or moon in the front page’s sky: long at sunrise and dusk, short by day */
 :root{--po:44%;--pk:0.384;--sl:0.723;--r0:20px;--rc:var(--r0);--rs:var(--r0);--rk:var(--r0);--rv:min(var(--rk),18%);--sx:-4px;--sy:9px;--sc:#26140c80}[data-sun=dawn]{--sx:12px;--sy:7px;--sc:#7a2f4a66}[data-sun=dusk]{--sx:-12px;--sy:7px;--sc:#45206a70}[data-sun=night]{--sx:6px;--sy:10px;--sc:#1c145080}.night{--sc:#040215d9}
 .night{color-scheme:dark;--hd:#000;--ink:#f6f2ec;--on:#000;--dark:#0c0c0c;--paper:#000;--mut:#a19b95;--l:#f6f2ec21;--fill:#f6f2ec1a;--red:#f58d70;--card:#161616;--field:#0c0c0c;--cream:#000;--pop:#54303a;--err:#ff9f8e;--blue:#a8d5ec;--sel:#3a3a3a;--rim-n:#4a4846;
@@ -129,14 +129,14 @@ main{flex:1;display:flex;flex-direction:column}
 .belt .lp{margin:0;transform:scale(.82);will-change:transform}
 .belt .lp .disc{transform:translateX(3%);will-change:transform}
 .fly{position:relative;z-index:4!important;will-change:transform}.ghost{position:fixed!important;left:0;z-index:2;pointer-events:none;background:none!important}.ghost .act .lp{visibility:hidden}
-.going{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}.going>div{position:absolute;left:0;right:0;display:flex;flex-direction:column}.going>i{position:absolute;inset:0;background:var(--paper)}.going .fly{transform-origin:0 0}.going :is(.peel,.peek,.cue,.sticker){opacity:0;transition:opacity .15s}.atonce,.atonce *{transition:none!important}
+.going{position:fixed;inset:0;z-index:3;overflow:hidden;pointer-events:none}.going>div{position:absolute;left:0;right:0;display:flex;flex-direction:column}.going>i{position:absolute;inset:0;background:var(--paper)}.going .fly{transform-origin:0 0}.going :is(.cue,.sticker){opacity:0;transition:opacity .15s}.atonce,.atonce *{transition:none!important}
 .belt .txt{text-align:center;margin:0 calc(var(--w)*-.2);padding-top:20px;opacity:0}
 .belt h2{white-space:nowrap;font-size:clamp(22px,2.6vw,32px);margin:2px 0 6px}
 .me{overflow-x:clip;background:var(--paper);padding:clamp(24px,4.4vw,64px) var(--g) clamp(26px,4.4vw,64px)}.me .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:1fr auto auto 1fr;gap:0 clamp(24px,6vw,88px)}.me .signed{grid-row:1/-1;align-self:center}.me h2{grid-row:2}.me .bio{grid-row:3;grid-column:2}
 /* the newest side, and next to it the car */
 .outnow{margin-bottom:-1px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.outnow>:only-child{grid-column:1/-1}.outnow .latest{display:grid;align-items:center}
 /* Kody's own record: the drawing of Kody is the cover, in the line of the albums' covers */
-.signed{width:min(100%,470px)}.signed .lp svg.face{display:block;width:100%;height:auto}.mine-too{position:absolute;inset:0;overflow:hidden}.mine-too .face{display:block;width:100%;height:auto}.mine-too .kd{display:none}
+.signed{width:min(100%,470px)}.signed .lp svg.face{display:block;width:100%;height:auto}.mine-too{position:absolute;inset:0;overflow:hidden}.mine-too .face{display:block;width:100%;height:auto}
 .road{margin:0;position:relative}.road svg{width:100%;height:100%}
 .road .ctl{display:flex;justify-content:space-between;gap:10px;padding:4px 16px 16px}.road .ctl>*{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#ffffffb8;color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}.night .road .ctl>*{background:#000000d1}
 .road :where(g[class],path[class]){animation:0s linear infinite paused}.road.moving g[class],.road.moving path[class]{animation-play-state:running}
@@ -487,11 +487,11 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .gate .turnover>:is(span,i){transition:transform .56s cubic-bezier(.28,.13,.5,.95);transform:translate(0%,0%) scale(var(--s)) rotateY(0deg)}.gate.slid .turnover>:is(span,i){transform:translate(calc((var(--s) - 1)*50%),0%) scale(var(--s)) rotateY(0deg)}.open .gate.over .turnover>span{transform:translate(0%,0%) scale(1) rotateY(180deg)}
 .gate .sleeve{display:block;background:#fff6ea;transform:translateZ(1px)}.gate .back{transform:rotateY(180deg) translateZ(1px)}.gate .sleeve>:is(img,svg){position:absolute;inset:0;box-shadow:none}.gate .sleeve .cue{--q:calc(42px/var(--s));width:var(--q);height:var(--q);right:4%;top:4%}.gate .cue svg{width:55%;height:auto}
 .gate .back em{padding-right:0}.gate.slid:not(.tuck) .al-disc{transform:translateX(var(--po))}.gate.tuck .al-disc{transition:transform .18s cubic-bezier(.45,0,.85,.65)}
-.gate .peel.br,.gate .peel.bl{width:clamp(56px,18%,78px);right:33.5%;bottom:18%}.gate .peel.bl{right:auto;left:1.5%;bottom:16%}.gate .sticker{bottom:calc(16% - 34px)}.gate.pickd .peel.br{bottom:calc(16% + 48px)}
+.gate .sticker{bottom:calc(16% - 34px)}
 /* The covers of Kody's own photos, drawn by framed() in the script: the photo with round corners, and under it the title and the number. The corners of the photo are those of the sleeve, smaller by as much as the photo is narrower (87%). All sizes follow the sleeve, so a cover looks the same small and large */
 .ph{position:absolute;inset:0;display:block;container-type:inline-size;overflow:hidden;background:#fff;text-align:left}.ph .w{position:absolute;inset:0;display:block;overflow:hidden}.sleeve .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--f,50% 38%)}
 .sleeve .ph svg{position:absolute;inset:0;width:100%;height:100%}.ph text{font:650 100px var(--d);letter-spacing:0;white-space:pre}text.line{fill:none;stroke-width:var(--w)}
-.ph.Lu{background:var(--gd)}.night .ph.Lu{background:var(--gn)}.Lu .w{inset:6.5% 6.5% 21%;border-radius:calc(min(var(--rk),18cqw)*.87)}.Lu .cp{position:absolute;left:7%;right:7%;bottom:0;height:17%;display:flex;align-items:center;justify-content:space-between;gap:4cqw;color:#26140c;letter-spacing:0}.Lu .cp b{font:650 6cqw/1.12 var(--d);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}.Lu .cp.cp-l b{font-size:5cqw}.Lu .cp u{font:600 3.6cqw/1 var(--d);text-decoration:none;opacity:.6;white-space:nowrap;flex:none}.gate .Lu .cp{right:33%}.gate [data-l=u] .yr{display:none}
+.ph.Lu{background:var(--gd)}.night .ph.Lu{background:var(--gn)}.Lu .w{inset:6.5% 6.5% 21%;border-radius:calc(min(var(--rk),18cqw)*.87)}.Lu .cp{position:absolute;left:7%;right:7%;bottom:0;height:17%;display:flex;align-items:center;justify-content:space-between;gap:4cqw;color:#26140c;letter-spacing:0}.Lu .cp b{font:650 6cqw/1.12 var(--d);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}.Lu .cp.cp-l b{font-size:5cqw}.Lu .cp u{font:600 3.6cqw/1 var(--d);text-decoration:none;opacity:.6;white-space:nowrap;flex:none}.gate [data-l=u] .yr{display:none}
 .Lu .tx{display:flex;align-items:center;background:#fffaf0;color:#26140c;padding:5cqw 6cqw;box-sizing:border-box}.night .Lu .tx{background:#efe5d8}.Lu .tx>span{font:650 15cqw/1.12 var(--d);letter-spacing:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.Lu .tx.md>span{font-size:11cqw;-webkit-line-clamp:5}.Lu .tx.sm>span{font-size:9cqw;line-height:1.16;-webkit-line-clamp:6}
 .Lu .hz{pointer-events:none}.Lu .hz path{stroke:#4a2a1b;stroke-width:4.5}.Lu .hz circle{fill:#d8613c}@container(max-width:90px){.Lu .tx:is(.md,.sm)>span{font-size:14cqw;-webkit-line-clamp:4}}
 .gate .Lu .tx{padding-right:15cqw}.gate .Lu .tx.sm>span{font-size:8.4cqw}
@@ -512,17 +512,6 @@ span.shot{display:grid;place-content:center;justify-items:center;gap:5px;cursor:
 .thin{--c:66px 62px;--a:178.5;--b:-20.200;--r:184.800}.full{--c:98px 100px;--a:111.900;--b:24.900;--r:94}
 @media(min-width:1260px){.read{padding-top:clamp(24px,4vw,52px)}.spin{height:0;top:36px;margin-bottom:0;padding:0;border:0;background:none;overflow:visible}.ed~main .spin{top:92px}.spin .wrap{display:flex;flex-direction:column-reverse;gap:12px;position:absolute;left:calc(50% + 21em + 44px);width:176px;height:auto}.spin .thin,.spin strong{display:none}.spin .full{display:block;width:100%}.spin p{text-align:center;font-weight:600}}
 .fin.ready:not(.go) .disc{animation:nudge 1.1s .35s cubic-bezier(.4,0,.3,1)}@keyframes nudge{35%{transform:translateX(calc(var(--po)*.5))}65%{transform:translateX(calc(var(--po) + 5%))}}
-/* one small sticker on every opened record. Peel it and there is something underneath; it sticks back on */
-.peel{position:absolute;z-index:2;width:clamp(66px,22%,88px);aspect-ratio:1;padding:0;border:0;background:none;color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;border-radius:50%;transition:opacity .2s;animation:stick .34s .55s cubic-bezier(.3,1.5,.5,1) both}
-.peel.br{right:4%;bottom:5%}.peel.tr{right:4%;top:4%}.peel.bl{left:4%;bottom:5%}:is(.over,.behind) .peel{opacity:0;visibility:hidden}
-.skin{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(var(--tilt));transition:transform .3s cubic-bezier(.4,0,.3,1)}
-.under{position:absolute;width:190%;display:flex;flex-direction:column;align-items:center;visibility:hidden;pointer-events:none}.pull .under,.open-s .under{visibility:visible}
-.br .under{right:0;bottom:0}.tr .under{right:0;top:0}.bl .under{left:0;bottom:0}
-/* until the sticker is off, what is under it is no bigger than the sticker */
-.under svg{overflow:visible;transform:translate(var(--ux),var(--uy)) scale(.32);transition:transform .2s}.br{--ux:23.7%;--uy:calc(23.7% + 17px)}.tr{--ux:23.7%;--uy:-23.7%}.bl{--ux:-23.7%;--uy:calc(23.7% + 17px)}
-.under em{position:relative;white-space:nowrap;margin-top:-13px;padding:6px 11px;background:#fff;color:#26140c;font:650 15px/1.2 var(--d);text-align:center;box-shadow:0 2px 8px #0004;transform:rotate(-2deg) scale(.4);opacity:0;transition:transform .2s,opacity .12s}
-.open-s{cursor:pointer}.open-s .under{pointer-events:auto}.open-s .under svg{transform:none;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}.open-s .under em{transform:rotate(-2deg);opacity:1;transition:transform .35s .12s cubic-bezier(.3,1.5,.5,1),opacity .12s .12s}
-.open-s .skin{transform:translate(var(--px),var(--py)) rotate(-24deg) scale(.5)}.br{--px:-112%;--py:-136%}.tr{--px:-112%;--py:-22%}.bl{--px:112%;--py:-136%}
 /* The records before and after the open one look round the edge, like on the front page. A swipe brings them in, and where they lie is worked out in the script (deal) */
 .open{touch-action:pan-y pinch-zoom}.open .wrap{position:relative}.open .gate{z-index:1}.beside{position:absolute;left:0;top:0;padding:0;border:0;background:none;transform-origin:0 50%;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}.beside::after{content:"";position:absolute;inset:0 -10%}
 .beside .sleeve{position:absolute;inset:0;display:block;background:#fff6ea;box-shadow:0 2px 5px #26140c14,var(--sx) calc(var(--sy) + 7px) 24px -8px var(--sc)}.beside .sleeve>:is(img,svg){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;box-shadow:none;transform:none;margin:0}.beside .al-disc{transition:none}.beside .al-disc>*{animation-play-state:paused}.hauling .beside .al-disc>*{animation-play-state:running}.hauling :is(.gate,#al-held) .al-disc{transition:none!important}
@@ -687,7 +676,7 @@ footer strong{font:650 22px/1.2 var(--d);letter-spacing:0}footer :is(a,.lights){
 @media(max-width:345px){.pens>div:has(>p){grid-template-columns:46px}.pens p{font-size:13px}header .wrap{gap:0 10px}header .logo{font-size:17px;gap:8px}#menu li a{font-size:21px;gap:10px}.latest strong{font-size:20px}.along strong{font-size:15px}}
 .hop:focus{z-index:60;position:fixed;left:12px;top:max(12px,env(safe-area-inset-top));width:auto;height:auto;clip-path:none;display:flex;align-items:center;min-height:44px;padding:0 20px;background:#ffe3a6;color:#26140c;font-weight:600;outline:3px solid #26140c;outline-offset:0;box-shadow:0 0 0 6px #fff}
 
-/* ---- The quiet layer: everything around the sleeves. Ground, white cards, hairlines, glass. The sleeves, records, stickers and drawings keep their own look. ---- */
+/* ---- The quiet layer: everything around the sleeves. Ground, white cards, hairlines, glass. The sleeves, records and drawings keep their own look. ---- */
 body{line-height:1.55}
 #clock,#menu-b,#slim button{display:none!important}
 /* the bar at the top: nothing but a glass back button; the name comes in once the big title has gone */
@@ -984,4 +973,4 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=da261cc2ef"></script></body></html>
+<script src="/app.js?v=d78a01d3b8"></script></body></html>
