@@ -845,7 +845,7 @@ const ALBUMS = {
   'in-good-company': ['Pillow Fort', 'The people who make anywhere feel like home.'],
 };
 // Chat apps keep a picture by its address, so a new drawing needs a new number here.
-const ART = '?v=26';
+const ART = '?v=27';
 const HOME = { title: 'Kody Records', text: 'Small days, pressed on vinyl.', path: '/', img: '/thumb.jpg' + ART, w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a black car' };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const day = s => { const [y, m, d] = String(s || '').split('-'); return d ? `${+d} ${MONTHS[m - 1]} ${y}` : ''; };
@@ -885,7 +885,7 @@ async function preview(env, path, lang) {
       if (!y || !(await rows(env, "SELECT 1 FROM docs WHERE list = 'records' AND json_extract(data, '$.date') LIKE ? LIMIT 1", y + '-%')).length) return null;
       return { ...HOME, title: `Year-End Chart ${y}`, text: `${y}, counted up: the records, the towns and the busiest month.`, path: '/year-end-' + y };
     }
-    if (a === 'credits') return { title: 'Credits', text: 'Who did what on this record.', path: '/credits', ...sleeve(a, 'A cartoon portrait of Kody on a signed record sleeve, with the record sliding out') };
+    if (a === 'credits') return { title: 'Credits', text: 'Who did what on this record.', path: '/credits', ...sleeve(a, 'Kody drawn in one line on a record sleeve, with a red dot for a sun and the record sliding out') };
     return ['', 'home', 'about', 'albums', 'contact'].includes(a) ? { ...HOME, path: a === 'home' ? '/' : '/' + a } : null;
   }
   if (!album && !['a-sides', 'b-sides', 'fan-mail', 'bootlegs'].includes(a)) return null;
