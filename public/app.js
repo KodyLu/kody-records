@@ -1383,12 +1383,17 @@ async function fanSave(){const{art,text}=fanCard(),k=2,c=document.createElement(
 const onBack=(()=>{const foot=(x,y,c='')=>`<g transform="translate(${x} 62) rotate(${y})"><path${c} d="M-10 8C-9-8-9-20-8-30C-14-42-2-50 9-46C17-42 15-33 7-30C7-18 9-6 11 8z"/></g>`,k=' class="kk"',two=l=>`<g fill="#4a2a1b" stroke="#4a2a1b" stroke-width="11">${l}</g><g fill="var(--b)" stroke="none">${l}</g>`;
   return`<g transform="translate(206 134.5)">${two(foot(-92,-16,k)+foot(-30,-6,k))}${two('<path d="M-116 104C-140 112-166 98-164 80C-162 66-148 68-146 80C-144 92-132 94-114 86z"/>'+foot(-78,10,k)+foot(-14,14,k)+'<path d="M-116 112C-134 88-116 62-92 60C-62 66-44 52-18 56C-2 59 6 70 16 68C28 62 36 48 46 36C54 28 66 36 63 47C60 56 60 62 66 72C76 92 66 118 42 121C16 123-80 124-116 112z"/>')}<path d="M42 84C24 84 8 98 6 118C26 124 46 112 50 95"/></g>`})();
 const lineBone='<path fill="var(--b)" stroke="#4a2a1b" stroke-width="4.5" stroke-linejoin="round" d="M-12-5a7 7 0 1 0-8 5 7 7 0 1 0 8 5h24a7 7 0 1 0 8-5 7 7 0 1 0-8-5z"/>';
+// The jar holds what she may still have today: ten, and one fewer with every treat. Where each bone lies when there are 0 to 10 of them, in the jar's own units: x, y and how far it is turned. The last in each list is the top one, which goes next. They were let fall and settle once, lines clear of each other, and written down.
+const pile=[[],[[71.4,99.1,0]],[[71.4,99.1,0],[37.7,99.1,0]],[[71.4,99.1,0],[37.7,99.1,0],[13.2,92.1,-83]],[[78.6,92.9,44],[37.7,99.1,0],[13.2,92.1,-83],[58.6,91.8,65]],[[78.6,92.9,44],[37.7,99.1,0],[13.2,92.1,-83],[58.6,91.8,65],[41.4,78,-55]],[[78.6,92.9,44],[37.7,99.1,0],[13.2,92.1,-83],[58.6,91.8,65],[41.4,78,-55],[77.8,73.3,18]],[[78.6,92.9,44],[37.7,99.1,0],[13.2,92.1,-83],[58.6,91.8,65],[40.4,77.8,-58],[77.8,73.3,18],[33,62.3,-58]],[[78.6,92.9,44],[37.7,99.1,0],[12.9,91.9,-85],[58.6,91.8,65],[41.3,78,-55],[77.8,73.3,18],[35.2,62.1,-55],[17.7,59.9,-55]],[[78.6,92.9,44],[37.7,99.1,0],[12.9,91.9,-85],[58.6,91.8,65],[41.3,78,-55],[77.8,73.3,18],[35.2,62.1,-55],[17.7,59.9,-55],[73.2,56.8,18]],[[78.6,92.9,44],[37.7,99.1,0],[12.8,91.9,-85],[58.6,91.8,64],[41.3,78,-55],[77.8,73.2,17],[35.1,62.1,-55],[17.6,59.9,-55],[69.9,56.1,0],[60.5,41.9,0]]];
+const inPile=(x,y,a)=>`translate(${+x.toFixed(1)} ${+y.toFixed(1)}) rotate(${+a.toFixed(1)}) scale(.56)`;
+// On her birthday she may have twenty: the jar is filled up again after the first ten.
+const inJar=()=>{const k=Math.max(0,most()-ate.n+meal.left);return k>10?k-10:k};
 const herSeat=(held='')=>{const at=sitAt(),hat=outfit()?.hat;return`<path class="skin" fill="var(--b)" stroke="none" d="${at.skin}"/>${held}<g class="hd"><path class="face" fill="var(--b)" stroke="var(--b)" stroke-width="3" d="${at.face}"/><path class="line" d="${at.head}"/>${hat?`<g class="worn" style="--base:var(--b)" transform="translate(196 140) scale(1.25)">${hat}</g>`:''}</g><path class="bod" d="${at.body}"/>`};
 // A tall hat needs room above her: the whole scene is then drawn a little smaller, so that the card stays as tall as it is.
 const headroom=()=>{const h=218+({birthday:32,moon:34,boo:27,newyear:8,xmas:10}[occasion()]||0),w=480*h/218;return`${((480-w)/2).toFixed(1)} ${272-h} ${w.toFixed(1)} ${h}`};
 const counter=(more='')=>{const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most();return`<div class="feed" id="feed"><button class="scene" data-treat tabindex="-1" aria-hidden="true"><svg viewBox="${headroom()}"><defs><clipPath id="t-sky"><path d="M-900-200h2000v460H-900z"/></clipPath></defs><g clip-path="url(#t-sky)"><circle id="t-wax" cx="154" cy="260" r="190" fill="${wax}"/><g id="t-cut" fill="none" stroke="${cut}" stroke-width="2"><g id="t-spin">${[178,165,152,139].map(q=>`<circle cx="154" cy="260" r="${q}" stroke-dasharray="${q*1.9} ${q*.35} ${q*1.2} ${q*.25} ${q*1.4} ${(q*(2*Math.PI-5.1)).toFixed(1)}" transform="rotate(${q*3} 154 260)"/>`).join('')}</g></g></g>
 <g fill="none" stroke="#4a2a1b" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.500"><path d="M-900 260H112M234 260H1400"/><path id="t-floor" d="M100 260H250"${full?'':' style="display:none"'}/><g id="t-sit"${full?' style="display:none"':''}>${herSeat('<g id="t-hold" style="display:none">'+lineBone+'</g>')}</g><g id="t-back"${full?'':' style="display:none"'}>${onBack}</g>
-<g transform="translate(354 148)"><path fill="var(--b)" d="M12 24C2 32-2 42-2 54V98C-2 108 4 112 12 112H84C92 112 98 108 98 98V54C98 42 94 32 84 24Z"/>${[[26,94,-10],[68,96,8],[46,76,-24],[72,66,30]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(.8)">${lineBone}</g>`).join('')}<g id="t-lid"><path stroke-width="9" d="M4 20H92"/><circle cx="48" cy="4" r="13" fill="#d8613c" stroke="none"/></g></g></g><g id="t-crumbs" fill="#4a2a1b"></g><g id="t-air" style="display:none">${lineBone}</g></svg></button>
+<g transform="translate(354 148)"><path fill="var(--b)" d="M12 24C2 32-2 42-2 54V98C-2 108 4 112 12 112H84C92 112 98 108 98 98V54C98 42 94 32 84 24Z"/><g id="t-jar" data-n="${inJar()}">${pile[10].map((b,i)=>{const at=pile[inJar()][i];return`<g transform="${inPile(...at||b)}"${at?'':' style="display:none"'}>${lineBone}</g>`}).join('')}</g><g id="t-lid"><path stroke-width="9" d="M4 20H92"/><circle cx="48" cy="4" r="13" fill="#d8613c" stroke="none"/></g></g></g><g id="t-crumbs" fill="#4a2a1b"></g><g id="t-air" style="display:none">${lineBone}</g></svg></button>
 <div class="till"><h2 id="t-n">${number(n)}</h2><button class="btn" id="t-go" data-treat${full?' disabled':''}>${full?'Full for today':'Give NASA a treat'}</button><p id="t-line" role="status">${full?plenty():tally(n)}</p><div class="acts">${more}<button class="btn line" data-club${fanOf().no?'':' hidden'}>Fan club card</button><button class="btn line" id="t-tips" type="button" data-tips${full?'':' hidden'}>Tips: belly rubs</button></div></div></div>`};
 // On the front page: her counter, and next to it the newest letter and the newest Bootleg, side by side. The empty cover always stays, for whoever is next.
 // The newest letter and the newest cover on the front page, one behind the other and both as tall. A letter opens on its own page, a cover where it is.
@@ -2675,7 +2680,7 @@ $('d-form').onsubmit=async e=>{e.preventDefault();if(busy)return;const x={title:
 const bites=['Crunch.','Gone. Did you even throw it?','That was a small one.','She says it’s her first today.','Crunch. Still hungry.','She has stopped listening to Kody.'];let bite=0,calmDown=0;
 function tellTill(line){const n=treats(),full=ate.n>=most();award();if(!$('feed'))return;$('t-n').innerHTML=number(n);
   const g=$('t-go'),rest=()=>{if($('t-line'))$('t-line').textContent=ate.n>=most()?plenty():tally(treats())};g.disabled=full;g.textContent=full?'Full for today':'Give NASA a treat';if($('t-tips'))$('t-tips').hidden=!full;
-  clearTimeout(calmDown);if(line){$('t-line').textContent=line;calmDown=setTimeout(rest,2400)}else rest()}
+  requestAnimationFrame(jarUp);clearTimeout(calmDown);if(line){$('t-line').textContent=line;calmDown=setTimeout(rest,2400)}else rest()}
 // One bite's worth of crunch; k makes the later ones a little lower.
 function crunch(k=0,wait=0){try{mic??=new AudioContext();mic.resume();const t=mic.currentTime+.01+wait,b=mic.createBuffer(1,mic.sampleRate*.07,mic.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()<.16?Math.random()*2-1:0)*(1-i/c.length);
   const n=mic.createBufferSource(),f=mic.createBiquadFilter(),g=mic.createGain();n.buffer=b;f.type='bandpass';f.frequency.value=1900-k*350;f.Q.value=.8;g.gain.value=.55;n.connect(f).connect(g).connect(mic.destination);n.start(t)}catch{}}
@@ -2686,14 +2691,24 @@ const nasaIs={turn:spring(0,16,.7),open:spring(0,34,.85),ear:spring(0,20,.3),lid
 const flight=.5,meal={left:0,air:null,full:null,rest:9,crumbs:[],rig:null,on:0,t:0,said:[],wag:0,beat:0,go:0,deg:0};
 // Her mouth.
 const mouthAt=()=>{const a=nasaIs.turn.x*Math.PI/180,x=70,y=-14;return[196+x*Math.cos(a)-y*Math.sin(a),150+x*Math.sin(a)+y*Math.cos(a)]};
-function rigUp(){const sit=$('t-sit');if(!sit)return null;if(meal.rig?.sit==sit)return meal.rig;const hd=sit.querySelector('.hd'),lie=nasaIs.lie;lie.x=lie.to=sit.style.display?1:0;lie.v=0;meal.crumbs=[];
-  return meal.rig={sit,hd,body:sit.querySelector('.bod'),skin:sit.querySelector('.skin'),face:hd.querySelector('.face'),head:hd.querySelector('.line'),back:$('t-back'),floor:$('t-floor'),spin:$('t-spin'),lid:$('t-lid'),air:$('t-air'),hold:$('t-hold'),crumbs:$('t-crumbs')}}
+function rigUp(){const sit=$('t-sit');if(!sit)return null;if(meal.rig?.sit==sit)return meal.rig;const hd=sit.querySelector('.hd'),lie=nasaIs.lie;lie.x=lie.to=sit.style.display?1:0;lie.v=0;meal.crumbs=[];meal.pot=potted(+$('t-jar').dataset.n);
+  return meal.rig={sit,hd,body:sit.querySelector('.bod'),skin:sit.querySelector('.skin'),face:hd.querySelector('.face'),head:hd.querySelector('.line'),back:$('t-back'),floor:$('t-floor'),spin:$('t-spin'),lid:$('t-lid'),air:$('t-air'),hold:$('t-hold'),crumbs:$('t-crumbs'),bones:[...$('t-jar').children]}}
+// The bones in the jar. One goes out from the top and the ones around it hop and settle; any that come in fall through the mouth.
+const potted=n=>({n,still:false,b:pile[10].map((_,i)=>{const[x,y,a]=pile[n][i]||[48,0,0];return{x,y,a,vx:0,vy:0,va:0,wait:0}})});
+function refill(k){const p=meal.pot;for(let i=p.n;i<k;i++)p.b[i]={x:48+(i%3-1)*9,y:-150,a:pile[k][i][2]+(i%2?70:-70),vx:0,vy:0,va:0,wait:.25+(i-p.n)*.08};p.n=k;p.still=p.drawn=false}
+function oneOut(){const p=meal.pot,b=p.b[--p.n];p.still=p.drawn=false;for(const o of p.b.slice(0,p.n)){const k=Math.max(0,1-Math.hypot(o.x-b.x,o.y-b.y)/64);o.vy-=110*k;o.va+=(o.x<b.x?-1:1)*120*k}return{s:0,x0:354+b.x,y0:148+b.y,r0:b.a}}
+function jostle(dt){const p=meal.pot;if(p.still)return;let still=true;for(let i=0;i<p.n;i++){const b=p.b[i],[x,y,a]=pile[p.n][i];if(b.wait>0){b.wait-=dt;still=false;continue}
+  const to=b.y<24?Math.max(30,Math.min(66,x)):x;b.vy+=1400*dt;b.y+=b.vy*dt;if(b.y>=y){b.y=b.y-y>1?b.y-(b.y-y)*dt*25:y;b.vy=b.vy>40?-b.vy*.28:0}
+  b.vx+=(400*(to-b.x)-26*b.vx)*dt;b.x+=b.vx*dt;b.va+=(400*(a-b.a)-16*b.va)*dt;b.a+=b.va*dt;
+  if(b.y!=y||b.vy||Math.abs(x-b.x)>.05||Math.abs(b.vx)>.5||Math.abs(a-b.a)>.1||Math.abs(b.va)>1)still=false}p.still=still}
+// If the number has changed without a treat being thrown (one that didn't count, or a new day), the jar follows.
+function jarUp(){if(!rigUp()||meal.on||meal.pot.n==inJar())return;if(calm()){meal.pot=potted(inJar());show(meal.rig)}else{meal.on=1;requestAnimationFrame(now=>{meal.at=now;dine(now)})}}
 function eat(dt){const n=nasaIs,m=meal,q=n.turn,hurry=m.left||m.air?1.7+Math.min(1,m.left/3)*.9:1;m.t+=dt;
   // the jar is open while something is coming out, and one treat is in the air at a time
-  n.lid.to=m.left||(m.air&&m.air.s<.5)?52:0;
-  if(m.left&&!m.air&&n.lid.x>34&&(!m.full||m.full.c+flight*hurry>1.15)){m.left--;m.air={s:0}}
+  n.lid.to=m.pot.b.some((b,i)=>i<m.pot.n&&b.y<24)?84:m.left||(m.air&&m.air.s<.5)?52:0;jostle(dt);
+  if(m.left&&m.pot.n&&!m.air&&n.lid.x>34&&(!m.full||m.full.c+flight*hurry>1.15)){m.left--;m.air=oneOut()}
   let turn=0,open=0,busy=!!(m.left||m.air||m.full);
-  if(m.air){const a=m.air;a.s=Math.min(1,a.s+dt/flight);const k=a.s,u=1-k,[ex,ey]=mouthAt();a.x=u*u*u*400+3*u*u*k*384+3*u*k*k*322+k*k*k*ex;a.y=u*u*u*196+3*u*u*k*70+3*u*k*k*62+k*k*k*ey;a.r=mix(70,-374,k);a.z=mix(.8,1,k);turn=-20;open=u*flight<.3?1:.15;
+  if(m.air){const a=m.air;a.s=Math.min(1,a.s+dt/flight);const k=a.s,u=1-k,[ex,ey]=mouthAt();a.x=u*u*u*a.x0+3*u*u*k*384+3*u*k*k*322+k*k*k*ex;a.y=u*u*u*a.y0+3*u*u*k*62+3*u*k*k*62+k*k*k*ey;a.r=mix(a.r0,-374,k);a.z=mix(.56,1,k);turn=-20;open=u*flight<.3?1:.15;
     if(k==1){m.air=null;m.full={c:0};q.v+=60;bitten(0)}}
   else if(m.left)turn=-7;
   const f=m.full;if(f){const was=f.c;f.c+=dt*hurry;for(const[i,b]of[.3,.6].entries())if(was<b&&f.c>=b){q.v+=40;bitten(i+1)}
@@ -2707,10 +2722,11 @@ function eat(dt){const n=nasaIs,m=meal,q=n.turn,hurry=m.left||m.air?1.7+Math.min
   q.to=turn;n.open.to=open;n.ear.to=-q.v*.045;
   for(const k in n){const o=n[k];o.v+=(o.w*o.w*(o.to-o.x)-2*o.z*o.w*o.v)*dt;o.x+=o.v*dt}
   for(const b of m.crumbs){b.age+=dt;if(b.y<b.floor){b.v+=420*dt;b.x+=b.vx*dt;b.y=Math.min(b.floor,b.y+b.v*dt)}}m.crumbs=m.crumbs.filter(b=>b.age<1.1);
-  return!busy&&m.rest>1&&m.go<1&&!m.wag&&!m.crumbs.length&&Object.values(n).every(o=>Math.abs(o.v)<.02&&Math.abs(o.x-o.to)<.01)}
+  return!busy&&m.pot.still&&m.rest>1&&m.go<1&&!m.wag&&!m.crumbs.length&&Object.values(n).every(o=>Math.abs(o.v)<.02&&Math.abs(o.x-o.to)<.01)}
 function bitten(i){crunch(i);const[x,y]=mouthAt();if(i)for(let k=0;k<3;k++)meal.crumbs.push({x:x+k*4,y:y+6,vx:(k-1)*16+Math.random()*12,v:-Math.random()*20,floor:252+k%2*3,r:2+(k+i)%3*.7,age:0});if(!i){const t=meal.said.shift();if(t?.line)tellTill(t.line)}}
 function show(r){const n=nasaIs,m=meal,lie=n.lie.x,at=sitAt(n.turn.x,Math.max(0,Math.min(1.15,n.open.x)),Math.max(-9,Math.min(9,n.ear.x)),m.wag*7*Math.sin(m.beat)),c=m.full?.c??9,on=(e,k)=>{e.style.display=k?'':'none'};
   r.body.setAttribute('d',at.body);r.skin.setAttribute('d',at.skin);r.face.setAttribute('d',at.face);r.head.setAttribute('d',at.head);r.lid.setAttribute('transform',`rotate(${n.lid.x.toFixed(1)} 96 22)`);r.hd.setAttribute('transform',at.turn);r.spin.setAttribute('transform',`rotate(${m.deg.toFixed(1)} 154 260)`);
+  if(!m.pot.drawn||!m.pot.still)r.bones.forEach((e,i)=>{const b=m.pot.b[i],k=i<m.pot.n&&b.wait<=0;on(e,k);if(k)e.setAttribute('transform',inPile(b.x,b.y,b.a))});m.pot.drawn=m.pot.still;
   // over she goes: down on her side first, and then up come the feet
   on(r.sit,lie<.5);on(r.back,lie>=.5);on(r.floor,lie>=.5);r.sit.setAttribute('transform',lie<.01?'':`rotate(${(-62*lie).toFixed(1)} 150 260)`);r.back.setAttribute('transform',`rotate(${(48*(1-lie)).toFixed(1)} 170 250)`);
   const a=m.air,held=c<.6;on(r.air,a);on(r.hold,held);const at2=(e,x,y,d,z=1)=>e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${d.toFixed(1)}) scale(${z.toFixed(3)})`);
@@ -2719,9 +2735,9 @@ function show(r){const n=nasaIs,m=meal,lie=n.lie.x,at=sitAt(n.turn.x,Math.max(0,
   if(held){const[x,y]=mouthAt(),q=n.turn.x*Math.PI/180,d=6+44*(soft((c-.24)/.1)*.45+soft((c-.5)/.1)*.55);at2(r.hold,x-d*Math.cos(q),y-d*Math.sin(q),n.turn.x+6)}
   r.crumbs.innerHTML=m.crumbs.map(b=>`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${b.r}" opacity="${Math.min(1,(1.1-b.age)*3).toFixed(2)}"/>`).join('')}
 function dine(now){const r=rigUp();if(!r){Object.assign(meal,{on:0,left:0,air:null,full:null,said:[]});return}
-  let dt=Math.min(.05,Math.max(0,(now-meal.at)/1000)),done=false;meal.at=now;for(const h=dt/Math.ceil(dt*240||1);dt>1e-6;dt-=h)done=eat(h);show(r);if(done)meal.on=0;else requestAnimationFrame(dine)}
+  let dt=Math.min(.05,Math.max(0,(now-meal.at)/1000)),done=false;meal.at=now;if(!meal.air&&!meal.full&&(!meal.left||!meal.pot.n)&&meal.pot.n!=inJar())refill(inJar());for(const h=dt/Math.ceil(dt*240||1);dt>1e-6;dt-=h)done=eat(h);show(r);if(done)meal.on=0;else requestAnimationFrame(dine)}
 // The sound has to be allowed by the tap itself, or an iPhone stays silent.
-function toss(line){if(calm()){for(let k=0;k<3;k++)crunch(k,k*.17);tellTill(line);const r=rigUp(),l=nasaIs.lie;if(r){l.x=l.to=ate.n>=most()?1:0;show(r)}return}try{mic??=new AudioContext();mic.resume()}catch{}
+function toss(line){if(calm()){for(let k=0;k<3;k++)crunch(k,k*.17);tellTill(line);const r=rigUp(),l=nasaIs.lie;if(r){l.x=l.to=ate.n>=most()?1:0;meal.pot=potted(inJar());show(r)}return}try{mic??=new AudioContext();mic.resume()}catch{}
   const t={line};meal.left++;meal.said.push(t);if(!meal.on){meal.on=1;meal.t=0;requestAnimationFrame(now=>{meal.at=now;dine(now)})}return t}
 // The last treat of the day comes back up a little: her head kicks, her jaw drops, and she says so.
 function burp(){nasaIs.turn.v-=170;nasaIs.open.v+=26;tellTill('Burp. She regrets nothing.');
