@@ -252,7 +252,7 @@ The bar at the foot of a phone (`#tabs`) has two sizes. Opened from the Home Scr
 
 No other page has a bar at the top. A page's title scrolls away with the page, and only the round glass back button stays, floating over whatever is under it.
 
-The strip with the clock on a phone takes the colour of the ground right below it: `skyTop` works that out, also part of the way down a page (`paperAt` reads the section's own gradient), and gives it to `#clock`. An iPhone only looks at that band again when there is a new one, or when something of it is painted again, so `skyAsk` puts in a new one, a few more times after everything has come to rest (`skyRest`), because what it finds during a page change is not the band.
+The strip with the clock on a phone takes the colour of the ground right below it: `skyTop` works that out, also part of the way down a page (`paperAt` reads the section's own gradient), and gives it to `#clock`. An iPhone only looks at that band again when there is a new one, or when something of it is painted again, so `skyAsk` puts in a new one, a few more times after everything has come to rest (`skyRest`), because what it finds during a page change is not the band. No page can be pulled past its ends (`overscroll-behavior-y` on the html). An iPhone ignores that where a page is no longer than the screen, so on a touch screen every page is at least a pixel longer. If one is pulled all the same, the gap and the strip take the colour of the html, which `skyTop` sets; that is why the paper on the body is a gradient and not a colour, which would cover it.
 
 ### An A-Side in Chinese
 
@@ -262,7 +262,6 @@ An A-Side that was written in Chinese first can keep that text beside its Englis
 
 - A record's title lands a letter at a time when the record is opened (`titleDrop`), and is plain text again once the last one is down.
 - In the photo viewer the photos turn like the pages of a booklet (`pageturn`), where the browser can tie an animation to a scroll.
-- Pulling the front page down on a phone brings a small record out of the top, turning faster the further it is pulled (`tug`, `pullStep`).
 - Fan Mail and Bootlegs open with the same dog at work (`atWork`): with a letter, its seal the red dot, and drawing a cover. The stamps carry Kody and NASA as on their own covers (`stamp`).
 - At the treat jar NASA is the one-line dog of her album's cover (`counter`, drawn by `sitAt`). Behind her half a record comes up over the line in the colour she was certified in (`discs`), and it turns while she eats. The jar holds as many bones as she may still have that day, ten in the morning and one fewer with every treat (`inJar`; on her birthday it is filled up again after the first ten). Where they lie for each number is written down in `pile`. The jar opens, the top bone flies out, the ones around it hop and settle (`jostle`), and she catches it; one that didn't count falls back in (`refill`); her tail wags after each treat, faster the more she has had that day. All of it is moved by springs (`nasaIs`, `eat`, `show`). After the last treat of the day she lies on her back (`onBack`), and "Tips: belly rubs" makes her kick.
 - One record a day is a limited pressing on coloured vinyl, with a line saying so on its page. Which record and which colour come from the date (`rareHere`, `rareHue`), so everyone finds the same one.

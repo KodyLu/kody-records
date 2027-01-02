@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="/fonts/allo-own-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=bb2b7c4889" as="script">
+<link rel="preload" href="/app.js?v=f443a8ea47" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg?v=3">
 <link rel="apple-touch-icon" href="/icon-180.png?v=10">
@@ -66,8 +66,8 @@
 .night{color-scheme:dark;--hd:#000;--ink:#f6f2ec;--on:#000;--dark:#0c0c0c;--paper:#000;--mut:#a19b95;--l:#f6f2ec21;--fill:#f6f2ec1a;--red:#f58d70;--card:#161616;--field:#0c0c0c;--cream:#000;--pop:#54303a;--err:#ff9f8e;--blue:#a8d5ec;--sel:#3a3a3a;--rim-n:#4a4846;
 --sa:#211c2b;--sb:#192216;--mail:#2d181b;--boot:#291d0c;--c1:#132227;--c2:#2a1c10;--c3:#2d181b;--c4:#291c0c;--c5:#251f0b;--c6:#211f1a;--sky:#0c222c;--water:#0c0c0c;--bill:#f9b4c0;--land:#3e3d3c;--honey:#291d0c;--caramel:#2b1c0d;--pink:#2d181c;--rose:#b4606c;--choc:#2a1c10;--cocoa:#000;--sea:#0f212e;--till:#000}
 *{box-sizing:border-box;min-width:0}
-html{height:100%}
-body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:16px/1.65 "Allo","PingFang SC","Microsoft YaHei","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+html{height:100%;overscroll-behavior-y:none/* no page can be pulled past its ends */}
+/* The paper is a picture here and not a colour: an iPhone paints what shows past the ends of a page, and the strip with the clock while it does, in the colour of the html with the body's over it, and skyTop gives the html the colour of the ground at the top */body{margin:0;min-height:100%;display:flex;flex-direction:column;background:linear-gradient(var(--paper),var(--paper));color:var(--ink);font:16px/1.65 "Allo","PingFang SC","Microsoft YaHei","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
 a{color:inherit}
 /* An iPhone opens a preview of a link that is held down. Sleeves, records and buttons are held on purpose here (to turn a record, to drag), so links that are a picture or a button don't; links in a line of text still do. */
 a:has(img,svg,picture,canvas),a.btn,.gate,.gate a,.scene{-webkit-touch-callout:none}
@@ -163,7 +163,6 @@ main{flex:1;display:flex;flex-direction:column}
 @keyframes chdrop{from{opacity:0;transform:translateY(-.6em) rotate(-7deg)}}
 /* The photos in the viewer turn like the pages of a booklet: the one coming and the one going lean away. */
 /* Pulling the front page down brings a record out of the top, and the further it is pulled the faster it turns. */
-#pull{position:fixed;left:50%;top:-70px;width:60px;height:60px;z-index:60;pointer-events:none;transform:translate(-50%,0);filter:drop-shadow(0 3px 8px #0006)}#pull svg{display:block;width:100%;height:100%}
 /* Her tail, behind her at the treat jar: it wags when she is fed, faster the more she has had today. */
 
 
@@ -817,6 +816,7 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 @media(max-width:560px){.note .acts{flex-wrap:nowrap}.note .acts>*{flex:1 1 0;justify-content:center}}
 @media(max-width:699px){.cal .cal-g{display:flex;gap:0;margin-inline:calc(var(--g)*-1);padding:6px 0 4px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}.cal .cal-g::-webkit-scrollbar{display:none}.cal .cal-g>section{flex:0 0 100%;min-width:0;padding-inline:var(--g);scroll-snap-align:start;scroll-snap-stop:always}.cal .cal-j button[aria-current]{background:var(--ink);color:var(--on)}}
 .cal-t a>.lp{display:block;flex:none;width:78px;margin:0}.cal-t .lp .cover{display:block;width:56px;box-shadow:none}.cal-t .lp .cover>*{display:block}.cal-t .lp .disc{inset:auto;left:0;top:2px;width:52px;height:52px}.yec-2 p{font-size:15px;letter-spacing:0;text-transform:none}
+/* an iPhone lets a page that is not longer than the screen be pulled whatever overscroll-behavior says (WebKit bug 244232), so none is that short */@media(hover:none){body{min-height:calc(100% + 1px)}}
 /* newer iPhones colour the strip with the clock like what is fixed along the top edge, so a band in the colour of the page lies there, in Safari and from the Home Screen. The phone reads its colour, but all that is painted of it is a dot too small to see (a ground cut to its text), so the page goes right up to the clock; without the dot the phone would not notice a new colour. It has to be the frontmost fixed thing there, over 10px high */:is(.safari,.from-icon,.icon-on) #clock{display:block!important;position:fixed;z-index:90;inset:0 0 auto;width:auto;height:12px;margin:0;border:0;padding:0;background:var(--paper);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:1px;line-height:1px;user-select:none;-webkit-user-select:none;pointer-events:none}.opening #clock,html body.has-intro:not(#_) #clock{z-index:101!important}.ed~#band #clock{display:none!important}
 /* on a phone the bar at the top is hardly higher than its button, so both lie close under the clock; the round buttons keep a little air */@media(max-width:760px){:root{--top:calc(46px + env(safe-area-inset-top))}#back-b{top:3px;position:relative}#al[open],.v-top{padding-top:calc(4px + env(safe-area-inset-top))}}
 /* on a wide screen a row of records or letters starts where the page does, and runs off the edge of the window */
@@ -977,4 +977,4 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=bb2b7c4889"></script></body></html>
+<script src="/app.js?v=f443a8ea47"></script></body></html>

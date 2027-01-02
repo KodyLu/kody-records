@@ -469,11 +469,12 @@ function paperAt(sec,cs,bare,paper){let y=scrollY;if(y<=0)return 0;/* not the re
 let skyAsked=0,skyLate=[];const skyRest=()=>{skyLate.forEach(clearTimeout);skyLate=[120,500,1100].map(t=>setTimeout(skyTop,t,'late'))};
 function skyAsk(){const b=$('clock'),n=b.cloneNode(true);skyAsked=performance.now();n.removeAttribute('popover');b.replaceWith(n);if(document.querySelector('dialog[open]')&&n.showPopover){n.popover='manual';n.showPopover()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)skyAsk()});
-function skyTop(e){const pair=$('pair'),sec=(pair?pair.children[sideOf(pair)]||pair:main).querySelector('section'),rgb=v=>/^rgba\(.*, 0\)$|^transparent$/.test(v)?null:v.match(/[\d.]+/g)?.slice(0,3).map(x=>v.startsWith('color(')?x*255:+x),paper=rgb(getComputedStyle(document.body).backgroundColor);if(!paper)return;
+const paperNow=()=>{const h=getComputedStyle(root).getPropertyValue('--paper').trim().slice(1);return(h.length<4?[...h].map(x=>x+x):h.match(/../g)).map(x=>parseInt(x,16))};
+function skyTop(e){const pair=$('pair'),sec=(pair?pair.children[sideOf(pair)]||pair:main).querySelector('section'),rgb=v=>/^rgba\(.*, 0\)$|^transparent$/.test(v)?null:v.match(/[\d.]+/g)?.slice(0,3).map(x=>v.startsWith('color(')?x*255:+x),paper=paperNow();
   const cs=sec&&getComputedStyle(sec),dlg=[...document.querySelectorAll('dialog[open]')].pop(),early=root.classList.contains('opening')||!$('intro').hidden&&!$('intro').classList.contains('off'),bare=!early&&cs&&(rgb(cs.backgroundColor)||rgb(cs.backgroundImage.match(/(?:rgba?|color)\([^()]*\)/)?.[0]||'transparent'))||paper,t=bare===paper?0:paperAt(sec,cs,bare,paper);let c=bare;if(skyOver&&c!==paper)c=c.map((x,k)=>x+(skyOver[0][k]-x)*skyOver[1]);
   // What lies over the whole page counts instead: the opening, an album or a photo with a ground of its own, and the shade behind a window (23, 19, 15 at 45 in 100).
   let now=c.map((x,k)=>x+(paper[k]-x)*t);if(dlg){const g=dlg.id=='view'?$('v-bg'):dlg.id=='al'?$('al-bg'):dlg.classList.contains('big')?dlg:null;now=g?rgb(getComputedStyle(g).backgroundColor)||now:now.map((x,k)=>x+([23,19,15][k]-x)*.451)}
-  const v=`rgb(${now.map(Math.round).join(', ')})`;if(edit&&!dlg){const bar=document.querySelector('.ed');if(bar)bar.style.backgroundColor=v}if(v==skyWas){if(e=='late')skyAsk();else if(!e)skyRest();return}const anew=!skyWas;skyWas=v;if(!dlg&&!skyOver)root.style.backgroundColor=v;
+  const v=`rgb(${now.map(Math.round).join(', ')})`;if(edit&&!dlg){const bar=document.querySelector('.ed');if(bar)bar.style.backgroundColor=v}if(v==skyWas){if(e=='late')skyAsk();else skyRest();return}const anew=!skyWas;skyWas=v;if(!dlg&&!skyOver)root.style.backgroundColor=v;
   $('clock').style.backgroundColor=v;if(!e||anew||performance.now()-skyAsked>90)skyAsk();skyRest();
   const m=document.querySelector('meta[data-night]');if(!m)return;m.content=v;if(anew)m.replaceWith(m.cloneNode())}
 new MutationObserver(()=>topAgain()).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
@@ -1490,7 +1491,7 @@ const radAt=l=>{const c=l.querySelector('.cover'),w=c?.getBoundingClientRect().w
 function grow(f,crate,x,top){const l=main.querySelector('.open .gate'),sec=main.querySelector('.open');if(!l)return;const ms=f.belt?520:f.lid?560:460;
   if(f.lid){main.after(f.lid);f.lid.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:260,fill:'forwards'}).finished.finally(()=>f.lid.remove())}
   l.classList.add('fly');if(crate){crate.removeAttribute('id');const b=crate.querySelector('.belt');b.removeAttribute('id');crate.classList.add('ghost');crate.style.top=top+'px';crate.style.width='100%';sec.prepend(crate);b.scrollLeft=x;crate.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out',fill:'forwards'}).finished.then(()=>crate.remove(),()=>{})}
-  else sec.animate([{backgroundColor:getComputedStyle(document.body).backgroundColor},{}],{duration:260});
+  else sec.animate([{backgroundColor:`rgb(${paperNow()})`},{}],{duration:260});
   l.querySelectorAll('img').forEach(i=>{i.loading='eager';i.decoding='sync'});
   l.style.transformOrigin='0 0';
   l.animate([{transform:onto(f.r,l.getBoundingClientRect(),l.querySelector('.sleeve').getBoundingClientRect())},{transform:'none'}],{duration:ms,easing:ease}).finished.then(()=>{l.classList.remove('fly');l.style.transformOrigin=''},()=>{});
@@ -1764,14 +1765,6 @@ function titleDrop(moved){const h=main.querySelector('.open h1'),here=where();if
   const t=h.textContent,past=performance.now()-titleAt.t,n=[...t].length;if(!t.trim()||n>48||past>160+n*34+440){titleAt=null;return}
   let i=0;h.setAttribute('aria-label',t);h.style.setProperty('--o',-Math.round(past)+'ms');h.innerHTML=t.split(/(\s+)/).map(w=>/^\s*$/.test(w)?w&&' ':`<span class="w" aria-hidden="true">${[...w].map(c=>`<span class="ch" style="--i:${i++}">${esc(c)}</span>`).join('')}</span>`).join('');
   h.lastElementChild?.lastElementChild?.addEventListener('animationend',()=>{if(h.isConnected&&h.querySelector('.ch')){h.textContent=t;h.removeAttribute('aria-label')}titleAt=null},{once:true})}
-// Pulling the front page down: a record comes out of the top and turns faster the further it is pulled. Letting go sends it back up.
-var tug={y0:null,d:0,a:0,on:0};
-function pullEl(){let e=$('pull');if(!e){e=document.createElement('div');e.id='pull';e.setAttribute('aria-hidden','true');e.innerHTML=`<svg viewBox="0 0 400 400">${black}<circle cx="200" cy="200" r="91" fill="#f6f1ea"/>${labelRing}<path stroke="#4a2a1b" stroke-width="9" d="M114 228H286"/><circle cx="200" cy="200" r="24" fill="#d8613c"/></svg>`;document.body.append(e)}return e}
-function pullStep(now){if(!tug.on)return;const e=pullEl();tug.a=(tug.a+tug.d*.0132*Math.min(50,Math.max(0,now-tug.at)))%360;tug.at=now;e.style.transform=`translate(-50%,${tug.d.toFixed(1)}px)`;e.firstChild.style.transform=`rotate(${tug.a.toFixed(1)}deg)`;requestAnimationFrame(pullStep)}
-addEventListener('touchstart',e=>{tug.y0=where()=='home'&&scrollY<=0&&e.touches.length==1&&!calm()&&!document.querySelector('dialog[open]')&&!$('intro')?e.touches[0].clientY:null},{passive:true});
-addEventListener('touchmove',e=>{if(tug.y0==null)return;const d=scrollY>0?0:Math.max(0,e.touches[0].clientY-tug.y0);tug.d=Math.min(150,d*.55);if(tug.d>2&&!tug.on){tug.on=1;tug.at=performance.now();requestAnimationFrame(pullStep)}},{passive:true});
-function pullEnd(){tug.y0=null;if(!tug.on)return;tug.on=0;const e=pullEl(),from=e.style.transform;tug.d=0;e.style.transform='translate(-50%,0)';e.animate([{transform:from},{transform:'translate(-50%,0)'}],{duration:460,easing:'cubic-bezier(.3,1.45,.5,1)'});e.firstChild.animate([{},{transform:`rotate(${(tug.a+220).toFixed(1)}deg)`}],{duration:460,easing:'ease-out'})}
-addEventListener('touchend',pullEnd,{passive:true});addEventListener('touchcancel',pullEnd,{passive:true});
 // Her tail at the treat jar wags for a while after each treat, and faster the more she has had today.
 
 
