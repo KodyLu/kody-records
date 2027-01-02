@@ -260,6 +260,7 @@ An A-Side that was written in Chinese first can keep that text beside its Englis
 - A record's title lands a letter at a time when the record is opened (`titleDrop`), and is plain text again once the last one is down.
 - In the photo viewer the photos turn like the pages of a booklet (`pageturn`), where the browser can tie an animation to a scroll.
 - Pulling the front page down on a phone brings a small record out of the top, turning faster the further it is pulled (`tug`, `pullStep`).
+- Fan Mail and Bootlegs open with the same dog at work (`atWork`): with a letter, its seal the red dot, and drawing a cover. The stamps carry Kody and NASA as on their own covers (`stamp`).
 - At the treat jar NASA is the one-line dog of her album's cover (`counter`, drawn by `sitAt`). Behind her half a record comes up over the line in the colour she was certified in (`discs`), and it turns while she eats. The jar opens, a bone flies out and she catches it; her tail wags after each treat, faster the more she has had that day. All of it is moved by springs (`nasaIs`, `eat`, `show`). After the last treat of the day she lies on her back (`onBack`), and "Tips: belly rubs" makes her kick.
 - One record a day is a limited pressing on coloured vinyl, with a line saying so on its page. Which record and which colour come from the date (`rareHere`, `rareHue`), so everyone finds the same one.
 
