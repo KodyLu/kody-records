@@ -845,7 +845,7 @@ const ALBUMS = {
   'in-good-company': ['Pillow Fort', 'The people who make anywhere feel like home.'],
 };
 // Chat apps keep a picture by its address, so a new drawing needs a new number here.
-const ART = '?v=23';
+const ART = '?v=24';
 const HOME = { title: 'Kody Records', text: 'Small days, pressed on vinyl.', path: '/', img: '/thumb.jpg' + ART, w: 1200, h: 630, alt: 'Kody and NASA the border collie driving a black car' };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 const day = s => { const [y, m, d] = String(s || '').split('-'); return d ? `${+d} ${MONTHS[m - 1]} ${y}` : ''; };
@@ -868,8 +868,8 @@ async function preview(env, path, lang) {
   const [first, b, more] = path.slice(1).split('/'), a = albumAt(first) || first, album = Object.hasOwn(ALBUMS, a) && ALBUMS[a];
   if (more !== undefined) return null;
   if (!b && !album) {
-    if (a === 'a-sides') return { title: 'A-Sides', text: 'The longer ones. Best played loud.', path: '/a-sides', ...sleeve(a, 'A pink record labelled A-Sides') };
-    if (a === 'b-sides') return { title: 'B-Sides', text: 'One line each, sometimes with a photo.', path: '/b-sides', ...sleeve(a, 'A pink record labelled B-Sides') };
+    if (a === 'a-sides') return { title: 'A-Sides', text: 'The longer ones. Best played loud.', path: '/a-sides', ...sleeve(a, 'The A-Sides cover: one line that writes two rows, and a red full stop') };
+    if (a === 'b-sides') return { title: 'B-Sides', text: 'One line each, sometimes with a photo.', path: '/b-sides', ...sleeve(a, 'The B-Sides cover: one line that writes a few strokes, and a red full stop') };
     if (a === 'nasa-on-tour') return { title: 'NASA on Tour', text: 'Where she’s been, and what she did there.', path: '/nasa-on-tour', ...sleeve(a, 'A tour poster: NASA the border collie leaning out of a black car') };
     if (a === 'fan-mail') return { title: 'Fan Mail', text: 'Write to Kody, or go straight to NASA.', path: '/fan-mail', ...sleeve(a, 'NASA the border collie carrying a letter in her mouth') };
     if (a === 'bootlegs') return { title: 'Bootlegs', text: 'Draw a record cover. If Kody says yes, it gets pressed.', path: '/bootlegs', ...sleeve(a, 'NASA the border collie drawing a record cover with a pen in her mouth') };
@@ -924,9 +924,9 @@ function find(docs, path, lang) {
   }
   const pic = Array.isArray(p.photos) && p.photos.find(x => x?.asset), line = words(p);
   if (list === 'posts' && lang === 'zh' && typeof found.data.cn?.body === 'string' && found.data.cn.body.trim()) { const cn = found.data.cn, t = String(cn.title || p.title);
-    return { title: t, text: clip(cn.body.replace(/\s+/g, ''), 80), path: at(a, p.title) + '?lang=zh', day: p.date, ...(pic ? cover(pic, t) : sleeve(a, 'A pink record labelled A-Sides')) }; }
-  if (list === 'posts') return { title: p.title || 'A-Side', text: clip(line, 160) || `A-Side, ${day(p.date)}`, path: at(a, p.title), day: p.date, ...(pic ? cover(pic, p.title) : sleeve(a, 'A pink record labelled A-Sides')) };
-  return { title: p.title || clip(line, 90) || 'B-Side', text: ['B-Side', day(p.date)].filter(Boolean).join(', '), path: at(a, p.title || line), day: p.date, ...(pic ? cover(pic, p.title || clip(line, 90)) : sleeve(a, 'A pink record labelled B-Sides')) };
+    return { title: t, text: clip(cn.body.replace(/\s+/g, ''), 80), path: at(a, p.title) + '?lang=zh', day: p.date, ...(pic ? cover(pic, t) : sleeve(a, 'The A-Sides cover: one line that writes two rows, and a red full stop')) }; }
+  if (list === 'posts') return { title: p.title || 'A-Side', text: clip(line, 160) || `A-Side, ${day(p.date)}`, path: at(a, p.title), day: p.date, ...(pic ? cover(pic, p.title) : sleeve(a, 'The A-Sides cover: one line that writes two rows, and a red full stop')) };
+  return { title: p.title || clip(line, 90) || 'B-Side', text: ['B-Side', day(p.date)].filter(Boolean).join(', '), path: at(a, p.title || line), day: p.date, ...(pic ? cover(pic, p.title || clip(line, 90)) : sleeve(a, 'The B-Sides cover: one line that writes a few strokes, and a red full stop')) };
 }
 // Every address a visitor can open, for /sitemap.xml: the pages, the albums, and each record, A-Side and B-Side that `find` would show them, with its day.
 // Whatever `find` keeps back (a private B-Side, a record not in English yet) is not listed either, because each address comes from `find` itself.
