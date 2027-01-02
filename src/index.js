@@ -6,6 +6,7 @@
 // Apart from that, the site writes down each visit for the owner: see "the visitors' log".
 
 import { DurableObject } from 'cloudflare:workers';
+import DRAWN from './drawn.js';
 import { forget, held, hold, looked, unseen } from './look.js';
 import { announce, arrived, drop, original, parcels, part, PART, pressed, sweep, tables } from './press.js';
 
@@ -865,6 +866,14 @@ function cover(x, title) {
   return { img: '/_blob/' + (x.sm || x.asset), w: Math.round(w * k), h: Math.round(h * k), alt: x.alt || x.cap || title };
 }
 
+// A record, an A-Side or a B-Side with a drawing has a share picture of its own: the title, and the drawing on a line right across. They are made by a tool, which lists them in drawn.js
+// with a mark of the title on each. One without a drawing yet, or with a title that has changed since, shows its photo, and without a photo the cover of where it belongs.
+const mark = t => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h.toString(36); };
+function drawn(key, title) {
+  const d = Object.hasOwn(DRAWN, key) && DRAWN[key];
+  return d && d[0] === mark(title) ? { img: `/cards/r/${key}.png?v=${d[1]}`, w: 1200, h: 630, alt: `${title}: a small drawing in one line, with a red dot` } : null;
+}
+
 // What one address shows when it is shared. null: no such page. missing: the page exists, but the record is gone.
 // Private B-Sides are never looked up, so their addresses say nothing.
 // An A-Side that keeps its Chinese (`cn`) has a second address, the same with ?lang=zh, whose preview is in Chinese: a link shared from the Chinese page opens in Chinese.
@@ -918,19 +927,20 @@ function find(docs, path, lang) {
   if (!list) return null;
   const found = of(list).find(x => x.id.slice(-6) === b.slice(-6));
   if (!found) return gone;
+  const six = found.id.slice(-6);
   const p = (list === 'diary' ? forVisitors : inItsEnglish)(found.data), at = (dir, name) => `/${dir}/${[slug(name), found.id.slice(-6)].filter(Boolean).join('-')}`;
   if (!p) return gone; // it isn't in English yet
   if (list === 'records') {
     const home = Object.hasOwn(ALBUMS, p.album) ? p.album : a, name = ALBUMS[home][0];
     const l = of('photos').filter(x => x.data.rec === found.id).sort(early).map(x => inItsEnglish(x.data));
     const pic = l.find(x => x.asset === p.cover) || l[0];
-    return { title: p.title || name, text: clip(p.body, 160) || [name, p.place?.name, day(p.date)].filter(Boolean).join(', '), path: at(roadTo(home), p.title), day: p.date, spot: p.loc || p.place?.name, ...(pic ? cover(pic, p.title) : sleeve(home, name + ' album cover')) };
+    return { title: p.title || name, text: clip(p.body, 160) || [name, p.place?.name, day(p.date)].filter(Boolean).join(', '), path: at(roadTo(home), p.title), day: p.date, spot: p.loc || p.place?.name, ...(drawn(six, p.title) || (pic ? cover(pic, p.title) : sleeve(home, name + ' album cover'))) };
   }
   const pic = Array.isArray(p.photos) && p.photos.find(x => x?.asset), line = words(p);
   if (list === 'posts' && lang === 'zh' && typeof found.data.cn?.body === 'string' && found.data.cn.body.trim()) { const cn = found.data.cn, t = String(cn.title || p.title);
-    return { title: t, text: clip(cn.body.replace(/\s+/g, ''), 80), path: at(a, p.title) + '?lang=zh', day: p.date, ...(pic ? cover(pic, t) : sleeve(a, 'The A-Sides cover: one line that writes two rows, and a red full stop')) }; }
-  if (list === 'posts') return { title: p.title || 'A-Side', text: clip(line, 160) || `A-Side, ${day(p.date)}`, path: at(a, p.title), day: p.date, ...(pic ? cover(pic, p.title) : sleeve(a, 'The A-Sides cover: one line that writes two rows, and a red full stop')) };
-  return { title: p.title || clip(line, 90) || 'B-Side', text: ['B-Side', day(p.date)].filter(Boolean).join(', '), path: at(a, p.title || line), day: p.date, ...(pic ? cover(pic, p.title || clip(line, 90)) : sleeve(a, 'The B-Sides cover: one line that writes a few strokes, and a red full stop')) };
+    return { title: t, text: clip(cn.body.replace(/\s+/g, ''), 80), path: at(a, p.title) + '?lang=zh', day: p.date, ...(drawn(six + 'zh', t) || (pic ? cover(pic, t) : sleeve(a, 'The A-Sides cover: one line that writes two rows, and a red full stop'))) }; }
+  if (list === 'posts') return { title: p.title || 'A-Side', text: clip(line, 160) || `A-Side, ${day(p.date)}`, path: at(a, p.title), day: p.date, ...(drawn(six, p.title) || (pic ? cover(pic, p.title) : sleeve(a, 'The A-Sides cover: one line that writes two rows, and a red full stop'))) };
+  return { title: p.title || clip(line, 90) || 'B-Side', text: ['B-Side', day(p.date)].filter(Boolean).join(', '), path: at(a, p.title || line), day: p.date, ...(drawn(six, p.title || clip(line, 90)) || (pic ? cover(pic, p.title || clip(line, 90)) : sleeve(a, 'The B-Sides cover: one line that writes a few strokes, and a red full stop'))) };
 }
 // Every address a visitor can open, for /sitemap.xml: the pages, the albums, and each record, A-Side and B-Side that `find` would show them, with its day.
 // Whatever `find` keeps back (a private B-Side, a record not in English yet) is not listed either, because each address comes from `find` itself.

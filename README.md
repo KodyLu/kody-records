@@ -157,7 +157,7 @@ The opening, in which Kody's sleeve slides off the record and the needle comes d
 
 On the Home Screen, iPhone takes one icon per site and gives no way to add a dark one. In its dark look it may swap a flat background for near-black by itself, so the four icons are drawn to read well either way: in a brown line with one red dot, on a flat ground just off white (`#fbf8f3`), with no shadow (why: the notes in `icons.mjs`). The site has a record, `/new` a pencil, `/studio` three faders and `/press` a camera. The pictures in `public/start` are what iPhones and iPads show while the site loads, one for each screen size: the first moment of the opening, drawn from the page itself, so the opening carries on from them. A new iPhone with another screen size needs its own, or it opens on a plain screen. iPhone keeps the picture it fetched on the day the icon was added, whether the phone is light or dark later, so that moment looks the same in both, and a new picture only shows after the icon is removed and added again. `public/open` has the ones for `/new`, `public/desk` for `/studio` and `public/sleeve` for `/press`.
 
-Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. An album's address comes from its name (`ALBUMS` in `src/index.js` and `albums` in the page, which must match). Its id, such as `little-things`, stays as it was first named, because everything in it is filed under that, and an address with the id leads on to the new one. Older `/#rec-…` links still open. The pictures for the albums, A-Sides and B-Sides are in `public/cards`.
+Every page has its own address, such as `/planet-nasa/studio-session-789e85`, and its own title and picture when the link is shared. The last six characters find the record, so renaming it doesn't break links people already have. An album's address comes from its name (`ALBUMS` in `src/index.js` and `albums` in the page, which must match). Its id, such as `little-things`, stays as it was first named, because everything in it is filed under that, and an address with the id leads on to the new one. Older `/#rec-…` links still open. The pictures for the albums and the lists are in `public/cards`. A single record, A-Side or B-Side has its own in `public/cards/r`, by those six characters: its title, and its drawing on a line right across. `src/drawn.js` lists them, with a mark of the title that is on each. While a record has no drawing yet, or its title has changed since, its link shows the photo.
 
 The windows a visitor writes or draws in (`sheets`) have a place of their own in the history, like an open photo, so the phone's Back closes the window and not the page. What is half written or half drawn is kept for as long as the tab is open, through a reload as well (`halfDone`).
 
@@ -278,11 +278,11 @@ An A-Side that was written in Chinese first can keep that text beside its Englis
 ### Small things on the clock
 
 - Every record has a "Play another" button beside Share: any other record takes its place, so Back still leads out (`playAnother` in `public/app.js`).
-- From midnight to five, while NASA sleeps in the car, a Closed sign hangs at the top of the front page. A tap turns it round to "Come in" (`closedSign`).
+- From midnight to five, while NASA sleeps in the car, a Closed sign hangs at the top of the front page. A tap turns it round to "Come in" (`closedSign`). The red dot is the nail it hangs on.
 - On the hour she looks in at the bottom corner and barks the time, once, when the page is in front. Not between one and five, when she is asleep (`chime`).
-- On her birthday, 3 April, paper falls when the site opens and when a page is turned, and each visitor may give her twenty treats instead of ten (`party`, `most`).
+- On her birthday, 3 April, short pieces of line and red dots fall when the site opens and when a page is turned, and each visitor may give her twenty treats instead of ten (`party`, `most`).
 
-At midnight on New Year's Eve, by the visitor's own clock, whoever has the site open (or opens it in the half hour after) gets fireworks over the whole page and the new year in big figures, once a visit (`nyWatch`, `newYear`). A tap ends it.
+At midnight on New Year's Eve, by the visitor's own clock, whoever has the site open (or opens it in the half hour after) gets fireworks over the whole page, once a visit (`nyWatch`, `newYear`): a line comes in from the left, goes up and opens round a red dot, with the new year under it. A tap ends it.
 
 ### Release Calendar and Year-End Chart
 
