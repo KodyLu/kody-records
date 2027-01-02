@@ -227,21 +227,21 @@ The road on the front page has the weather of the city Kody lives in, as it is n
 | Code | Open-Meteo calls it | On the road |
 | --- | --- | --- |
 | 0 | Clear sky | As it always is |
-| 1 | Mainly clear | One white cloud |
-| 2 | Partly cloudy | Three white clouds |
-| 3 | Overcast | Six grey clouds under a dull sky |
-| 45, 48 | Fog, rime fog | White fog over the whole road |
-| 51, 53, 55, 56, 57 | Drizzle, freezing drizzle | Light rain, and NASA's umbrella |
-| 61, 66, 80 | Slight rain, light freezing rain, slight showers | Light rain, umbrella |
-| 63, 81 | Moderate rain, moderate showers | Rain, umbrella |
-| 65, 67, 82 | Heavy rain, heavy freezing rain, violent showers | Heavy rain, umbrella |
+| 1 | Mainly clear | One cloud, in line |
+| 2 | Partly cloudy | Three clouds |
+| 3 | Overcast | One scalloped line of cloud from edge to edge, the sun half behind it |
+| 45, 48 | Fog, rime fog | Wavy lines in the sky and under the road |
+| 51, 53, 55, 56, 57 | Drizzle, freezing drizzle | Light rain |
+| 61, 66, 80 | Slight rain, light freezing rain, slight showers | Light rain |
+| 63, 81 | Moderate rain, moderate showers | Rain |
+| 65, 67, 82 | Heavy rain, heavy freezing rain, violent showers | Heavy rain |
 | 71, 77, 85 | Slight snow, snow grains, slight snow showers | Light snow |
 | 73 | Moderate snow | Snow |
 | 75, 86 | Heavy snow, heavy snow showers | Heavy snow |
-| 95 | Thunderstorm | Dark sky, rain, lightning, umbrella |
+| 95 | Thunderstorm | Longer rain, and lightning as one bent line |
 | 96, 99 | Thunderstorm with hail | The same with heavy rain |
 
-There is no haze: Kody didn't want it. The drawing is in `public/app.js` (`weatherGo`, `cloudsUp`, `bolt`, `murk`, `brolly`, `rainFall`, `falling`), and the ground greys with the weather (`data-w` in the styles). The city is set by the coordinates in `WHERE`, to the city and no closer.
+There is no haze: Kody didn't want it. The drawing is in `public/app.js` (`drive`, with `lineCar`, `lineHeads`, `lineClouds`, `lineBank`, `lineFall`, `lineFog`, `lineMoon` and `halfSun`), all in the line of the albums' covers: the road's line goes up and over as the car. There is one red dot: the sun by day, half of it on the road at sunrise and sunset, and the car's tail light at night. The moon is tonight's own. Everything in the sky passes behind the car, which is filled with the ground (`--base`, one for each time of day, light and dark). The hats of `wear` are turned into line by the `.worn` rules. NASA on Tour keeps the black car (`car`, `heads`, `brolly`). The city is set by the coordinates in `WHERE`, to the city and no closer.
 
 ### The folding top
 
