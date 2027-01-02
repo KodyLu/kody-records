@@ -6,8 +6,8 @@ const T='font-family="Allo,PingFang SC,sans-serif" font-weight="800"';
 
 /* ---------- Sleeve art ---------- */
 const both=g=>`${g}<g transform="scale(-1 1)">${g}</g>`;
-const sideInk={a:['#e1d9f2','#9c90ba'],b:['#d6e7d1','#8aa886']}; // A-Sides and B-Sides have one colour each, as the albums do
-const albumInk={'somewhere-else':['#cfe6f0','#7ea3b3'],'planet-nasa':['#dcc3b0','#a5856f'],'little-things':['#f8d3d6','#bd8d95'],'in-good-company':['#f3d2ac','#bd925f']};
+const sideInk={a:['#e1d9f2','#d0c7e3'],b:['#d6e7d1','#c3d6bd']}; // A-Sides and B-Sides have one colour each, as the albums do
+const albumInk={'somewhere-else':['#cfe6f0','#bbd5e0'],'planet-nasa':['#dcc3b0','#cfb29d'],'little-things':['#f8d3d6','#eac0c3'],'in-good-company':['#f3d2ac','#e5c094']};
 const dotAt=Object.fromEntries(Object.entries(albumInk).map(([k,v])=>[k,`--a:${v[0]};--n:${v[1]}`])); // the albums in the calendar and the charts
 // The four albums and the two sides are one series: a pale ground in the colour of the page it opens (a deeper one at night, .al-g) and small type. Nothing here has an id, because a page can hold a cover more than once.
 // One line runs in at the left of every cover and out at the right, at the same height on all six, and each has one red dot of the same size: the sun, NASA's ball, the lamp in the fort, a full stop.
