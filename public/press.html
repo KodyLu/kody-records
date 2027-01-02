@@ -51,7 +51,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .err{font-weight:600;color:var(--err)}.err:empty{display:none}
 
 /* signing in */
-#f{min-height:100dvh;display:grid;align-content:center;gap:16px}#f h1{font-size:36px}#f>p:not(.err){color:var(--mut)}#f label{display:grid;gap:6px;font-weight:600}
+.lock{display:block;width:230px;overflow:visible}.lock path{fill:none;stroke:#4a2a1b;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}.night .lock path{stroke:var(--ink)}html{overflow-x:clip}#f .lock{justify-self:center;margin-bottom:14px}@media(max-height:560px){#f .lock{display:none}}#f{min-height:100dvh;display:grid;align-content:center;gap:16px}#f h1{font-size:36px}#f>p:not(.err){color:var(--mut)}#f label{display:grid;gap:6px;font-weight:600}
 #f input{width:100%;min-height:52px;padding:10px 16px;border:1px solid var(--l);border-radius:20px;background:var(--field);font-weight:400}
 
 /* choosing */
@@ -84,7 +84,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.btn,#list progress::-webkit-progress-value{transition:none}}
 :where(svg){font-variation-settings:"opsz" 32}</style></head>
 <body>
-<form id="f" hidden><h1>New Record</h1><p>Sign in once on this phone, then it opens ready for photos.</p><input type="text" name="username" autocomplete="username" value="kody" hidden><label>Password<input id="p" type="password" autocomplete="current-password" required></label><p id="e" class="err" role="alert"></p><button class="btn">Sign in</button></form>
+<form id="f" hidden><svg class="lock" viewBox="0 70 400 196" aria-hidden="true"><path d="M-3000 260H116Q134 260 134 242V178Q134 160 152 160H248Q266 160 266 178V242Q266 260 284 260H3000M160 160V126A40 40 0 0 1 240 126V160M200 222V236"/><circle cx="200" cy="204" r="17" fill="#d8613c"/></svg><h1>New Record</h1><p>Sign in once on this phone, then it opens ready for photos.</p><input type="text" name="username" autocomplete="username" value="kody" hidden><label>Password<input id="p" type="password" autocomplete="current-password" required></label><p id="e" class="err" role="alert"></p><button class="btn">Sign in</button></form>
 
 <form id="w" hidden>
 <div class="bar"><h1>New Record</h1><button class="btn" id="send" disabled>Send</button></div>
