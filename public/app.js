@@ -865,6 +865,8 @@ function glideTo(to){cancelAnimationFrame(zooming);const a=scene,b=reined(to),q=
   const step=now=>{const t=Math.min(1,Math.max(0,(now-t0)/420)),e=t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2,w=a.w*Math.exp(q*e),u=Math.abs(q)<.01?e:(w-a.w)/(b.w-a.w);
     if(!showView(t<1?{w,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u}:b))return;if(t<1)zooming=requestAnimationFrame(step);else mapRests()};zooming=requestAnimationFrame(step)}
 // The spot of the map that was under (x0, y0) comes to lie under (x1, y1), with the map f times as wide as before.
+// A phone that is opened, shut or turned gives the map another shape: it is drawn again for that, where it was if it was moved by hand.
+let mapOnce=innerWidth;addEventListener('resize',()=>{const m=main.querySelector('.area .map');if(innerWidth==mapOnce)return;mapOnce=innerWidth;if(!m||!sites.length)return;const own=atlas.at;cancelAnimationFrame(zooming);m.style.setProperty('--ar',(1/mapAr()).toFixed(4));showView(own||framing(sites));if(!own)atlas.at=own});
 function movedBy(f,x0,y0,x1=x0,y1=y0){const b=main.querySelector('.area .map').getBoundingClientRect(),w=Math.max(nearest,Math.min(widest(),scene.w*f)),k=scene.w/b.width,j=w/b.width,mx=b.left+b.width/2,my=b.top+b.height/2;return{w,x:scene.x+(x0-mx)*k-(x1-mx)*j,y:scene.y+(y0-my)*k-(y1-my)*j}}
 // Zooming in goes to the pin with the most records that is in sight, or a few taps end in the sea. And no pin should come to rest under the buttons, so the view goes down a little if one would.
 const clearOf=v=>{const W=mapW(),H=W*mapAr(),hid=v=>pinsAt(v).some(p=>p.x>W-160&&p.x<W+13&&p.y>-13&&p.y<68);for(let by=0;by<H*.34;by+=8){const t=reined({...v,y:v.y-by*v.w/W});if(!hid(t))return t}return v};
@@ -1872,7 +1874,11 @@ function slimSay(){const b=$('slim');if(!b)return;const sec=b.parentNode,lp=sec.
   const m=slimAt,p=Math.min(1,Math.max(0,scrollY/m.end)),e=p*p*(3-2*p),on=p>=1;if(m.css){b.classList.toggle('on',on);b.lastChild.tabIndex=on?0:-1;return}sec.style.setProperty('--p',Math.max(0,(e-.35)/.65).toFixed(3));b.classList.toggle('on',on);b.lastChild.tabIndex=on?0:-1;
   for(const[x,o]of[[lp,m.lp],...nms.map((x,i)=>[x,m.nms[i]])]){if(on){x.style.position='fixed';x.style.left=o.tx+'px';x.style.top=o.ty+'px';x.style.width=o.w+'px';x.style.transform=`scale(${o.k})`}
     else{x.style.position=x.style.left=x.style.top=x.style.width='';const q=slimWay(o,p);x.style.transform=e?`translate(${(q.x-o.x).toFixed(1)}px,${(q.y+scrollY-o.y).toFixed(1)}px) scale(${q.k.toFixed(4)})`:''}}}
-addEventListener('scroll',slimSay,{passive:true});addEventListener('resize',()=>{if(slimAt&&slimAt.w==innerWidth)return;slimAt=null;slimSay()}); // a phone's address bar hiding is a resize too, and changes nothing here
+addEventListener('scroll',slimSay,{passive:true});addEventListener('resize',()=>{if(!slimAt||slimAt.w!=innerWidth)slimAt=null;slimSay()}); // a phone's address bar hiding is a resize too: nothing is measured again then
+// Coming back from another app, a phone tries the page at other sizes for a moment and can say it is at the top when it isn't. Nobody scrolls after that, so the bar looks again by itself.
+// And an iPhone Duo held open on its side can put a Home Screen page back lower than it was, by the height of a clock that isn't above it there. Asking for the whole screen and giving it back makes the phone work out again where the page belongs.
+if(web){const sizeUp=()=>{const m=document.querySelector('meta[name=viewport]');if(!m||navigator.standalone!==true||innerWidth<761||innerWidth<=innerHeight||m.dataset.was)return;m.dataset.was=m.content;m.content+=',viewport-fit=cover';setTimeout(()=>{m.content=m.dataset.was;delete m.dataset.was},90)};let away=false;
+  const again=()=>{if(document.hidden)return;if(away){away=false;sizeUp()}for(const t of[60,300,900])setTimeout(slimSay,t)};document.addEventListener('visibilitychange',()=>{if(document.hidden)away=true;else again()});addEventListener('pageshow',again)}
 addEventListener('click',e=>{const b=e.target.closest?.('#slim');if(!b)return;if(e.target.closest('button'))menuUp();else scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 addEventListener('click',e=>{if(performance.now()-rubbed<350){e.stopImmediatePropagation();e.preventDefault()}},true);
 const byEdge=e=>e.pointerType!='mouse'&&e.clientX<=edgeWide; // from there a swipe goes back

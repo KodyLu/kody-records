@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="/fonts/allo-own-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/site.js" as="script">
-<link rel="preload" href="/app.js?v=937ec17ba0" as="script">
+<link rel="preload" href="/app.js?v=a9991b0508" as="script">
 <script>if(location.pathname!='/admin'){(window.early=fetch('/api/all')).catch(()=>{});let seen;try{seen=localStorage.getItem('kody-records-intro')}catch{}if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches?performance.getEntriesByType('navigation')[0]?.type=='navigate'&&!document.referrer.startsWith(location.origin+'/'):!seen&&location.pathname=='/'))document.documentElement.classList.add('opening')}</script>
 <link rel="icon" href="/favicon.svg?v=3">
 <link rel="apple-touch-icon" href="/icon-180.png?v=10">
@@ -650,7 +650,7 @@ details.bk{border-top:1px solid var(--l);border-bottom:1px solid var(--l)}detail
 /* dialogs */
 dialog{border:0;padding:0;max-width:min(620px,calc(100vw - 24px));width:100%;background:var(--card);color:var(--ink);max-height:calc(100dvh - 24px);overflow:auto}
 dialog::backdrop{background:#17130fcc}
-.fc{padding:clamp(14px,3vw,24px)}#fc-card svg{border-radius:var(--rs);box-shadow:0 10px 30px #0004}.fc .meta{margin:16px 0 0;text-align:center}.fc .acts{justify-content:center;margin-top:16px}.till .btn[hidden]{display:none}
+.fc{padding:clamp(14px,3vw,24px)}/* the corner drawn in the card, 30 of 640 by 400, at any width: her shadow follows it */#fc-card svg{display:block;border-radius:4.6875%/7.5%;box-shadow:0 10px 30px #0004}/* on a low screen the whole card still shows above its buttons */#fc-card{max-width:max(220px,calc((100dvh - 196px)*1.6));margin:0 auto}.fc .meta{margin:16px 0 0;text-align:center}#dw input{text-overflow:ellipsis}.fc .acts{justify-content:center;margin-top:16px}.till .btn[hidden]{display:none}
 form{padding:clamp(18px,4vw,32px);display:grid;gap:16px}
 form h2{font-size:26px}label{display:grid;gap:6px;font-weight:600}
 input,select,textarea{width:100%;font-size:16px;font-weight:400;min-height:46px;padding:10px 12px;border:2px solid var(--ink);background:var(--field);border-radius:0}
@@ -973,4 +973,4 @@ main h1:not(.sr,.long,.bill h1){font-size:clamp(34px,5vw,56px);line-height:1.1}
 <dialog id="ask" aria-labelledby="k-h"><form id="k-form"><h2 id="k-h"></h2><p id="k-p"></p><p class="err" id="k-err" role="alert"></p><div class="acts" style="margin:0"><button class="btn">Delete</button><button type="button" class="btn line" data-close>Keep it</button></div></form></dialog>
 
 <script src="/site.js"></script>
-<script src="/app.js?v=937ec17ba0"></script></body></html>
+<script src="/app.js?v=a9991b0508"></script></body></html>
