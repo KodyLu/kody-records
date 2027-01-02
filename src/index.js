@@ -425,25 +425,26 @@ function newMail(l, site, env) {
   };
 }
 
-// The cover of a Bootleg, called a label here because that is what it was at first, arrives as pen lines, never as a picture: [colour, thickness, x, y, x, y, …], whole numbers only. Anything else is turned away, and what is kept is
+// The cover of a Bootleg, called a label here because that is what it was at first, arrives as pen lines, never as a picture: [colour, thickness, x, y, x, y, …], in whole numbers, or in tenths where it was drawn with the board zoomed in. Anything else is turned away, and what is kept is
 // copied number by number, so nothing but a drawing can get in. The colours, thicknesses and limits are the same in the page. A drawing keeps the place of a colour
 // in the list, so a new one goes at the end and none ever moves; the empty place is the eraser.
 const INKS = ['#26140c', '#ffffff', '#d9435f', '#f28b9d', '#f0a832', '#5f8f4e', '#2f6d96', '#8f7fd6', null, '#7e4a2c', '#ffd94a', '#a6cf6b', '#7cc4ea', '#2a9d8f', '#9a928a', '#f6c9a5', '#8e2338'], PAPERS = ['#fff3d9', '#f9b4c0', '#a8d5ec', '#ffe3a6', '#cfe3c0', '#26140c', '#ffffff', '#dccff5', '#f9c79f', '#d9435f', '#24405c', '#3f6b4f'], NIBS = [5, 12, 28];
 const WAXES = 6; // visitors could pick a colour for the record itself until January 2027. Every record is black now, and the number is only kept so that older drawings stay valid
 const RUBBER = 8; // a line in the colour of the paper
 const upTo = (v, most) => Number.isInteger(v) && v >= 0 && v <= most;
+const place = v => typeof v === 'number' && v >= 0 && v <= 400 && Math.round(v * 10) / 10 === v;
 function drawing(x) {
   if (!upTo(x.paper, PAPERS.length - 1) || !upTo(x.wax ?? 0, WAXES - 1) || !Array.isArray(x.lines) || !x.lines.length || x.lines.length > 400) return null;
   let points = 0, ink = false;
   for (const l of x.lines) {
     if (!Array.isArray(l) || l.length < 4 || l.length % 2 || (points += l.length / 2 - 1) > 3000) return null;
-    if (!l.every((v, i) => upTo(v, i > 1 ? 400 : i ? NIBS.length - 1 : INKS.length - 1))) return null;
+    if (!l.every((v, i) => i > 1 ? place(v) : upTo(v, i ? NIBS.length - 1 : INKS.length - 1))) return null;
     ink ||= l[0] !== RUBBER;
   }
   return ink ? { paper: x.paper, ...(x.wax ? { wax: x.wax } : {}), lines: x.lines.map(l => [...l]) } : null;
 }
 async function label(req, env) {
-  if (+req.headers.get('content-length') > 40000) return json({ error: 'bad_data' }, 400);
+  if (+req.headers.get('content-length') > 60000) return json({ error: 'bad_data' }, 400);
   const x = await req.json().catch(() => null);
   if (!x || typeof x !== 'object') return json({ error: 'bad_data' }, 400);
   if (x.web) return json({ ok: true });
@@ -458,7 +459,7 @@ async function labelPicture(req, env, id) {
   const l = await rows(env, "SELECT list, data FROM docs WHERE list IN ('bootlegs', 'demos') AND id = ?", id), up = l.find(r => r.list === 'bootlegs'), row = up || (await mayRead(req, env) ? l[0] : null);
   const art = row && drawing(JSON.parse(row.data));
   if (!art) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
-  const paper = PAPERS[art.paper], half = v => Math.round(v * 5) / 10; // the middle of two points
+  const paper = PAPERS[art.paper], half = v => Math.round(v * 50) / 100; // the middle of two points
   const path = ([, , ...p]) => {
     let d = `M${p[0]} ${p[1]}`; const n = p.length;
     if (n < 4) return d + 'h.01';

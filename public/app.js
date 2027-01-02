@@ -2679,43 +2679,81 @@ const art1={lines:[],paper:0,ink:0,nib:1,now:null,raf:0},pad=$('pad'),brush=pad.
 // The record at the side of the board: its label is the drawing so far, its colour the one that is picked.
 $('d-rec').innerHTML=ownDisc();const stuck=$('d-rec').querySelector('canvas'),wet=stuck.getContext('2d');wet.imageSmoothingQuality='high';
 function penTo(c,l){c.beginPath();c.moveTo(l[2],l[3]);const n=l.length;if(n<6)c.lineTo(l[2]+.01,l[3]);else{for(let i=4;i<n-2;i+=2)c.quadraticCurveTo(l[i],l[i+1],(l[i]+l[i+2])/2,(l[i+1]+l[i+3])/2);c.lineTo(l[n-2],l[n-1])}c.stroke()}
-function paint(){art1.raf=0;const c=brush,p=papers[art1.paper];c.setTransform(2,0,0,2,0,0);c.fillStyle=p;c.fillRect(0,0,400,400);c.lineCap=c.lineJoin='round';
-  for(const l of art1.now?[...art1.lines,art1.now]:art1.lines){c.strokeStyle=l[0]==rubber?p:inks[l[0]];c.lineWidth=nibs[l[1]];penTo(c,l)}
-  wet.drawImage(pad,0,0,stuck.width,stuck.height)}
-const repaint=()=>{art1.raf||=requestAnimationFrame(paint)};
+// How the board is looked at: z times as large, with x and y of the drawing in its top left corner. What is drawn is kept in places of the drawing, so it comes out the same however it was looked at.
+const look={z:1,x:0,y:0,raf:0},closest=6;
+function paint(){art1.raf=0;inked(brush,2*look.z,look.x,look.y);if(look.z==1)wet.drawImage(pad,0,0,stuck.width,stuck.height);else if(!art1.moved)inked(wet,stuck.width/400,0,0);art1.moved=false}
+function inked(c,k,x,y){const p=papers[art1.paper];c.setTransform(k,0,0,k,-k*x,-k*y);c.fillStyle=p;c.fillRect(0,0,400,400);c.lineCap=c.lineJoin='round';
+  for(const l of art1.now&&!art1.wait?[...art1.lines,art1.now]:art1.lines){c.strokeStyle=l[0]==rubber?p:inks[l[0]];c.lineWidth=nibs[l[1]];penTo(c,l)}
+  c.setTransform(1,0,0,1,0,0)}
+const repaint=()=>{art1.moved=false;art1.raf||=requestAnimationFrame(paint)};
 function tools(){const b=(k,v,on,name,inside,cl='')=>`<button type="button" data-${k}="${v}"${cl?` class="${cl}"`:''} aria-pressed="${on}" aria-label="${name}">${inside}</button>`,has=art1.lines.length;
   $('pens').innerHTML=`<div role="group" aria-label="Pen colour" class="in8">${inkRow.map(i=>b('ink',i,art1.ink==i,inkNames[i],`<i style="--k:${inks[i]}"></i>`)).join('')}</div>
 <div role="group" aria-label="Pen">${nibs.map((n,i)=>b('nib',i,art1.nib==i,['Thin','Medium','Thick'][i],`<i style="--z:${[8,15,24][i]}px"></i>`,'dot')).join('')}${b('ink',rubber,art1.ink==rubber,'Eraser','Erase','rub')}<button type="button" data-undo${has?'':' disabled'}>Undo</button><button type="button" data-wipe${has?'':' disabled'}>Clear</button></div>
 <div role="group" aria-label="Cover colour" class="of"><p>Cover</p>${paperRow.map(i=>b('paper',i,art1.paper==i,paperNames[i],`<i style="--k:${papers[i]}"></i>`,'sq')).join('')}</div>`;
-  $('board').classList.toggle('drawn',!!has||!!art1.now);$('board').classList.toggle('dark',[5,9,10,11].includes(art1.paper))}
+  $('board').classList.toggle('drawn',!!has||!!art1.now&&!art1.wait);$('board').classList.toggle('dark',[5,9,10,11].includes(art1.paper))}
 $('pens').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let k='';
   if('undo' in d)art1.lines.pop();else if('wipe' in d)art1.lines=[];else for(k of['ink','nib','paper'])if(k in d){art1[k]=+d[k];break}
   $('d-err').textContent='';tools();paint();$('pens').querySelector(k?`[data-${k}="${d[k]}"]`:'[data-undo]:not(:disabled)')?.focus({preventScroll:true})};
 // Fewer points, the same line: whatever lies within a hair of the straight way is left out.
-function thin(l){const p=[];for(let i=2;i<l.length;i+=2)p.push([l[i],l[i+1]]);const keep=new Set([0,p.length-1]),todo=[[0,p.length-1]];
-  while(todo.length){const[a,z]=todo.pop(),[x,y]=p[a],dx=p[z][0]-x,dy=p[z][1]-y,h=Math.hypot(dx,dy);let far=.8,at=0;for(let i=a+1;i<z;i++){const q=h?Math.abs(dx*(p[i][1]-y)-dy*(p[i][0]-x))/h:Math.hypot(p[i][0]-x,p[i][1]-y);if(q>far){far=q;at=i}}if(at){keep.add(at);todo.push([a,at],[at,z])}}
+function thin(l,z=1){const p=[];for(let i=2;i<l.length;i+=2)p.push([l[i],l[i+1]]);const keep=new Set([0,p.length-1]),todo=[[0,p.length-1]];
+  while(todo.length){const[a,z]=todo.pop(),[x,y]=p[a],dx=p[z][0]-x,dy=p[z][1]-y,h=Math.hypot(dx,dy);let far=.8/z,at=0;for(let i=a+1;i<z;i++){const q=h?Math.abs(dx*(p[i][1]-y)-dy*(p[i][0]-x))/h:Math.hypot(p[i][0]-x,p[i][1]-y);if(q>far){far=q;at=i}}if(at){keep.add(at);todo.push([a,at],[at,z])}}
   return[l[0],l[1],...p.filter((_,i)=>keep.has(i)).flat()]}
 const spent=()=>art1.lines.reduce((n,l)=>n+(l.length-2)/2,0);
-function mark1(e){const r=pad.getBoundingClientRect(),at=(v,a,w)=>Math.max(0,Math.min(400,Math.round((v-a)/w*400))),l=art1.now;
-  for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const x=at(q.clientX,r.left,r.width),y=at(q.clientY,r.top,r.height),n=l.length;if(n<4||Math.hypot(x-l[n-2],y-l[n-1])>=2)l.push(x,y)}repaint()}
-pad.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary||busy)return;e.preventDefault();if(document.activeElement?.matches('#d-form input'))document.activeElement.blur();
-  if(art1.lines.length>=most0.lines||spent()>=most0.points){$('d-err').textContent='That’s all the ink there is. Undo something, or send it as it is.';return}
-  try{pad.setPointerCapture(e.pointerId)}catch{}art1.now=[art1.ink,art1.nib];mark1(e);$('board').classList.add('drawn')});
-pad.addEventListener('pointermove',e=>{if(art1.now&&e.isPrimary&&art1.now.length<4000)mark1(e)});
-for(const t of['pointerup','pointercancel'])pad.addEventListener(t,e=>{if(!art1.now||!e.isPrimary)return;const l=thin(art1.now);art1.now=null;if(spent()+(l.length-2)/2>most0.points)$('d-err').textContent='That’s all the ink there is. Undo something, or send it as it is.';else art1.lines.push(l);tools();repaint()});
+// Looked at from closer by, a line may have finer places: tenths instead of whole ones. Past the edge of what is in sight it stays on the edge.
+function mark1(e){const r=pad.getBoundingClientRect(),z=look.z,fine=z>1?10:1,at=(v,a,w,o)=>Math.round(Math.max(o,Math.min(o+400/z,o+(v-a)/w*400/z))*fine)/fine,l=art1.now;
+  for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const x=at(q.clientX,r.left,r.width,look.x),y=at(q.clientY,r.top,r.height,look.y),n=l.length;if(n<4||Math.hypot(x-l[n-2],y-l[n-1])>=2/z)l.push(x,y)}if(!art1.wait)repaint()}
+const inkOut='That’s all the ink there is. Undo something, or send it as it is.';
+const zoomIcons=()=>{const b=(k,name,off,inside)=>`<button type="button" data-look="${k}" aria-label="${name}" title="${name}"${off?' disabled':''}>${inside}</button>`,i=d=>`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`,z=look.z;
+  return b('out','Zoom out',z<=1,i('M3 10h14'))+b('all','Back to the whole cover',z<=1,Math.round(z*100)+'%')+b('in','Zoom in',z>=closest,i('M10 3v14M3 10h14'))};
+function lookAt(z,x,y){z=Math.max(1,Math.min(closest,z));if(z<1.02)z=1;const most=400-400/z;Object.assign(look,{z,x:Math.max(0,Math.min(most,x)),y:Math.max(0,Math.min(most,y))});
+  const o=$('d-zoom'),html=zoomIcons();if(o.dataset.now!=html){const was=o.contains(document.activeElement)&&document.activeElement.dataset.look;o.dataset.now=html;o.innerHTML=html;if(was)(o.querySelector(`[data-look=${was}]:enabled`)||o.querySelector('button:enabled')).focus({preventScroll:true})}
+  if(!art1.raf)art1.moved=true;art1.raf||=requestAnimationFrame(paint)}
+// f times as large, and what was under one place on the screen is under the other one now.
+function lookBy(f,x0,y0,x1=x0,y1=y0){const r=pad.getBoundingClientRect(),z=Math.max(1,Math.min(closest,look.z*f)),on=(v,a,w)=>(v-a)/w*400;cancelAnimationFrame(look.raf);
+  lookAt(z,look.x+on(x0,r.left,r.width)/look.z-on(x1,r.left,r.width)/z,look.y+on(y0,r.top,r.height)/look.z-on(y1,r.top,r.height)/z)}
+// The buttons go there in a moment, around the middle of what is in sight.
+function lookTo(z){cancelAnimationFrame(look.raf);const{z:a,x,y}=look,mx=x+200/a,my=y+200/a,t0=performance.now(),b=Math.max(1,Math.min(closest,z)),step=t=>{const k=calm()?1:Math.min(1,Math.max(0,(t-t0)/220)),q=k<1?a*(b/a)**(1-(1-k)**3):b;lookAt(q,mx-200/q,my-200/q);if(k<1)look.raf=requestAnimationFrame(step)};step(t0)}
+$('d-zoom').onclick=e=>{const k=e.target.closest('button')?.dataset.look;if(k)lookTo(k=='all'?1:look.z*(k=='in'?1.6:1/1.6))};
+// One finger draws, two make the drawing larger and move it. Fingers never come down at the same time, so the first one's line waits a moment before it shows, and goes if the second one follows soon; a line that is well on its way is kept.
+{const hands=new Map;let pair=false,drag=null,pinch=1;const mean=()=>{const[a,b]=[...hands.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}};
+const show=()=>{clearTimeout(art1.wait);art1.wait=0;$('board').classList.add('drawn');repaint()};
+const done=keep=>{if(!art1.now)return;clearTimeout(art1.wait);art1.wait=0;const l=thin(art1.now,look.z);art1.now=art1.by=null;if(keep){if(spent()+(l.length-2)/2>most0.points)$('d-err').textContent=inkOut;else art1.lines.push(l)}tools();repaint()};
+$('dw').addEventListener('pointerdown',e=>{const on=e.target==pad;
+  if(e.pointerType=='touch'){if(e.isPrimary){hands.clear();pair=false}
+    if(art1.by?.type=='pen'||busy||!on&&!hands.size||hands.size>1)return;
+    hands.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(hands.size>1){e.preventDefault();pair=true;cancelAnimationFrame(look.raf);if(art1.by?.type=='touch')done(e.timeStamp-art1.by.t>300&&art1.by.far>24);$('d-err').textContent='';for(const id of hands.keys())try{pad.setPointerCapture(id)}catch{}return}}
+  if(!on||busy||pair)return;
+  if(e.button==1&&look.z>1&&!art1.now){e.preventDefault();drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{pad.setPointerCapture(e.pointerId)}catch{}return}
+  if(e.button||!e.isPrimary||drag)return;e.preventDefault();cancelAnimationFrame(look.raf);if(document.activeElement?.matches('#d-form input'))document.activeElement.blur();
+  if(art1.now)done(true);if(art1.lines.length>=most0.lines||spent()>=most0.points){$('d-err').textContent=inkOut;return}
+  try{pad.setPointerCapture(e.pointerId)}catch{}art1.now=[art1.ink,art1.nib];art1.by={id:e.pointerId,type:e.pointerType,t:e.timeStamp,x:e.clientX,y:e.clientY,far:0};
+  if(e.pointerType=='touch')art1.wait=setTimeout(show,70);mark1(e);if(!art1.wait)show()});
+$('dw').addEventListener('pointermove',e=>{const h=hands.get(e.pointerId);
+  if(pair){if(!h)return;if(hands.size<2)return;const a=mean();h.x=e.clientX;h.y=e.clientY;const b=mean();lookBy(a.d>8&&b.d>8?b.d/a.d:1,a.x,a.y,b.x,b.y);return}
+  if(h){h.x=e.clientX;h.y=e.clientY}
+  if(drag?.id==e.pointerId){lookBy(1,drag.x,drag.y,e.clientX,e.clientY);drag.x=e.clientX;drag.y=e.clientY;return}
+  const by=art1.by;if(!art1.now||by.id!=e.pointerId)return;by.far=Math.max(by.far,Math.hypot(e.clientX-by.x,e.clientY-by.y));if(art1.now.length<4000)mark1(e);if(art1.wait&&by.far>8)show()});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{hands.delete(e.pointerId);if(!hands.size)pair=false;if(drag?.id==e.pointerId)drag=null;if(art1.by?.id==e.pointerId)done(true)});
+// The second finger often lands beside the board. It is not a tap on what is there, and it doesn't move the window.
+$('dw').addEventListener('touchstart',e=>{if(hands.size&&e.touches.length>1&&e.target!=pad&&e.cancelable)e.preventDefault()},{passive:false});
+// A trackpad pinches with ctrl and the wheel, and in Safari with events of its own. Once the drawing is larger, the plain wheel moves it.
+pad.addEventListener('wheel',e=>{if(art1.now||busy)return;const unit=e.deltaMode==1?16:1;if(e.ctrlKey||e.metaKey){e.preventDefault();lookBy(Math.exp(-Math.max(-60,Math.min(60,e.deltaY*unit))*.01),e.clientX,e.clientY)}
+  else if(look.z>1){e.preventDefault();const side=e.shiftKey&&!e.deltaX,dx=(side?e.deltaY:e.deltaX)*unit,dy=side?0:e.deltaY*unit;lookBy(1,0,0,-dx,-dy)}},{passive:false});
+for(const t of['gesturestart','gesturechange'])pad.addEventListener(t,e=>{e.preventDefault();if(t=='gesturestart'){pinch=1;return}if(!hands.size&&!art1.now&&!busy)lookBy(e.scale/pinch,e.clientX,e.clientY);pinch=e.scale},{passive:false})}
 pad.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); // the finger draws, the page stays where it is
 // What is half written or half drawn is kept for as long as the tab is open, through a reload too. Once it is sent the fields are empty, and so is this.
 const halfDone={key:'kody-records-half',f:['f-body','f-name','r-body','r-name','d-title','d-name'],
   save(){try{const v={to:toWhom(),of:saidTo,lines:art1.lines,paper:art1.paper};for(const i of this.f)v[i]=$(i).value;if(v.lines.length||this.f.some(i=>v[i]))sessionStorage.setItem(this.key,JSON.stringify(v));else sessionStorage.removeItem(this.key)}catch{}},
   load(){try{const v=JSON.parse(sessionStorage.getItem(this.key));if(!v)return;for(const i of this.f)$(i).value=v[i]||'';if(v.to)$('f-form').elements.to.value=v.to;saidTo=v.of??null;if(Array.isArray(v.lines))art1.lines=v.lines;art1.paper=+v.paper||0}catch{}}};
 if(web){halfDone.load();addEventListener('pagehide',()=>halfDone.save());document.addEventListener('visibilitychange',()=>{if(document.hidden)halfDone.save()})}
-function openBoard(){$('d-err').textContent='';$('d-form').hidden=false;$('d-sent').hidden=true;tools();paint();sheetUp('dw');$('dw').scrollTop=0}
+function openBoard(){$('d-err').textContent='';$('d-form').hidden=false;$('d-sent').hidden=true;tools();lookAt(1,0,0);paint();sheetUp('dw');$('dw').scrollTop=0}
 $('d-form').oninput=()=>{$('d-err').textContent=''};
 $('d-form').onsubmit=async e=>{e.preventDefault();if(busy)return;const x={title:$('d-title').value.trim(),name:$('d-name').value.trim(),web:$('d-web').value,paper:art1.paper,lines:art1.lines};
   if(!x.lines.some(l=>l[0]!=rubber)){$('d-err').textContent='The cover is still blank.';return}
   if(!x.title){$('d-err').textContent='Every record needs a name.';$('d-title').focus();return}
   busy=true;$('d-save').disabled=true;$('d-err').textContent='';
-  try{if(!mail)throw 0;await mail.label(x);paint();const c=document.createElement('canvas');c.width=c.height=800;c.getContext('2d').drawImage(pad,0,0);$('d-disc').innerHTML=`<div class="lp"><span class="disc">${ownDisc()}</span><div class="cover sleeve"></div></div>`;$('d-disc').querySelector('.cover').append(c);$('d-disc').querySelector('.pdisc canvas').getContext('2d').drawImage(stuck,0,0);
+  try{if(!mail)throw 0;await mail.label(x);lookAt(1,0,0);paint();const c=document.createElement('canvas');c.width=c.height=800;c.getContext('2d').drawImage(pad,0,0);$('d-disc').innerHTML=`<div class="lp"><span class="disc">${ownDisc()}</span><div class="cover sleeve"></div></div>`;$('d-disc').querySelector('.cover').append(c);$('d-disc').querySelector('.pdisc canvas').getContext('2d').drawImage(stuck,0,0);
     $('d-next').textContent=`“${x.title}” is on Kody’s desk. If it’s a yes, it gets pressed and goes up on this page.`;art1.lines=[];$('d-title').value='';$('d-form').hidden=true;$('d-sent').hidden=false;$('d-sent').focus();$('dw').scrollTop=0}
   catch(z){$('d-err').textContent={wait:'That’s a lot of records for one day. Try again tomorrow.',full:'The pressing plant is full just now. Try again in a few days.',link:'Names can’t have links in them. Take the link out, then send it.'}[z?.code]||'That didn’t send. Your drawing is still here, so try again.'}
   busy=false;$('d-save').disabled=false};
