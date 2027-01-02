@@ -247,7 +247,7 @@ There is no haze: Kody didn't want it. The drawing is in `public/app.js` (`drive
 
 ### The folding top
 
-On the front page, scrolling up folds the portrait and the name into a slim bar that stays at the top, with Menu in it; scrolling back down unfolds them. It follows the scroll, so it stops where the finger stops. A tap on the bar goes back to the top. It is `slimRow` and `slimSay` in `public/app.js`, and only the front page has it.
+On the front page, scrolling up folds the portrait and the name into a slim bar that stays at the top, with Menu in it; scrolling back down unfolds them. It follows the scroll, so it stops where the finger stops. The second name goes round the end of the first, along and then up (`slimWay`), so both can be read all the way. A tap on the bar goes back to the top. It is `slimRow` and `slimSay` in `public/app.js`, and only the front page has it.
 
 The bar at the foot of a phone (`#tabs`) has two sizes. Opened from the Home Screen icon (`.from-icon`) it is 62px high and clear of the edge. In a browser, which has a bar of its own there, it is 50px high, sits right above that one, and folds up sooner when reading on (`--bar`, `--dock`).
 
