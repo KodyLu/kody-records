@@ -94,7 +94,7 @@ Everything has a catalogue number, given in the order it was added: `KD–002–
 
 An A-Side ends with "End of Side A. Flip it over.", which opens the B-Side with the same number, starting again from the first when there are fewer of those. On every page but the front one, "Now on" at the top says which part of the site it belongs to, and opens the menu.
 
-Every opened record wears a small sticker that peels off, by a tap or a pull, with something underneath, and sticks back on. The four albums and the credits have their own. Records, A-Sides and B-Sides take turns through the nine in `pool`, by number, so new ones get theirs by themselves. Words and drawings are all in `stickers` in `public/app.js`.
+Every opened record wears a small sticker that peels off, by a tap or a pull, with something underneath, and sticks back on. The four albums and the credits have their own. Records, A-Sides and B-Sides take turns through the nine in `pool`, by number, so new ones get theirs by themselves. Words and drawings are all in `stickers` in `public/app.js`: the pale grounds of the covers, a brown line and one red dot, on the front and underneath.
 
 Everything looks the same everywhere: a square sleeve in front, and its record at the right. The photo goes on the sleeve, and on the label of the record as well; without a photo the sleeve has a drawing, one thing on a plain colour, except on a B-Side, which has a note on the fridge (see below). The words of the post pick it where one fits, such as a gamepad for a game, and otherwise the id does (`things`, `art0`). That goes for records, A-Sides, B-Sides, tour stops, the Bootlegs and the songs in The Listening Room. The label is as large on every record: .46 of its width, as on the music wall. Every record is black and has the picture of its sleeve on the label: `pdisc` for a photo, `lacArt` for a drawing. In lists it stands partly out (`sleeved`). `/new` has its own copy in `public/new.js`.
 
@@ -214,7 +214,7 @@ The front page and every record, A-Side and B-Side also carry a short descriptio
 
 ### Fetch
 
-In Planet NASA, under the tour poster, there is a ball on the grass (`yardBand` in `public/app.js`). Fling it with a finger, or tap it, and she runs after it and brings it back (`yardStep`). About one time in five she keeps it until she is tapped. The count is kept in the browser. With motion turned down on the device, a tap only adds one and says so.
+In Planet NASA, under the tour poster, there is a red ball on a line (`yardBand` in `public/app.js`). Fling it with a finger, or tap it, and she runs after it and brings it back (`yardStep`). About one time in five she keeps it until she is tapped. The count is kept in the browser. With motion turned down on the device, a tap only adds one and says so.
 
 On an iPhone, holding a link down opens Safari's own preview of it. Links that are a picture or a button don't do that here (`-webkit-touch-callout` in `public/index.html`), because sleeves and records are held on purpose; links in a line of text still do.
 
