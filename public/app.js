@@ -1088,11 +1088,17 @@ async function fanSave(){const{art,text}=fanCard(),k=2,c=document.createElement(
     const blob=await new Promise(z=>c.toBlob(z,'image/png')),file=new File([blob],'nasa-fan-club.png',{type:'image/png'});
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))try{return await navigator.share({files:[file]})}catch(e){if(e?.name=='AbortError')return}
     const u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download=file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch{}}
-const counter=(more='')=>{const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most();return`<div class="feed" id="feed"><button class="scene" data-treat tabindex="-1" aria-hidden="true"><svg viewBox="0 0 560 330"><defs><clipPath id="t-top"><path d="M0-40h560v366H0z"/></clipPath></defs><g clip-path="url(#t-top)"><circle id="t-wax" cx="215" cy="196" r="184" fill="${wax}"/><g id="t-cut" fill="none" stroke="${cut}" stroke-width="1.600">${[176,168,160,152].map(q=>`<circle cx="215" cy="196" r="${q}"/>`).join('')}</g><circle cx="215" cy="196" r="143" fill="#fff0c4"/></g>
-<g clip-path="url(#t-top)"><g class="ttail" id="t-tail">${pelt('#6e422c','M118 329.2C79.9 338.2 35.1 322.5 19.4 284.4 6 248.6 19.4 212.7 44.1 192.6 47.4 198.2 48.6 201.5 50.8 206 59.8 197 71 192.6 84.4 193.7 82.2 199.3 82.2 203.8 83.3 208.2 92.2 204.9 101.2 204.9 111.3 209.4 102.3 232.9 97.8 248.6 102.3 264.2 106.8 282.2 115.8 291.1 129.2 295.6z',6.7)}${pelt('#4f2d1e','M118 329.2C79.9 338.2 35.1 322.5 19.4 284.4 12.7 264.2 13.8 244.1 21.7 226.2 28.4 268.7 62 302.3 122.5 309z',4.5)}${strand('#c0916b','M39.6 215C36.2 223.9 35.1 230.6 35.1 237.4M71 215C67.6 221.7 66.5 227.3 66.5 232.9',4.5)}</g><g transform="translate(212 200) scale(2.35)"><path fill="#fff" d="M-34 50h67v8h-67z"/><g class="nod" id="t-nod">${pup()}</g></g></g><path class="sill" d="M-2000 324h5000v10h-5000z"/>
-<g transform="translate(212 200) scale(2.554) translate(-226 -319)" fill="#fff" stroke="#e3d8cf" stroke-width="1.300"><path d="M204 362c0-9 24-9 25 0v8c0 8-25 8-25 0zM236 362c0-9 24-9 25 0v8c0 8-25 8-25 0z"/><path fill="none" stroke-linecap="round" d="M212 369v5M220 369v5M244 369v5M252 369v5"/></g>
-<g transform="translate(410 194)"><path fill="#fff" fill-opacity=".55" d="M8 18h94c8 6 12 14 12 26v66c0 10-4 14-14 14H10c-10 0-14-4-14-14V44c0-12 4-20 12-26z"/>${[[24,108,-8],[62,110,6],[90,100,-62],[36,90,18],[70,88,-14],[18,76,64],[50,70,4],[88,68,24],[34,54,-24],[68,52,10]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${bone}</g>`).join('')}<path fill="none" stroke="#fff" stroke-width="5" d="M8 18h94c8 6 12 14 12 26v66c0 10-4 14-14 14H10c-10 0-14-4-14-14V44c0-12 4-20 12-26z"/><path fill="#fff" d="M20 66h70a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V72a6 6 0 0 1 6-6z"/><text x="55" y="88" text-anchor="middle" ${T} font-size="18" fill="#26140c">Treats</text>
-<g class="lid" id="t-lid"><path fill="#d9435f" d="M2 2h106a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H2a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5z"/><circle cx="55" cy="-6" r="9" fill="#d9435f"/></g></g><g id="t-fly"></g></svg></button>
+// Her award is the half record behind her, in the colour she was certified in. She is the dog of the Planet NASA cover, in that drawing's own units; sitAt draws her with her head turned, her mouth open, her ear and tail swung.
+const sitAt=(turn=0,open=0,ear=0,wag=0)=>{const a=turn*Math.PI/180,f=(...l)=>l.map(v=>v.toFixed(1)).join(' '),rot=(x,y)=>[196+(x-196)*Math.cos(a)-(y-150)*Math.sin(a),150+(x-196)*Math.sin(a)+(y-150)*Math.cos(a)],m=(p,q)=>f(...p.map((v,i)=>v+(q[i]-v)*open)),[bx,by]=rot(161+ear,150),[cx,cy]=rot(229,164+2*open);
+  return{body:`M112 260C78 252 ${f(62+wag,214,78+wag*1.7,200)}C${f(92+wag*1.5,192)} 98 226 126 230C129 200 ${f(152+(bx-161)/2,180+(by-150)/3,bx,by)}M234 260C238 226 ${f(238+(cx-229)*.5,196+(cy-164)*.5,cx,cy)}`,
+    skin:`M112 260C78 252 ${f(62+wag,214,78+wag*1.7,200)}C${f(92+wag*1.5,192)} 98 226 126 230C129 200 ${f(152+(bx-161)/2,180+(by-150)/3,bx,by)}L${f(cx,cy)}C${f(238+(cx-229)*.5,196+(cy-164)*.5)} 238 226 234 260V263H112z`,
+    head:`M193 112C${f(193+ear*.6,133,177+ear,150,156+ear,150)}C${f(149+ear*.7,126)} 160 103 183 99C190 96 198 92 206 94C224 97 236 108 240 120L${m([266,130],[268,121])}C${m([276,136,272,150,260,152],[277,124,277,134,268,136])}L${m([260,152],[243,141])}L${m([260,152],[262,152])}C${m([253,154,247,155.5,241.9,157.25],[263,160,254,163,246,162])}C${m([236.75,159,232.5,161,229,164],[238,162,233,163,229,166])}`,face:`M${f(156+ear,150)}C${f(149+ear*.7,126)} 160 103 183 99C190 96 198 92 206 94C224 97 236 108 240 120L${m([266,130],[268,121])}C${m([276,136,272,150,260,152],[277,124,277,134,268,136])}L${m([260,152],[243,141])}L${m([260,152],[262,152])}C${m([253,154,247,155.5,241.9,157.25],[263,160,254,163,246,162])}C${m([236.75,159,232.5,161,229,164],[238,162,233,163,229,166])}z`,turn:`rotate(${f(turn)} 196 150)`}};
+const onBack=(()=>{const foot=(x,y,c='')=>`<g transform="translate(${x} 62) rotate(${y})"><path${c} d="M-10 8C-9-8-9-20-8-30C-14-42-2-50 9-46C17-42 15-33 7-30C7-18 9-6 11 8z"/></g>`,k=' class="kk"',two=l=>`<g fill="#4a2a1b" stroke="#4a2a1b" stroke-width="11">${l}</g><g fill="var(--b)" stroke="none">${l}</g>`;
+  return`<g transform="translate(206 134.5)">${two(foot(-92,-16,k)+foot(-30,-6,k))}${two('<path d="M-116 104C-140 112-166 98-164 80C-162 66-148 68-146 80C-144 92-132 94-114 86z"/>'+foot(-78,10,k)+foot(-14,14,k)+'<path d="M-116 112C-134 88-116 62-92 60C-62 66-44 52-18 56C-2 59 6 70 16 68C28 62 36 48 46 36C54 28 66 36 63 47C60 56 60 62 66 72C76 92 66 118 42 121C16 123-80 124-116 112z"/>')}<path d="M42 84C24 84 8 98 6 118C26 124 46 112 50 95"/></g>`})();
+const lineBone='<path fill="var(--b)" stroke="#4a2a1b" stroke-width="4.5" stroke-linejoin="round" d="M-12-5a7 7 0 1 0-8 5 7 7 0 1 0 8 5h24a7 7 0 1 0 8-5 7 7 0 1 0-8-5z"/>';
+const counter=(more='')=>{const n=treats(),[,,wax,cut]=plate(n),full=ate.n>=most(),at=sitAt(),hat=outfit()?.hat;return`<div class="feed" id="feed"><button class="scene" data-treat tabindex="-1" aria-hidden="true"><svg viewBox="0 54 480 218"><defs><clipPath id="t-sky"><path d="M-900-200h2000v460H-900z"/></clipPath></defs><g clip-path="url(#t-sky)"><circle id="t-wax" cx="154" cy="260" r="190" fill="${wax}"/><g id="t-cut" fill="none" stroke="${cut}" stroke-width="2"><g id="t-spin">${[178,165,152,139].map(q=>`<circle cx="154" cy="260" r="${q}" stroke-dasharray="${q*1.9} ${q*.35} ${q*1.2} ${q*.25} ${q*1.4} ${(q*(2*Math.PI-5.1)).toFixed(1)}" transform="rotate(${q*3} 154 260)"/>`).join('')}</g></g></g>
+<g fill="none" stroke="#4a2a1b" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.500"><path d="M-900 260H112M234 260H1400"/><path id="t-floor" d="M100 260H250"${full?'':' style="display:none"'}/><g id="t-sit"${full?' style="display:none"':''}><path class="skin" fill="var(--b)" stroke="none" d="${at.skin}"/><g id="t-hold" style="display:none">${lineBone}</g><g class="hd"><path class="face" fill="var(--b)" stroke="var(--b)" stroke-width="3" d="${at.face}"/><path class="line" d="${at.head}"/>${hat?`<g transform="translate(196 140) scale(1.25)" stroke="none">${hat}</g>`:''}</g><path class="bod" d="${at.body}"/></g><g id="t-back"${full?'':' style="display:none"'}>${onBack}</g>
+<g transform="translate(354 148)"><path fill="var(--b)" d="M12 24C2 32-2 42-2 54V98C-2 108 4 112 12 112H84C92 112 98 108 98 98V54C98 42 94 32 84 24Z"/>${[[26,94,-10],[68,96,8],[46,76,-24],[72,66,30]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(.8)">${lineBone}</g>`).join('')}<g id="t-lid"><path stroke-width="9" d="M4 20H92"/><circle cx="48" cy="4" r="13" fill="#d8613c" stroke="none"/></g></g></g><g id="t-crumbs" fill="#4a2a1b"></g><g id="t-air" style="display:none">${lineBone}</g></svg></button>
 <div class="till"><h2 id="t-n">${number(n)}</h2><button class="btn" id="t-go" data-treat${full?' disabled':''}>${full?'Full for today':'Give NASA a treat'}</button><p id="t-line" role="status">${full?plenty():tally(n)}</p><div class="acts">${more}<button class="btn line" data-club${fanOf().no?'':' hidden'}>Fan club card</button><button class="btn line" id="t-tips" type="button" data-tips${full?'':' hidden'}>Tips: belly rubs</button></div></div></div>`};
 // On the front page: her counter, and next to it the newest letter and the newest Bootleg, side by side. The empty cover always stays, for whoever is next.
 // The newest letter and the newest cover on the front page, one behind the other and both as tall. A letter opens on its own page, a cover where it is.
@@ -1447,8 +1453,8 @@ addEventListener('touchmove',e=>{if(tug.y0==null)return;const d=scrollY>0?0:Math
 function pullEnd(){tug.y0=null;if(!tug.on)return;tug.on=0;const e=pullEl(),from=e.style.transform;tug.d=0;e.style.transform='translate(-50%,0)';e.animate([{transform:from},{transform:'translate(-50%,0)'}],{duration:460,easing:'cubic-bezier(.3,1.45,.5,1)'});e.firstChild.animate([{},{transform:`rotate(${(tug.a+220).toFixed(1)}deg)`}],{duration:460,easing:'ease-out'})}
 addEventListener('touchend',pullEnd,{passive:true});addEventListener('touchcancel',pullEnd,{passive:true});
 // Her tail at the treat jar wags for a while after each treat, and faster the more she has had today.
-var tailT=0;
-function tailGo(){const t=$('t-tail');if(!t)return;t.style.setProperty('--wag',Math.max(.1,.36-.026*ate.n).toFixed(3)+'s');t.classList.add('on');clearTimeout(tailT);tailT=setTimeout(()=>$('t-tail')?.classList.remove('on'),2600)}
+
+
 // One record a day is a limited pressing, on coloured vinyl: which one, and in what colour, comes from the date, so everyone finds the same one.
 function rareHere(){const l=playlist().filter(q=>q.h.startsWith('rec-')&&!q.h.includes('-loose-')).map(q=>q.h).sort();return l.length?l[pickOf('limited '+today(),l.length)]:''}
 function rareIs(){const h=rareHere();return!!h&&where(null,h)==where()}
@@ -1468,8 +1474,8 @@ function newYear(y){let seen;try{seen=sessionStorage.getItem('ny')==y;sessionSto
     for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.vx*=1-1.4*dt;b.vy=b.vy*(1-1.4*dt)+150*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt*.62;if(b.life<=0){bits.splice(i,1);continue}x.globalAlpha=Math.min(1,b.life*1.6);x.fillStyle=b.ink;x.beginPath();x.arc(b.x,b.y,2.4,0,7);x.fill()}
     x.globalAlpha=1;requestAnimationFrame(step)};requestAnimationFrame(step)}
 addEventListener('visibilitychange',()=>{if(!document.hidden)nyWatch()});setTimeout(nyWatch,1500);
-// The tips jar: a tap and she comes and rolls over.
-addEventListener('click',e=>{if(!e.target.closest?.('[data-tips]'))return;if(calm())tellTill('She rolled over. Take her word for it.');else trick('roll')});
+// The tips jar: she is on her back already, so a tap is a belly rub.
+addEventListener('click',e=>{if(!e.target.closest?.('[data-tips]'))return;tellTill('Left a bit. There.');const b=$('t-back');b.classList.add('rub');clearTimeout(rubs);rubs=setTimeout(()=>b.classList.remove('rub'),1700)});let rubs=0;
 // What falls on the road, petals or leaves or snow, gets out of the way of a finger or the mouse.
 var shooT=0;
 addEventListener('pointermove',e=>{const road=e.target.closest?.('#road');if(!road||shooT||calm())return;shooT=requestAnimationFrame(()=>{shooT=0;const sv=road.querySelector('svg'),k=sv?(sv.viewBox.baseVal.width||640)/sv.getBoundingClientRect().width:1;
@@ -2382,81 +2388,54 @@ function tellTill(line){const n=treats(),full=ate.n>=most();award();if(!$('feed'
 function crunch(k=0,wait=0){try{mic??=new AudioContext();mic.resume();const t=mic.currentTime+.01+wait,b=mic.createBuffer(1,mic.sampleRate*.07,mic.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()<.16?Math.random()*2-1:0)*(1-i/c.length);
   const n=mic.createBufferSource(),f=mic.createBiquadFilter(),g=mic.createGain();n.buffer=b;f.type='bandpass';f.frequency.value=1900-k*350;f.Q.value=.8;g.gain.value=.55;n.connect(f).connect(g).connect(mic.destination);n.start(t)}catch{}}
 // How NASA eats. Nothing here plays a fixed clip: every part of her is a spring that is pulled to where it should be now, so a tap in the middle of a mouthful bends the movement instead of restarting it.
-// Her skull is stiff, her neck is not: points of the fur below the jaw follow the head less and less, down to the counter, where she stays put. All numbers are in her own drawing's units.
-const points=d=>{const l=[];let x=0,y=0,u=0,v=0;for(const[,c,a]of d.matchAll(/([a-z])([^a-z]*)/gi)){const C=c.toUpperCase(),n=(a.match(/-?\d*\.?\d+/g)||[]).map(Number),k=C=='C'?6:2;if(C=='Z'){l.push(['Z']);x=u;y=v;continue}
-  for(let i=0;i<n.length;i+=k){const q=[];for(let j=0;j<k;j+=2)q.push([n[i+j]+(c!=C?x:0),n[i+j+1]+(c!=C?y:0)]);[x,y]=q.at(-1);if(C=='M'&&!i)[u,v]=[x,y];l.push([C=='M'&&i?'L':C,...q])}}return l};
-const traced=(l,f)=>l.map(([c,...q])=>c+q.map(p=>f(...p).map(n=>n.toFixed(2)).join(' ')).join(' ')).join('');
 const mix=(a,b,k)=>a+(b-a)*k,soft=k=>(k=Math.max(0,Math.min(1,k)),k*k*(3-2*k));
 const spring=(x,w,z)=>({x,v:0,to:x,w,z}); // where it is, its speed, where it is going, how quick, how much it wobbles
-const nasaIs={turn:spring(0,15,.8),px:spring(0,15,.85),py:spring(0,15,.85),jaw:spring(1,34,.85),tongue:spring(1,20,.75),gx:spring(0,26,1),gy:spring(0,26,1),shut:spring(0,34,1),perk:spring(0,16,.6),earA:spring(0,24,.32),earB:spring(0,20,.32),ruff:spring(0,13,.4),lid:spring(0,20,.6)};
-const jawShut=[[18.3,17.8],[24.2,22.8],[41,22.8],[52.8,17.8],[51.9,22],[44.4,26.2],[36,26.6],[26.7,26.2],[20.8,22.8],[18.3,17.8]],jawOpen=[[18.3,17.8],[24.2,32.9],[46.5,32.5],[51.9,18.6],[53.6,21.2],[49.4,32.9],[35.5,33.3],[25.9,32.9],[20,26.2],[18.3,17.8]];
-const lap=[[34.3,24.5],[37.6,22],[44.4,21.6],[46.9,23.7],[49.4,32.1],[49.8,40.5],[44.8,42.2],[38.9,43.4],[35.1,33.8],[34.3,24.5]],lapIn=[[26.7,22],[29.2,20.3],[39.3,19.5],[46,20.3],[46.5,22],[44.4,25.4],[38.5,26.2],[33.4,26.2],[29.2,24.9],[26.7,22]];
-const flight=.56,meal={left:0,air:null,full:null,rest:9,crumbs:[],rig:null,on:0,t:0,said:[]};
-const spin=(x,y)=>{const a=nasaIs.turn.x*Math.PI/180,c=Math.cos(a),q=Math.sin(a);return[2+(x-2)*c-(y-32)*q+nasaIs.px.x,32+(x-2)*q+(y-32)*c+nasaIs.py.x]};
-// Take the drawing apart once: what moves with the skull goes in two groups, with the treat between them, behind her lips.
-function rigUp(){const dog=$('t-nod')?.querySelector('.dog');if(!dog)return null;if(meal.rig?.dog==dog)return meal.rig;
-  const svg=(n,o={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in o)e.setAttribute(k,o[k]);return e},extra=dog.querySelector('.topper'),scarf=dog.querySelector('.scarf');
-  const kids=[...dog.children],at=q=>dog.querySelector(':scope>'+q),mouth=at('.maw'),jaw=at('.jaw'),tongue=at('.tongue'),crease=at('.crease'),earB=kids[0],earA=kids.at(-1),[iris,pupil,glint]=dog.querySelectorAll(':scope>circle'),cutAt=kids.indexOf(mouth);
-  const r={dog,earB,mouth,jaw,tongue,crease,iris,pupil,glint,earA,hat:extra,scarf,back:svg('g'),bone:svg('g'),front:svg('g'),blink:svg('path',{fill:'#7b4c33'}),lash:svg('path',{fill:'none',stroke:'#3f2316','stroke-width':1.4,'stroke-linecap':'round'}),lick:svg('path',{fill:'#ee8d9c',transform:'translate(5 5.5)'}),crumbs:svg('g',{transform:'translate(212 200) scale(2.35)',fill:'#c98645'}),lid:$('t-lid')};
-  r.soft=kids.slice(1,cutAt).filter(x=>x!=scarf).map(e=>[e,points(e.getAttribute('d'))]);
-  mouth.before(r.back,r.bone,r.front);r.back.append(mouth);r.front.append(...kids.slice(cutAt+1));glint.after(r.blink,r.lash);r.front.append(r.lick);r.bone.innerHTML=`<g transform="scale(.53)">${bone}</g>`;$('t-fly').replaceChildren(r.crumbs);meal.crumbs=[];
-  return meal.rig=r}
-const mouthAt=()=>spin(53,18);
+const nasaIs={turn:spring(0,16,.7),open:spring(0,34,.85),ear:spring(0,20,.3),lid:spring(0,20,.6),lie:spring(0,11,.75)};
+const flight=.5,meal={left:0,air:null,full:null,rest:9,crumbs:[],rig:null,on:0,t:0,said:[],wag:0,beat:0,go:0,deg:0};
+// Her mouth.
+const mouthAt=()=>{const a=nasaIs.turn.x*Math.PI/180,x=70,y=-14;return[196+x*Math.cos(a)-y*Math.sin(a),150+x*Math.sin(a)+y*Math.cos(a)]};
+function rigUp(){const sit=$('t-sit');if(!sit)return null;if(meal.rig?.sit==sit)return meal.rig;const hd=sit.querySelector('.hd'),lie=nasaIs.lie;lie.x=lie.to=sit.style.display?1:0;lie.v=0;meal.crumbs=[];
+  return meal.rig={sit,hd,body:sit.querySelector('.bod'),skin:sit.querySelector('.skin'),face:hd.querySelector('.face'),head:hd.querySelector('.line'),back:$('t-back'),floor:$('t-floor'),spin:$('t-spin'),lid:$('t-lid'),air:$('t-air'),hold:$('t-hold'),crumbs:$('t-crumbs')}}
 function eat(dt){const n=nasaIs,m=meal,q=n.turn,hurry=m.left||m.air?1.7+Math.min(1,m.left/3)*.9:1;m.t+=dt;
-  // the jar: open while something is coming out, and one treat in the air at a time
-  n.lid.to=m.left||(m.air&&m.air.s<.5)?74:0;
-  if(m.left&&!m.air&&n.lid.x>52&&m.t>.3&&(!m.full||m.full.c+flight*hurry>1.3)){m.left--;m.air={s:0}}
-  let look=[70,0],pose='rest';const f=m.full;
-  if(m.air){const a=m.air;a.s=Math.min(1,a.s+dt/flight);const k=a.s,[ex,ey]=spin(62,17),y0=12,h=-27,u=Math.sqrt(y0-h),g=u+Math.sqrt(12-h),z=k*g-u;
-    a.x=mix(107,ex,k**1.35);a.y=h+z*z+(ey-12)*k*k;a.r=mix(78,q.x-192,k);look=[a.x,a.y];pose=(1-k)*flight<.25?'open':'track';
-    if(k==1){m.air=null;m.full={c:0,bit:0,go:[]};q.v+=70;n.py.v+=14;n.jaw.to=.32;bitten(0)}}
-  else if(m.left){look=[107,6];pose='wait'}
-  if(f&&pose!='open'){const was=f.c;f.c+=dt*hurry;for(const[i,b]of[.3,.6].entries())if(was<b&&f.c>=b){q.v+=46;bitten(i+1)}
-    if(f.c<1.2)pose='chew';else if(f.c<1.56)pose=m.air||m.left?pose:'gulp';else if(!m.air&&!m.left){if(f.c<2.150)pose='lick';else{m.full=null;m.rest=0;if(ate.n>=most()&&!m.burped){m.burped=true;burp()}}}else m.full=null}
-  m.rest+=dt;if(pose=='rest'&&m.rest<.7)look=[107,8]; // a glance at the jar, in case there is more
-  const[ex,ey]=spin(9.500,-5.300),dx=look[0]-ex,dy=look[1]-ey,far=Math.hypot(dx,dy)||1,up=Math.atan2(dy,dx)*180/Math.PI,c=f?.c||0,set=(turn,px,py,jaw,tongue,shut,perk)=>Object.entries({turn,px,py,jaw,tongue,shut,perk}).forEach(([k,v])=>n[k].to=v);
-  if(pose=='rest')set(0,0,0,1,1,0,0);
-  if(pose=='wait')set(5,3,0,0,0,0,9);
-  if(pose=='track')set(Math.max(-17,up*.6),3,-1,.12,0,0,10);
-  if(pose=='open')set(-19,5,-1,2.1,0,0,5);
-  if(pose=='chew'){const big=c<.6;set(2+(big?-3*Math.sin(Math.PI*c/.3)**2:0),1,0,big?.34+.62*Math.sin(Math.PI*c/.3)**2:.06+.34*Math.sin(Math.PI*c/.2)**2,0,c<.16?.8:.1,-3)}
-  if(pose=='gulp')set(-9,1,-2,0,0,.95,-5);
-  if(pose=='lick')set(-2,0,0,.42,0,0,3);
-  const gaze=pose=='rest'&&m.rest>.7||pose=='gulp'?0:pose=='chew'&&!m.air?.35:1,tilt=q.x*Math.PI/180,gx=dx/far*1.500*gaze,gy=dy/far*1.500*gaze;n.gx.to=gx*Math.cos(tilt)+gy*Math.sin(tilt);n.gy.to=gy*Math.cos(tilt)-gx*Math.sin(tilt);
-  // ears and ruff are dragged along by the head
-  n.earA.to=n.perk.x-q.v*.07;n.earB.to=n.perk.x*.8-q.v*.06;n.ruff.to=-q.v*.035-n.px.v*.03;
+  // the jar is open while something is coming out, and one treat is in the air at a time
+  n.lid.to=m.left||(m.air&&m.air.s<.5)?52:0;
+  if(m.left&&!m.air&&n.lid.x>34&&(!m.full||m.full.c+flight*hurry>1.15)){m.left--;m.air={s:0}}
+  let turn=0,open=0,busy=!!(m.left||m.air||m.full);
+  if(m.air){const a=m.air;a.s=Math.min(1,a.s+dt/flight);const k=a.s,u=1-k,[ex,ey]=mouthAt();a.x=u*u*u*400+3*u*u*k*384+3*u*k*k*322+k*k*k*ex;a.y=u*u*u*196+3*u*u*k*70+3*u*k*k*62+k*k*k*ey;a.r=mix(70,-374,k);a.z=mix(.8,1,k);turn=-20;open=u*flight<.3?1:.15;
+    if(k==1){m.air=null;m.full={c:0};q.v+=60;bitten(0)}}
+  else if(m.left)turn=-7;
+  const f=m.full;if(f){const was=f.c;f.c+=dt*hurry;for(const[i,b]of[.3,.6].entries())if(was<b&&f.c>=b){q.v+=40;bitten(i+1)}
+    if(!m.air){if(f.c<.95){turn=-3;open=.5*Math.sin(Math.PI*f.c/.3)**2}else if(f.c<1.3)turn=-12}
+    if(f.c>1.5){m.full=null;m.rest=0;if(!m.left&&!m.air&&ate.n>=most()&&!m.burped){m.burped=true;burp()}}}
+  m.rest+=dt;if(!busy&&m.rest>.3)m.wag=Math.max(0,m.wag-dt*.8);m.beat+=dt*(11+ate.n*.9);
+  // the record turns while she eats and runs out by itself
+  m.go+=((busy?150:0)-m.go)*Math.min(1,dt*(busy?5:1.6));m.deg=(m.deg+m.go*dt)%360;
+  // the last one is down: she says so, and then she is over
+  n.lie.to=ate.n>=most()&&!busy&&m.rest>.9?1:ate.n<most()?0:n.lie.to;
+  q.to=turn;n.open.to=open;n.ear.to=-q.v*.045;
   for(const k in n){const o=n[k];o.v+=(o.w*o.w*(o.to-o.x)-2*o.z*o.w*o.v)*dt;o.x+=o.v*dt}
-  for(const b of m.crumbs){b.age+=dt;if(b.y<b.floor){b.v+=330*dt;b.x+=b.vx*dt;b.y=Math.min(b.floor,b.y+b.v*dt)}}m.crumbs=m.crumbs.filter(b=>b.age<1.1);
-  return pose=='rest'&&!m.full&&m.rest>1&&!m.crumbs.length&&Object.values(n).every(o=>Math.abs(o.v)<.02&&Math.abs(o.x-o.to)<.01)}
-function bitten(i){crunch(i);const[x,y]=mouthAt();if(i)for(let k=0;k<3;k++)meal.crumbs.push({x:x+k*3,y:y+6,vx:(k-1)*9+Math.random()*8,v:-Math.random()*9,floor:49+k%2*2,r:.8+(k+i)%3*.35,age:0});if(!i){const t=meal.said.shift();if(t?.line)tellTill(t.line)}}
-function show(r){const n=nasaIs,m=meal,j=Math.max(0,n.jaw.x),wide=Math.max(0,j-1)*20,base=`translate(${n.px.x.toFixed(2)} ${n.py.x.toFixed(2)}) rotate(${n.turn.x.toFixed(2)} 2 32)`,put=(e,t)=>e.setAttribute('transform',t),path=l=>`M${l[0].map(v=>v.toFixed(2)).join(' ')}C${l.slice(1).map(p=>p.map(v=>v.toFixed(2)).join(' ')).join(' ')}z`;
-  const c=m.full?.c??9,gulp=c>1.2&&c<1.62?Math.sin(Math.PI*(c-1.2)/.42):0,at=mix(22,46,(c-1.2)/.42);
-  for(const[e,l]of r.soft)e.setAttribute('d',traced(l,(x,y)=>{const w=1-soft((y-18)/32),[a,b]=spin(x,y),s=4*w*(1-w);return[mix(x,a,w)+s*n.ruff.x+(x>4?gulp*2.600*Math.exp(-(((y-at)/8)**2)):0),mix(y,b,w)+s*Math.abs(n.ruff.x)*.2]}));
-  put(r.back,base);put(r.front,base);put(r.earB,`${base} rotate(${n.earB.x.toFixed(2)} 16 -24)`);put(r.earA,`rotate(${n.earA.x.toFixed(2)} -19 -18)`);if(r.scarf)put(r.scarf,`rotate(${(n.turn.x*.1).toFixed(2)} 4 48)`);if(r.hat)put(r.hat,`rotate(${(n.earA.x*.22).toFixed(2)} 4 -34)`);
-  // the lower jaw changes from shut to its usual smile, and past that it swings on its hinge
-  const o=Math.min(1,j),t=wide*Math.PI/180,hinge=([x,y])=>[19+(x-19)*Math.cos(t)-(y-18)*Math.sin(t),18+(x-19)*Math.sin(t)+(y-18)*Math.cos(t)],low=jawShut.map((p,i)=>hinge([mix(p[0],jawOpen[i][0],o),mix(p[1],jawOpen[i][1],o)]));
-  r.jaw.setAttribute('d',path(low));const tip=low[3],k=Math.max(0,n.tongue.x),flat=lapIn.map(([x,y])=>hinge([x,y+6*o-5]));
-  const run=(...l)=>l.map(p=>p.map(v=>v.toFixed(2)).join(' ')).join(' '),dn=([x,y])=>[x,y+1];r.mouth.setAttribute('d',`M18.500 18C26 22 44 22 53 17C${run([mix(53,tip[0]+4,.4),mix(17,tip[1],.55)],[tip[0]+2,tip[1]-2],tip)}C${run(...[low[2],low[1],low[0]].map(dn))}z`);
-  r.tongue.setAttribute('d',path(lap.map((p,i)=>[mix(flat[i][0],p[0],k),mix(flat[i][1],p[1]+(j-1)*4*k,k)])));
-  const gx=n.gx.x,gy=n.gy.x;put(r.iris,`translate(${(gx*.75).toFixed(2)} ${(gy*.75).toFixed(2)})`);for(const e of[r.pupil,r.glint])put(e,`translate(${(gx*1.150).toFixed(2)} ${(gy*1.150).toFixed(2)})`);r.crease.setAttribute('opacity',k.toFixed(2));put(r.crease,`translate(0 ${((j-1)*4*k).toFixed(2)})`);
-  // her lid is an arch that comes down over the eye and ends as a smile
-  const l=Math.max(0,Math.min(1,n.shut.x)),edge=((-6+10*l)*4/3-5).toFixed(2);r.blink.setAttribute('d',l<.04?'':`M2.600-5A7.100 6.600 0 0 1 16.800-5C16.800 ${edge} 2.600 ${edge} 2.600-5z`);r.lash.setAttribute('d',l<.04?'':`M2.800-5C2.800 ${edge} 16.600 ${edge} 16.600-5`);
-  const lk=c>1.56&&c<2.150&&!m.air?Math.sin(Math.PI*(c-1.56)/.59):0;r.lick.setAttribute('d',lk<.03?'':`M41 14.500C44 ${mix(15,19,lk).toFixed(2)} ${mix(48,57,lk).toFixed(2)} ${mix(14,18,lk).toFixed(2)} ${mix(49,61,lk).toFixed(2)} ${mix(12,5,lk).toFixed(2)}C${mix(50,62.500,lk).toFixed(2)} ${mix(10,-1,lk).toFixed(2)} ${mix(49,57,lk).toFixed(2)} ${mix(9,-1.500,lk).toFixed(2)} ${mix(48,55.500,lk).toFixed(2)} ${mix(10,4,lk).toFixed(2)}C${mix(47,54,lk).toFixed(2)} ${mix(11,9,lk).toFixed(2)} 48 11.500 41 14.500z`);
-  const a=m.air,held=m.full&&c<.62;r.bone.style.display=a||held?'':'none';
-  if(a)put(r.bone,`translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${a.r.toFixed(2)})`);
-  else if(held){const[x,y]=spin(mix(62,55,soft(c/.12))-19*(soft((c-.24)/.1)*.45+soft((c-.52)/.1)*.55),mix(17,19,c/.6));put(r.bone,`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(n.turn.x-12).toFixed(2)})`)}
-  put(r.lid,`rotate(${n.lid.x.toFixed(2)} 111 20)`);
-  r.crumbs.innerHTML=m.crumbs.map(b=>`<circle cx="${b.x.toFixed(2)}" cy="${b.y.toFixed(2)}" r="${b.r}" opacity="${Math.min(1,(1.100-b.age)*3).toFixed(2)}"/>`).join('')}
+  for(const b of m.crumbs){b.age+=dt;if(b.y<b.floor){b.v+=420*dt;b.x+=b.vx*dt;b.y=Math.min(b.floor,b.y+b.v*dt)}}m.crumbs=m.crumbs.filter(b=>b.age<1.1);
+  return!busy&&m.rest>1&&m.go<1&&!m.wag&&!m.crumbs.length&&Object.values(n).every(o=>Math.abs(o.v)<.02&&Math.abs(o.x-o.to)<.01)}
+function bitten(i){crunch(i);const[x,y]=mouthAt();if(i)for(let k=0;k<3;k++)meal.crumbs.push({x:x+k*4,y:y+6,vx:(k-1)*16+Math.random()*12,v:-Math.random()*20,floor:252+k%2*3,r:2+(k+i)%3*.7,age:0});if(!i){const t=meal.said.shift();if(t?.line)tellTill(t.line)}}
+function show(r){const n=nasaIs,m=meal,lie=n.lie.x,at=sitAt(n.turn.x,Math.max(0,Math.min(1.15,n.open.x)),Math.max(-9,Math.min(9,n.ear.x)),m.wag*7*Math.sin(m.beat)),c=m.full?.c??9,on=(e,k)=>{e.style.display=k?'':'none'};
+  r.body.setAttribute('d',at.body);r.skin.setAttribute('d',at.skin);r.face.setAttribute('d',at.face);r.head.setAttribute('d',at.head);r.lid.setAttribute('transform',`rotate(${n.lid.x.toFixed(1)} 96 22)`);r.hd.setAttribute('transform',at.turn);r.spin.setAttribute('transform',`rotate(${m.deg.toFixed(1)} 154 260)`);
+  // over she goes: down on her side first, and then up come the feet
+  on(r.sit,lie<.5);on(r.back,lie>=.5);on(r.floor,lie>=.5);r.sit.setAttribute('transform',lie<.01?'':`rotate(${(-62*lie).toFixed(1)} 150 260)`);r.back.setAttribute('transform',`rotate(${(48*(1-lie)).toFixed(1)} 170 250)`);
+  const a=m.air,held=c<.6;on(r.air,a);on(r.hold,held);const at2=(e,x,y,d,z=1)=>e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${d.toFixed(1)}) scale(${z.toFixed(3)})`);
+  if(a)at2(r.air,a.x,a.y,a.r,a.z);
+  // what she has caught lies behind her lips and goes in bite by bite
+  if(held){const[x,y]=mouthAt(),q=n.turn.x*Math.PI/180,d=6+44*(soft((c-.24)/.1)*.45+soft((c-.5)/.1)*.55);at2(r.hold,x-d*Math.cos(q),y-d*Math.sin(q),n.turn.x+6)}
+  r.crumbs.innerHTML=m.crumbs.map(b=>`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${b.r}" opacity="${Math.min(1,(1.1-b.age)*3).toFixed(2)}"/>`).join('')}
 function dine(now){const r=rigUp();if(!r){Object.assign(meal,{on:0,left:0,air:null,full:null,said:[]});return}
   let dt=Math.min(.05,Math.max(0,(now-meal.at)/1000)),done=false;meal.at=now;for(const h=dt/Math.ceil(dt*240||1);dt>1e-6;dt-=h)done=eat(h);show(r);if(done)meal.on=0;else requestAnimationFrame(dine)}
 // The sound has to be allowed by the tap itself, or an iPhone stays silent.
-function toss(line){if(calm()){for(let k=0;k<3;k++)crunch(k,k*.17);tellTill(line);return}try{mic??=new AudioContext();mic.resume()}catch{}
+function toss(line){if(calm()){for(let k=0;k<3;k++)crunch(k,k*.17);tellTill(line);const r=rigUp(),l=nasaIs.lie;if(r){l.x=l.to=ate.n>=most()?1:0;show(r)}return}try{mic??=new AudioContext();mic.resume()}catch{}
   const t={line};meal.left++;meal.said.push(t);if(!meal.on){meal.on=1;meal.t=0;requestAnimationFrame(now=>{meal.at=now;dine(now)})}return t}
 // The last treat of the day comes back up a little: her head kicks, her jaw drops, and she says so.
-function burp(){const n=nasaIs;n.turn.v-=95;n.jaw.v+=30;n.py.v-=16;n.perk.v+=40;tellTill('Burp. She regrets nothing.');
+function burp(){nasaIs.turn.v-=170;nasaIs.open.v+=26;tellTill('Burp. She regrets nothing.');
   try{const t=mic.currentTime+.02,o=mic.createOscillator(),f=mic.createBiquadFilter(),g=mic.createGain();o.type='sawtooth';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(62,t+.3);f.type='lowpass';f.frequency.value=520;
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.connect(f).connect(g).connect(mic.destination);o.start(t);o.stop(t+.36)}catch{}}
-async function feed(){if(!mail||state!='ok'||ate.n>=most())return;meal.burped=false;ate.n++;tailGo();fed.out++;const was=plate(treats()-1)[1],now=plate(treats())[1],up=now!=was;tellTill(up?`She just went ${now}!`:'');const t=toss(up?'':bites[bite++%bites.length]);
+async function feed(){if(!mail||state!='ok'||ate.n>=most())return;meal.burped=false;ate.n++;meal.wag=1;fed.out++;const was=plate(treats()-1)[1],now=plate(treats())[1],up=now!=was;tellTill(up?`She just went ${now}!`:'');const t=toss(up?'':bites[bite++%bites.length]);
   try{const r=await mail.treat();fed.out--;fed.n=Math.max(fed.n,+r.n||0);if(+r.n)fanUp(+r.n);if(+r.n&&r.n%100==0&&!up){const round=`That was treat number ${(+r.n).toLocaleString('en')}. She counted.`;if(t&&meal.said.includes(t))t.line=round;else tellTill(round)}if($('t-n'))$('t-n').innerHTML=number(treats());award()}
   catch(z){fed.out--;if(t)t.line='';if(z?.code=='full'){ate.n=most();tellTill()}else{ate.n=Math.max(0,ate.n-1);tellTill('That one rolled under the sofa. Try again.')}}}
 // Tap NASA and she looks round at you, barks and gives her opinion. Tap again and she turns her back on you, and nothing brings her round until she is left alone for a bit.
