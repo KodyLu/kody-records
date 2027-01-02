@@ -89,6 +89,8 @@ On this day: when a record was pressed on today's date in an earlier year, NASA 
 
 Any photo can have a description of what is in it, up to 300 characters. It never shows on the page: screen readers read it out, search engines use it, and it goes with the picture when a link is shared. Without one, the caption is used. Fill it in under "Edit" on an album photo, or next to the photo when you write an A-Side, a B-Side or a tour stop. Backups and Import keep it.
 
+The cards of the front page are drawn with one line: the line on a sleeve, at 65 of 100 on every cover, runs on to both edges of the card, the title stands on it and the rest lies under it. The sleeve is in the row above the line and hangs over it, so the two meet whatever the title is. The red dot is the play button of Now spinning, and under Fan Mail and Bootlegs it goes to the one that is on.
+
 While there are no A-Sides or no B-Sides, a small drawing takes their place, on the front page and on their own page. It goes when the first one is published. Both are in `idles` in `public/app.js`.
 
 A record or an A-Side turns over, with a photo or without. The back shows the date, and whatever you fill in under "Back of the sleeve" when you edit it: where, who with, and one line. A record also says where under its title. Only a place on Cloud Nine goes on the map; in the other albums it's just the name of the city. Without a line, a record repeats its notes, so the back says the same as the text under it (a very long one is cut short), and a record without notes shows its album's tagline. An A-Side shows its title. Each record, A-Side and B-Side has a Share button, and links to the ones before and after it.
